@@ -4,3 +4,4 @@ renders/*.mp4
 renders/*.txt
 __pycache__/
 *.blend1
+renders/*.sh
