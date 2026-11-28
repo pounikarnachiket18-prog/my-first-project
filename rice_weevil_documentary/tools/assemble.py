@@ -50,8 +50,22 @@ def run(cmd):
     subprocess.run(cmd, check=True)
 
 
-def t_ass(sec):
+T_OFF = 0.0        # film start on the output timeline (= length of the motion-graphics intro)
+INTRO_ON = False
+
+
+def t_abs(sec):
+    """Absolute output time (used for intro events)."""
     sec = max(0.0, sec)
+    h = int(sec // 3600)
+    m = int(sec % 3600 // 60)
+    s = sec % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def t_ass(sec):
+    """Film time -> output time (the film plays after the intro)."""
+    sec = max(0.0, sec) + T_OFF
     h = int(sec // 3600)
     m = int(sec % 3600 // 60)
     s = sec % 60
@@ -343,6 +357,48 @@ def chapter_hud(ev):
                           rf"\shad0\c{col}\alpha{al}}}{' '.join(shp)}{{\p0}}")
 
 
+def intro_events(ev):
+    """Kinetic typography for the motion-graphics opener (absolute times, before the film)."""
+    import intro
+    m = intro.meta()
+    end = t_abs(m["seconds"] - 0.12)
+    p0, p1, p2 = m["phrases"]
+    # 1) "भाई," punches in huge with a red glow and a small kick
+    st = t_abs(p0["start"] - 0.04)
+    pop = r"\fscx190\fscy190\frz-5\t(0,110,\fscx92\fscy92\frz2)\t(110,220,\fscx100\fscy100\frz0)"
+    ev.append(rf"Dialogue: 9,{st},{end},IntroBig,,0,0,0,,{{\pos(540,940)\bord14\blur12\3c{BRAND}"
+              rf"\c{BRAND}\alpha&H40&{pop}}}{p0['hi']}")
+    ev.append(rf"Dialogue: 10,{st},{end},IntroBig,,0,0,0,,{{\pos(540,940){pop}}}{p0['hi']}")
+
+    def karaoke(text, dur_cs, colors):
+        words = text.split(" ")
+        tot = sum(len(w) for w in words)
+        out, used = [], 0
+        for i, w in enumerate(words):
+            d = dur_cs - used if i == len(words) - 1 else int(dur_cs * len(w) / tot)
+            used += d
+            col = colors.get(w, "&HFFFFFF&")
+            out.append(rf"{{\kf{d}\1c{col}}}{w}")
+        return " ".join(out)
+
+    # 2) the middle phrase fills word by word with the voice; "नहीं" lands in brand red
+    st1 = t_abs(p1["start"] - 0.06)
+    d1 = int((p1["end"] - p1["start"] + 0.06) * 100)
+    k1 = karaoke(p1["hi"], d1, {"नहीं": BRAND})
+    ev.append(rf"Dialogue: 10,{st1},{end},IntroMid,,0,0,0,,{{\move(540,1118,540,1086,0,180)"
+              rf"\fad(90,0)}}{k1}")
+    # 3) the payoff: "पहले ये सुन ले।" pops bigger, "सुन ले।" in amber
+    st2 = t_abs(p2["start"] - 0.05)
+    d2 = int((p2["end"] - p2["start"] + 0.05) * 100)
+    k2 = karaoke(p2["hi"], d2, {"सुन": AMBER, "ले।": AMBER})
+    ev.append(rf"Dialogue: 10,{st2},{end},IntroMid,,0,0,0,,{{\pos(540,1206)\fs92"
+              rf"\fscx140\fscy140\t(0,140,\fscx100\fscy100)}}{k2}")
+    # English, one phrase at a time
+    for p in (p0, p1, p2):
+        ev.append(rf"Dialogue: 10,{t_abs(p['start'])},{t_abs(p['end'] + 0.08)},IntroEn,,0,0,0,,"
+                  rf"{{\pos(540,1415)\fad(80,60)}}{p['en']}")
+
+
 def build_ass(path, classic=False):
     subs = json.load(open(os.path.join(AUDIO, "subtitles.json"), encoding="utf-8"))
     head = f"""[Script Info]
@@ -364,12 +420,17 @@ Style: Card,Inter,44,&H00E9F4FF,&H00FFFFFF,&H000A0A0A,&H78000000,1,0,0,0,100,100
 Style: Callout,Inter,40,&H00FFFFFF,&H00FFFFFF,&H00101010,&H78000000,1,0,0,0,100,100,4,0,1,2.2,1.2,7,0,0,0,1
 Style: CalloutHi,Noto Sans Devanagari,40,&H00D9D9D9,&H00FFFFFF,&H00101010,&H78000000,0,0,0,0,100,100,0,0,1,2.0,1,7,0,0,0,1
 Style: CalloutBox,Noto Sans Devanagari,36,&H00FFFFFF,&H00FFFFFF,&H50141414,&H00000000,0,0,0,0,100,100,0,0,3,6,0,7,0,0,0,1
+Style: IntroBig,Noto Sans Devanagari,168,&H00FFFFFF,&H00FFFFFF,&H00101010,&H00000000,1,0,0,0,100,100,0,0,1,4,0,5,0,0,0,1
+Style: IntroMid,Noto Sans Devanagari,76,&H00FFFFFF,&H006A6A6A,&H00101010,&H00000000,1,0,0,0,100,100,0,0,1,3.5,0,5,0,0,0,1
+Style: IntroEn,Inter,40,&H00E6E6E6,&H00FFFFFF,&H00101010,&H00000000,0,0,0,0,100,100,2,0,1,2,0,5,0,0,0,1
 Style: Draw,Inter,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
+    if INTRO_ON and not classic:
+        intro_events(ev)
     for i, s in enumerate(subs):
         hi = highlight(s["hi"], KEY_HI)
         en = highlight(s["en"], KEY_EN, base="&HDDDDDD&", pop=108)
@@ -548,11 +609,35 @@ def classic():
 
 
 # --------------------------------------------------------------------------- cinematic edit
+def compose_global(g):
+    """Output frame g (1-based): the motion-graphics intro, then the film."""
+    import finish
+    import intro
+    ni = intro.n_frames() if INTRO_ON else 0
+    return intro.compose_bytes(g) if g <= ni else finish.compose_bytes(g - ni)
+
+
 def cinematic():
+    global T_OFF, INTRO_ON
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import finish
+    import intro
+    INTRO_ON = intro.n_frames() > 0 and "--no-intro" not in sys.argv
+    n_intro = intro.n_frames() if INTRO_ON else 0
+    T_OFF = n_intro / FPS
+    audio = os.path.join(AUDIO, "mix.wav")
+    if INTRO_ON:  # soundtrack = intro + film mix
+        import numpy as np
+        import soundfile as sf
+        a, sr = sf.read(os.path.join(AUDIO, "intro.wav"), always_2d=True)
+        b, sr2 = sf.read(audio, always_2d=True)
+        assert sr == sr2
+        a = a[:int(round(T_OFF * sr))]
+        a = np.vstack([a, np.zeros((int(round(T_OFF * sr)) - len(a), 2))])
+        audio = os.path.join(AUDIO, "mix_full.wav")
+        sf.write(audio, np.vstack([a, b]).astype(np.float32), sr, subtype="PCM_24")
     rng = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--range=")]
-    k0, k1 = (map(int, rng[0].split(","))) if rng else (1, finish.N_OUT)
+    k0, k1 = (map(int, rng[0].split(","))) if rng else (1, finish.N_OUT + n_intro)
     ass = os.path.join(FINAL, "subtitles.ass")
     build_ass(ass)
     if rng:
@@ -566,16 +651,17 @@ def cinematic():
         brand.main()
     bx, by = brand.BUG_POS
     # the Just KnowIt badge goes on after the grade (crisp, true brand colour), under the type
+    b_in = max(0.0, t0 - T_OFF)               # the badge starts with the film
     vf = (f"[0:v]{GRADE.format(w=W, h=H)},setpts=PTS+{t0}/TB[gv];"
-          f"[2:v]setpts=PTS-STARTPTS+{t0}/TB,format=rgba[bug];"
+          f"[2:v]setpts=PTS-STARTPTS+{T_OFF + b_in}/TB,format=rgba[bug];"
           f"[gv][bug]overlay={bx}:{by}:eof_action=pass:format=auto,"
           f"ass='{ass}':fontsdir='{FONTS}':shaping=complex,setpts=PTS-STARTPTS,"
-          f"fade=t=out:st={49.55 - t0}:d=0.45,format=yuv420p[v]")
+          f"fade=t=out:st={49.55 + T_OFF - t0}:d=0.45,format=yuv420p[v]")
     af = (f"[1:a]atrim=start={t0}:duration={dur},asetpts=PTS-STARTPTS,"
           "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-s", f"{finish.W}x{finish.H}", "-r", str(FPS), "-i", "-",
-           "-i", os.path.join(AUDIO, "mix.wav"), "-ss", f"{t0}", "-i", brand.OUT,
+           "-i", audio, "-ss", f"{b_in}", "-i", brand.OUT,
            "-filter_complex", f"{vf};{af}",
            "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-profile:v", "high",
            "-preset", "slow", "-crf", "17", "-r", str(FPS), "-c:a", "aac", "-b:a", "192k",
@@ -583,7 +669,7 @@ def cinematic():
     print("encoding", out, flush=True)
     enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     with Pool(int(os.environ.get("JOBS", "4"))) as pool:
-        for i, buf in enumerate(pool.imap(finish.compose_bytes, range(k0, k1 + 1), chunksize=4)):
+        for i, buf in enumerate(pool.imap(compose_global, range(k0, k1 + 1), chunksize=4)):
             enc.stdin.write(buf)
             if i % 100 == 0:
                 print("frame", k0 + i, flush=True)
