@@ -52,6 +52,7 @@ def run(cmd):
 
 T_OFF = 0.0        # film start on the output timeline (= length of the motion-graphics intro)
 INTRO_ON = False
+OUTRO_ON = False   # "फॉलो कर, Just KnowIt" end card after the film
 
 
 def t_abs(sec):
@@ -399,6 +400,43 @@ def intro_events(ev):
                   rf"{{\pos(540,1415)\fad(80,60)}}{p['en']}")
 
 
+def outro_events(ev):
+    """End card: FOLLOW button pops, gets tapped (ripple) and flips to FOLLOWING, with the
+    spoken line typed underneath."""
+    import intro
+    m = intro.outro_meta()
+    o0 = T_OFF + 50.0
+    end = t_abs(o0 + m["seconds"] - 0.05)
+    tap = o0 + m["tap"]
+    pill = pill_shape(190, 50, 190, 50)
+    # red FOLLOW button pops in
+    ev.append(rf"Dialogue: 9,{t_abs(o0 + 0.22)},{t_abs(tap)},Draw,,0,0,0,,{{\an5\pos(540,1062)\p1"
+              rf"\bord0\shad3\4c&H000000&\4a&H80&\c{BRAND}\fscx0\fscy0"
+              rf"\t(0,160,\fscx112\fscy112)\t(160,260,\fscx100\fscy100)}}{pill}{{\p0}}")
+    ev.append(rf"Dialogue: 10,{t_abs(o0 + 0.26)},{t_abs(tap)},Callout,,0,0,0,,{{\an5\pos(540,1063)"
+              rf"\fs46\fsp6\bord0\shad0\fscx0\fscy0\t(0,160,\fscx112\fscy112)"
+              rf"\t(160,260,\fscx100\fscy100)}}+  FOLLOW")
+    # tap: squash, ripple, flip to white FOLLOWING
+    ev.append(rf"Dialogue: 9,{t_abs(tap)},{end},Draw,,0,0,0,,{{\an5\pos(540,1062)\p1\bord0"
+              rf"\shad3\4c&H000000&\4a&H80&\c&HFFFFFF&\fscx90\fscy90\t(0,140,\fscx100\fscy100)}}"
+              rf"{pill}{{\p0}}")
+    ev.append(rf"Dialogue: 10,{t_abs(tap)},{end},Callout,,0,0,0,,{{\an5\pos(540,1063)\fs44"
+              rf"\fsp5\bord0\shad0\c{BRAND}\fscx90\fscy90\t(0,140,\fscx100\fscy100)}}FOLLOWING")
+    ring = circle(80, 80, 78)
+    ev.append(rf"Dialogue: 11,{t_abs(tap)},{t_abs(tap + 0.6)},Draw,,0,0,0,,{{\an5\pos(540,1062)"
+              rf"\p1\bord5\shad0\1a&HFF&\3c&HFFFFFF&\fscx60\fscy60\t(0,560,\fscx420\fscy420"
+              rf"\3a&HFF&)}}{ring}{{\p0}}")
+    # spoken line, karaoke-filled with the voice
+    p0, p1 = m["phrases"]
+    st = t_abs(o0 + p0["start"] - 0.05)
+    d0 = int((p0["end"] - p0["start"] + 0.05) * 100)
+    d1 = int((p1["end"] - p1["start"] + 0.1) * 100)
+    gap = int((p1["start"] - p0["end"]) * 100)
+    ev.append(rf"Dialogue: 10,{st},{end},IntroMid,,0,0,0,,{{\pos(540,1236)\fs84"
+              rf"\fscx130\fscy130\t(0,140,\fscx100\fscy100)}}{{\kf{d0}}}फॉलो कर, "
+              rf"{{\kf{gap}}}{{\kf{d1}\1c{BRAND}}}Just KnowIt")
+
+
 def build_ass(path, classic=False):
     subs = json.load(open(os.path.join(AUDIO, "subtitles.json"), encoding="utf-8"))
     head = f"""[Script Info]
@@ -431,6 +469,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev = []
     if INTRO_ON and not classic:
         intro_events(ev)
+    if OUTRO_ON and not classic:
+        outro_events(ev)
     for i, s in enumerate(subs):
         hi = highlight(s["hi"], KEY_HI)
         en = highlight(s["en"], KEY_EN, base="&HDDDDDD&", pop=108)
@@ -614,16 +654,22 @@ def compose_global(g):
     import finish
     import intro
     ni = intro.n_frames() if INTRO_ON else 0
-    return intro.compose_bytes(g) if g <= ni else finish.compose_bytes(g - ni)
+    if g <= ni:
+        return intro.compose_bytes(g)
+    if g <= ni + finish.N_OUT:
+        return finish.compose_bytes(g - ni)
+    return intro.compose_outro_bytes(g - ni - finish.N_OUT)
 
 
 def cinematic():
-    global T_OFF, INTRO_ON
+    global T_OFF, INTRO_ON, OUTRO_ON
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import finish
     import intro
     INTRO_ON = intro.n_frames() > 0 and "--no-intro" not in sys.argv
     n_intro = intro.n_frames() if INTRO_ON else 0
+    OUTRO_ON = intro.outro_frames() > 0 and "--no-outro" not in sys.argv
+    n_outro = intro.outro_frames() if OUTRO_ON else 0
     T_OFF = n_intro / FPS
     audio = os.path.join(AUDIO, "mix.wav")
     if INTRO_ON:  # soundtrack = intro + film mix
@@ -634,10 +680,15 @@ def cinematic():
         assert sr == sr2
         a = a[:int(round(T_OFF * sr))]
         a = np.vstack([a, np.zeros((int(round(T_OFF * sr)) - len(a), 2))])
+        parts = [a, b]
+        if OUTRO_ON:
+            c, sr3 = sf.read(os.path.join(AUDIO, "outro.wav"), always_2d=True)
+            n = int(round(n_outro / FPS * sr))
+            parts.append(np.vstack([c[:n], np.zeros((max(0, n - len(c)), 2))]))
         audio = os.path.join(AUDIO, "mix_full.wav")
-        sf.write(audio, np.vstack([a, b]).astype(np.float32), sr, subtype="PCM_24")
+        sf.write(audio, np.vstack(parts).astype(np.float32), sr, subtype="PCM_24")
     rng = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--range=")]
-    k0, k1 = (map(int, rng[0].split(","))) if rng else (1, finish.N_OUT + n_intro)
+    k0, k1 = (map(int, rng[0].split(","))) if rng else (1, finish.N_OUT + n_intro + n_outro)
     ass = os.path.join(FINAL, "subtitles.ass")
     build_ass(ass)
     if rng:
@@ -656,7 +707,8 @@ def cinematic():
           f"[2:v]setpts=PTS-STARTPTS+{T_OFF + b_in}/TB,format=rgba[bug];"
           f"[gv][bug]overlay={bx}:{by}:eof_action=pass:format=auto,"
           f"ass='{ass}':fontsdir='{FONTS}':shaping=complex,setpts=PTS-STARTPTS,"
-          f"fade=t=out:st={49.55 + T_OFF - t0}:d=0.45,format=yuv420p[v]")
+          + ("" if OUTRO_ON else f"fade=t=out:st={49.55 + T_OFF - t0}:d=0.45,")
+          + "format=yuv420p[v]")
     af = (f"[1:a]atrim=start={t0}:duration={dur},asetpts=PTS-STARTPTS,"
           "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",

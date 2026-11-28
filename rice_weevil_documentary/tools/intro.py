@@ -11,7 +11,8 @@ Picture (composited here at the 540x960 work resolution, then graded/upscaled wi
   last 7 frames whip zoom + light flash straight into the film's first frame
 Sound: logo impact + sub drop, whooshes into each phrase, a riser into the film's opening crack.
 
-Usage: python tools/intro.py <kokoro_model_dir>   -> assets/audio/intro.wav + intro.json
+Usage: python tools/intro.py <kokoro_model_dir>   -> assets/audio/{intro,outro}.wav + .json
+The outro (after the film's title) says: फॉलो कर, Just KnowIt — logo stamp + FOLLOW button tap.
 Frames are produced on the fly by compose(i) during tools/assemble.py.
 """
 import json
@@ -260,5 +261,131 @@ def compose_bytes(i):
     return compose(i).tobytes()
 
 
+
+
+# =========================================================================== outro
+# "फॉलो कर, Just KnowIt" end card after the film's title (same voice, same brand language).
+OUTRO_WAV = os.path.join(ROOT, "assets", "audio", "outro.wav")
+OUTRO_JSON = os.path.join(ROOT, "assets", "audio", "outro.json")
+OUTRO_LINE = [("फॉलो कर,", "Follow,"), ("जस्ट नो इट।", "Just KnowIt.")]
+O_LEAD, O_TAIL, O_GAP = 0.30, 0.75, 0.10
+_OMETA = None
+_OBG = None
+
+
+def build_outro_audio(model_dir):
+    import soundfile as sf
+    import build_audio as ba
+    from kokoro_onnx import Kokoro
+    k = Kokoro(os.path.join(model_dir, "kokoro-v1.0.onnx"),
+               os.path.join(model_dir, "voices-v1.0.bin"))
+    SR = ba.SR
+    parts = []
+    for h, _e in OUTRO_LINE:
+        s, sr = k.create(h, voice=ba.VOICE, speed=1.05, lang="hi")
+        parts.append(signal.resample_poly(ba.trim(np.asarray(s, np.float64)), SR, sr))
+    t, phrases = O_LEAD, []
+    for (h, e), p in zip(OUTRO_LINE, parts):
+        d = len(p) / SR
+        phrases.append(dict(start=round(t, 3), end=round(t + d, 3), hi=h, en=e))
+        t += d + O_GAP
+    n_frames = int(math.ceil((t - O_GAP + O_TAIL) * FPS))
+    total = n_frames / FPS
+    N = int(total * SR)
+    vo = np.zeros(N)
+    for ph, p in zip(phrases, parts):
+        place(vo, p, ph["start"], SR)
+    vo = ba.hp(vo, 85)
+    vo = vo + 0.25 * ba.bp(vo, 2500, 5000)
+    env = ba.lp(np.abs(signal.hilbert(vo)), 12)
+    vo = vo * np.where(env > 0.25, (0.25 / np.maximum(env, 1e-6)) ** 0.5, 1.0)
+    vo = vo / (np.abs(vo).max() + 1e-9) * 0.9
+    vo_st = ba.reverb(vo, seconds=0.6, mix=0.08, seed=3, damp=6000)
+    fx = np.zeros((N, 2))
+    tap = phrases[1]["start"] - 0.05
+    ev = [ba.whoosh(0.05, 0.3, sec=0.5, direction=-1), ba.boom(0.12, 0.6, 80, 30, 1.6),
+          ba.snap(tap, 0.2)[1], ba.plop(tap + 0.02, 0.22), ba.shimmer(tap + 0.05, 1.2, 0.05)]
+    for t0, st in ev:
+        place(fx, st, t0, SR)
+    fx = ba.reverb(fx, seconds=1.4, mix=0.2, seed=13)
+    tt = np.arange(N) / SR
+    chord = sum(np.sin(2 * np.pi * ba.NOTE(m) * tt) for m in (50, 57, 62, 66)) * 0.2  # D major
+    chord *= np.interp(tt, [0, 0.4, total - 0.5, total], [0, 1, 0.8, 0])
+    chord = np.stack([chord, np.roll(chord, 1200)], 1)
+    v_env = np.clip(ba.lp(np.abs(vo), 6) / (np.abs(vo).max() + 1e-9) * 6, 0, 1)
+    fx = fx * (1 - 0.4 * v_env)[:, None]
+
+    def norm(x, peak):
+        return x / (np.abs(x).max() + 1e-9) * peak
+
+    mix = norm(vo_st, 0.9) + norm(fx, 0.5) + norm(chord, 0.12)
+    mix = np.tanh(mix * 1.1) / np.tanh(1.1)
+    mix *= np.interp(tt, [0, 0.01, total - 0.3, total], [0, 1, 1, 0])[:, None]
+    sf.write(OUTRO_WAV, mix.astype(np.float32), SR, subtype="PCM_24")
+    json.dump(dict(frames=n_frames, seconds=total, phrases=phrases, tap=round(tap, 3)),
+              open(OUTRO_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("outro", n_frames, "frames,", round(total, 2), "s;", phrases)
+
+
+def outro_meta():
+    global _OMETA
+    if _OMETA is None:
+        _OMETA = json.load(open(OUTRO_JSON, encoding="utf-8"))
+    return _OMETA
+
+
+def outro_frames():
+    return outro_meta()["frames"] if os.path.exists(OUTRO_JSON) else 0
+
+
+def outro_background():
+    global _OBG
+    if _OBG is None:
+        import finish
+        img = finish.load(1500)                      # the film's last (title) frame
+        img = ndimage.gaussian_filter(img, (10, 10, 0))
+        lum = img @ np.array([0.3, 0.6, 0.1], np.float32)
+        _OBG = np.clip(lum[..., None] * np.array([1.0, 0.35, 0.32], np.float32) * 0.5, 0, 1)
+    return _OBG
+
+
+def compose_outro(i):
+    m = outro_meta()
+    N = m["frames"]
+    z = 1.08 - 0.08 * (i / N)                        # gentle pull-back
+    bg = outro_background()
+    ys, xs = H / 2 + (YY - H / 2) / z, W / 2 + (XX - W / 2) / z
+    img = np.stack([ndimage.map_coordinates(bg[..., c], [ys, xs], order=1, mode="nearest")
+                    for c in range(3)], -1)
+    r = np.sqrt((XX - W / 2) ** 2 + (YY - H * 0.42) ** 2) / (H * 0.6)
+    img = img * np.clip(1.1 - r ** 2, 0.2, 1)[..., None]
+    if i <= 5:                                       # cut in on a flash from the title
+        img = 1 - (1 - img) * (1 - 0.8 * (1 - i / 6.0))
+    brain, word = logo()
+    cy = 330
+    s = 0.35 + 0.65 * ease_back((i - 2) / 9.0) if i >= 2 else 0.0
+    if s > 0:
+        a = paste(np.zeros((H, W), np.float32), brain, W / 2, cy, s)
+        glow = ndimage.gaussian_filter(a, 8) * (1.0 + 1.5 * math.exp(-((i - 6) / 5.0) ** 2))
+        img = 1 - (1 - img) * (1 - np.clip(glow, 0, 1)[..., None] * np.array([1.0, 0.55, 0.5]))
+        img = img * (1 - a[..., None]) + a[..., None]
+    if i >= 4:
+        R = 18 * (i - 3) ** 1.15
+        ring = np.exp(-((np.sqrt((XX - W / 2) ** 2 + (YY - cy) ** 2) - R) / (3 + 0.25 * (i - 3))) ** 2)
+        img = img + ring[..., None] * np.array([1.0, 0.5, 0.45]) * max(0.0, 1 - (i - 4) / 16.0)
+    if i >= 6:
+        wa = paste(np.zeros((H, W), np.float32), word, W / 2, cy + 86)
+        wa = wa * np.clip(((i - 6) / 9.0 * (W * 0.7) + W * 0.15 - XX) / 10.0, 0, 1)
+        img = img * (1 - wa[..., None]) + wa[..., None]
+    if i > N - 9:                                    # fade to black to end the video
+        img = img * (1 - (i - (N - 9)) / 9.0) ** 1.5
+    return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+
+
+def compose_outro_bytes(i):
+    return compose_outro(i).tobytes()
+
+
 if __name__ == "__main__":
     build_audio(sys.argv[1])
+    build_outro_audio(sys.argv[1])
