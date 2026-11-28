@@ -21,6 +21,7 @@ def lin(hexstr, a=1.0):
 # ---------------------------------------------------------------- scene
 def reset(name, frames, pct=50, samples=12, bg="#170C28", fps=30):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _MATS.clear()
     sc = bpy.context.scene
     sc.name = name
     sc.frame_start, sc.frame_end = 1, frames
