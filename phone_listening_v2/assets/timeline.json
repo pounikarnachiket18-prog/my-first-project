@@ -1,0 +1,1997 @@
+{
+ "fps": 24,
+ "duration": 101.845,
+ "frames": 2444,
+ "shots": [
+  {
+   "name": "S1a_cafe_wide",
+   "start": 0.0,
+   "end": 3.875,
+   "f0": 0,
+   "f1": 93,
+   "frames": 93,
+   "line_start": 0.6,
+   "line_end": 3.665
+  },
+  {
+   "name": "S1b_cafe_macro",
+   "start": 3.875,
+   "end": 6.965,
+   "f0": 93,
+   "f1": 167,
+   "frames": 74,
+   "line_start": 0.3,
+   "line_end": 2.78
+  },
+  {
+   "name": "S1c_bedside_overhead",
+   "start": 6.965,
+   "end": 10.735,
+   "f0": 167,
+   "f1": 258,
+   "frames": 91,
+   "line_start": 0.3,
+   "line_end": 3.01
+  },
+  {
+   "name": "S1d_notif_ecu",
+   "start": 10.735,
+   "end": 14.075,
+   "f0": 258,
+   "f1": 338,
+   "frames": 80,
+   "line_start": 0.3,
+   "line_end": 2.98
+  },
+  {
+   "name": "S2a_port_track",
+   "start": 14.075,
+   "end": 19.82,
+   "f0": 338,
+   "f1": 476,
+   "frames": 138,
+   "line_start": 0.3,
+   "line_end": 5.585
+  },
+  {
+   "name": "S2b_mems_orbit",
+   "start": 19.82,
+   "end": 24.1,
+   "f0": 476,
+   "f1": 578,
+   "frames": 102,
+   "line_start": 0.3,
+   "line_end": 4.02
+  },
+  {
+   "name": "S3a_diaphragm",
+   "start": 24.1,
+   "end": 29.7,
+   "f0": 578,
+   "f1": 713,
+   "frames": 135,
+   "line_start": 0.3,
+   "line_end": 5.44
+  },
+  {
+   "name": "S3b_sampling",
+   "start": 29.7,
+   "end": 38.305,
+   "f0": 713,
+   "f1": 919,
+   "frames": 206,
+   "line_start": 0.3,
+   "line_end": 8.345
+  },
+  {
+   "name": "S4a_permission",
+   "start": 38.305,
+   "end": 46.48,
+   "f0": 919,
+   "f1": 1116,
+   "frames": 197,
+   "line_start": 0.3,
+   "line_end": 8.015
+  },
+  {
+   "name": "S4b_wakeword",
+   "start": 46.48,
+   "end": 55.12,
+   "f0": 1116,
+   "f1": 1323,
+   "frames": 207,
+   "line_start": 0.3,
+   "line_end": 8.38
+  },
+  {
+   "name": "S5a_hall_crane",
+   "start": 55.12,
+   "end": 60.605,
+   "f0": 1323,
+   "f1": 1455,
+   "frames": 132,
+   "line_start": 0.3,
+   "line_end": 5.425
+  },
+  {
+   "name": "S5b_cards_track",
+   "start": 60.605,
+   "end": 63.235,
+   "f0": 1455,
+   "f1": 1518,
+   "frames": 63,
+   "line_start": 0.3,
+   "line_end": 2.47
+  },
+  {
+   "name": "S5c_auction",
+   "start": 63.235,
+   "end": 70.92,
+   "f0": 1518,
+   "f1": 1702,
+   "frames": 184,
+   "line_start": 0.3,
+   "line_end": 7.425
+  },
+  {
+   "name": "S6a_lab",
+   "start": 70.92,
+   "end": 79.39,
+   "f0": 1702,
+   "f1": 1905,
+   "frames": 203,
+   "line_start": 0.3,
+   "line_end": 8.21
+  },
+  {
+   "name": "S6b_gallery",
+   "start": 79.39,
+   "end": 85.875,
+   "f0": 1905,
+   "f1": 2061,
+   "frames": 156,
+   "line_start": 0.3,
+   "line_end": 6.225
+  },
+  {
+   "name": "S7a_reveal",
+   "start": 85.875,
+   "end": 93.265,
+   "f0": 2061,
+   "f1": 2238,
+   "frames": 177,
+   "line_start": 0.3,
+   "line_end": 7.03
+  },
+  {
+   "name": "S7b_close",
+   "start": 93.265,
+   "end": 97.815,
+   "f0": 2238,
+   "f1": 2348,
+   "frames": 110,
+   "line_start": 0.3,
+   "line_end": 3.79
+  },
+  {
+   "name": "S7c_endcard",
+   "start": 97.815,
+   "end": 101.845,
+   "f0": 2348,
+   "f1": 2444,
+   "frames": 96,
+   "line_start": 0.3,
+   "line_end": 2.27
+  }
+ ],
+ "lines": [
+  {
+   "shot": "S1a_cafe_wide",
+   "text": "Kal shaam aapne dost se Goa trip ki baat ki.",
+   "start": 0.6,
+   "end": 3.665,
+   "phrases": [
+    {
+     "text": "Kal shaam aapne dost se",
+     "start": 0.6,
+     "end": 2.185,
+     "words": [
+      {
+       "w": "Kal",
+       "start": 0.6,
+       "end": 0.85
+      },
+      {
+       "w": "shaam",
+       "start": 0.85,
+       "end": 1.267
+      },
+      {
+       "w": "aapne",
+       "start": 1.267,
+       "end": 1.684
+      },
+      {
+       "w": "dost",
+       "start": 1.684,
+       "end": 2.018
+      },
+      {
+       "w": "se",
+       "start": 2.018,
+       "end": 2.185
+      }
+     ]
+    },
+    {
+     "text": "Goa trip ki baat ki.",
+     "start": 2.225,
+     "end": 3.665,
+     "words": [
+      {
+       "w": "Goa",
+       "start": 2.225,
+       "end": 2.513
+      },
+      {
+       "w": "trip",
+       "start": 2.513,
+       "end": 2.897
+      },
+      {
+       "w": "ki",
+       "start": 2.897,
+       "end": 3.089
+      },
+      {
+       "w": "baat",
+       "start": 3.089,
+       "end": 3.473
+      },
+      {
+       "w": "ki.",
+       "start": 3.473,
+       "end": 3.665
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S1b_cafe_macro",
+   "text": "Phone table par pada tha. Screen band.",
+   "start": 4.175,
+   "end": 6.655,
+   "phrases": [
+    {
+     "text": "Phone table par pada tha.",
+     "start": 4.175,
+     "end": 5.72,
+     "words": [
+      {
+       "w": "Phone",
+       "start": 4.175,
+       "end": 4.561
+      },
+      {
+       "w": "table",
+       "start": 4.561,
+       "end": 4.948
+      },
+      {
+       "w": "par",
+       "start": 4.948,
+       "end": 5.179
+      },
+      {
+       "w": "pada",
+       "start": 5.179,
+       "end": 5.488
+      },
+      {
+       "w": "tha.",
+       "start": 5.488,
+       "end": 5.72
+      }
+     ]
+    },
+    {
+     "text": "Screen band.",
+     "start": 5.76,
+     "end": 6.655,
+     "words": [
+      {
+       "w": "Screen",
+       "start": 5.76,
+       "end": 6.297
+      },
+      {
+       "w": "band.",
+       "start": 6.297,
+       "end": 6.655
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S1c_bedside_overhead",
+   "text": "Aur agli subah… Goa flights ka ad.",
+   "start": 7.265,
+   "end": 9.975,
+   "phrases": [
+    {
+     "text": "Aur agli subah…",
+     "start": 7.265,
+     "end": 8.37,
+     "words": [
+      {
+       "w": "Aur",
+       "start": 7.265,
+       "end": 7.541
+      },
+      {
+       "w": "agli",
+       "start": 7.541,
+       "end": 7.91
+      },
+      {
+       "w": "subah…",
+       "start": 7.91,
+       "end": 8.37
+      }
+     ]
+    },
+    {
+     "text": "Goa flights ka ad.",
+     "start": 8.51,
+     "end": 9.975,
+     "words": [
+      {
+       "w": "Goa",
+       "start": 8.51,
+       "end": 8.824
+      },
+      {
+       "w": "flights",
+       "start": 8.824,
+       "end": 9.556
+      },
+      {
+       "w": "ka",
+       "start": 9.556,
+       "end": 9.766
+      },
+      {
+       "w": "ad.",
+       "start": 9.766,
+       "end": 9.975
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S1d_notif_ecu",
+   "text": "Toh kya aapka phone sach mein sun raha tha?",
+   "start": 11.035,
+   "end": 13.715,
+   "phrases": [
+    {
+     "text": "Toh kya aapka phone",
+     "start": 11.035,
+     "end": 12.38,
+     "words": [
+      {
+       "w": "Toh",
+       "start": 11.035,
+       "end": 11.287
+      },
+      {
+       "w": "kya",
+       "start": 11.287,
+       "end": 11.539
+      },
+      {
+       "w": "aapka",
+       "start": 11.539,
+       "end": 11.96
+      },
+      {
+       "w": "phone",
+       "start": 11.96,
+       "end": 12.38
+      }
+     ]
+    },
+    {
+     "text": "sach mein sun raha tha?",
+     "start": 12.42,
+     "end": 13.715,
+     "words": [
+      {
+       "w": "sach",
+       "start": 12.42,
+       "end": 12.708
+      },
+      {
+       "w": "mein",
+       "start": 12.708,
+       "end": 12.996
+      },
+      {
+       "w": "sun",
+       "start": 12.996,
+       "end": 13.211
+      },
+      {
+       "w": "raha",
+       "start": 13.211,
+       "end": 13.499
+      },
+      {
+       "w": "tha?",
+       "start": 13.499,
+       "end": 13.715
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S2a_port_track",
+   "text": "Jawab phone ke andar hai. Neeche ek chhota sa ched — awaaz yahin se andar jaati hai.",
+   "start": 14.375,
+   "end": 19.66,
+   "phrases": [
+    {
+     "text": "Jawab phone ke andar hai.",
+     "start": 14.375,
+     "end": 15.845,
+     "words": [
+      {
+       "w": "Jawab",
+       "start": 14.375,
+       "end": 14.742
+      },
+      {
+       "w": "phone",
+       "start": 14.742,
+       "end": 15.11
+      },
+      {
+       "w": "ke",
+       "start": 15.11,
+       "end": 15.257
+      },
+      {
+       "w": "andar",
+       "start": 15.257,
+       "end": 15.624
+      },
+      {
+       "w": "hai.",
+       "start": 15.624,
+       "end": 15.845
+      }
+     ]
+    },
+    {
+     "text": "Neeche ek chhota sa ched —",
+     "start": 15.885,
+     "end": 17.71,
+     "words": [
+      {
+       "w": "Neeche",
+       "start": 15.885,
+       "end": 16.406
+      },
+      {
+       "w": "ek",
+       "start": 16.406,
+       "end": 16.58
+      },
+      {
+       "w": "chhota",
+       "start": 16.58,
+       "end": 17.102
+      },
+      {
+       "w": "sa",
+       "start": 17.102,
+       "end": 17.275
+      },
+      {
+       "w": "ched",
+       "start": 17.275,
+       "end": 17.623
+      },
+      {
+       "w": "—",
+       "start": 17.623,
+       "end": 17.71
+      }
+     ]
+    },
+    {
+     "text": "awaaz yahin se andar jaati hai.",
+     "start": 17.75,
+     "end": 19.66,
+     "words": [
+      {
+       "w": "awaaz",
+       "start": 17.75,
+       "end": 18.132
+      },
+      {
+       "w": "yahin",
+       "start": 18.132,
+       "end": 18.514
+      },
+      {
+       "w": "se",
+       "start": 18.514,
+       "end": 18.667
+      },
+      {
+       "w": "andar",
+       "start": 18.667,
+       "end": 19.049
+      },
+      {
+       "w": "jaati",
+       "start": 19.049,
+       "end": 19.431
+      },
+      {
+       "w": "hai.",
+       "start": 19.431,
+       "end": 19.66
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S2b_mems_orbit",
+   "text": "Andar hai ek MEMS microphone — chawal ke daane se bhi chhota.",
+   "start": 20.12,
+   "end": 23.84,
+   "phrases": [
+    {
+     "text": "Andar hai ek MEMS microphone —",
+     "start": 20.12,
+     "end": 22.04,
+     "words": [
+      {
+       "w": "Andar",
+       "start": 20.12,
+       "end": 20.504
+      },
+      {
+       "w": "hai",
+       "start": 20.504,
+       "end": 20.734
+      },
+      {
+       "w": "ek",
+       "start": 20.734,
+       "end": 20.888
+      },
+      {
+       "w": "MEMS",
+       "start": 20.888,
+       "end": 21.195
+      },
+      {
+       "w": "microphone",
+       "start": 21.195,
+       "end": 21.963
+      },
+      {
+       "w": "—",
+       "start": 21.963,
+       "end": 22.04
+      }
+     ]
+    },
+    {
+     "text": "chawal ke daane se bhi chhota.",
+     "start": 22.08,
+     "end": 23.84,
+     "words": [
+      {
+       "w": "chawal",
+       "start": 22.08,
+       "end": 22.52
+      },
+      {
+       "w": "ke",
+       "start": 22.52,
+       "end": 22.667
+      },
+      {
+       "w": "daane",
+       "start": 22.667,
+       "end": 23.033
+      },
+      {
+       "w": "se",
+       "start": 23.033,
+       "end": 23.18
+      },
+      {
+       "w": "bhi",
+       "start": 23.18,
+       "end": 23.4
+      },
+      {
+       "w": "chhota.",
+       "start": 23.4,
+       "end": 23.84
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S3a_diaphragm",
+   "text": "Awaaz asal mein hawa ka dabaav hai. Ek patli membrane us dabaav se hilti hai.",
+   "start": 24.4,
+   "end": 29.54,
+   "phrases": [
+    {
+     "text": "Awaaz asal mein",
+     "start": 24.4,
+     "end": 25.425,
+     "words": [
+      {
+       "w": "Awaaz",
+       "start": 24.4,
+       "end": 24.794
+      },
+      {
+       "w": "asal",
+       "start": 24.794,
+       "end": 25.11
+      },
+      {
+       "w": "mein",
+       "start": 25.11,
+       "end": 25.425
+      }
+     ]
+    },
+    {
+     "text": "hawa ka dabaav hai.",
+     "start": 25.465,
+     "end": 26.685,
+     "words": [
+      {
+       "w": "hawa",
+       "start": 25.465,
+       "end": 25.79
+      },
+      {
+       "w": "ka",
+       "start": 25.79,
+       "end": 25.953
+      },
+      {
+       "w": "dabaav",
+       "start": 25.953,
+       "end": 26.441
+      },
+      {
+       "w": "hai.",
+       "start": 26.441,
+       "end": 26.685
+      }
+     ]
+    },
+    {
+     "text": "Ek patli membrane",
+     "start": 26.725,
+     "end": 28.02,
+     "words": [
+      {
+       "w": "Ek",
+       "start": 26.725,
+       "end": 26.898
+      },
+      {
+       "w": "patli",
+       "start": 26.898,
+       "end": 27.329
+      },
+      {
+       "w": "membrane",
+       "start": 27.329,
+       "end": 28.02
+      }
+     ]
+    },
+    {
+     "text": "us dabaav se hilti hai.",
+     "start": 28.06,
+     "end": 29.54,
+     "words": [
+      {
+       "w": "us",
+       "start": 28.06,
+       "end": 28.224
+      },
+      {
+       "w": "dabaav",
+       "start": 28.224,
+       "end": 28.718
+      },
+      {
+       "w": "se",
+       "start": 28.718,
+       "end": 28.882
+      },
+      {
+       "w": "hilti",
+       "start": 28.882,
+       "end": 29.293
+      },
+      {
+       "w": "hai.",
+       "start": 29.293,
+       "end": 29.54
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S3b_sampling",
+   "text": "Ye hilna ban jaata hai electrical signal, jise chip ek second mein hazaaron baar naapti hai. Aapki awaaz — ab sirf numbers.",
+   "start": 30.0,
+   "end": 38.045,
+   "phrases": [
+    {
+     "text": "Ye hilna ban jaata hai",
+     "start": 30.0,
+     "end": 31.47,
+     "words": [
+      {
+       "w": "Ye",
+       "start": 30.0,
+       "end": 30.163
+      },
+      {
+       "w": "hilna",
+       "start": 30.163,
+       "end": 30.572
+      },
+      {
+       "w": "ban",
+       "start": 30.572,
+       "end": 30.817
+      },
+      {
+       "w": "jaata",
+       "start": 30.817,
+       "end": 31.225
+      },
+      {
+       "w": "hai",
+       "start": 31.225,
+       "end": 31.47
+      }
+     ]
+    },
+    {
+     "text": "electrical signal,",
+     "start": 31.51,
+     "end": 32.67,
+     "words": [
+      {
+       "w": "electrical",
+       "start": 31.51,
+       "end": 32.235
+      },
+      {
+       "w": "signal,",
+       "start": 32.235,
+       "end": 32.67
+      }
+     ]
+    },
+    {
+     "text": "jise chip ek second mein",
+     "start": 32.81,
+     "end": 34.435,
+     "words": [
+      {
+       "w": "jise",
+       "start": 32.81,
+       "end": 33.135
+      },
+      {
+       "w": "chip",
+       "start": 33.135,
+       "end": 33.46
+      },
+      {
+       "w": "ek",
+       "start": 33.46,
+       "end": 33.622
+      },
+      {
+       "w": "second",
+       "start": 33.622,
+       "end": 34.11
+      },
+      {
+       "w": "mein",
+       "start": 34.11,
+       "end": 34.435
+      }
+     ]
+    },
+    {
+     "text": "hazaaron baar naapti hai.",
+     "start": 34.475,
+     "end": 35.955,
+     "words": [
+      {
+       "w": "hazaaron",
+       "start": 34.475,
+       "end": 35.039
+      },
+      {
+       "w": "baar",
+       "start": 35.039,
+       "end": 35.321
+      },
+      {
+       "w": "naapti",
+       "start": 35.321,
+       "end": 35.744
+      },
+      {
+       "w": "hai.",
+       "start": 35.744,
+       "end": 35.955
+      }
+     ]
+    },
+    {
+     "text": "Aapki awaaz — ab sirf numbers.",
+     "start": 35.995,
+     "end": 38.045,
+     "words": [
+      {
+       "w": "Aapki",
+       "start": 35.995,
+       "end": 36.422
+      },
+      {
+       "w": "awaaz",
+       "start": 36.422,
+       "end": 36.849
+      },
+      {
+       "w": "—",
+       "start": 36.849,
+       "end": 36.935
+      },
+      {
+       "w": "ab",
+       "start": 36.935,
+       "end": 37.105
+      },
+      {
+       "w": "sirf",
+       "start": 37.105,
+       "end": 37.447
+      },
+      {
+       "w": "numbers.",
+       "start": 37.447,
+       "end": 38.045
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S4a_permission",
+   "text": "Lekin ye numbers har app ko nahi milte. App ko permission chahiye, aur mic chalte hi upar ek indicator jalta hai.",
+   "start": 38.605,
+   "end": 46.32,
+   "phrases": [
+    {
+     "text": "Lekin ye numbers",
+     "start": 38.605,
+     "end": 39.775,
+     "words": [
+      {
+       "w": "Lekin",
+       "start": 38.605,
+       "end": 39.023
+      },
+      {
+       "w": "ye",
+       "start": 39.023,
+       "end": 39.19
+      },
+      {
+       "w": "numbers",
+       "start": 39.19,
+       "end": 39.775
+      }
+     ]
+    },
+    {
+     "text": "har app ko nahi milte.",
+     "start": 39.815,
+     "end": 41.285,
+     "words": [
+      {
+       "w": "har",
+       "start": 39.815,
+       "end": 40.074
+      },
+      {
+       "w": "app",
+       "start": 40.074,
+       "end": 40.334
+      },
+      {
+       "w": "ko",
+       "start": 40.334,
+       "end": 40.507
+      },
+      {
+       "w": "nahi",
+       "start": 40.507,
+       "end": 40.853
+      },
+      {
+       "w": "milte.",
+       "start": 40.853,
+       "end": 41.285
+      }
+     ]
+    },
+    {
+     "text": "App ko permission chahiye,",
+     "start": 41.325,
+     "end": 42.845,
+     "words": [
+      {
+       "w": "App",
+       "start": 41.325,
+       "end": 41.532
+      },
+      {
+       "w": "ko",
+       "start": 41.532,
+       "end": 41.67
+      },
+      {
+       "w": "permission",
+       "start": 41.67,
+       "end": 42.361
+      },
+      {
+       "w": "chahiye,",
+       "start": 42.361,
+       "end": 42.845
+      }
+     ]
+    },
+    {
+     "text": "aur mic chalte hi",
+     "start": 42.985,
+     "end": 44.23,
+     "words": [
+      {
+       "w": "aur",
+       "start": 42.985,
+       "end": 43.252
+      },
+      {
+       "w": "mic",
+       "start": 43.252,
+       "end": 43.519
+      },
+      {
+       "w": "chalte",
+       "start": 43.519,
+       "end": 44.052
+      },
+      {
+       "w": "hi",
+       "start": 44.052,
+       "end": 44.23
+      }
+     ]
+    },
+    {
+     "text": "upar ek indicator jalta hai.",
+     "start": 44.27,
+     "end": 46.32,
+     "words": [
+      {
+       "w": "upar",
+       "start": 44.27,
+       "end": 44.627
+      },
+      {
+       "w": "ek",
+       "start": 44.627,
+       "end": 44.805
+      },
+      {
+       "w": "indicator",
+       "start": 44.805,
+       "end": 45.607
+      },
+      {
+       "w": "jalta",
+       "start": 45.607,
+       "end": 46.053
+      },
+      {
+       "w": "hai.",
+       "start": 46.053,
+       "end": 46.32
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S4b_wakeword",
+   "text": "Voice assistant ka chip bas kuch second ki awaaz yaad rakhta hai, baar-baar mitaata hai, aur sirf wake word par jaagta hai.",
+   "start": 46.78,
+   "end": 54.86,
+   "phrases": [
+    {
+     "text": "Voice assistant ka chip",
+     "start": 46.78,
+     "end": 48.37,
+     "words": [
+      {
+       "w": "Voice",
+       "start": 46.78,
+       "end": 47.177
+      },
+      {
+       "w": "assistant",
+       "start": 47.177,
+       "end": 47.893
+      },
+      {
+       "w": "ka",
+       "start": 47.893,
+       "end": 48.052
+      },
+      {
+       "w": "chip",
+       "start": 48.052,
+       "end": 48.37
+      }
+     ]
+    },
+    {
+     "text": "bas kuch second ki awaaz",
+     "start": 48.41,
+     "end": 50.145,
+     "words": [
+      {
+       "w": "bas",
+       "start": 48.41,
+       "end": 48.67
+      },
+      {
+       "w": "kuch",
+       "start": 48.67,
+       "end": 49.017
+      },
+      {
+       "w": "second",
+       "start": 49.017,
+       "end": 49.538
+      },
+      {
+       "w": "ki",
+       "start": 49.538,
+       "end": 49.711
+      },
+      {
+       "w": "awaaz",
+       "start": 49.711,
+       "end": 50.145
+      }
+     ]
+    },
+    {
+     "text": "yaad rakhta hai,",
+     "start": 50.185,
+     "end": 51.195,
+     "words": [
+      {
+       "w": "yaad",
+       "start": 50.185,
+       "end": 50.496
+      },
+      {
+       "w": "rakhta",
+       "start": 50.496,
+       "end": 50.962
+      },
+      {
+       "w": "hai,",
+       "start": 50.962,
+       "end": 51.195
+      }
+     ]
+    },
+    {
+     "text": "baar-baar mitaata hai,",
+     "start": 51.335,
+     "end": 52.63,
+     "words": [
+      {
+       "w": "baar-baar",
+       "start": 51.335,
+       "end": 51.948
+      },
+      {
+       "w": "mitaata",
+       "start": 51.948,
+       "end": 52.426
+      },
+      {
+       "w": "hai,",
+       "start": 52.426,
+       "end": 52.63
+      }
+     ]
+    },
+    {
+     "text": "aur sirf wake word par jaagta hai.",
+     "start": 52.77,
+     "end": 54.86,
+     "words": [
+      {
+       "w": "aur",
+       "start": 52.77,
+       "end": 53.002
+      },
+      {
+       "w": "sirf",
+       "start": 53.002,
+       "end": 53.312
+      },
+      {
+       "w": "wake",
+       "start": 53.312,
+       "end": 53.621
+      },
+      {
+       "w": "word",
+       "start": 53.621,
+       "end": 53.931
+      },
+      {
+       "w": "par",
+       "start": 53.931,
+       "end": 54.163
+      },
+      {
+       "w": "jaagta",
+       "start": 54.163,
+       "end": 54.628
+      },
+      {
+       "w": "hai.",
+       "start": 54.628,
+       "end": 54.86
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S5a_hall_crane",
+   "text": "Toh ad aaya kahan se? Aapki location. Aapki searches. Browsing history.",
+   "start": 55.42,
+   "end": 60.545,
+   "phrases": [
+    {
+     "text": "Toh ad aaya kahan se?",
+     "start": 55.42,
+     "end": 56.945,
+     "words": [
+      {
+       "w": "Toh",
+       "start": 55.42,
+       "end": 55.706
+      },
+      {
+       "w": "ad",
+       "start": 55.706,
+       "end": 55.897
+      },
+      {
+       "w": "aaya",
+       "start": 55.897,
+       "end": 56.278
+      },
+      {
+       "w": "kahan",
+       "start": 56.278,
+       "end": 56.754
+      },
+      {
+       "w": "se?",
+       "start": 56.754,
+       "end": 56.945
+      }
+     ]
+    },
+    {
+     "text": "Aapki location.",
+     "start": 57.085,
+     "end": 58.235,
+     "words": [
+      {
+       "w": "Aapki",
+       "start": 57.085,
+       "end": 57.527
+      },
+      {
+       "w": "location.",
+       "start": 57.527,
+       "end": 58.235
+      }
+     ]
+    },
+    {
+     "text": "Aapki searches.",
+     "start": 58.275,
+     "end": 59.365,
+     "words": [
+      {
+       "w": "Aapki",
+       "start": 58.275,
+       "end": 58.694
+      },
+      {
+       "w": "searches.",
+       "start": 58.694,
+       "end": 59.365
+      }
+     ]
+    },
+    {
+     "text": "Browsing history.",
+     "start": 59.405,
+     "end": 60.545,
+     "words": [
+      {
+       "w": "Browsing",
+       "start": 59.405,
+       "end": 60.013
+      },
+      {
+       "w": "history.",
+       "start": 60.013,
+       "end": 60.545
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S5b_cards_track",
+   "text": "Aur aap kiske paas baithe the.",
+   "start": 60.905,
+   "end": 63.075,
+   "phrases": [
+    {
+     "text": "Aur aap kiske paas",
+     "start": 60.905,
+     "end": 62.215,
+     "words": [
+      {
+       "w": "Aur",
+       "start": 60.905,
+       "end": 61.167
+      },
+      {
+       "w": "aap",
+       "start": 61.167,
+       "end": 61.429
+      },
+      {
+       "w": "kiske",
+       "start": 61.429,
+       "end": 61.866
+      },
+      {
+       "w": "paas",
+       "start": 61.866,
+       "end": 62.215
+      }
+     ]
+    },
+    {
+     "text": "baithe the.",
+     "start": 62.255,
+     "end": 63.075,
+     "words": [
+      {
+       "w": "baithe",
+       "start": 62.255,
+       "end": 62.802
+      },
+      {
+       "w": "the.",
+       "start": 62.802,
+       "end": 63.075
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S5c_auction",
+   "text": "Ye sab ek ad auction mein jaata hai, aur second se bhi kam mein tay hota hai ki aapko kaunsa ad dikhega.",
+   "start": 63.535,
+   "end": 70.66,
+   "phrases": [
+    {
+     "text": "Ye sab ek ad auction mein jaata hai,",
+     "start": 63.535,
+     "end": 65.84,
+     "words": [
+      {
+       "w": "Ye",
+       "start": 63.535,
+       "end": 63.7
+      },
+      {
+       "w": "sab",
+       "start": 63.7,
+       "end": 63.947
+      },
+      {
+       "w": "ek",
+       "start": 63.947,
+       "end": 64.111
+      },
+      {
+       "w": "ad",
+       "start": 64.111,
+       "end": 64.276
+      },
+      {
+       "w": "auction",
+       "start": 64.276,
+       "end": 64.852
+      },
+      {
+       "w": "mein",
+       "start": 64.852,
+       "end": 65.181
+      },
+      {
+       "w": "jaata",
+       "start": 65.181,
+       "end": 65.593
+      },
+      {
+       "w": "hai,",
+       "start": 65.593,
+       "end": 65.84
+      }
+     ]
+    },
+    {
+     "text": "aur second se bhi kam mein",
+     "start": 65.98,
+     "end": 67.51,
+     "words": [
+      {
+       "w": "aur",
+       "start": 65.98,
+       "end": 66.199
+      },
+      {
+       "w": "second",
+       "start": 66.199,
+       "end": 66.636
+      },
+      {
+       "w": "se",
+       "start": 66.636,
+       "end": 66.781
+      },
+      {
+       "w": "bhi",
+       "start": 66.781,
+       "end": 67.0
+      },
+      {
+       "w": "kam",
+       "start": 67.0,
+       "end": 67.219
+      },
+      {
+       "w": "mein",
+       "start": 67.219,
+       "end": 67.51
+      }
+     ]
+    },
+    {
+     "text": "tay hota hai",
+     "start": 67.55,
+     "end": 68.52,
+     "words": [
+      {
+       "w": "tay",
+       "start": 67.55,
+       "end": 67.841
+      },
+      {
+       "w": "hota",
+       "start": 67.841,
+       "end": 68.229
+      },
+      {
+       "w": "hai",
+       "start": 68.229,
+       "end": 68.52
+      }
+     ]
+    },
+    {
+     "text": "ki aapko kaunsa ad dikhega.",
+     "start": 68.56,
+     "end": 70.66,
+     "words": [
+      {
+       "w": "ki",
+       "start": 68.56,
+       "end": 68.751
+      },
+      {
+       "w": "aapko",
+       "start": 68.751,
+       "end": 69.228
+      },
+      {
+       "w": "kaunsa",
+       "start": 69.228,
+       "end": 69.801
+      },
+      {
+       "w": "ad",
+       "start": 69.801,
+       "end": 69.992
+      },
+      {
+       "w": "dikhega.",
+       "start": 69.992,
+       "end": 70.66
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S6a_lab",
+   "text": "2018 mein researchers ne 17,000 se zyada apps test kiye. Chupke se recording ka koi saboot nahi mila.",
+   "start": 71.22,
+   "end": 79.13,
+   "phrases": [
+    {
+     "text": "2018 mein researchers ne",
+     "start": 71.22,
+     "end": 73.6,
+     "words": [
+      {
+       "w": "2018",
+       "start": 71.22,
+       "end": 71.673
+      },
+      {
+       "w": "mein",
+       "start": 71.673,
+       "end": 72.127
+      },
+      {
+       "w": "researchers",
+       "start": 72.127,
+       "end": 73.373
+      },
+      {
+       "w": "ne",
+       "start": 73.373,
+       "end": 73.6
+      }
+     ]
+    },
+    {
+     "text": "17,000 se zyada apps test kiye.",
+     "start": 73.64,
+     "end": 76.135,
+     "words": [
+      {
+       "w": "17,000",
+       "start": 73.64,
+       "end": 74.239
+      },
+      {
+       "w": "se",
+       "start": 74.239,
+       "end": 74.438
+      },
+      {
+       "w": "zyada",
+       "start": 74.438,
+       "end": 74.937
+      },
+      {
+       "w": "apps",
+       "start": 74.937,
+       "end": 75.337
+      },
+      {
+       "w": "test",
+       "start": 75.337,
+       "end": 75.736
+      },
+      {
+       "w": "kiye.",
+       "start": 75.736,
+       "end": 76.135
+      }
+     ]
+    },
+    {
+     "text": "Chupke se recording ka",
+     "start": 76.175,
+     "end": 77.71,
+     "words": [
+      {
+       "w": "Chupke",
+       "start": 76.175,
+       "end": 76.66
+      },
+      {
+       "w": "se",
+       "start": 76.66,
+       "end": 76.821
+      },
+      {
+       "w": "recording",
+       "start": 76.821,
+       "end": 77.548
+      },
+      {
+       "w": "ka",
+       "start": 77.548,
+       "end": 77.71
+      }
+     ]
+    },
+    {
+     "text": "koi saboot nahi mila.",
+     "start": 77.75,
+     "end": 79.13,
+     "words": [
+      {
+       "w": "koi",
+       "start": 77.75,
+       "end": 77.994
+      },
+      {
+       "w": "saboot",
+       "start": 77.994,
+       "end": 78.481
+      },
+      {
+       "w": "nahi",
+       "start": 78.481,
+       "end": 78.805
+      },
+      {
+       "w": "mila.",
+       "start": 78.805,
+       "end": 79.13
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S6b_gallery",
+   "text": "Aur din bhar hum sainkdon ads dekhte hain — yaad sirf wahi rehta hai jo baat se match kare.",
+   "start": 79.69,
+   "end": 85.615,
+   "phrases": [
+    {
+     "text": "Aur din bhar hum",
+     "start": 79.69,
+     "end": 80.87,
+     "words": [
+      {
+       "w": "Aur",
+       "start": 79.69,
+       "end": 79.962
+      },
+      {
+       "w": "din",
+       "start": 79.962,
+       "end": 80.235
+      },
+      {
+       "w": "bhar",
+       "start": 80.235,
+       "end": 80.598
+      },
+      {
+       "w": "hum",
+       "start": 80.598,
+       "end": 80.87
+      }
+     ]
+    },
+    {
+     "text": "sainkdon ads dekhte hain —",
+     "start": 80.91,
+     "end": 82.52,
+     "words": [
+      {
+       "w": "sainkdon",
+       "start": 80.91,
+       "end": 81.495
+      },
+      {
+       "w": "ads",
+       "start": 81.495,
+       "end": 81.715
+      },
+      {
+       "w": "dekhte",
+       "start": 81.715,
+       "end": 82.154
+      },
+      {
+       "w": "hain",
+       "start": 82.154,
+       "end": 82.447
+      },
+      {
+       "w": "—",
+       "start": 82.447,
+       "end": 82.52
+      }
+     ]
+    },
+    {
+     "text": "yaad sirf wahi rehta hai",
+     "start": 82.56,
+     "end": 84.17,
+     "words": [
+      {
+       "w": "yaad",
+       "start": 82.56,
+       "end": 82.882
+      },
+      {
+       "w": "sirf",
+       "start": 82.882,
+       "end": 83.204
+      },
+      {
+       "w": "wahi",
+       "start": 83.204,
+       "end": 83.526
+      },
+      {
+       "w": "rehta",
+       "start": 83.526,
+       "end": 83.928
+      },
+      {
+       "w": "hai",
+       "start": 83.928,
+       "end": 84.17
+      }
+     ]
+    },
+    {
+     "text": "jo baat se match kare.",
+     "start": 84.21,
+     "end": 85.615,
+     "words": [
+      {
+       "w": "jo",
+       "start": 84.21,
+       "end": 84.375
+      },
+      {
+       "w": "baat",
+       "start": 84.375,
+       "end": 84.706
+      },
+      {
+       "w": "se",
+       "start": 84.706,
+       "end": 84.871
+      },
+      {
+       "w": "match",
+       "start": 84.871,
+       "end": 85.284
+      },
+      {
+       "w": "kare.",
+       "start": 85.284,
+       "end": 85.615
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S7a_reveal",
+   "text": "Asal mein, usi din aapke dost ne Goa search kiya tha. Aap dono ek hi jagah the, ek hi Wi-Fi par.",
+   "start": 86.175,
+   "end": 92.905,
+   "phrases": [
+    {
+     "text": "Asal mein, usi din",
+     "start": 86.175,
+     "end": 87.435,
+     "words": [
+      {
+       "w": "Asal",
+       "start": 86.175,
+       "end": 86.535
+      },
+      {
+       "w": "mein,",
+       "start": 86.535,
+       "end": 86.895
+      },
+      {
+       "w": "usi",
+       "start": 86.895,
+       "end": 87.165
+      },
+      {
+       "w": "din",
+       "start": 87.165,
+       "end": 87.435
+      }
+     ]
+    },
+    {
+     "text": "aapke dost ne Goa search kiya tha.",
+     "start": 87.475,
+     "end": 89.79,
+     "words": [
+      {
+       "w": "aapke",
+       "start": 87.475,
+       "end": 87.904
+      },
+      {
+       "w": "dost",
+       "start": 87.904,
+       "end": 88.247
+      },
+      {
+       "w": "ne",
+       "start": 88.247,
+       "end": 88.418
+      },
+      {
+       "w": "Goa",
+       "start": 88.418,
+       "end": 88.675
+      },
+      {
+       "w": "search",
+       "start": 88.675,
+       "end": 89.19
+      },
+      {
+       "w": "kiya",
+       "start": 89.19,
+       "end": 89.533
+      },
+      {
+       "w": "tha.",
+       "start": 89.533,
+       "end": 89.79
+      }
+     ]
+    },
+    {
+     "text": "Aap dono ek hi jagah the,",
+     "start": 89.83,
+     "end": 91.46,
+     "words": [
+      {
+       "w": "Aap",
+       "start": 89.83,
+       "end": 90.087
+      },
+      {
+       "w": "dono",
+       "start": 90.087,
+       "end": 90.431
+      },
+      {
+       "w": "ek",
+       "start": 90.431,
+       "end": 90.602
+      },
+      {
+       "w": "hi",
+       "start": 90.602,
+       "end": 90.774
+      },
+      {
+       "w": "jagah",
+       "start": 90.774,
+       "end": 91.203
+      },
+      {
+       "w": "the,",
+       "start": 91.203,
+       "end": 91.46
+      }
+     ]
+    },
+    {
+     "text": "ek hi Wi-Fi par.",
+     "start": 91.6,
+     "end": 92.905,
+     "words": [
+      {
+       "w": "ek",
+       "start": 91.6,
+       "end": 91.818
+      },
+      {
+       "w": "hi",
+       "start": 91.818,
+       "end": 92.035
+      },
+      {
+       "w": "Wi-Fi",
+       "start": 92.035,
+       "end": 92.579
+      },
+      {
+       "w": "par.",
+       "start": 92.579,
+       "end": 92.905
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S7b_close",
+   "text": "Aapka phone sunta nahi. Use sunne ki zaroorat hi nahi.",
+   "start": 93.565,
+   "end": 97.055,
+   "phrases": [
+    {
+     "text": "Aapka phone sunta nahi.",
+     "start": 93.565,
+     "end": 95.075,
+     "words": [
+      {
+       "w": "Aapka",
+       "start": 93.565,
+       "end": 93.962
+      },
+      {
+       "w": "phone",
+       "start": 93.962,
+       "end": 94.36
+      },
+      {
+       "w": "sunta",
+       "start": 94.36,
+       "end": 94.757
+      },
+      {
+       "w": "nahi.",
+       "start": 94.757,
+       "end": 95.075
+      }
+     ]
+    },
+    {
+     "text": "Use sunne ki zaroorat hi nahi.",
+     "start": 95.115,
+     "end": 97.055,
+     "words": [
+      {
+       "w": "Use",
+       "start": 95.115,
+       "end": 95.358
+      },
+      {
+       "w": "sunne",
+       "start": 95.358,
+       "end": 95.762
+      },
+      {
+       "w": "ki",
+       "start": 95.762,
+       "end": 95.923
+      },
+      {
+       "w": "zaroorat",
+       "start": 95.923,
+       "end": 96.57
+      },
+      {
+       "w": "hi",
+       "start": 96.57,
+       "end": 96.732
+      },
+      {
+       "w": "nahi.",
+       "start": 96.732,
+       "end": 97.055
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "shot": "S7c_endcard",
+   "text": "Follow HypoExplained for more.",
+   "start": 98.115,
+   "end": 100.085,
+   "phrases": [
+    {
+     "text": "Follow HypoExplained for more.",
+     "start": 98.115,
+     "end": 100.085,
+     "words": [
+      {
+       "w": "Follow",
+       "start": 98.115,
+       "end": 98.57
+      },
+      {
+       "w": "HypoExplained",
+       "start": 98.57,
+       "end": 99.555
+      },
+      {
+       "w": "for",
+       "start": 99.555,
+       "end": 99.782
+      },
+      {
+       "w": "more.",
+       "start": 99.782,
+       "end": 100.085
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

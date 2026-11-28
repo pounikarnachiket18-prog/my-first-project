@@ -1,0 +1,7 @@
+renders/frames/
+renders/preview/
+renders/*.mp4
+renders/*.txt
+renders/*.json
+__pycache__/
+*.blend1
