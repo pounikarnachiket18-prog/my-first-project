@@ -95,6 +95,94 @@ def chunk_times(inner, t0, dur, chunks, speed):
     return [(bounds[i], bounds[i + 1]) for i in range(len(chunks))]
 
 
+def tighten(audio, inner, keep=0.13, longer=0.20):
+    """Shorten pauses inside a line (longer than `longer` s) to `keep` s, with short fades."""
+    out, last, new_inner, shift = [], 0, [], 0.0
+    f = int(0.01 * SR)
+    for a, b in inner:
+        if b - a > longer:
+            cut_a = int((a + keep / 2) * SR)
+            cut_b = int((b - keep / 2) * SR)
+            seg = audio[last:cut_a].copy()
+            seg[-f:] *= np.linspace(1, 0, f)
+            out.append(seg)
+            last = cut_b
+            new_inner.append((a - shift, a - shift + keep))
+            shift += (b - a) - keep
+        else:
+            new_inner.append((a - shift, b - shift))
+    tail = audio[last:].copy()
+    if out:
+        tail[:f] *= np.linspace(0, 1, f)
+    out.append(tail)
+    return np.concatenate(out), new_inner
+
+
+def main_target(path, target):
+    """Fit the whole script into `target` seconds (film + outro): tighten pauses, one steady
+    speed for all film lines, and a time map that speeds each scene up to meet its line."""
+    x = decode(path)
+    isl = islands(x)
+    gaps = sorted(range(len(isl) - 1), key=lambda i: isl[i + 1][0] - isl[i][1], reverse=True)
+    cuts = sorted(gaps[:len(LINES) - 1])
+    groups, s0 = [], 0
+    for c in cuts + [len(isl) - 1]:
+        groups.append(isl[s0:c + 1])
+        s0 = c + 1
+    segs = []
+    for g in groups:
+        a, b = max(0.0, g[0][0] - 0.03), g[-1][1] + 0.05
+        inner = [(g[i][1] - a, g[i + 1][0] - a) for i in range(len(g) - 1)]
+        au, inner = tighten(x[int(a * SR):int(b * SR)], inner)
+        segs.append(dict(audio=au, dur=len(au) / SR, inner=inner, src=(a, b)))
+    o = segs[-1]
+    o_lead, o_tail = 0.22, 0.45
+    outro_len = round(o_lead + o["dur"] + o_tail, 3)
+    film_out = target - outro_len
+    gap, head = 0.12, 0.12
+    speech = sum(sg["dur"] for sg in segs[:-1])
+    sp = max(1.0, speech / (film_out - head - 0.15 - gap * (len(segs) - 2)))
+    vo = np.zeros(int(film_out * SR) + SR)
+    subs, starts, t = [], [], head
+    for i, sg in enumerate(segs[:-1]):
+        y = atempo(sg["audio"], sp)
+        a = int(t * SR)
+        vo[a:a + len(y)] += y
+        dur = len(y) / SR
+        starts.append(t)
+        for (h, e), (c0, c1) in zip(LINES[i], chunk_times(sg["inner"], t, dur, LINES[i], sp)):
+            subs.append(dict(start=round(c0, 3), end=round(c1 + 0.06, 3), hi=h, en=e, line=i))
+        print(f"L{i:02d} {sg['src'][0]:6.2f}-{sg['src'][1]:6.2f} -> {t:6.2f}-{t + dur:6.2f}")
+        t += dur + gap
+    vo = vo[:int(film_out * SR)]
+    for p_, q in zip(subs, subs[1:]):
+        p_["end"] = round(min(p_["end"], q["start"] - 0.02), 3)
+    subs[-1]["end"] = round(min(subs[-1]["end"], film_out - 0.05), 3)
+    # scene anchors (film seconds where each line's visuals begin) -> where the line now starts
+    film_anchor = [0.0, 8.76, 15.68, 22.52, 31.3, 40.1, 46.35, 50.0]
+    out_anchor = [0.0] + [starts[i] - 0.05 for i in (2, 3, 4, 5, 6, 7)] + [film_out]
+    vo_o = np.zeros(int(outro_len * SR))
+    vo_o[int(o_lead * SR):int(o_lead * SR) + len(o["audio"])] += o["audio"]
+    split = o_lead + ((o["inner"][0][0] + o["inner"][0][1]) / 2 if o["inner"] else o["dur"] * 0.4)
+    phrases = [dict(start=o_lead, end=round(split, 3), hi="फॉलो कर,", en="Follow,"),
+               dict(start=round(split, 3), end=round(o_lead + o["dur"], 3), hi="जस्ट नो इट।",
+                    en="Just KnowIt.")]
+    sf.write(os.path.join(AUDIO, "vo_film.wav"), vo.astype(np.float32), SR, subtype="PCM_24")
+    sf.write(os.path.join(AUDIO, "vo_outro.wav"), vo_o.astype(np.float32), SR, subtype="PCM_24")
+    json.dump(subs, open(os.path.join(AUDIO, "vo_subtitles.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    json.dump(dict(phrases=phrases, tap=round(split - 0.05, 3), seconds=outro_len),
+              open(os.path.join(AUDIO, "vo_outro.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    json.dump(dict(film_out=round(film_out, 4), outro=outro_len, voice_speed=round(sp, 4),
+                   points=[[round(a, 4), round(b, 4)] for a, b in zip(film_anchor, out_anchor)]),
+              open(os.path.join(AUDIO, "timemap.json"), "w"), indent=1)
+    rates = [(film_anchor[i + 1] - film_anchor[i]) / (out_anchor[i + 1] - out_anchor[i])
+             for i in range(len(film_anchor) - 1)]
+    print(f"voice x{sp:.3f}; film {film_out:.2f} s + outro {outro_len:.2f} s = {target} s; "
+          f"scene speeds {[round(r, 2) for r in rates]}")
+
+
 def main(path):
     x = decode(path)
     isl = islands(x)
@@ -163,4 +251,5 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    tgt = next((float(a.split("=")[1]) for a in sys.argv if a.startswith("--target=")), None)
+    main_target(sys.argv[1], tgt) if tgt else main(sys.argv[1])

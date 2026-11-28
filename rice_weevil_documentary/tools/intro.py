@@ -286,7 +286,7 @@ def build_outro_audio(model_dir=None, vo_file=None):
         if sr != SR:
             x = signal.resample_poly(x, SR, sr)
         phrases = meta_in["phrases"]
-        n_frames = int(math.ceil(max(meta_in["seconds"], phrases[-1]["end"] + O_TAIL) * FPS))
+        n_frames = int(round(meta_in["seconds"] * FPS))     # length fitted by voiceover.py
         total = n_frames / FPS
         N = int(total * SR)
         vo = np.concatenate([x, np.zeros(max(0, N - len(x)))])[:N]

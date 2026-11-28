@@ -1,18 +1,18 @@
 {
  "phrases": [
   {
-   "start": 0.3,
-   "end": 1.075,
+   "start": 0.22,
+   "end": 0.775,
    "hi": "फॉलो कर,",
    "en": "Follow,"
   },
   {
-   "start": 1.075,
-   "end": 2.27,
+   "start": 0.775,
+   "end": 1.74,
    "hi": "जस्ट नो इट।",
    "en": "Just KnowIt."
   }
  ],
- "tap": 1.025,
- "seconds": 3.2
+ "tap": 0.725,
+ "seconds": 2.19
 }

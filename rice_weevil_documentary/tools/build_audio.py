@@ -16,16 +16,30 @@ import soundfile as sf
 from scipy import signal
 
 SR = 48000
-DUR = 50.0
+# optional time map (tools/voiceover.py --target): film seconds -> output seconds
+_TM = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--timemap=")), None)
+TMAP = json.load(open(_TM)) if _TM else None
+DUR = TMAP["film_out"] if TMAP else 50.0
 N = int(SR * DUR)
+
+
+def tmap(sec):
+    if not TMAP:
+        return sec
+    xs, ys = zip(*TMAP["points"])
+    return float(np.interp(sec, xs, ys))
+
+
+def M(times):
+    return [tmap(v) for v in times]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "audio")
 VOICE = "hm_omega"
 rng = np.random.default_rng(7)
 
 
-def F(frame):  # timeline frame -> seconds
-    return (frame - 1) / 30.0
+def F(frame):  # film frame -> seconds on the output timeline
+    return tmap((frame - 1) / 30.0)
 
 
 def J(src):  # S1 jar source frame -> seconds on the final timeline (see tools/finish.py JAR)
@@ -197,7 +211,14 @@ def saw(freq, t, harmonics=14, phase=0.0):
 # --------------------------------------------------------------------------- calm score
 CALM_BPM = 72.0
 BAR = 4 * 60.0 / CALM_BPM                       # 3.333 s -> 15 bars = 50 s
-CALM_PROG = ["D", "Bm", "G", "A"] * 3 + ["G", "A", "D"]
+def calm_prog():
+    """D-Bm-G-A cycle, arranged so the dominant (A) sits under the title cut and the last bar
+    resolves to D."""
+    bars = int(np.ceil(DUR / BAR))
+    if bars == 15:
+        return ["D", "Bm", "G", "A"] * 3 + ["G", "A", "D"]
+    body = (["D", "Bm", "G", "A"] * 8)[:bars - 2]
+    return body + ["A", "D"]
 CALM_CHORDS = {"D": [50, 57, 62, 66, 69], "Bm": [47, 54, 59, 62, 66], "G": [43, 50, 55, 59, 62],
                "A": [45, 52, 57, 61, 64]}
 # bansuri-style phrases, only in the gaps between narration lines + the title resolution
@@ -265,8 +286,10 @@ def calm_music():
     t = np.arange(N) / SR
     L, R = np.zeros(N), np.zeros(N)
     beat = 60.0 / CALM_BPM
-    for bi, name in enumerate(CALM_PROG):
+    for bi, name in enumerate(calm_prog()):
         s0 = bi * BAR
+        if s0 >= DUR:
+            break
         # pad: detuned sines + a soft low-passed saw, slow attack, overlapping release
         a, b = int(s0 * SR), min(N, int((s0 + BAR + 1.2) * SR))
         x = np.arange(b - a) / SR
@@ -285,6 +308,8 @@ def calm_music():
             if bi == 0 and j < 4:
                 continue                              # piano eases in after the cold open hit
             tt = s0 + j * beat / 2 + rng.uniform(-0.008, 0.008)
+            if tt >= DUR - 0.05:
+                continue
             note = piano_note(NOTE(root + 12 + iv), 2.6, vel=0.55 + 0.2 * (j % 4 == 0))
             p = 0.3 * np.sin(j)                       # gentle stereo spread
             i0 = int(tt * SR)
@@ -299,19 +324,24 @@ def calm_music():
         i0 = int(tt * SR)
         j1 = min(N, i0 + len(pl))
         pan_ = -0.35 + 0.7 * ((k % 4) / 3)
+        if j1 <= i0:
+            break
         L[i0:j1] += pl[: j1 - i0] * 0.045 * np.cos((pan_ + 1) * np.pi / 4)
         R[i0:j1] += pl[: j1 - i0] * 0.045 * np.sin((pan_ + 1) * np.pi / 4)
         tt += 0.65
         k += 1
     # flute
     for t0, notes in FLUTE:
+        t0 = tmap(t0)
         ph = flute_phrase(notes, beat)
         i0 = int(t0 * SR)
+        if i0 >= N:
+            continue
         j1 = min(N, i0 + len(ph))
         L[i0:j1] += ph[: j1 - i0] * 0.13
         R[i0:j1] += ph[: j1 - i0] * 0.11
     mus = np.stack([L, R], 1)
-    mus *= np.interp(t, [0, 1.2, 46.0, 47.0, 49.3, 50.0], [0.55, 1, 1, 1.15, 1.1, 0.0])[:, None]
+    mus *= np.interp(t, M([0, 1.2, 46.0, 47.0, 49.3, 50.0]), [0.55, 1, 1, 1.15, 1.1, 0.0])[:, None]
     return reverb(mus, seconds=3.6, mix=0.38, seed=21, damp=5500)
 
 
@@ -631,9 +661,9 @@ def atmosphere(pulse_gain=0.18):
     bed = room * (0.8 + 0.2 * np.sin(2 * np.pi * 0.05 * t)) + air * 0.08
     # tension pulse (low D, 2 Hz tremolo) from the egg-laying to the break-out
     pulse = np.sin(2 * np.pi * NOTE(26) * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 2.0 * t)) ** 2
-    pulse *= np.interp(t, [0, 13, 16, 31, 33, 38, 42.5, 43.5, 50], [0, 0, 1, 1, 1.3, 1.5, 1.6, 0, 0])
+    pulse *= np.interp(t, M([0, 13, 16, 31, 33, 38, 42.5, 43.5, 50]), [0, 0, 1, 1, 1.3, 1.5, 1.6, 0, 0])
     out = np.stack([bed, np.roll(bed, 2400)], 1) * 0.25 + np.stack([pulse, pulse], 1) * pulse_gain
-    return out * np.interp(t, [0, 0.3, 49, 50], [0, 1, 1, 0])[:, None]
+    return out * np.interp(t, [0, 0.3, DUR - 1, DUR], [0, 1, 1, 0])[:, None]
 
 
 def sfx():
@@ -742,9 +772,9 @@ def insects(path):
     t = np.arange(N) / SR
     # level by scene (film seconds): hook, jar crawl, reveal, egg-laying, inside the grain,
     # metamorphosis, break-out + swarm, title
-    lvl = np.interp(t, [0, 0.5, 2.0, 6.0, 12.5, 13.5, 20.5, 21.5, 30.5, 31.5, 39.5, 40.5, 45.0, 47.0, 50],
+    lvl = np.interp(t, M([0, 0.5, 2.0, 6.0, 12.5, 13.5, 20.5, 21.5, 30.5, 31.5, 39.5, 40.5, 45.0, 47.0, 50]),
                     [0.6, 0.9, 1.0, 1.0, 0.9, 0.6, 0.6, 0.25, 0.25, 0.3, 0.3, 0.9, 1.0, 0.5, 0.0])
-    inside = np.interp(t, [0, 20.5, 21.5, 39.5, 40.5, 50], [0, 0, 1, 1, 0, 0])[:, None]
+    inside = np.interp(t, M([0, 20.5, 21.5, 39.5, 40.5, 50]), [0, 0, 1, 1, 0, 0])[:, None]
     out = out * (1 - inside) + lp(out, 900) * inside * 1.4    # muffled through the grain
     return out * lvl[:, None]
 
@@ -787,7 +817,7 @@ def main():
     bugs = norm(bugs, 0.16) * (1.0 - 0.55 * v_env)[:, None] if np.abs(bugs).max() > 0 else bugs
     mix = vo + mus + fx + atm + bugs
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)  # gentle master saturation / limiting
-    mix *= np.interp(np.arange(N) / SR, [0, 0.02, 49.88, 50.0], [0, 1, 1, 0])[:, None]
+    mix *= np.interp(np.arange(N) / SR, [0, 0.02, DUR - 0.12, DUR], [0, 1, 1, 0])[:, None]
     for name, x in (("narration", vo), ("music", mus), ("sfx", fx), ("atmos", atm), ("mix", mix)):
         sf.write(os.path.join(OUT, f"{name}.wav"), x.astype(np.float32), SR, subtype="PCM_24")
     with open(os.path.join(OUT, "subtitles.json"), "w", encoding="utf-8") as fh:

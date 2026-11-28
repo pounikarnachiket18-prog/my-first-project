@@ -64,9 +64,33 @@ def t_abs(sec):
     return f"{h}:{m:02d}:{s:05.2f}"
 
 
+TMAP = None        # optional film-time -> output-time map (40 s cut, tools/voiceover.py --target)
+
+
+def tmap(sec):
+    if not TMAP:
+        return sec
+    xs, ys = zip(*TMAP["points"])
+    return float(_np().interp(sec, xs, ys))
+
+
+def tmap_inv(sec):
+    xs, ys = zip(*TMAP["points"])
+    return float(_np().interp(sec, ys, xs))
+
+
+def _np():
+    import numpy
+    return numpy
+
+
+def film_out():
+    return TMAP["film_out"] if TMAP else 50.0
+
+
 def t_ass(sec):
-    """Film time -> output time (the film plays after the intro)."""
-    sec = max(0.0, sec) + T_OFF
+    """Film time -> output time (time-mapped, and after the intro if there is one)."""
+    sec = tmap(max(0.0, sec)) + T_OFF
     h = int(sec // 3600)
     m = int(sec % 3600 // 60)
     s = sec % 60
@@ -405,7 +429,7 @@ def outro_events(ev):
     spoken line typed underneath."""
     import intro
     m = intro.outro_meta()
-    o0 = T_OFF + 50.0
+    o0 = T_OFF + film_out()
     end = t_abs(o0 + m["seconds"] - 0.05)
     tap = o0 + m["tap"]
     pill = pill_shape(190, 50, 190, 50)
@@ -479,7 +503,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                r"\fscx94\fscy94\t(0,130,\fscx100\fscy100)")
         txt = (rf"{{\fad(70,110)\blur0.6{size}{pop}}}" + hi
                + r"\N{\fnInter\fs40\b0\c&HDDDDDD&\fscx100\fscy100}" + en)
-        ev.append(f"Dialogue: 0,{t_ass(s['start'])},{t_ass(s['end'])},Sub,,0,0,0,,{txt}")
+        if TMAP:   # recorded-voice subtitles are already on the output timeline
+            st_, en_ = t_abs(s["start"] + T_OFF), t_abs(s["end"] + T_OFF)
+        else:
+            st_, en_ = t_ass(s["start"]), t_ass(s["end"])
+        ev.append(f"Dialogue: 0,{st_},{en_},Sub,,0,0,0,,{txt}")
     if classic:
         ev.append(f"Dialogue: 2,{t_ass(fr(1290))},{t_ass(fr(1345))},Small,,0,0,0,,"
                   r"{\fad(250,250)\an8\pos(540,250)}EXIT HOLE  •  ~1 mm")
@@ -649,24 +677,58 @@ def classic():
 
 
 # --------------------------------------------------------------------------- cinematic edit
-def compose_global(g):
-    """Output frame g (1-based): the motion-graphics intro, then the film."""
+def n_film():
+    return int(round(film_out() * FPS)) if TMAP else 1500
+
+
+_FC = {}
+
+
+def film_frame(k):
     import finish
+    import numpy as np
+    k = max(1, min(1500, k))
+    if k not in _FC:
+        if len(_FC) > 8:
+            _FC.pop(next(iter(_FC)))
+        _FC[k] = np.frombuffer(finish.compose_bytes(k), np.uint8).astype(np.float32)
+    return _FC[k]
+
+
+def compose_film(j):
+    """Output film frame j (1-based). With a time map the film is re-timed per scene; in-between
+    positions blend the two neighbouring finished frames (reads as natural motion blur)."""
+    import finish
+    if not TMAP:
+        return finish.compose_bytes(j)
+    pos = tmap_inv((j - 1) / FPS) * FPS + 1
+    a = int(pos)
+    u = pos - a
+    if u < 0.05 or a >= 1500:
+        return film_frame(a).astype("uint8").tobytes()
+    img = film_frame(a) * (1 - u) + film_frame(a + 1) * u
+    return (img + 0.5).astype("uint8").tobytes()
+
+
+def compose_global(g):
+    """Output frame g (1-based): [motion-graphics intro], the film, [outro]."""
     import intro
     ni = intro.n_frames() if INTRO_ON else 0
     if g <= ni:
         return intro.compose_bytes(g)
-    if g <= ni + finish.N_OUT:
-        return finish.compose_bytes(g - ni)
-    return intro.compose_outro_bytes(g - ni - finish.N_OUT)
+    if g <= ni + n_film():
+        return compose_film(g - ni)
+    return intro.compose_outro_bytes(g - ni - n_film())
 
 
 def cinematic():
-    global T_OFF, INTRO_ON, OUTRO_ON
+    global T_OFF, INTRO_ON, OUTRO_ON, TMAP
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import finish
     import intro
     INTRO_ON = intro.n_frames() > 0 and "--intro" in sys.argv   # motion-graphics opener: opt-in
+    tm = os.path.join(AUDIO, "timemap.json")
+    TMAP = json.load(open(tm)) if os.path.exists(tm) and "--full-length" not in sys.argv else None
     n_intro = intro.n_frames() if INTRO_ON else 0
     OUTRO_ON = intro.outro_frames() > 0 and "--no-outro" not in sys.argv
     n_outro = intro.outro_frames() if OUTRO_ON else 0
@@ -689,7 +751,7 @@ def cinematic():
         audio = os.path.join(AUDIO, "mix_full.wav")
         sf.write(audio, np.vstack(parts).astype(np.float32), sr, subtype="PCM_24")
     rng = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--range=")]
-    k0, k1 = (map(int, rng[0].split(","))) if rng else (1, finish.N_OUT + n_intro + n_outro)
+    k0, k1 = (map(int, rng[0].split(","))) if rng else (1, n_film() + n_intro + n_outro)
     ass = os.path.join(FINAL, "subtitles.ass")
     build_ass(ass)
     if rng:
@@ -703,9 +765,10 @@ def cinematic():
         brand.main()
     bx, by = brand.BUG_POS
     # the Just KnowIt badge goes on after the grade (crisp, true brand colour), under the type
-    b_in = max(0.0, t0 - T_OFF)               # the badge starts with the film
+    r_bug = film_out() / 50.0                  # the badge animation follows the film's pace
+    b_in = max(0.0, t0 - T_OFF) / r_bug       # the badge starts with the film
     vf = (f"[0:v]{GRADE.format(w=W, h=H)},setpts=PTS+{t0}/TB[gv];"
-          f"[2:v]setpts=PTS-STARTPTS+{T_OFF + b_in}/TB,format=rgba[bug];"
+          f"[2:v]setpts=(PTS-STARTPTS)*{r_bug:.5f}+{T_OFF + b_in * r_bug}/TB,format=rgba[bug];"
           f"[gv][bug]overlay={bx}:{by}:eof_action=pass:format=auto,"
           f"ass='{ass}':fontsdir='{FONTS}':shaping=complex,setpts=PTS-STARTPTS,"
           + ("" if OUTRO_ON else f"fade=t=out:st={49.55 + T_OFF - t0}:d=0.45,")
