@@ -1,0 +1,1417 @@
+{
+ "fps": 30,
+ "lines": [
+  {
+   "id": "hook",
+   "start": 0.35,
+   "end": 3.521,
+   "accent": "#7fd4ff",
+   "lengthScale": 0.9,
+   "words": [
+    {
+     "text": "Socho...",
+     "start": 0.35,
+     "end": 0.873,
+     "emph": false
+    },
+    {
+     "text": "agar",
+     "start": 1.173,
+     "end": 1.452,
+     "emph": false
+    },
+    {
+     "text": "kal",
+     "start": 1.452,
+     "end": 1.552,
+     "emph": false
+    },
+    {
+     "text": "subah",
+     "start": 1.552,
+     "end": 1.718,
+     "emph": false
+    },
+    {
+     "text": "Earth",
+     "start": 1.718,
+     "end": 2.03,
+     "emph": true
+    },
+    {
+     "text": "ghoomna",
+     "start": 2.03,
+     "end": 2.391,
+     "emph": false
+    },
+    {
+     "text": "hi",
+     "start": 2.391,
+     "end": 2.7,
+     "emph": false
+    },
+    {
+     "text": "band",
+     "start": 2.7,
+     "end": 2.862,
+     "emph": false
+    },
+    {
+     "text": "kar",
+     "start": 2.862,
+     "end": 3.07,
+     "emph": false
+    },
+    {
+     "text": "de",
+     "start": 3.07,
+     "end": 3.366,
+     "emph": false
+    },
+    {
+     "text": "toh?",
+     "start": 3.366,
+     "end": 3.521,
+     "emph": false
+    }
+   ]
+  },
+  {
+   "id": "delhi",
+   "start": 5.0,
+   "end": 11.499,
+   "accent": "#ffb347",
+   "lengthScale": 0.791,
+   "words": [
+    {
+     "text": "Ek",
+     "start": 5.0,
+     "end": 5.156,
+     "emph": false
+    },
+    {
+     "text": "normal",
+     "start": 5.156,
+     "end": 5.606,
+     "emph": false
+    },
+    {
+     "text": "subah...",
+     "start": 5.606,
+     "end": 5.956,
+     "emph": false
+    },
+    {
+     "text": "New",
+     "start": 6.156,
+     "end": 6.41,
+     "emph": true
+    },
+    {
+     "text": "Delhi.",
+     "start": 6.41,
+     "end": 6.786,
+     "emph": true
+    },
+    {
+     "text": "India",
+     "start": 6.986,
+     "end": 7.352,
+     "emph": true
+    },
+    {
+     "text": "Gate",
+     "start": 7.352,
+     "end": 7.552,
+     "emph": true
+    },
+    {
+     "text": "pe",
+     "start": 7.552,
+     "end": 7.704,
+     "emph": false
+    },
+    {
+     "text": "joggers,",
+     "start": 7.704,
+     "end": 8.25,
+     "emph": false
+    },
+    {
+     "text": "Kartavya",
+     "start": 8.25,
+     "end": 8.717,
+     "emph": false
+    },
+    {
+     "text": "Path",
+     "start": 8.717,
+     "end": 8.852,
+     "emph": false
+    },
+    {
+     "text": "pe",
+     "start": 8.852,
+     "end": 8.952,
+     "emph": false
+    },
+    {
+     "text": "traffic,",
+     "start": 8.952,
+     "end": 9.379,
+     "emph": false
+    },
+    {
+     "text": "aur",
+     "start": 9.379,
+     "end": 9.579,
+     "emph": false
+    },
+    {
+     "text": "Sansad",
+     "start": 9.579,
+     "end": 9.833,
+     "emph": true
+    },
+    {
+     "text": "Bhavan",
+     "start": 9.833,
+     "end": 10.332,
+     "emph": true
+    },
+    {
+     "text": "mein",
+     "start": 10.332,
+     "end": 10.645,
+     "emph": false
+    },
+    {
+     "text": "ek",
+     "start": 10.645,
+     "end": 10.745,
+     "emph": false
+    },
+    {
+     "text": "aur",
+     "start": 10.745,
+     "end": 11.024,
+     "emph": false
+    },
+    {
+     "text": "busy",
+     "start": 11.024,
+     "end": 11.269,
+     "emph": false
+    },
+    {
+     "text": "din.",
+     "start": 11.269,
+     "end": 11.499,
+     "emph": false
+    }
+   ]
+  },
+  {
+   "id": "speed",
+   "start": 12.0,
+   "end": 19.391,
+   "accent": "#ffc24a",
+   "lengthScale": 0.817,
+   "words": [
+    {
+     "text": "Lekin",
+     "start": 12.0,
+     "end": 12.276,
+     "emph": false
+    },
+    {
+     "text": "hum",
+     "start": 12.276,
+     "end": 12.537,
+     "emph": false
+    },
+    {
+     "text": "sab",
+     "start": 12.537,
+     "end": 12.72,
+     "emph": false
+    },
+    {
+     "text": "ek",
+     "start": 12.72,
+     "end": 12.903,
+     "emph": false
+    },
+    {
+     "text": "invisible",
+     "start": 12.903,
+     "end": 13.427,
+     "emph": true
+    },
+    {
+     "text": "speed",
+     "start": 13.427,
+     "end": 13.784,
+     "emph": true
+    },
+    {
+     "text": "par",
+     "start": 13.784,
+     "end": 13.884,
+     "emph": false
+    },
+    {
+     "text": "travel",
+     "start": 13.884,
+     "end": 14.276,
+     "emph": false
+    },
+    {
+     "text": "kar",
+     "start": 14.276,
+     "end": 14.376,
+     "emph": false
+    },
+    {
+     "text": "rahe",
+     "start": 14.376,
+     "end": 14.712,
+     "emph": false
+    },
+    {
+     "text": "hain...",
+     "start": 14.712,
+     "end": 14.812,
+     "emph": false
+    },
+    {
+     "text": "Delhi",
+     "start": 15.012,
+     "end": 15.434,
+     "emph": false
+    },
+    {
+     "text": "mein",
+     "start": 15.434,
+     "end": 15.63,
+     "emph": false
+    },
+    {
+     "text": "lagbhag",
+     "start": 15.63,
+     "end": 15.877,
+     "emph": false
+    },
+    {
+     "text": "1,470,",
+     "start": 15.877,
+     "end": 16.82,
+     "emph": true
+    },
+    {
+     "text": "aur",
+     "start": 16.82,
+     "end": 16.92,
+     "emph": false
+    },
+    {
+     "text": "equator",
+     "start": 16.92,
+     "end": 17.402,
+     "emph": false
+    },
+    {
+     "text": "par",
+     "start": 17.402,
+     "end": 17.63,
+     "emph": false
+    },
+    {
+     "text": "1,670",
+     "start": 17.63,
+     "end": 18.446,
+     "emph": true
+    },
+    {
+     "text": "kilometres",
+     "start": 18.446,
+     "end": 18.995,
+     "emph": true
+    },
+    {
+     "text": "per",
+     "start": 18.995,
+     "end": 19.095,
+     "emph": true
+    },
+    {
+     "text": "hour!",
+     "start": 19.095,
+     "end": 19.391,
+     "emph": true
+    }
+   ]
+  },
+  {
+   "id": "inertia",
+   "start": 19.8,
+   "end": 27.026,
+   "accent": "#ff7a3d",
+   "lengthScale": 0.9,
+   "words": [
+    {
+     "text": "Aur",
+     "start": 19.8,
+     "end": 20.008,
+     "emph": false
+    },
+    {
+     "text": "agar",
+     "start": 20.008,
+     "end": 20.313,
+     "emph": false
+    },
+    {
+     "text": "Earth",
+     "start": 20.313,
+     "end": 20.439,
+     "emph": false
+    },
+    {
+     "text": "achanak",
+     "start": 20.439,
+     "end": 20.92,
+     "emph": false
+    },
+    {
+     "text": "ruk",
+     "start": 20.92,
+     "end": 21.14,
+     "emph": true
+    },
+    {
+     "text": "gayi...",
+     "start": 21.14,
+     "end": 21.394,
+     "emph": true
+    },
+    {
+     "text": "toh",
+     "start": 21.594,
+     "end": 21.698,
+     "emph": false
+    },
+    {
+     "text": "zameen",
+     "start": 21.698,
+     "end": 22.072,
+     "emph": false
+    },
+    {
+     "text": "ruk",
+     "start": 22.072,
+     "end": 22.237,
+     "emph": false
+    },
+    {
+     "text": "jaayegi,",
+     "start": 22.237,
+     "end": 22.719,
+     "emph": false
+    },
+    {
+     "text": "lekin",
+     "start": 22.719,
+     "end": 23.124,
+     "emph": false
+    },
+    {
+     "text": "hum,",
+     "start": 23.124,
+     "end": 23.426,
+     "emph": false
+    },
+    {
+     "text": "buildings",
+     "start": 23.426,
+     "end": 23.773,
+     "emph": false
+    },
+    {
+     "text": "aur",
+     "start": 23.773,
+     "end": 24.063,
+     "emph": false
+    },
+    {
+     "text": "atmosphere",
+     "start": 24.063,
+     "end": 24.664,
+     "emph": false
+    },
+    {
+     "text": "apni",
+     "start": 24.664,
+     "end": 25.016,
+     "emph": false
+    },
+    {
+     "text": "purani",
+     "start": 25.016,
+     "end": 25.206,
+     "emph": false
+    },
+    {
+     "text": "speed",
+     "start": 25.206,
+     "end": 25.721,
+     "emph": true
+    },
+    {
+     "text": "se",
+     "start": 25.721,
+     "end": 25.821,
+     "emph": false
+    },
+    {
+     "text": "aage",
+     "start": 25.821,
+     "end": 26.014,
+     "emph": false
+    },
+    {
+     "text": "badhte",
+     "start": 26.014,
+     "end": 26.538,
+     "emph": false
+    },
+    {
+     "text": "rahenge!",
+     "start": 26.538,
+     "end": 27.026,
+     "emph": false
+    }
+   ]
+  },
+  {
+   "id": "delhistorm",
+   "start": 27.9,
+   "end": 33.94,
+   "accent": "#ff6a3d",
+   "lengthScale": 0.9,
+   "words": [
+    {
+     "text": "Kartavya",
+     "start": 27.9,
+     "end": 28.414,
+     "emph": false
+    },
+    {
+     "text": "Path",
+     "start": 28.414,
+     "end": 28.514,
+     "emph": false
+    },
+    {
+     "text": "par",
+     "start": 28.514,
+     "end": 28.696,
+     "emph": false
+    },
+    {
+     "text": "gaadiyan",
+     "start": 28.696,
+     "end": 29.273,
+     "emph": false
+    },
+    {
+     "text": "khilaunon",
+     "start": 29.273,
+     "end": 29.455,
+     "emph": true
+    },
+    {
+     "text": "ki",
+     "start": 29.455,
+     "end": 29.74,
+     "emph": false
+    },
+    {
+     "text": "tarah",
+     "start": 29.74,
+     "end": 29.908,
+     "emph": false
+    },
+    {
+     "text": "udengi,",
+     "start": 29.908,
+     "end": 30.514,
+     "emph": true
+    },
+    {
+     "text": "aur",
+     "start": 30.664,
+     "end": 30.907,
+     "emph": false
+    },
+    {
+     "text": "dhool",
+     "start": 30.907,
+     "end": 31.209,
+     "emph": true
+    },
+    {
+     "text": "ki",
+     "start": 31.209,
+     "end": 31.309,
+     "emph": false
+    },
+    {
+     "text": "ek",
+     "start": 31.309,
+     "end": 31.518,
+     "emph": false
+    },
+    {
+     "text": "deewar",
+     "start": 31.518,
+     "end": 31.96,
+     "emph": true
+    },
+    {
+     "text": "Sansad",
+     "start": 31.96,
+     "end": 32.248,
+     "emph": false
+    },
+    {
+     "text": "Bhavan",
+     "start": 32.248,
+     "end": 32.699,
+     "emph": false
+    },
+    {
+     "text": "ko",
+     "start": 32.699,
+     "end": 32.877,
+     "emph": false
+    },
+    {
+     "text": "poori",
+     "start": 32.877,
+     "end": 33.155,
+     "emph": false
+    },
+    {
+     "text": "tarah",
+     "start": 33.155,
+     "end": 33.449,
+     "emph": false
+    },
+    {
+     "text": "dhak",
+     "start": 33.449,
+     "end": 33.576,
+     "emph": false
+    },
+    {
+     "text": "legi!",
+     "start": 33.576,
+     "end": 33.94,
+     "emph": false
+    }
+   ]
+  },
+  {
+   "id": "destruction",
+   "start": 35.7,
+   "end": 41.572,
+   "accent": "#ff4646",
+   "lengthScale": 0.9,
+   "words": [
+    {
+     "text": "Imagine",
+     "start": 35.7,
+     "end": 36.146,
+     "emph": false
+    },
+    {
+     "text": "karo...",
+     "start": 36.146,
+     "end": 36.449,
+     "emph": false
+    },
+    {
+     "text": "superfast",
+     "start": 36.699,
+     "end": 37.388,
+     "emph": true
+    },
+    {
+     "text": "winds,",
+     "start": 37.388,
+     "end": 37.854,
+     "emph": true
+    },
+    {
+     "text": "samundar",
+     "start": 37.854,
+     "end": 38.172,
+     "emph": false
+    },
+    {
+     "text": "ki",
+     "start": 38.172,
+     "end": 38.473,
+     "emph": false
+    },
+    {
+     "text": "massive",
+     "start": 38.473,
+     "end": 38.655,
+     "emph": true
+    },
+    {
+     "text": "waves",
+     "start": 38.655,
+     "end": 39.037,
+     "emph": true
+    },
+    {
+     "text": "aur",
+     "start": 39.037,
+     "end": 39.363,
+     "emph": false
+    },
+    {
+     "text": "duniya",
+     "start": 39.363,
+     "end": 39.676,
+     "emph": false
+    },
+    {
+     "text": "bhar",
+     "start": 39.676,
+     "end": 39.964,
+     "emph": false
+    },
+    {
+     "text": "mein",
+     "start": 39.964,
+     "end": 40.301,
+     "emph": false
+    },
+    {
+     "text": "unimaginable",
+     "start": 40.301,
+     "end": 40.994,
+     "emph": false
+    },
+    {
+     "text": "destruction!",
+     "start": 40.994,
+     "end": 41.572,
+     "emph": true
+    }
+   ]
+  },
+  {
+   "id": "yearday",
+   "start": 43.7,
+   "end": 49.649,
+   "accent": "#ffd36b",
+   "lengthScale": 0.9,
+   "words": [
+    {
+     "text": "Lekin",
+     "start": 43.7,
+     "end": 44.075,
+     "emph": false
+    },
+    {
+     "text": "maan",
+     "start": 44.075,
+     "end": 44.344,
+     "emph": false
+    },
+    {
+     "text": "lo",
+     "start": 44.344,
+     "end": 44.515,
+     "emph": false
+    },
+    {
+     "text": "tum",
+     "start": 44.515,
+     "end": 44.692,
+     "emph": false
+    },
+    {
+     "text": "kisi",
+     "start": 44.692,
+     "end": 44.968,
+     "emph": false
+    },
+    {
+     "text": "tarah",
+     "start": 44.968,
+     "end": 45.236,
+     "emph": false
+    },
+    {
+     "text": "bach",
+     "start": 45.236,
+     "end": 45.419,
+     "emph": false
+    },
+    {
+     "text": "gaye...",
+     "start": 45.419,
+     "end": 45.649,
+     "emph": false
+    },
+    {
+     "text": "toh",
+     "start": 45.899,
+     "end": 46.186,
+     "emph": false
+    },
+    {
+     "text": "ab",
+     "start": 46.186,
+     "end": 46.286,
+     "emph": false
+    },
+    {
+     "text": "ek",
+     "start": 46.286,
+     "end": 46.435,
+     "emph": false
+    },
+    {
+     "text": "din",
+     "start": 46.435,
+     "end": 46.676,
+     "emph": false
+    },
+    {
+     "text": "24",
+     "start": 46.676,
+     "end": 47.133,
+     "emph": false
+    },
+    {
+     "text": "ghante",
+     "start": 47.133,
+     "end": 47.427,
+     "emph": false
+    },
+    {
+     "text": "ka",
+     "start": 47.427,
+     "end": 47.756,
+     "emph": false
+    },
+    {
+     "text": "nahi,",
+     "start": 47.756,
+     "end": 47.938,
+     "emph": false
+    },
+    {
+     "text": "balki",
+     "start": 47.938,
+     "end": 48.35,
+     "emph": false
+    },
+    {
+     "text": "poore",
+     "start": 48.35,
+     "end": 48.668,
+     "emph": false
+    },
+    {
+     "text": "ek",
+     "start": 48.668,
+     "end": 48.859,
+     "emph": true
+    },
+    {
+     "text": "saal",
+     "start": 48.859,
+     "end": 49.218,
+     "emph": true
+    },
+    {
+     "text": "ka",
+     "start": 49.218,
+     "end": 49.342,
+     "emph": false
+    },
+    {
+     "text": "hoga!",
+     "start": 49.342,
+     "end": 49.649,
+     "emph": false
+    }
+   ]
+  },
+  {
+   "id": "twist",
+   "start": 52.6,
+   "end": 59.353,
+   "accent": "#ff9b3d",
+   "lengthScale": 0.83,
+   "words": [
+    {
+     "text": "Matlab,",
+     "start": 52.6,
+     "end": 53.058,
+     "emph": false
+    },
+    {
+     "text": "lagbhag",
+     "start": 53.058,
+     "end": 53.531,
+     "emph": false
+    },
+    {
+     "text": "6",
+     "start": 53.531,
+     "end": 53.767,
+     "emph": true
+    },
+    {
+     "text": "mahine",
+     "start": 53.767,
+     "end": 54.105,
+     "emph": true
+    },
+    {
+     "text": "tak",
+     "start": 54.105,
+     "end": 54.287,
+     "emph": false
+    },
+    {
+     "text": "din...",
+     "start": 54.287,
+     "end": 54.637,
+     "emph": false
+    },
+    {
+     "text": "aur",
+     "start": 54.787,
+     "end": 54.979,
+     "emph": false
+    },
+    {
+     "text": "6",
+     "start": 54.979,
+     "end": 55.079,
+     "emph": true
+    },
+    {
+     "text": "mahine",
+     "start": 55.079,
+     "end": 55.55,
+     "emph": true
+    },
+    {
+     "text": "tak",
+     "start": 55.55,
+     "end": 55.65,
+     "emph": false
+    },
+    {
+     "text": "raat!",
+     "start": 55.65,
+     "end": 55.986,
+     "emph": false
+    },
+    {
+     "text": "Ek",
+     "start": 56.286,
+     "end": 56.48,
+     "emph": false
+    },
+    {
+     "text": "taraf",
+     "start": 56.48,
+     "end": 56.767,
+     "emph": false
+    },
+    {
+     "text": "extreme",
+     "start": 56.767,
+     "end": 57.431,
+     "emph": true
+    },
+    {
+     "text": "heat,",
+     "start": 57.431,
+     "end": 57.764,
+     "emph": true
+    },
+    {
+     "text": "doosri",
+     "start": 57.764,
+     "end": 58.257,
+     "emph": false
+    },
+    {
+     "text": "taraf",
+     "start": 58.257,
+     "end": 58.472,
+     "emph": false
+    },
+    {
+     "text": "freezing",
+     "start": 58.472,
+     "end": 58.84,
+     "emph": true,
+     "accent": "#8fd8ff"
+    },
+    {
+     "text": "darkness.",
+     "start": 58.84,
+     "end": 59.353,
+     "emph": true,
+     "accent": "#8fd8ff"
+    }
+   ]
+  },
+  {
+   "id": "delhiextreme",
+   "start": 59.8,
+   "end": 65.85,
+   "accent": "#ffd36b",
+   "lengthScale": 0.9,
+   "words": [
+    {
+     "text": "Delhi",
+     "start": 59.8,
+     "end": 60.043,
+     "emph": false
+    },
+    {
+     "text": "mein",
+     "start": 60.043,
+     "end": 60.395,
+     "emph": false
+    },
+    {
+     "text": "mahino",
+     "start": 60.395,
+     "end": 60.664,
+     "emph": true
+    },
+    {
+     "text": "tak",
+     "start": 60.664,
+     "end": 60.808,
+     "emph": false
+    },
+    {
+     "text": "suraj",
+     "start": 60.808,
+     "end": 61.248,
+     "emph": true
+    },
+    {
+     "text": "dhalega",
+     "start": 61.248,
+     "end": 61.551,
+     "emph": false
+    },
+    {
+     "text": "hi",
+     "start": 61.551,
+     "end": 61.703,
+     "emph": false
+    },
+    {
+     "text": "nahi...",
+     "start": 61.703,
+     "end": 62.012,
+     "emph": false
+    },
+    {
+     "text": "aur",
+     "start": 62.262,
+     "end": 62.468,
+     "emph": false
+    },
+    {
+     "text": "phir",
+     "start": 62.468,
+     "end": 62.673,
+     "emph": false
+    },
+    {
+     "text": "aayegi",
+     "start": 62.673,
+     "end": 62.909,
+     "emph": false
+    },
+    {
+     "text": "lambi",
+     "start": 62.909,
+     "end": 63.212,
+     "emph": true,
+     "accent": "#8fd8ff"
+    },
+    {
+     "text": "raat,",
+     "start": 63.212,
+     "end": 63.572,
+     "emph": true,
+     "accent": "#8fd8ff"
+    },
+    {
+     "text": "jab",
+     "start": 63.572,
+     "end": 63.794,
+     "emph": false
+    },
+    {
+     "text": "India",
+     "start": 63.794,
+     "end": 64.139,
+     "emph": false
+    },
+    {
+     "text": "Gate",
+     "start": 64.139,
+     "end": 64.472,
+     "emph": false
+    },
+    {
+     "text": "bhi",
+     "start": 64.472,
+     "end": 64.638,
+     "emph": false
+    },
+    {
+     "text": "barf",
+     "start": 64.638,
+     "end": 64.906,
+     "emph": true,
+     "accent": "#8fd8ff"
+    },
+    {
+     "text": "mein",
+     "start": 64.906,
+     "end": 65.093,
+     "emph": false
+    },
+    {
+     "text": "dhak",
+     "start": 65.093,
+     "end": 65.443,
+     "emph": false
+    },
+    {
+     "text": "jaayega.",
+     "start": 65.443,
+     "end": 65.85,
+     "emph": false
+    }
+   ]
+  },
+  {
+   "id": "ending",
+   "start": 68.7,
+   "end": 74.593,
+   "accent": "#ffe08a",
+   "lengthScale": 0.786,
+   "words": [
+    {
+     "text": "Toh",
+     "start": 68.7,
+     "end": 68.911,
+     "emph": false
+    },
+    {
+     "text": "agli",
+     "start": 68.911,
+     "end": 69.09,
+     "emph": false
+    },
+    {
+     "text": "baar",
+     "start": 69.09,
+     "end": 69.355,
+     "emph": false
+    },
+    {
+     "text": "sunrise",
+     "start": 69.355,
+     "end": 69.712,
+     "emph": true
+    },
+    {
+     "text": "dekho...",
+     "start": 69.712,
+     "end": 70.056,
+     "emph": false
+    },
+    {
+     "text": "yaad",
+     "start": 70.116,
+     "end": 70.364,
+     "emph": false
+    },
+    {
+     "text": "rakhna,",
+     "start": 70.364,
+     "end": 70.764,
+     "emph": false
+    },
+    {
+     "text": "Earth",
+     "start": 70.764,
+     "end": 70.997,
+     "emph": true
+    },
+    {
+     "text": "ka",
+     "start": 70.997,
+     "end": 71.097,
+     "emph": false
+    },
+    {
+     "text": "ghoomna",
+     "start": 71.097,
+     "end": 71.567,
+     "emph": true
+    },
+    {
+     "text": "hi",
+     "start": 71.567,
+     "end": 71.667,
+     "emph": false
+    },
+    {
+     "text": "life",
+     "start": 71.667,
+     "end": 72.031,
+     "emph": true
+    },
+    {
+     "text": "ko",
+     "start": 72.031,
+     "end": 72.131,
+     "emph": false
+    },
+    {
+     "text": "possible",
+     "start": 72.131,
+     "end": 72.509,
+     "emph": false
+    },
+    {
+     "text": "banane",
+     "start": 72.509,
+     "end": 72.756,
+     "emph": false
+    },
+    {
+     "text": "wale",
+     "start": 72.756,
+     "end": 73.047,
+     "emph": false
+    },
+    {
+     "text": "important",
+     "start": 73.047,
+     "end": 73.551,
+     "emph": false
+    },
+    {
+     "text": "factors",
+     "start": 73.551,
+     "end": 73.809,
+     "emph": false
+    },
+    {
+     "text": "mein",
+     "start": 73.809,
+     "end": 73.986,
+     "emph": false
+    },
+    {
+     "text": "se",
+     "start": 73.986,
+     "end": 74.261,
+     "emph": false
+    },
+    {
+     "text": "ek",
+     "start": 74.261,
+     "end": 74.427,
+     "emph": false
+    },
+    {
+     "text": "hai!",
+     "start": 74.427,
+     "end": 74.593,
+     "emph": false
+    }
+   ]
+  },
+  {
+   "id": "cta",
+   "start": 75.2,
+   "end": 82.148,
+   "accent": "#ffe08a",
+   "lengthScale": 0.9,
+   "words": [
+    {
+     "text": "India",
+     "start": 75.2,
+     "end": 75.558,
+     "emph": false
+    },
+    {
+     "text": "Gate",
+     "start": 75.558,
+     "end": 75.755,
+     "emph": false
+    },
+    {
+     "text": "se",
+     "start": 75.755,
+     "end": 76.093,
+     "emph": false
+    },
+    {
+     "text": "Marine",
+     "start": 76.093,
+     "end": 76.351,
+     "emph": false
+    },
+    {
+     "text": "Drive",
+     "start": 76.351,
+     "end": 76.68,
+     "emph": false
+    },
+    {
+     "text": "tak,",
+     "start": 76.68,
+     "end": 77.081,
+     "emph": false
+    },
+    {
+     "text": "har",
+     "start": 77.081,
+     "end": 77.181,
+     "emph": false
+    },
+    {
+     "text": "sunrise",
+     "start": 77.181,
+     "end": 77.795,
+     "emph": true
+    },
+    {
+     "text": "isi",
+     "start": 77.795,
+     "end": 78.093,
+     "emph": false
+    },
+    {
+     "text": "ghoomti",
+     "start": 78.093,
+     "end": 78.475,
+     "emph": true
+    },
+    {
+     "text": "hui",
+     "start": 78.475,
+     "end": 78.767,
+     "emph": false
+    },
+    {
+     "text": "Earth",
+     "start": 78.767,
+     "end": 79.026,
+     "emph": true
+    },
+    {
+     "text": "ka",
+     "start": 79.026,
+     "end": 79.181,
+     "emph": false
+    },
+    {
+     "text": "gift",
+     "start": 79.181,
+     "end": 79.365,
+     "emph": true
+    },
+    {
+     "text": "hai.",
+     "start": 79.365,
+     "end": 79.639,
+     "emph": false
+    },
+    {
+     "text": "Aur",
+     "start": 79.939,
+     "end": 80.21,
+     "emph": false
+    },
+    {
+     "text": "aise",
+     "start": 80.21,
+     "end": 80.399,
+     "emph": false
+    },
+    {
+     "text": "hi",
+     "start": 80.399,
+     "end": 80.599,
+     "emph": false
+    },
+    {
+     "text": "'What",
+     "start": 80.599,
+     "end": 80.908,
+     "emph": true
+    },
+    {
+     "text": "If'",
+     "start": 80.908,
+     "end": 81.136,
+     "emph": true
+    },
+    {
+     "text": "ke",
+     "start": 81.136,
+     "end": 81.236,
+     "emph": false
+    },
+    {
+     "text": "liye...",
+     "start": 81.236,
+     "end": 81.495,
+     "emph": false
+    },
+    {
+     "text": "follow",
+     "start": 81.595,
+     "end": 81.841,
+     "emph": true
+    },
+    {
+     "text": "karo!",
+     "start": 81.841,
+     "end": 82.148,
+     "emph": false
+    }
+   ]
+  }
+ ]
+}

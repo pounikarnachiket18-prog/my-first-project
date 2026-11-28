@@ -19,13 +19,23 @@ from scipy.signal import resample_poly, butter, sosfiltfilt
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))  # video/
 sys.path.insert(0, HERE)
-from narration_script import LINES  # noqa: E402
+# EARTH_VARIANT=90 builds the 90 s Indian-context reel (narration_script_90, public/earth90, src/earth90);
+# default builds the original 50 s reel unchanged.
+VARIANT = os.environ.get("EARTH_VARIANT", "")
+if VARIANT == "90":
+    from narration_script_90 import LINES  # noqa: E402
+    TOTAL = 90.0
+    OUT_WAV = os.path.join(ROOT, "public", "earth90", "audio", "narration.wav")
+    OUT_JSON = os.path.join(ROOT, "src", "earth90", "data", "captions.json")
+else:
+    from narration_script import LINES  # noqa: E402
+    TOTAL = 50.0
+    OUT_WAV = os.path.join(ROOT, "public", "earth", "audio", "narration.wav")
+    OUT_JSON = os.path.join(ROOT, "src", "earth", "data", "captions.json")
+os.makedirs(os.path.dirname(OUT_WAV), exist_ok=True)
 
 VOICE = os.path.join(ROOT, "earth", "voices", "vits-piper-hi_IN-pratham-medium", "hi_IN-pratham-medium.onnx")
 SR = 48000
-TOTAL = 50.0
-OUT_WAV = os.path.join(ROOT, "public", "earth", "audio", "narration.wav")
-OUT_JSON = os.path.join(ROOT, "src", "earth", "data", "captions.json")
 BASE_LENGTH_SCALE = 0.90  # <1 = faster, energetic delivery
 
 from piper import PiperVoice, SynthesisConfig  # noqa: E402
