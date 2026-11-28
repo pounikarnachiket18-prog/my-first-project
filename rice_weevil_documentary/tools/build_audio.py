@@ -194,6 +194,127 @@ def saw(freq, t, harmonics=14, phase=0.0):
     return out
 
 
+# --------------------------------------------------------------------------- calm score
+CALM_BPM = 72.0
+BAR = 4 * 60.0 / CALM_BPM                       # 3.333 s -> 15 bars = 50 s
+CALM_PROG = ["D", "Bm", "G", "A"] * 3 + ["G", "A", "D"]
+CALM_CHORDS = {"D": [50, 57, 62, 66, 69], "Bm": [47, 54, 59, 62, 66], "G": [43, 50, 55, 59, 62],
+               "A": [45, 52, 57, 61, 64]}
+# bansuri-style phrases, only in the gaps between narration lines + the title resolution
+# (start s, [(midi, beats)...]) in D major pentatonic
+FLUTE = [(29.75, [(69, 1), (71, 1), (69, 0.5), (66, 1.5)]),
+         (37.70, [(66, 0.5), (69, 0.5), (71, 1), (74, 1.5), (71, 0.5), (69, 1.5)]),
+         (46.20, [(69, 1), (71, 1), (74, 2), (76, 1), (74, 3.5)])]
+
+
+def piano_note(f0, dur, vel=0.8):
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    out = np.zeros(n)
+    for k in range(1, 9):
+        fk = k * f0 * np.sqrt(1 + 0.0004 * k * k)
+        if fk > 9000:
+            break
+        out += np.sin(2 * np.pi * fk * x + k) * (vel ** (0.6 + 0.25 * k)) / k ** 1.3 * \
+            np.exp(-x * (0.55 + 0.38 * k))
+    out *= 1 - np.exp(-x * 900)
+    out[-int(0.08 * SR):] *= np.linspace(1, 0, int(0.08 * SR))
+    return out
+
+
+def tanpura_pluck(f0, dur=3.2):
+    """Bright, buzzing drone pluck: upper partials bloom then fade (jawari-like)."""
+    n = int(dur * SR)
+    x = np.arange(n) / SR
+    out = np.zeros(n)
+    for k in range(1, 18):
+        bloom = (x / (0.08 + 0.05 * k)) * np.exp(1 - x / (0.08 + 0.05 * k))
+        env = np.exp(-x * 0.9) * (0.35 + 0.65 * bloom)
+        out += np.sin(2 * np.pi * k * f0 * x + 0.3 * k) / k ** 0.9 * env
+    return out * (1 - np.exp(-x * 300))
+
+
+def flute_phrase(notes, t_beat):
+    seg = []
+    for m, b in notes:
+        seg.append((NOTE(m), b * t_beat))
+    total = sum(d for _f, d in seg) + 0.6
+    n = int(total * SR)
+    x = np.arange(n) / SR
+    f = np.zeros(n)
+    t0 = 0.0
+    for i, (fr, d) in enumerate(seg):     # glide 70 ms into each note
+        a, b = int(t0 * SR), int((t0 + d) * SR)
+        f[a:b] = fr
+        if i:
+            g = min(int(0.07 * SR), b - a)
+            f[a:a + g] = np.linspace(seg[i - 1][0], fr, g)
+        t0 += d
+    f[int(t0 * SR):] = seg[-1][0]
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.4 * x) * np.clip((x - 0.35) / 0.4, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f * vib) / SR
+    tone = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph)
+    breath = bp(rng.standard_normal(n), 900, 4200) * 0.10
+    env = np.interp(x, [0, 0.25, total - 0.9, total], [0, 1, 0.85, 0])
+    return (tone + breath) * env
+
+
+def calm_music():
+    """Original soulful bed: tanpura drone, warm pads (D-Bm-G-A), soft piano arpeggios and a
+    bansuri-style flute that only sings between narration lines and under the title."""
+    t = np.arange(N) / SR
+    L, R = np.zeros(N), np.zeros(N)
+    beat = 60.0 / CALM_BPM
+    for bi, name in enumerate(CALM_PROG):
+        s0 = bi * BAR
+        # pad: detuned sines + a soft low-passed saw, slow attack, overlapping release
+        a, b = int(s0 * SR), min(N, int((s0 + BAR + 1.2) * SR))
+        x = np.arange(b - a) / SR
+        env = np.clip(x / 0.9, 0, 1) * np.clip((BAR + 1.2 - x) / 1.2, 0, 1)
+        padL, padR = np.zeros(b - a), np.zeros(b - a)
+        for m in CALM_CHORDS[name][:4]:
+            fr = NOTE(m)
+            padL += np.sin(2 * np.pi * fr * 0.998 * x) + 0.25 * saw(fr, x, harmonics=6)
+            padR += np.sin(2 * np.pi * fr * 1.002 * x + 0.7) + 0.25 * saw(fr * 1.001, x, harmonics=6)
+        L[a:b] += lp(padL, 1300) * env * 0.16
+        R[a:b] += lp(padR, 1300) * env * 0.16
+        # piano: gentle broken chord in eighths (root, 5th, 8ve, 3rd, 5th, 3rd, 8ve, 5th)
+        root = CALM_CHORDS[name][0]
+        pattern = [0, 7, 12, 12 + (3 if name == "Bm" else 4), 19, 12 + (3 if name == "Bm" else 4), 12, 7]
+        for j, iv in enumerate(pattern):
+            if bi == 0 and j < 4:
+                continue                              # piano eases in after the cold open hit
+            tt = s0 + j * beat / 2 + rng.uniform(-0.008, 0.008)
+            note = piano_note(NOTE(root + 12 + iv), 2.6, vel=0.55 + 0.2 * (j % 4 == 0))
+            p = 0.3 * np.sin(j)                       # gentle stereo spread
+            i0 = int(tt * SR)
+            j1 = min(N, i0 + len(note))
+            L[i0:j1] += note[: j1 - i0] * 0.11 * np.cos((p + 1) * np.pi / 4)
+            R[i0:j1] += note[: j1 - i0] * 0.11 * np.sin((p + 1) * np.pi / 4)
+    # tanpura: Pa - Sa - Sa - Sa(low), a 2.6 s cycle
+    cyc, k = [57, 62, 62, 50], 0
+    tt = 0.0
+    while tt < DUR:
+        pl = tanpura_pluck(NOTE(cyc[k % 4]))
+        i0 = int(tt * SR)
+        j1 = min(N, i0 + len(pl))
+        pan_ = -0.35 + 0.7 * ((k % 4) / 3)
+        L[i0:j1] += pl[: j1 - i0] * 0.045 * np.cos((pan_ + 1) * np.pi / 4)
+        R[i0:j1] += pl[: j1 - i0] * 0.045 * np.sin((pan_ + 1) * np.pi / 4)
+        tt += 0.65
+        k += 1
+    # flute
+    for t0, notes in FLUTE:
+        ph = flute_phrase(notes, beat)
+        i0 = int(t0 * SR)
+        j1 = min(N, i0 + len(ph))
+        L[i0:j1] += ph[: j1 - i0] * 0.13
+        R[i0:j1] += ph[: j1 - i0] * 0.11
+    mus = np.stack([L, R], 1)
+    mus *= np.interp(t, [0, 1.2, 46.0, 47.0, 49.3, 50.0], [0.55, 1, 1, 1.15, 1.1, 0.0])[:, None]
+    return reverb(mus, seconds=3.6, mix=0.38, seed=21, damp=5500)
+
+
 def music():
     t = np.arange(N) / SR
     L = np.zeros(N)
@@ -498,7 +619,7 @@ def sweep_shine(t0, sec, g=0.05):
     return t0, stereo(s * g, np.linspace(-0.85, 0.85, n))
 
 
-def atmosphere():
+def atmosphere(pulse_gain=0.18):
     """Low room tone + air, a slow tension pulse under the life cycle, darker in the grain."""
     t = np.arange(N) / SR
     brown = np.cumsum(rng.standard_normal(N))
@@ -511,7 +632,7 @@ def atmosphere():
     # tension pulse (low D, 2 Hz tremolo) from the egg-laying to the break-out
     pulse = np.sin(2 * np.pi * NOTE(26) * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 2.0 * t)) ** 2
     pulse *= np.interp(t, [0, 13, 16, 31, 33, 38, 42.5, 43.5, 50], [0, 0, 1, 1, 1.3, 1.5, 1.6, 0, 0])
-    out = np.stack([bed, np.roll(bed, 2400)], 1) * 0.25 + np.stack([pulse, pulse], 1) * 0.18
+    out = np.stack([bed, np.roll(bed, 2400)], 1) * 0.25 + np.stack([pulse, pulse], 1) * pulse_gain
     return out * np.interp(t, [0, 0.3, 49, 50], [0, 1, 1, 0])[:, None]
 
 
@@ -568,15 +689,15 @@ def sfx():
     # spatial movement that follows the camera, a slow-motion entry and the title sweep
     ev += [sub_drop(0.0, 0.45), shock(0.02, 0.35)]                     # grain bursts open
     ev += [sub_drop(F(61), 0.3, 1.0)]                                  # into the jar
-    ev += [braam(F(183), 0.30, 3.6, root=36)]                          # the invader revealed
+    ev += [braam(F(183), 0.26, 3.6, root=38)]                          # the invader revealed
     ev += [orbit_air(F(181), F(330), ([0, (330 - 181) / 30], [-100, 260]), 0.07)]
     ev += [sub_drop(F(631), 0.2, 0.9)]                                 # match cut inside
     ev += [ring_hum(F(935), F(1118), 0.045)]                           # scan rings
     ev += [time_stretch(F(1290), 1.3, 0.2)]                            # slow-motion entry
     ev += [shock(F(1290), 0.45), sub_drop(F(1290), 0.42)]              # break-through
     ev += [whoosh(F(1350) + 0.4, 0.22, sec=1.6, direction=-1)]         # pull back to the plain
-    ev += [braam(F(1352), 0.16, 2.6, root=31)]                         # scale reveal
-    ev += [braam(F(1411), 0.36, 3.0, root=33), sub_drop(F(1411), 0.5, 1.8, 58, 22)]  # title
+    ev += [braam(F(1352), 0.14, 2.6, root=33)]                         # scale reveal
+    ev += [braam(F(1411), 0.30, 3.0, root=38), sub_drop(F(1411), 0.5, 1.8, 58, 22)]  # title
     ev += [sweep_shine(F(1421), 1.35, 0.06)]                           # light across the letters
     for t0, st in ev:
         place(out, st, t0)
@@ -641,14 +762,15 @@ def main():
     else:
         vo, subs, report = narration(sys.argv[1])
     print("narration fit (line, speed, seconds, window):", report)
-    mus = music()
+    calm = arg("music") != "tension"
+    mus = calm_music() if calm else music()
     fx = sfx()
-    atm = atmosphere()
+    atm = atmosphere(pulse_gain=0.0 if calm else 0.18)
     bugs = insects(arg("insects")) if arg("insects") else np.zeros((N, 2))
     # duck music under the voice (smooth sidechain)
     v_env = lp(np.abs(vo[:, 0]), 6)
     v_env = np.clip(v_env / (v_env.max() + 1e-9) * 6, 0, 1)
-    duck = 1.0 - 0.72 * v_env
+    duck = 1.0 - (0.62 if arg("music") != "tension" else 0.72) * v_env
     mus = mus * duck[:, None]
     atm = atm * (1.0 - 0.6 * v_env)[:, None]
     # slow motion (output frames 1290-1326): the world goes muffled, then snaps back on time
