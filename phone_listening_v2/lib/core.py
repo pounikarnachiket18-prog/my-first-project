@@ -714,3 +714,79 @@ def screen_images(m, a=None, b=None):
         m.node_tree.nodes[m["ta"]].image = img(a)
     if b:
         m.node_tree.nodes[m["tb"]].image = img(b)
+
+
+# ------------------------------------------------------------------ multi-image screens
+def screen_matN(name, paths, strength=1.0):
+    """Display that can step through several images; use key_screen_step(m, index, frame)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    p = _p(m)
+    texs = []
+    for pth in paths:
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = img(pth)
+        t.interpolation = "Cubic"
+        texs.append(t)
+    cur = texs[0].outputs["Color"]
+    mixes = []
+    for t in texs[1:]:
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        mx.inputs["Factor"].default_value = 0.0
+        nt.links.new(cur, mx.inputs["A"])
+        nt.links.new(t.outputs["Color"], mx.inputs["B"])
+        cur = mx.outputs["Result"]
+        mixes.append(mx.name)
+    p.inputs["Base Color"].default_value = (0.002, 0.002, 0.002, 1)
+    p.inputs["Roughness"].default_value = 0.04
+    p.inputs["Coat Weight"].default_value = 1.0
+    p.inputs["Coat Roughness"].default_value = 0.02
+    nt.links.new(cur, p.inputs["Emission Color"])
+    p.inputs["Emission Strength"].default_value = strength
+    m["mixes"] = ",".join(mixes)
+    return m
+
+
+def key_screen_step(m, idx, f):
+    mixes = [m.node_tree.nodes[n] for n in m["mixes"].split(",") if n]
+    for i, mx in enumerate(mixes):
+        v = 1.0 if i < idx else 0.0
+        mx.inputs["Factor"].default_value = v
+        mx.inputs["Factor"].keyframe_insert("default_value", frame=f)
+    if m.node_tree.animation_data and m.node_tree.animation_data.action:
+        for fc in fcurves(m.node_tree.animation_data.action):
+            for kp in fc.keyframe_points:
+                if "Factor" in fc.data_path or "inputs[0]" in fc.data_path:
+                    kp.interpolation = "CONSTANT"
+
+
+# ------------------------------------------------------------------ geometry-nodes helpers
+def gn_group(name):
+    g = bpy.data.node_groups.new(name, "GeometryNodeTree")
+    g.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    g.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    gi = g.nodes.new("NodeGroupInput")
+    go = g.nodes.new("NodeGroupOutput")
+    return g, gi, go
+
+
+def math_node(g, op, a=None, b=None, va=None, vb=None):
+    n = g.nodes.new("ShaderNodeMath")
+    n.operation = op
+    if a is not None:
+        g.links.new(a, n.inputs[0])
+    elif va is not None:
+        n.inputs[0].default_value = va
+    if b is not None:
+        g.links.new(b, n.inputs[1])
+    elif vb is not None:
+        n.inputs[1].default_value = vb
+    return n.outputs[0]
+
+
+def apply_gn(o, g):
+    md = o.modifiers.new(g.name, "NODES")
+    md.node_group = g
+    return md

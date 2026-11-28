@@ -123,6 +123,8 @@ def S7a_reveal(N, ph):
     """Crane up from the friend's phone (her search for Goa hotels) to both phones and both friends."""
     s = cafe_set(N, her_screen="textures/screen_friend_search.png")
     perform(s, N, her_talks=False, you_talks=True, seed=9)
+    C.empty("TRK_phoneYou", (YOU_PHONE[0], YOU_PHONE[1], YOU_PHONE[2] + 0.01))
+    C.empty("TRK_phoneHer", (HER_PHONE[0], HER_PHONE[1], HER_PHONE[2] + 0.01))
     cam = C.camera(lens=40, fstop=2.0)
     # start low and close on her phone, rise and pull back to a high angle over the table
     C.key(cam, "location", 1, (0.05, -0.32, 0.86))
@@ -135,6 +137,8 @@ def S7a_reveal(N, ph):
     foc = C.cam_focus(cam)
     C.key(foc, "location", 1, (0.19, 0.11, K.TOP_Z))
     C.key(foc, "location", N, (0.0, 0.0, K.TOP_Z + 0.05))
+    return {"link": ["TRK_phoneYou", "TRK_phoneHer", ph[2] if len(ph) > 2 else int(N * 0.55)],
+            "lower_third": ["Same place · same Wi-Fi", "your friend's search, now your ad", ph[2] if len(ph) > 2 else 90]}
 
 
 def S7b_close(N, ph):
@@ -143,13 +147,13 @@ def S7b_close(N, ph):
     perform(s, N, her_talks=True, you_talks=False, seed=13)
     P.smile(s["you"][2], 1, 0.4)
     P.smile(s["her"][2], 1, 0.3)
-    cam = C.camera(lens=50, fstop=2.8)
-    C.key(cam, "location", 1, (4.3, -1.1, 1.25))
-    C.key(cam, "location", N, (3.6, -0.75, 1.18))
+    cam = C.camera(lens=60, fstop=2.8)
+    C.key(cam, "location", 1, (3.9, -0.8, 1.88))
+    C.key(cam, "location", N, (3.3, -0.55, 1.8))
     tgt = C.cam_tgt(cam)
-    C.key(tgt, "location", 1, (0.0, 0.05, 1.0))
-    C.key(tgt, "location", N, (0.0, 0.0, 0.98))
-    C.cam_focus(cam).location = (0.3, 0.0, 1.0)
+    C.key(tgt, "location", 1, (-0.2, 0.05, 1.02))
+    C.key(tgt, "location", N, (-0.25, 0.0, 1.0))
+    C.cam_focus(cam).location = (-0.55, 0.0, 1.15)
 
 
 # ------------------------------------------------------------------ bedside table, next morning

@@ -5,3 +5,4 @@ renders/*.txt
 renders/*.json
 __pycache__/
 *.blend1
+renders/*.sh

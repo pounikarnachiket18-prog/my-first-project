@@ -44,8 +44,26 @@ def build(name, w=720, samples=48):
     h = int(round(w * 16 / 9))
     C.reset(name, N, res=(w, h), samples=SAMPLES.get(name, samples), fps=TL["fps"])
     extra = builder(name)(N, ph) or {}
+    extra["tracks"] = tracks(N)
     json.dump(extra, open(os.path.join(ROOT, "renders", f"{name}_extra.json"), "w"))
     return N
+
+
+def tracks(N):
+    """Screen positions (0..1, y down) of TRK_* empties on every frame, for 2D labels."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    names = [o.name for o in bpy.data.objects if o.name.startswith("TRK_")]
+    if not names or not sc.camera:
+        return {}
+    out = {n: [] for n in names}
+    for f in range(1, N + 1):
+        sc.frame_set(f)
+        for n in names:
+            v = world_to_camera_view(sc, sc.camera, bpy.data.objects[n].matrix_world.translation)
+            out[n].append([round(v.x, 4), round(1 - v.y, 4), round(v.z, 4)])
+    sc.frame_set(1)
+    return out
 
 
 def preview(name, frames, w, samples):

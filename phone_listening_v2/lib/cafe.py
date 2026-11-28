@@ -88,15 +88,15 @@ def _marble():
     n1.inputs["Distortion"].default_value = 2.5
     wv = nt.nodes.new("ShaderNodeTexWave")
     wv.inputs["Scale"].default_value = 2.2
-    wv.inputs["Distortion"].default_value = 9.0
+    wv.inputs["Distortion"].default_value = 6.0
     wv.inputs["Detail"].default_value = 6
     wv.inputs["Detail Scale"].default_value = 1.5
     nt.links.new(tc.outputs["Object"], n1.inputs["Vector"])
     nt.links.new(n1.outputs["Color"], wv.inputs["Vector"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = C.lin("#6E6A66")
-    ramp.color_ramp.elements[1].position = 0.12
+    ramp.color_ramp.elements[0].color = C.lin("#A39D95")
+    ramp.color_ramp.elements[1].position = 0.05
     ramp.color_ramp.elements[1].color = C.lin("#ECE8E1")
     e = ramp.color_ramp.elements.new(1.0)
     e.color = C.lin("#F4F1EC")
@@ -397,7 +397,7 @@ def menu_board(mt, path, loc=(-4.47, 2.2, 2.0)):
 def wall_mirror(mt, loc, w=1.1, h=0.8, rot_z=math.pi / 2):
     C.box("cf_wm_frame", (w + 0.1, 0.04, h + 0.1), loc, mt["teak"], bevel=0.01).rotation_euler = (0, 0, rot_z)
     p = C.plane("cf_wm", w, h, loc, mt["mirror"], rot=(math.pi / 2, 0, rot_z + math.pi))
-    p.location += Vector((math.cos(rot_z - math.pi / 2), math.sin(rot_z - math.pi / 2), 0)) * -0.025
+    p.location += Vector((math.cos(rot_z - math.pi / 2), math.sin(rot_z - math.pi / 2), 0)) * 0.025
     return p
 
 
