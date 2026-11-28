@@ -27,11 +27,19 @@ def build():
     people = DS.joggers(rng, 10, -110, -50, y_band=(-60, -25))
     for p in people:
         MU.fling_person(p, frames, sim, rng)
-    for trunk, crowns in kp["ring_trees"] + kp["trees"][:40]:
+    import bpy
+    keep = []
+    for trunk, crowns in kp["ring_trees"] + kp["trees"]:   # trees beside the camera would bend straight into the lens
+        if math.hypot(trunk.location.x + 95, trunk.location.y + 82) < 45:
+            for o in crowns + [trunk]:
+                bpy.data.objects.remove(o, do_unlink=True)
+        else:
+            keep.append((trunk, crowns))
+    for trunk, crowns in [t for t in keep if t[0].location.x > -420]:
         MU.bend_tree(trunk, crowns, frames, sim, rng, max_angle=rng.uniform(0.6, 1.0))
-    cam = camera(lens=20, fstop=5.6, dof_obj=40)
+    cam = camera(lens=30, fstop=5.6, dof_obj=60)
     key_cam_path(cam, frames,
-                 lambda f: (lerp(-118, -112, f / FRAMES), lerp(-104, -99, f / FRAMES), lerp(2.2, 3.4, ease_in_out(f / FRAMES))),
-                 lambda f: (lerp(-20, 0, f / FRAMES), lerp(-10, 0, f / FRAMES), lerp(12, 18, f / FRAMES)), roll_fn=lambda f: math.radians(-4))
+                 lambda f: (lerp(-98, -92, f / FRAMES), lerp(-84, -80, f / FRAMES), lerp(2.0, 3.2, ease_in_out(f / FRAMES))),
+                 lambda f: (0, 0, lerp(14, 20, f / FRAMES)), roll_fn=lambda f: math.radians(-4))
     DL.delhi_day(sun_az=135, sun_elev=32, haze=0.0012)
     DS.dust_cards(cam, frames, ((-300, 40), (-160, 60), (0, 30)), 46, (10, 40), (3.5, 0, 0.05), rng, color=(0.7, 0.56, 0.42), alpha=0.6, key="gale", strength=1.2)

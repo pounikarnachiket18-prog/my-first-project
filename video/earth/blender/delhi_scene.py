@@ -19,6 +19,9 @@ def setup(samples=4, blur=False):
 
 
 def gate_set(rng, x_min=-900, x_max=-20, far=True, lamps=True, trees=True):
+    # one continuous city lawn under everything (no edge of the world east of the Gate)
+    bpy.ops.mesh.primitive_plane_add(size=8000, location=(0, 0, -0.12))
+    g = bpy.context.active_object; g.name = "DelhiGround"; set_mat(g, DL.dmats()["grass"])
     DL.india_gate()
     DL.canopy()
     kp = DL.kartavya_path(x_min=x_min, x_max=x_max, rng=rng, lamps=lamps, trees=trees)
@@ -137,7 +140,7 @@ def dust_material(color=(0.74, 0.6, 0.44), alpha=0.9, key="dust", strength=1.4):
     w = n.new("ShaderNodeMath"); w.operation = "ADD"; l.new(oi.outputs["Random"], w.inputs[0]); l.new(at.outputs["Fac"], w.inputs[1])
     l.new(w.outputs[0], nz.inputs["W"])
     rad = n.new("ShaderNodeTexGradient"); rad.gradient_type = "SPHERICAL"
-    mp = n.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (-0.5, -0.5, 0)
+    mp = n.new("ShaderNodeMapping"); mp.inputs["Location"].default_value = (-0.5, -0.5, -0.5)   # flat card: generated z = 0.5
     l.new(tc.outputs["Generated"], mp.inputs[0])
     sc = n.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; sc.inputs["Scale"].default_value = 2.0
     l.new(mp.outputs[0], sc.inputs[0]); l.new(sc.outputs[0], rad.inputs[0])
