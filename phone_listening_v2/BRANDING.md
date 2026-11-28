@@ -3,10 +3,10 @@
 ## Characters
 | Role in the film | Name | Shown as | Look |
 |---|---|---|---|
-| The man at the café, holding the phone | **Aarav** | "AARAV" name tag, lower third "Aarav · Goa trip" | short hair, grey henley, stubble |
-| His friend, who searches Goa hotels | **Meera** | "MEERA" name tag, lower third "Meera · Goa hotels" | braid, brown top |
+| The man at the café, holding the phone | **Raju** | "RAJU" name tag, lower third "Raju · Goa trip" | short hair, grey henley, stubble |
+| His friend, who searches Goa hotels | **Shwarma** | "SHWARMA" name tag, lower third "Shwarma · Goa hotels" | braid, brown top |
 
-Both names are fictional and are not based on any real person.
+Both names were chosen by the channel owner. Confirm they are not used by any real person you need to avoid.
 
 ## Channel brand
 - Channel name: **Just KnowIt** (capital "I" in "KnowIt", as on the logo).
@@ -22,7 +22,7 @@ Both names are fictional and are not based on any real person.
 - Data and tech labels: IBM Plex Mono.
 
 ## Colour (single-colour treatment)
-- The whole film uses one hue: the brand red **#C00110**, with its shades from near-black to white. Nothing else in the frame carries another colour. (Earlier default was monochrome grey; this changes it to the brand red, pending your confirmation.)
+- The whole film uses one hue: the brand red **#C00110** (confirmed by the channel owner), with its shades from near-black to white. Nothing else in the frame carries another colour. 
 - Name tags and the logo use the same red family, so they stay consistent.
 
 ## Name tag design
