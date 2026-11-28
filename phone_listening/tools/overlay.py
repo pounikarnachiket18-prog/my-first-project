@@ -687,7 +687,7 @@ def main():
         print("still ->", out)
         return
     J = jobs(shots)
-    outp = os.path.join(ROOT, "renders", "video_silent.mp4")
+    outp = args[args.index("--out") + 1] if "--out" in args else os.path.join(ROOT, "renders", "video_silent.mp4")
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
                            "-pix_fmt", "yuv420p", outp], stdin=subprocess.PIPE)
