@@ -24,6 +24,8 @@ def lin(hexstr, a=1.0):
 # ------------------------------------------------------------------ scene
 def reset(name, frames, res=(720, 1280), samples=64, fps=24, mblur=True, shutter=0.5):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _MATS.clear()          # cached datablocks die with the factory reset
+    _SMOOTH.clear()
     sc = bpy.context.scene
     sc.name = name
     sc.frame_start, sc.frame_end = 1, max(1, frames)
