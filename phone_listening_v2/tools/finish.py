@@ -190,6 +190,50 @@ def fade(f, f0, dur=8, hold=None, out=8):
     return a
 
 
+def bulge_warp(img, f, spec):
+    """Radial bulge: the centre swells outward, then relaxes. Strength eases in and out."""
+    u = (f - spec["f0"]) / max(1, spec["f1"] - spec["f0"])
+    k = spec["s"] * math.sin(math.pi * min(1.0, max(0.0, u))) ** 0.8
+    if k <= 0:
+        return img
+    a = np.asarray(img).astype(np.float32)
+    cx, cy = spec["x"] * W, spec["y"] * H
+    R = spec["R"] * W
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    dx, dy = xx - cx, yy - cy
+    r2 = (dx * dx + dy * dy) / (R * R)
+    g = np.exp(-r2)
+    sx = cx + dx * (1 - k * g)
+    sy = cy + dy * (1 - k * g)
+    ix = np.clip(np.rint(sx).astype(np.int32), 0, W - 1)
+    iy = np.clip(np.rint(sy).astype(np.int32), 0, H - 1)
+    out = a[iy, ix]
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGB")
+
+
+def burst_cards(ov, f, spec):
+    """Notification cards that fly out of the bulge and fade."""
+    f0 = spec["f0"] + spec.get("burst_at", 14)
+    if f < f0:
+        return
+    t = min(1.0, (f - f0) / 14)
+    ease = 1 - (1 - t) ** 3
+    cx, cy = spec["x"] * W, spec["y"] * H
+    a_fade = 1.0 - max(0.0, (t - 0.7) / 0.3)
+    for i, card in enumerate(spec.get("cards", [])):
+        ang = math.radians(card["angle"])
+        dist = card["dist"] * W * ease
+        x = cx + math.cos(ang) * dist
+        y = cy + math.sin(ang) * dist
+        im = Image.open(os.path.join(ROOT, "assets", card["img"])).convert("RGBA")
+        w = int(card.get("w", 0.36) * W)
+        im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+        im = im.rotate(card.get("rot", 0) * ease, expand=True, resample=Image.BICUBIC)
+        alpha = im.split()[3].point(lambda v: int(v * a_fade))
+        im.putalpha(alpha)
+        ov.alpha_composite(im, (int(x - im.width / 2), int(y - im.height / 2)))
+
+
 def counter_box(ov, f, spec, fps=FPS):
     """Animated number: counts from `start` to `end` between frames f0 and f1, with an ease-out.
     spec = {"text": "Apps tested", "start": 0, "end": 17000, "suffix": "+", "f0": n, "f1": n, "x": 0.5, "y": 0.42}"""
@@ -290,6 +334,9 @@ def compose(idx):
         else:
             src = Image.open(p).convert("RGB")
             img = src.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 55, 2))
+            bspec = extra(name).get("bulge")
+            if bspec and bspec["f0"] <= f <= bspec["f1"]:
+                img = bulge_warp(img, f, bspec)
             a = np.asarray(img).astype(np.float32) / 255
             a = grade(a, LOOK.get(key, "dark"))
             a = a + halation(img)
@@ -334,6 +381,8 @@ def compose(idx):
         if a > 0:
             shadow_text(ov, (W - 70, 1330), txt, F("mono", 26), (230, 230, 230, int(190 * a)), anchor="rm", blur=4,
                         shadow_alpha=int(140 * a))
+    if ex.get("bulge"):
+        burst_cards(ov, f, ex["bulge"])
     for spec in ex.get("counters", []):
         counter_box(ov, f, spec)
     for spec in ex.get("typed", []):
