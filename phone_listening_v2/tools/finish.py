@@ -190,6 +190,39 @@ def fade(f, f0, dur=8, hold=None, out=8):
     return a
 
 
+def counter_box(ov, f, spec, fps=FPS):
+    """Animated number: counts from `start` to `end` between frames f0 and f1, with an ease-out.
+    spec = {"text": "Apps tested", "start": 0, "end": 17000, "suffix": "+", "f0": n, "f1": n, "x": 0.5, "y": 0.42}"""
+    f0, f1 = spec["f0"], spec["f1"]
+    if f < f0:
+        return
+    u = min(1.0, (f - f0) / max(1, f1 - f0))
+    e = 1 - (1 - u) ** 3
+    val = int(round(spec["start"] + (spec["end"] - spec["start"]) * e))
+    a = fade(f, f0, 6)
+    cx, cy = spec["x"] * W, spec["y"] * H
+    d = ImageDraw.Draw(ov)
+    num = f"{val:,}{spec.get('suffix', '')}"
+    shadow_text(ov, (cx, cy), num, F("plex", 84, 650), (255, 255, 255, int(255 * a)), blur=8, shadow_alpha=int(150 * a))
+    shadow_text(ov, (cx, cy + 60), spec["text"], F("mono", 26, 500), (235, 235, 240, int(220 * a)), blur=5,
+                shadow_alpha=int(140 * a))
+    w_ = int(200 * e)
+    d.line((cx - 100, cy + 96, cx - 100 + w_, cy + 96), fill=(255, 255, 255, int(230 * a)), width=2)
+
+
+def typed(ov, f, spec):
+    """Typewriter text: reveals one character every 1/cps seconds from frame f0."""
+    f0 = spec["f0"]
+    if f < f0:
+        return
+    n = int((f - f0) / FPS * spec.get("cps", 14))
+    txt = spec["text"][:n]
+    if not txt:
+        return
+    shadow_text(ov, (spec["x"] * W, spec["y"] * H), txt, F("mono", spec.get("size", 40), 500),
+                (255, 255, 255, int(255 * fade(f, f0, 4))), anchor="lm", blur=5, shadow_alpha=150)
+
+
 def closing_title(ov, t, ln):
     """S7b: the closing line as a serif title, each phrase revealed with the voice."""
     for i, p in enumerate(ln["phrases"]):
@@ -301,6 +334,10 @@ def compose(idx):
         if a > 0:
             shadow_text(ov, (W - 70, 1330), txt, F("mono", 26), (230, 230, 230, int(190 * a)), anchor="rm", blur=4,
                         shadow_alpha=int(140 * a))
+    for spec in ex.get("counters", []):
+        counter_box(ov, f, spec)
+    for spec in ex.get("typed", []):
+        typed(ov, f, spec)
     if "link" in ex:
         n1, n2, f0 = ex["link"]
         if n1 in tr and n2 in tr and f >= f0:
