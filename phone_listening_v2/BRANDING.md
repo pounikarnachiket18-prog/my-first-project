@@ -21,13 +21,9 @@ Both names were chosen by the channel owner. Confirm they are not used by any re
 - Closing title: Playfair Display (serif), for the closing line only.
 - Data and tech labels: IBM Plex Mono.
 
-## Colour (single-colour treatment)
-- The whole film uses one hue: the brand red **#C00110** (confirmed by the channel owner), with its shades from near-black to white. Nothing else in the frame carries another colour. 
-- Name tags and the logo use the same red family, so they stay consistent.
-
-## Name tag design
-- A thin rule, then the name in capitals, then the detail after a dot.
-- No box, no icon, no logo. Appears when the character first speaks and fades after about 3 seconds.
+## Colour
+- Bright, vivid, natural colours throughout the film. No single-colour or monochrome treatment.
+- The brand red **#C00110** appears only in the logo, the rule under the closing line, and the name tags' accent rule.
 
 ## Motion graphics and labels (clean)
 - Lower thirds: a thin red rule that draws in, then the name and detail, then it fades.
@@ -36,5 +32,6 @@ Both names were chosen by the channel owner. Confirm they are not used by any re
 - End card: logo draws in, then the closing line.
 
 ## Rules
+- Only show what viewers will see. No hidden helper objects, debug text, or test overlays in the final frames.
 - No real logos, brands or apps. All apps and brands in the film are fictional.
 - The channel name appears only in the end card and the closing line.

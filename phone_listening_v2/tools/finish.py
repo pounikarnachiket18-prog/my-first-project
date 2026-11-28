@@ -68,7 +68,9 @@ NO_SUBS = {"S7b", "S7c"}
 
 def grade(a, look):
     gain, sat, con, sh, hi = GRADE[look]
-    a = a * np.array(gain, np.float32)
+    a = a * np.array(gain, np.float32) * 1.06          # brighter overall
+    a = np.clip(a, 0, 1)
+    sat = sat * 1.18                                    # bright, vivid colours
     lum = (a * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
     a = lum + (a - lum) * sat
     a = (a - 0.5) * con + 0.5
@@ -204,7 +206,7 @@ def endcard(t0, t):
     a = np.asarray(im).astype(np.float32) / 255
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     g = np.exp(-(((x - W / 2) / 700) ** 2 + ((y - 900) / 600) ** 2))[..., None]
-    a = a + g * np.array([0.10, 0.0, 0.0], np.float32)
+    a = a + g * np.array([0.05, 0.02, 0.06], np.float32)
     im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
     k = min(1.0, max(0.0, (t - t0) / 0.6))
     logo = Image.open(os.path.join(ROOT, "assets", "brand", "logo_white_transparent.png")).convert("RGBA")
