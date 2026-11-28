@@ -1,4 +1,4 @@
-# HypoExplained: branding for the phone-listening film
+# Just KnowIt: branding for the phone-listening film
 
 ## Characters
 | Role in the film | Name | Shown as | Look |
@@ -9,8 +9,11 @@
 Both names are fictional and are not based on any real person.
 
 ## Channel brand
-- Wordmark: **HypoExplained**. "Hypo" in amber, "Explained" in off-white. Same as the end card.
-- Tagline / call to action (exact, always last): **"Follow HypoExplained for more."**
+- Channel name: **Just KnowIt** (capital "I" in "KnowIt", as on the logo).
+- Logo: `assets/brand/logo_justknowit.png` (original, red background). White-on-transparent version: `assets/brand/logo_white_transparent.png`.
+- Brand red, sampled from the logo: **#C00110**.
+- Closing line: **"Follow Just KnowIt for more."** (replaces the earlier HypoExplained line).
+- Use the logo only on the end card and the closing line.
 
 ## Type
 - Titles and name tags: DM Sans, SemiBold / Bold.
@@ -19,13 +22,18 @@ Both names are fictional and are not based on any real person.
 - Data and tech labels: IBM Plex Mono.
 
 ## Colour (single-colour treatment)
-- Default for this film: **monochrome**. Pure greys from black to off-white, no other hue.
-- Alternative, if you want a tint: one hue (e.g. warm amber #FFC14D) applied to all shades, with no other colour.
-- Name tags and the wordmark use the same single colour as everything else, so they stay consistent.
+- The whole film uses one hue: the brand red **#C00110**, with its shades from near-black to white. Nothing else in the frame carries another colour. (Earlier default was monochrome grey; this changes it to the brand red, pending your confirmation.)
+- Name tags and the logo use the same red family, so they stay consistent.
 
 ## Name tag design
 - A thin rule, then the name in capitals, then the detail after a dot.
 - No box, no icon, no logo. Appears when the character first speaks and fades after about 3 seconds.
+
+## Motion graphics and labels (clean)
+- Lower thirds: a thin red rule that draws in, then the name and detail, then it fades.
+- Labels: a single small tag with a thin leader line that pins to the subject. No icons inside tags.
+- Transitions: simple wipes and dips only.
+- End card: logo draws in, then the closing line.
 
 ## Rules
 - No real logos, brands or apps. All apps and brands in the film are fictional.

@@ -204,19 +204,17 @@ def endcard(t0, t):
     a = np.asarray(im).astype(np.float32) / 255
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     g = np.exp(-(((x - W / 2) / 700) ** 2 + ((y - 900) / 600) ** 2))[..., None]
-    a = a + g * np.array([0.10, 0.065, 0.03], np.float32)
+    a = a + g * np.array([0.10, 0.0, 0.0], np.float32)
     im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
     k = min(1.0, max(0.0, (t - t0) / 0.6))
-    fa = F("dm", 104, 750)
-    w1 = fa.getlength("Hypo")
-    w2 = fa.getlength("Explained")
-    x0 = W / 2 - (w1 + w2) / 2
-    d = ImageDraw.Draw(im)
-    d.text((x0, 880 + (1 - k) * 20), "Hypo", font=fa, fill=(255, 196, 120, int(255 * k)), anchor="lm")
-    d.text((x0 + w1, 880 + (1 - k) * 20), "Explained", font=fa, fill=(245, 242, 236, int(255 * k)), anchor="lm")
+    logo = Image.open(os.path.join(ROOT, "assets", "brand", "logo_white_transparent.png")).convert("RGBA")
+    lw = 420
+    logo = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
+    im.alpha_composite(logo.point(lambda v: int(v * k)) if k < 1 else logo, (int(W / 2 - lw / 2), 760 + int((1 - k) * 18)))
     k2 = min(1.0, max(0.0, (t - t0 - 0.35) / 0.6))
-    d.line((W / 2 - 60, 975, W / 2 + 60, 975), fill=(255, 196, 120, int(200 * k2)), width=3)
-    d.text((W / 2, 1050), "Follow HypoExplained for more.", font=F("dm", 46, 500), fill=(220, 220, 224, int(255 * k2)),
+    d = ImageDraw.Draw(im)
+    d.line((W / 2 - 60, 1000, W / 2 + 60, 1000), fill=(192, 1, 16, int(255 * k2)), width=4)
+    d.text((W / 2, 1060), "Follow Just KnowIt for more.", font=F("dm", 46, 500), fill=(235, 235, 238, int(255 * k2)),
            anchor="mm")
     return im
 
