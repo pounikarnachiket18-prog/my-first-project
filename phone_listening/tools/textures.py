@@ -210,7 +210,7 @@ def screen_stack():
     for k in range(7):
         i = 8 - k
         card = notif_card(i % len(NOTIFS)).resize((560, 140), Image.LANCZOS)
-        y = int(h / 2 - (0.98 / 2 - 0.27 - k * 0.118) / 0.94 * h - 70)
+        y = int(h / 2 - (0.98 / 2 - 0.27 - k * 0.108) / 0.94 * h - 70)
         im.alpha_composite(card, (20, max(0, y)))
     return im
 

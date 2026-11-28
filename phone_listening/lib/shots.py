@@ -176,7 +176,7 @@ def S02_notif_burst(N, PH):
     times = [f_first + int(i * 11 - (i * i) * 0.35) for i in range(9)]   # speeding up
     bulge_f = 120
     burst_f = 156
-    slots = [L2 - 0.27 - k * 0.118 for k in range(8)]
+    slots = [L2 - 0.27 - k * 0.108 for k in range(8)]
     cards = []
     for i, t0 in enumerate(times):
         c = C.empty(f"N{i}", (0, 0, 0))
@@ -200,7 +200,15 @@ def S02_notif_burst(N, PH):
         for j in range(i + 1, len(cards)):
             k += 1
             tj = cards[j][1]
-            c.location = (0, slots[min(k, 7)] if k < 8 else slots[7] - 0.2, 0.05 + 0.0006 * i)
+            if k >= 7:
+                # oldest card tucks under the one above it and disappears instead of leaving the screen
+                c.location = (0, slots[6] - 0.03, 0.0465)
+                c.keyframe_insert("location", frame=tj + 5)
+                for ch in c.children_recursive:
+                    ch.hide_render = True
+                    ch.keyframe_insert("hide_render", frame=tj + 5)
+                break
+            c.location = (0, slots[k], 0.05 + 0.0006 * i)
             c.keyframe_insert("location", frame=tj + 5)
     # --- bulge: hemisphere textured with the full stack, inflates, wobbles
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=64, ring_count=32, location=(0, 0, 0))
