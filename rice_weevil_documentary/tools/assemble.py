@@ -79,9 +79,9 @@ def fr(f):
 
 # --------------------------------------------------------------------------- typography
 AMBER = r"&H3FC8FF&"   # highlight (BGR)
-KEY_HI = ["कभी", "बंद चावल के डिब्बे", "कीड़े", "अंदर", "राइस वीविल", "गेहूँ", "छोटा सा छेद", "अंडा", "खास स्राव", "लार्वा",
+KEY_HI = ["भाई", "नहीं भर सकते", "सुन ले", "कभी", "बंद चावल के डिब्बे", "कीड़े", "अंदर", "राइस वीविल", "गेहूँ", "छोटा सा छेद", "अंडा", "खास स्राव", "लार्वा",
           "बाहर नहीं", "प्यूपा", "वयस्क वीविल", "बाहर निकलता", "खोखला", "सूखा", "बंद डिब्बों"]
-KEY_EN = ["ever", "sealed", "bugs", "inside", "rice weevil", "wheat", "tiny hole", "egg", "secretion", "larva",
+KEY_EN = ["Bro", "listen", "ever", "sealed", "bugs", "inside", "rice weevil", "wheat", "tiny hole", "egg", "secretion", "larva",
           "never comes out", "pupa", "adult weevil", "emerges", "hollowed out", "dry",
           "tightly sealed"]
 
@@ -474,7 +474,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     for i, s in enumerate(subs):
         hi = highlight(s["hi"], KEY_HI)
         en = highlight(s["en"], KEY_EN, base="&HDDDDDD&", pop=108)
-        size = r"\fs90" if i == 0 else ""    # the cold-open question hits bigger
+        size = r"\fs86" if i == 0 else ""    # the cold-open hook hits bigger
         pop = (r"\fscx135\fscy135\t(0,160,\fscx100\fscy100)" if i == 0 else
                r"\fscx94\fscy94\t(0,130,\fscx100\fscy100)")
         txt = (rf"{{\fad(70,110)\blur0.6{size}{pop}}}" + hi
@@ -666,21 +666,22 @@ def cinematic():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import finish
     import intro
-    INTRO_ON = intro.n_frames() > 0 and "--no-intro" not in sys.argv
+    INTRO_ON = intro.n_frames() > 0 and "--intro" in sys.argv   # motion-graphics opener: opt-in
     n_intro = intro.n_frames() if INTRO_ON else 0
     OUTRO_ON = intro.outro_frames() > 0 and "--no-outro" not in sys.argv
     n_outro = intro.outro_frames() if OUTRO_ON else 0
     T_OFF = n_intro / FPS
     audio = os.path.join(AUDIO, "mix.wav")
-    if INTRO_ON:  # soundtrack = intro + film mix
+    if INTRO_ON or OUTRO_ON:  # soundtrack = [intro] + film mix + [outro]
         import numpy as np
         import soundfile as sf
-        a, sr = sf.read(os.path.join(AUDIO, "intro.wav"), always_2d=True)
-        b, sr2 = sf.read(audio, always_2d=True)
-        assert sr == sr2
-        a = a[:int(round(T_OFF * sr))]
-        a = np.vstack([a, np.zeros((int(round(T_OFF * sr)) - len(a), 2))])
-        parts = [a, b]
+        b, sr = sf.read(audio, always_2d=True)
+        parts = [b]
+        if INTRO_ON:
+            a, sr2 = sf.read(os.path.join(AUDIO, "intro.wav"), always_2d=True)
+            assert sr == sr2
+            a = a[:int(round(T_OFF * sr))]
+            parts.insert(0, np.vstack([a, np.zeros((int(round(T_OFF * sr)) - len(a), 2))]))
         if OUTRO_ON:
             c, sr3 = sf.read(os.path.join(AUDIO, "outro.wav"), always_2d=True)
             n = int(round(n_outro / FPS * sr))

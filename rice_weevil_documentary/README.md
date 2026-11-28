@@ -130,3 +130,16 @@ anatomically modelled ovipositor).
   bar, top right. Labels are animated: brand-red callout panels wipe in from the leader line,
   the species name wipes on over a red underline, a red pill glides between life-cycle stages
   and a day-progress bar runs under the day counter.
+
+## Recorded voiceover (ElevenLabs) and insect ambience
+
+    python tools/voiceover.py assets/audio/voiceover_elevenlabs.mp3      # split + fit to scenes
+    python tools/build_audio.py --vo-wav=assets/audio/vo_film.wav \
+        --vo-subs=assets/audio/vo_subtitles.json --insects=assets/audio/insect_chirping.mp3
+    python tools/intro.py --outro-from-vo=assets/audio/vo_outro.wav      # outro uses the same voice
+    JOBS=4 python tools/assemble.py            # film + follow outro (add --intro for the opener)
+
+`voiceover.py` splits the recording at its 8 longest pauses into the 9 script lines, speeds a
+line up only as far as needed (max 1.18x, pitch kept) and starts each on its scene. The insect
+recording is looped and shaped by scene (loud when adults are out, muffled inside the grain),
+always ducked under the voice.

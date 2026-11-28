@@ -273,28 +273,42 @@ _OMETA = None
 _OBG = None
 
 
-def build_outro_audio(model_dir):
+def build_outro_audio(model_dir=None, vo_file=None):
+    """Outro sound. vo_file: use the recorded voice fitted by tools/voiceover.py (vo_outro.wav +
+    vo_outro.json) instead of synthesising the line."""
     import soundfile as sf
     import build_audio as ba
-    from kokoro_onnx import Kokoro
-    k = Kokoro(os.path.join(model_dir, "kokoro-v1.0.onnx"),
-               os.path.join(model_dir, "voices-v1.0.bin"))
     SR = ba.SR
-    parts = []
-    for h, _e in OUTRO_LINE:
-        s, sr = k.create(h, voice=ba.VOICE, speed=1.05, lang="hi")
-        parts.append(signal.resample_poly(ba.trim(np.asarray(s, np.float64)), SR, sr))
-    t, phrases = O_LEAD, []
-    for (h, e), p in zip(OUTRO_LINE, parts):
-        d = len(p) / SR
-        phrases.append(dict(start=round(t, 3), end=round(t + d, 3), hi=h, en=e))
-        t += d + O_GAP
-    n_frames = int(math.ceil((t - O_GAP + O_TAIL) * FPS))
-    total = n_frames / FPS
-    N = int(total * SR)
-    vo = np.zeros(N)
-    for ph, p in zip(phrases, parts):
-        place(vo, p, ph["start"], SR)
+    if vo_file:
+        meta_in = json.load(open(vo_file.replace(".wav", ".json"), encoding="utf-8"))
+        x, sr = sf.read(vo_file, always_2d=True)
+        x = x.mean(1)
+        if sr != SR:
+            x = signal.resample_poly(x, SR, sr)
+        phrases = meta_in["phrases"]
+        n_frames = int(math.ceil(max(meta_in["seconds"], phrases[-1]["end"] + O_TAIL) * FPS))
+        total = n_frames / FPS
+        N = int(total * SR)
+        vo = np.concatenate([x, np.zeros(max(0, N - len(x)))])[:N]
+    else:
+        from kokoro_onnx import Kokoro
+        k = Kokoro(os.path.join(model_dir, "kokoro-v1.0.onnx"),
+                   os.path.join(model_dir, "voices-v1.0.bin"))
+        parts = []
+        for h, _e in OUTRO_LINE:
+            s, sr = k.create(h, voice=ba.VOICE, speed=1.05, lang="hi")
+            parts.append(signal.resample_poly(ba.trim(np.asarray(s, np.float64)), SR, sr))
+        t, phrases = O_LEAD, []
+        for (h, e), p in zip(OUTRO_LINE, parts):
+            d = len(p) / SR
+            phrases.append(dict(start=round(t, 3), end=round(t + d, 3), hi=h, en=e))
+            t += d + O_GAP
+        n_frames = int(math.ceil((t - O_GAP + O_TAIL) * FPS))
+        total = n_frames / FPS
+        N = int(total * SR)
+        vo = np.zeros(N)
+        for ph, p in zip(phrases, parts):
+            place(vo, p, ph["start"], SR)
     vo = ba.hp(vo, 85)
     vo = vo + 0.25 * ba.bp(vo, 2500, 5000)
     env = ba.lp(np.abs(signal.hilbert(vo)), 12)
@@ -387,5 +401,8 @@ def compose_outro_bytes(i):
 
 
 if __name__ == "__main__":
-    build_audio(sys.argv[1])
-    build_outro_audio(sys.argv[1])
+    if sys.argv[1].startswith("--outro-from-vo="):
+        build_outro_audio(vo_file=sys.argv[1].split("=", 1)[1])
+    else:
+        build_audio(sys.argv[1])
+        build_outro_audio(sys.argv[1])

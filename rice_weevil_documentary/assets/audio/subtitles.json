@@ -1,142 +1,156 @@
 [
  {
-  "start": 0.2,
-  "end": 2.254,
+  "start": 0.12,
+  "end": 3.019,
+  "hi": "भाई, इसमें ग्रॉट नहीं भर सकते,",
+  "en": "Bro, you can't fill this with grain yet —",
+  "line": 0
+ },
+ {
+  "start": 3.039,
+  "end": 4.579,
+  "hi": "पहले ये सुन ले।",
+  "en": "listen to this first.",
+  "line": 0
+ },
+ {
+  "start": 4.713,
+  "end": 5.723,
   "hi": "क्या तूने सोचा है कि कभी",
   "en": "Ever wondered, bro,",
-  "line": 0
+  "line": 1
  },
  {
-  "start": 2.274,
-  "end": 4.134,
+  "start": 5.743,
+  "end": 7.245,
   "hi": "बंद चावल के डिब्बे में",
   "en": "how, inside a sealed rice container,",
-  "line": 0
+  "line": 1
  },
  {
-  "start": 4.154,
-  "end": 6.009,
+  "start": 7.265,
+  "end": 8.621,
   "hi": "कीड़े कैसे हो जाते हैं?",
   "en": "bugs suddenly appear?",
-  "line": 0
+  "line": 1
  },
  {
-  "start": 6.25,
-  "end": 8.594,
+  "start": 8.755,
+  "end": 11.642,
   "hi": "ये है राइस वीविल, एक छोटा सा कीट,",
   "en": "This is the rice weevil, a tiny insect",
-  "line": 1
+  "line": 2
  },
  {
-  "start": 8.614,
-  "end": 11.51,
+  "start": 11.662,
+  "end": 13.927,
   "hi": "जो चावल ही नहीं, गेहूँ और दूसरे अनाज को भी",
   "en": "that harms not just rice, but wheat",
-  "line": 1
+  "line": 2
  },
  {
-  "start": 11.53,
-  "end": 13.077,
+  "start": 13.947,
+  "end": 15.55,
   "hi": "नुकसान पहुंचा सकता है।",
   "en": "and other grains too.",
-  "line": 1
+  "line": 2
  },
  {
-  "start": 13.2,
-  "end": 16.675,
+  "start": 15.678,
+  "end": 18.637,
   "hi": "मादा वीविल दाने में एक छोटा सा छेद बनाती है,",
   "en": "The female makes a tiny hole in the grain,",
-  "line": 2
+  "line": 3
  },
  {
-  "start": 16.695,
-  "end": 18.227,
+  "start": 18.657,
+  "end": 19.976,
   "hi": "उसमें अंडा देती है",
   "en": "lays an egg inside it",
-  "line": 2
+  "line": 3
  },
  {
-  "start": 18.247,
-  "end": 21.055,
+  "start": 19.996,
+  "end": 22.398,
   "hi": "और उसे एक खास स्राव से बंद कर देती है।",
   "en": "and seals it with a special secretion.",
-  "line": 2
+  "line": 3
  },
  {
-  "start": 21.3,
-  "end": 24.728,
+  "start": 22.525,
+  "end": 25.52,
   "hi": "अंडे से निकलने वाला लार्वा बाहर नहीं आता।",
   "en": "The larva that hatches never comes out.",
-  "line": 3
+  "line": 4
  },
  {
-  "start": 24.748,
-  "end": 26.447,
+  "start": 25.54,
+  "end": 27.033,
   "hi": "वो दाने के अंदर ही",
   "en": "It stays inside the grain,",
-  "line": 3
+  "line": 4
  },
  {
-  "start": 26.467,
-  "end": 29.553,
+  "start": 27.053,
+  "end": 29.665,
   "hi": "उसका पोषण खाते हुए बढ़ता रहता है।",
   "en": "growing as it feeds on it.",
-  "line": 3
+  "line": 4
  },
  {
   "start": 31.3,
-  "end": 33.708,
+  "end": 33.25,
   "hi": "इसके बाद ये प्यूपा बनता है",
   "en": "Next, it becomes a pupa,",
-  "line": 4
+  "line": 5
  },
  {
-  "start": 33.728,
-  "end": 36.603,
+  "start": 33.27,
+  "end": 36.025,
   "hi": "और धीरे-धीरे एक नया वयस्क वीविल",
   "en": "and slowly a new adult weevil",
-  "line": 4
+  "line": 5
  },
  {
-  "start": 36.623,
-  "end": 38.043,
+  "start": 36.045,
+  "end": 37.54,
   "hi": "तैयार हो जाता है।",
   "en": "takes shape.",
-  "line": 4
+  "line": 5
  },
  {
   "start": 40.1,
-  "end": 41.967,
+  "end": 41.86,
   "hi": "और जब ये बाहर निकलता है,",
   "en": "And by the time it emerges,",
-  "line": 5
+  "line": 6
  },
  {
-  "start": 41.987,
-  "end": 43.739,
+  "start": 41.88,
+  "end": 43.272,
   "hi": "तब तक दाना अंदर से",
   "en": "the grain has been",
-  "line": 5
+  "line": 6
  },
  {
-  "start": 43.759,
-  "end": 46.281,
+  "start": 43.292,
+  "end": 45.88,
   "hi": "काफी हद तक खोखला हो चुका होता है।",
   "en": "largely hollowed out from inside.",
-  "line": 5
+  "line": 6
  },
  {
   "start": 46.35,
-  "end": 47.948,
+  "end": 47.927,
   "hi": "इसलिए अनाज को सूखा और",
   "en": "So keep grains dry",
-  "line": 6
+  "line": 7
  },
  {
-  "start": 47.968,
-  "end": 49.93,
+  "start": 47.947,
+  "end": 49.934,
   "hi": "अच्छी तरह बंद डिब्बों में रखें।",
   "en": "in tightly sealed containers.",
-  "line": 6
+  "line": 7
  }
 ]

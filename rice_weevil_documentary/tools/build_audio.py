@@ -8,6 +8,7 @@ Everything here is synthesised from scratch — no third-party or reference-vide
 """
 import json
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -583,9 +584,57 @@ def sfx():
 
 
 # --------------------------------------------------------------------------- mix
+def arg(name):
+    return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), None)
+
+
+def external_vo(path):
+    """A recorded voiceover already fitted to the film (tools/voiceover.py): light clean-up only."""
+    x, sr = sf.read(path, always_2d=True)
+    x = x.mean(1)
+    if sr != SR:
+        x = signal.resample_poly(x, SR, sr)
+    x = np.concatenate([x, np.zeros(max(0, N - len(x)))])[:N]
+    x = hp(x, 80)
+    x = x / (np.abs(x).max() + 1e-9) * 0.9
+    return reverb(x, seconds=0.5, mix=0.05, seed=3, damp=7000)
+
+
+def insects(path):
+    """Insect chirping bed (user-supplied recording), looped with a crossfade and shaped by the
+    story: loud where adults are out and moving, muffled while we are inside the grain."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR), "-f",
+                          "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+    xf = int(1.5 * SR)
+    out = np.zeros((N, 2))
+    pos, first = 0, True
+    while pos < N:
+        seg = x.copy()
+        if not first:
+            seg[:xf] *= np.linspace(0, 1, xf)[:, None]
+        seg[-xf:] *= np.linspace(1, 0, xf)[:, None]
+        j = min(N, pos + len(seg))
+        out[pos:j] += seg[: j - pos]
+        pos += len(seg) - xf
+        first = False
+    t = np.arange(N) / SR
+    # level by scene (film seconds): hook, jar crawl, reveal, egg-laying, inside the grain,
+    # metamorphosis, break-out + swarm, title
+    lvl = np.interp(t, [0, 0.5, 2.0, 6.0, 12.5, 13.5, 20.5, 21.5, 30.5, 31.5, 39.5, 40.5, 45.0, 47.0, 50],
+                    [0.6, 0.9, 1.0, 1.0, 0.9, 0.6, 0.6, 0.25, 0.25, 0.3, 0.3, 0.9, 1.0, 0.5, 0.0])
+    inside = np.interp(t, [0, 20.5, 21.5, 39.5, 40.5, 50], [0, 0, 1, 1, 0, 0])[:, None]
+    out = out * (1 - inside) + lp(out, 900) * inside * 1.4    # muffled through the grain
+    return out * lvl[:, None]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    if "--reuse-narration" in sys.argv:  # identical voice + subtitle timing as before
+    if arg("vo-wav"):  # recorded voiceover (ElevenLabs) fitted by tools/voiceover.py
+        vo = external_vo(arg("vo-wav"))
+        subs = json.load(open(arg("vo-subs"), encoding="utf-8"))
+        report = "external voiceover " + arg("vo-wav")
+    elif "--reuse-narration" in sys.argv:  # identical voice + subtitle timing as before
         vo, _sr = sf.read(os.path.join(OUT, "narration.wav"), always_2d=True)
         subs = json.load(open(os.path.join(OUT, "subtitles.json"), encoding="utf-8"))
         report = "reused narration.wav"
@@ -595,6 +644,7 @@ def main():
     mus = music()
     fx = sfx()
     atm = atmosphere()
+    bugs = insects(arg("insects")) if arg("insects") else np.zeros((N, 2))
     # duck music under the voice (smooth sidechain)
     v_env = lp(np.abs(vo[:, 0]), 6)
     v_env = np.clip(v_env / (v_env.max() + 1e-9) * 6, 0, 1)
@@ -612,7 +662,8 @@ def main():
 
     vo, mus, fx, atm = norm(vo, 0.9), norm(mus, 0.32), norm(fx, 0.6), norm(atm, 0.12)
     fx = fx * (1.0 - 0.55 * v_env)[:, None]
-    mix = vo + mus + fx + atm
+    bugs = norm(bugs, 0.16) * (1.0 - 0.55 * v_env)[:, None] if np.abs(bugs).max() > 0 else bugs
+    mix = vo + mus + fx + atm + bugs
     mix = np.tanh(mix * 1.1) / np.tanh(1.1)  # gentle master saturation / limiting
     mix *= np.interp(np.arange(N) / SR, [0, 0.02, 49.88, 50.0], [0, 1, 1, 0])[:, None]
     for name, x in (("narration", vo), ("music", mus), ("sfx", fx), ("atmos", atm), ("mix", mix)):
