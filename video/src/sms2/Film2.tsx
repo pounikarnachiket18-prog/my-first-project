@@ -3,10 +3,12 @@ import { AbsoluteFill, Sequence } from "remotion";
 import { SEG } from "../sms/theme";
 import { Captions } from "./Captions2";
 import { CtaScene2, RecapScene2, WarningScene2 } from "./finale";
-import { GScene2, PScene2, SScene2, TScene2 } from "./chapters";
+import { GScene2, PScene2, TScene2 } from "./chapters";
+import { SScene3 } from "./service";
 import { AnatomyScene2, LettersScene } from "./letters";
 import { HookScene2, InboxScene2, LiftCard } from "./opening";
 import C from "./cues.json";
+import { BrandBug, OUTRO_LEN, OUTRO_START, Outro } from "./brand";
 
 const S = (k: keyof typeof SEG) => ({ from: SEG[k][0], durationInFrames: SEG[k][1] - SEG[k][0] });
 
@@ -36,7 +38,7 @@ export const Film2: React.FC = () => (
       <PScene2 />
     </Sequence>
     <Sequence {...S("S")}>
-      <SScene2 />
+      <SScene3 />
     </Sequence>
     <Sequence {...S("T")}>
       <TScene2 />
@@ -53,5 +55,10 @@ export const Film2: React.FC = () => (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)", pointerEvents: "none" }} />
     <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,0) 9%, rgba(0,0,0,0.72) 14.5%, rgba(0,0,0,0.72) 25%, rgba(0,0,0,0) 30.5%)", pointerEvents: "none" }} />
     <Captions />
+    {/* branded outro: red ribbons resolve into the logo + follow/subscribe */}
+    <Sequence from={OUTRO_START} durationInFrames={OUTRO_LEN}>
+      <Outro />
+    </Sequence>
+    <BrandBug />
   </AbsoluteFill>
 );

@@ -13,7 +13,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 SR = 48000
-DUR = 75.0
+DUR = 78.0
 N = int(SR * DUR)
 rng = np.random.default_rng(11)
 C = json.load(open("src/sms2/cues.json"))
@@ -254,8 +254,6 @@ while k < 52.0:
 for j in range(int(5.0 / (BEAT / 4))):
     tt = 36.0 + j * BEAT / 4
     put(bp(noise(0.05), 4000, 12000) * np.exp(-t_(0.05) * 70), tt, 0.06 * (1.3 if j % 2 else 0.7), pan=0.3, bus="mus")
-for j in range(int(6.0 / (BEAT / 2))):
-    put(clank(0.5)[: int(0.15 * SR)] * 0.3, 41.0 + j * BEAT / 2, 0.08, pan=-0.3 if j % 2 else 0.3, bus="mus")
 
 
 def pluck(f, d=0.5):
@@ -369,16 +367,12 @@ for k, tt in enumerate(p["cards"]):
 put(whoosh(0.7, 4000, 300, up=False), F(p["exit"]), 0.25)
 
 s = C["S"]
-rl = np.zeros(int(1.5 * SR))
-for j in range(30):
-    tt = j * 0.04 * (1 + j / 30)
-    i0 = int(tt * SR)
-    c = click(0.02, 900) * 0.8
-    if i0 + len(c) < len(rl):
-        rl[i0 : i0 + len(c)] += c
-put(rl + 0.3 * lp(noise(1.5), 400) * env(int(1.5 * SR), 0.05, 0.4), F(1230), 0.3)
-put(clank(0.7), F(s["stop"]), 0.35)
-put(zip_(0.6, 300, 2400) * 0.8, F(s["scan"]), 0.15)
+put_clip("sewing", 0, 6.0, F(1230), 0.55)  # user's sewing-machine clip: real machine rhythm
+put(whoosh(0.6, 3000, 400, up=False), F(1230), 0.18)
+put(zip_(F(s["stop"] - s["arrive"]), 900, 2600) * 0.5, F(s["arrive"]), 0.07)  # thread being stitched
+put(pop(520), F(s["stop"]), 0.28)
+put(ting(2349, 1.0), F(s["stop"]) + 0.03, 0.09)
+put(sum(np.sin(2 * np.pi * fq * t_(1.0)) for fq in (2637, 3136, 3951)) * np.exp(-t_(1.0) * 3) * env(int(SR), 0.05), F(s["scan"]), 0.035)
 put(zip_(2.7, 200, 500) * 0.4, F(s["line"]), 0.06)
 for k, tt in enumerate(s["cards"]):
     put(pop(700 + 120 * k), F(tt), 0.2)
@@ -439,6 +433,23 @@ for k, tt in enumerate(c["avatars"]):
 put(whoosh(0.6, 400, 3000), F(c["text"]), 0.12)
 put(boom(2.4, 0.5), F(c["end"]), 0.3)
 put(ting(1318.5, 1.6), F(c["end"]) + 0.1, 0.08)
+
+# ---------------- brand outro (Just KnowIt) ----------------
+O = F(2196)
+for k in range(5):
+    put(whoosh(0.55, 300, 5000), O + k * 0.06, 0.12, pan=-0.6 + 0.3 * k)
+put(boom(2.6, 0.9), O + F(22), 0.45)
+for i, m in enumerate([50, 57, 62, 64, 69]):  # warm brand chord
+    put(lp(tone(hz(m), 4.4, a=0.4, r=2.2), 2600), O + F(22), 0.07, pan=-0.5 + i / 4, bus="mus")
+put(sum(np.sin(2 * np.pi * fq * t_(1.4)) for fq in (2093, 2637, 3136)) * np.exp(-t_(1.4) * 2.5) * env(int(1.4 * SR), 0.05), O + F(40), 0.05)
+put(whoosh(0.5, 600, 3000), O + F(58), 0.08)
+put(pop(560), O + F(72), 0.25, pan=-0.3)
+put(pop(700), O + F(78), 0.25, pan=0.3)
+put(click(0.03, 1500), O + F(96), 0.4, pan=-0.3)
+put(ding(1568, 2093), O + F(97), 0.14, pan=-0.3)
+put(click(0.03, 1500), O + F(112), 0.4, pan=0.3)
+bell = sum(np.sin(2 * np.pi * fq * t_(1.6)) * np.exp(-t_(1.6) * dk) for fq, dk in ((1180, 3), (2830, 5), (4120, 7)))
+put(bell * env(int(1.6 * SR), 0.003), O + F(113), 0.09, pan=0.3)
 
 # ---------------- mix ----------------
 mus = np.stack([MUS_L, MUS_R], 1)
