@@ -1,0 +1,257 @@
+[
+ {
+  "start": 0.0,
+  "end": 4.37977,
+  "chunks": [
+   [
+    0.0,
+    4.37977
+   ]
+  ],
+  "text": "Aapke phone par aane wale SMS ke peeche chhupe in letters ka matlab jaante ho?"
+ },
+ {
+  "start": 4.88262,
+  "end": 13.6643,
+  "chunks": [
+   [
+    4.88262,
+    9.39404
+   ],
+   [
+    9.9494,
+    12.5484
+   ],
+   [
+    13.0301,
+    13.6643
+   ]
+  ],
+  "text": "Kabhi aapne notice kiya hai ki jab bhi aapke phone par bank ya kisi company ka message aata hai, toh sender ke naam ke aage kuch letters likhe hote hain?"
+ },
+ {
+  "start": 13.9946,
+  "end": 16.2276,
+  "chunks": [
+   [
+    13.9946,
+    14.7184
+   ],
+   [
+    15.0059,
+    15.4295
+   ],
+   [
+    15.7556,
+    16.2276
+   ]
+  ],
+  "text": "Jaise G, P, S ya T."
+ },
+ {
+  "start": 16.5816,
+  "end": 20.2704,
+  "chunks": [
+   [
+    16.5816,
+    17.2757
+   ],
+   [
+    17.7791,
+    20.2704
+   ]
+  ],
+  "text": "Lekin kya aapko pata hai inka matlab kya hota hai?"
+ },
+ {
+  "start": 20.797,
+  "end": 29.4156,
+  "chunks": [
+   [
+    20.797,
+    21.4582
+   ],
+   [
+    21.6811,
+    22.6232
+   ],
+   [
+    23.0738,
+    28.4376
+   ],
+   [
+    28.912,
+    29.4156
+   ]
+  ],
+  "text": "Actually, India mein SMS sender IDs ke aakhir mein aane wale ye letters message ki category batate hain."
+ },
+ {
+  "start": 29.9234,
+  "end": 42.7939,
+  "chunks": [
+   [
+    29.9234,
+    30.9691
+   ],
+   [
+    31.3849,
+    31.9203
+   ],
+   [
+    32.2397,
+    32.7126
+   ],
+   [
+    32.9683,
+    33.6178
+   ],
+   [
+    33.9139,
+    37.174
+   ],
+   [
+    37.57,
+    39.8255
+   ],
+   [
+    40.307,
+    41.5918
+   ],
+   [
+    41.9642,
+    42.7939
+   ]
+  ],
+  "text": "Sabse pehle hai G, yaani Government. Agar kisi government department ki taraf se message aata hai, toh sender ID ke end mein G ho sakta hai."
+ },
+ {
+  "start": 43.246,
+  "end": 49.3589,
+  "chunks": [
+   [
+    43.246,
+    44.0131
+   ],
+   [
+    44.4871,
+    46.5822
+   ],
+   [
+    47.0849,
+    47.7622
+   ],
+   [
+    48.258,
+    49.3589
+   ]
+  ],
+  "text": "Doosra hai P, yaani Promotional. Jaise shopping offers, discounts, cashback aur marketing messages."
+ },
+ {
+  "start": 49.9279,
+  "end": 61.3125,
+  "chunks": [
+   [
+    49.9279,
+    50.669
+   ],
+   [
+    51.0608,
+    51.6844
+   ],
+   [
+    51.8855,
+    52.8955
+   ],
+   [
+    53.1423,
+    55.2278
+   ],
+   [
+    55.4629,
+    59.7582
+   ],
+   [
+    60.2326,
+    61.3125
+   ]
+  ],
+  "text": "Teesra hai S, yaani Service. Ismein aate hain service-related updates, jaise appointment reminders, delivery updates aur customer service notifications."
+ },
+ {
+  "start": 61.8504,
+  "end": 67.4907,
+  "chunks": [
+   [
+    61.8504,
+    62.9189
+   ],
+   [
+    63.505,
+    67.4907
+   ]
+  ],
+  "text": "Aur aakhri hai T, yaani Transactional. Jaise bank transaction alerts, OTP aur payment-related messages."
+ },
+ {
+  "start": 68.0259,
+  "end": 74.8027,
+  "chunks": [
+   [
+    68.0259,
+    70.4815
+   ],
+   [
+    70.9677,
+    74.8027
+   ]
+  ],
+  "text": "Toh agli baar jab bhi aapke phone par koi SMS aaye, toh sender ID ke aakhir mein likhe in letters ko zaroor notice karna."
+ },
+ {
+  "start": 75.2805,
+  "end": 84.5621,
+  "chunks": [
+   [
+    75.2805,
+    76.0271
+   ],
+   [
+    76.3299,
+    79.8676
+   ],
+   [
+    80.1728,
+    84.5621
+   ]
+  ],
+  "text": "Aur haan, sirf sender ID dekhkar kisi message ko genuine mat samajhna. Suspicious links aur OTP requests se hamesha savdhaan rehna."
+ },
+ {
+  "start": 85.0516,
+  "end": 92.2748,
+  "chunks": [
+   [
+    85.0516,
+    86.5551
+   ],
+   [
+    87.073,
+    92.2748
+   ]
+  ],
+  "text": "Ab ye information apne friends aur family ke saath share karo, kyunki ye chhoti si information unhe bhi kaam aa sakti hai."
+ },
+ {
+  "start": 92.7908,
+  "end": 96.28999999999999,
+  "chunks": [
+   [
+    92.7908,
+    96.28999999999999
+   ]
+  ],
+  "text": "Aisi aur jaankari ke liye Just KnowIt ko follow aur subscribe karo!"
+ }
+]

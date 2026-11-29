@@ -6,3 +6,6 @@ out/
 
 # Upscaled Flow clips (large media, regenerated from the originals)
 public/clips/
+
+# Intermediate sped-up render (regenerate with tools/speed60.py)
+public/render/
