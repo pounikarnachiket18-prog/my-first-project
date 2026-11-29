@@ -13,7 +13,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 SR = 48000
-DUR = 78.0
+DUR = 2372 / 30  # 79.07 s: outro holds until the meme line finishes
 N = int(SR * DUR)
 rng = np.random.default_rng(11)
 C = json.load(open("src/sms2/cues.json"))
@@ -197,6 +197,22 @@ def braam(d=3.0):  # low brassy hit for the reveal
     return s / np.abs(s).max()
 
 
+def load_audio(path):
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float)
+
+
+TONE = load_audio("public/sfx/message_tone.mp3").mean(1)
+TONE /= np.abs(TONE).max()
+MEME = load_audio("public/sfx/meme_outro.mp3")
+MEME /= np.abs(MEME).max()
+
+
+def msg_tone(muffled=False):
+    """The user's message-alert tone, used for every notification."""
+    return lp(TONE, 1400) * 1.6 if muffled else TONE.copy()
+
+
 def clip_audio(name, start, dur, fade=0.4):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(start), "-t", str(dur), "-i", f"public/clips/{name}.mp4", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float)
@@ -298,7 +314,7 @@ h = C["hook"]
 amb = lp(noise(5.2), 500) * env(int(5.2 * SR), 0.5, 0.6)
 put(amb, 0, 0.05)  # bedroom room tone
 put(buzz(), F(h["wake"]), 0.32)
-put(ding(), F(h["notif"]) + 0.03, 0.2)
+put(msg_tone(), F(h["notif"]) + 0.03, 0.5)
 for k in range(11):
     put(click(), F(h["type"] + k * 13 / 11), 0.08)
 put(ting(2637, 0.8), F(h["snap"]), 0.1)
@@ -313,7 +329,7 @@ i_ = C["inbox"]
 for k, key in enumerate(["P", "S", "G"]):
     tt = F(i_[key])
     put(buzz(0.22), tt, 0.15)
-    put(ding(1318.5 * (1 + 0.06 * k), 1760 * (1 + 0.06 * k)), tt + 0.05, 0.17, pan=0.3 * (k - 1))
+    put(msg_tone(), tt + 0.05, 0.42, pan=0.3 * (k - 1))
     put(ting(3136, 0.6), tt + 0.5, 0.05)
 put(whoosh(2.0, 800, 3000), F(i_["sweep"]), 0.11)
 put(zip_(0.65), F(i_["capsule"]), 0.12)
@@ -349,7 +365,7 @@ put(boom(), F(g["impact"]), 0.5)
 put(whoosh(0.4, 3000, 9000, up=False), F(g["hall"]) - 0.1, 0.18)
 hall = lp(noise(5.8), 700) * env(int(5.8 * SR), 0.6, 1.0)
 put(hall, F(g["hall"]), 0.05)  # big room tone
-put(ding(), F(g["card"]) + 0.05, 0.16)
+put(msg_tone(), F(g["card"]) + 0.05, 0.42)
 for k in range(11):
     put(click(), F(g["card"] + 5 + k * 13 / 11), 0.06)
 put(zip_(0.5), F(g["connector"]), 0.14)
@@ -362,7 +378,7 @@ for tt in p["flicker"]:
     put(neon_buzz(0.1 if tt != p["flicker"][-1] else 0.3), F(tt), 0.25)
 put(lp(np.sign(np.sin(2 * np.pi * 120 * t_(4.4))), 600) * env(int(4.4 * SR), 0.05, 0.5), F(p["flicker"][-1]), 0.02)
 for k, tt in enumerate(p["cards"]):
-    put(ding(1318.5 * 2 ** (k * 2 / 12), 1760 * 2 ** (k * 2 / 12)), F(tt) + 0.05, 0.16, pan=0.25 * (k - 1))
+    put(msg_tone(), F(tt) + 0.05, 0.36, pan=0.25 * (k - 1))
     put(whoosh(0.3, 800, 4000), F(tt) - 0.05, 0.12)
 put(whoosh(0.7, 4000, 300, up=False), F(p["exit"]), 0.25)
 
@@ -376,7 +392,7 @@ put(sum(np.sin(2 * np.pi * fq * t_(1.0)) for fq in (2637, 3136, 3951)) * np.exp(
 put(zip_(2.7, 200, 500) * 0.4, F(s["line"]), 0.06)
 for k, tt in enumerate(s["cards"]):
     put(pop(700 + 120 * k), F(tt), 0.2)
-    put(ding(1174.7, 1568.0, muffled=False), F(tt) + 0.08, 0.11)
+    put(msg_tone(), F(tt) + 0.08, 0.36)
 put(whoosh(0.5, 400, 6000), F(s["exit"]), 0.3)
 
 T = C["T"]
@@ -389,7 +405,7 @@ while tt < 51.9:
     put(click(0.025, 1500), tt, 0.25, pan=0.3)
     tt += 8 / 30
 for k, c in enumerate(T["cards"]):
-    put(ding(1046.5, 1396.9), F(c) + 0.05, 0.15, pan=0.2 * (k - 1))
+    put(msg_tone(), F(c) + 0.05, 0.38, pan=0.2 * (k - 1))
 for j in range(16):
     put(click(0.012, 4000), F(T["otp"]) + j * 0.035, 0.1)
 put(ding(1568.0, 2093.0), F(T["check"]), 0.15)
@@ -399,7 +415,7 @@ put(whoosh(0.8, 500, 3000, up=False), F(r["start"]), 0.2)
 for k, c in enumerate(r["fly"]):
     put(whoosh(0.5, 400, 5000), F(c), 0.18, pan=[-0.5, 0.5, -0.3][k])
     put(thunk(1.1), F(c + 16), 0.3, pan=[-0.5, 0.5, -0.3][k])
-put(ding(), F(r["sms"]) + 0.05, 0.17)
+put(msg_tone(), F(r["sms"]) + 0.05, 0.42)
 put(whoosh(0.6, 500, 5000), F(r["sFly"]), 0.2)
 put(ding(1568, 2093), F(r["check"]), 0.2)
 put(whoosh(1.2, 200, 1500), F(r["glow"]), 0.1)
@@ -411,8 +427,8 @@ for k, c in enumerate(r["off"]):
 
 w = C["warning"]
 put_clip("hook", 0, 7.0, 60.0, 0.05)
-put(ding(muffled=True), F(w["card1"]) + 0.1, 0.12)
-put(ding(muffled=True), F(w["card2"]) + 0.1, 0.12)
+put(msg_tone(muffled=True), F(w["card1"]) + 0.1, 0.3)
+put(msg_tone(muffled=True), F(w["card2"]) + 0.1, 0.3)
 for c in w["box"]:
     put(zip_(0.3, 500, 1500) * 0.6, F(c), 0.08)
 put(boom(2.6, 1.3), REV, 0.6)
@@ -446,7 +462,7 @@ put(whoosh(0.5, 600, 3000), O + F(58), 0.08)
 put(pop(560), O + F(72), 0.25, pan=-0.3)
 put(pop(700), O + F(78), 0.25, pan=0.3)
 put(click(0.03, 1500), O + F(96), 0.4, pan=-0.3)
-put(ding(1568, 2093), O + F(97), 0.14, pan=-0.3)
+# (no chime on the Follow tap: the meme line plays there)
 put(click(0.03, 1500), O + F(112), 0.4, pan=0.3)
 bell = sum(np.sin(2 * np.pi * fq * t_(1.6)) * np.exp(-t_(1.6) * dk) for fq, dk in ((1180, 3), (2830, 5), (4120, 7)))
 put(bell * env(int(1.6 * SR), 0.003), O + F(113), 0.09, pan=0.3)
@@ -454,11 +470,23 @@ put(bell * env(int(1.6 * SR), 0.003), O + F(113), 0.09, pan=0.3)
 # ---------------- mix ----------------
 mus = np.stack([MUS_L, MUS_R], 1)
 sfx = np.stack([SFX_L, SFX_R], 1)
+# meme line when the Follow button appears; duck everything else under it
+MEME_AT = F(2196 + 72)
+m0, m1 = int(MEME_AT * SR), int(MEME_AT * SR) + len(MEME)
+dk = np.ones(N)
+ramp = int(0.15 * SR)
+dk[m0 - ramp : m0] = np.linspace(1, 0.22, ramp)
+dk[m0:] = 0.22
+dk[min(N, m1) :] = 0.22
+mus *= dk[:, None]
+sfx *= (0.45 + 0.55 * dk)[:, None]
 # duck music a little under dense SFX
 level = np.sqrt(np.maximum(lp(sfx[:, 0] ** 2 + sfx[:, 1] ** 2, 3), 0))
 duck = 1 - 0.35 * np.clip(level / (level.max() + 1e-9) * 3, 0, 1)
 mix = mus * duck[:, None] + sfx
-mix *= env(N, 0.02, 1.6)[:, None]
+mix *= env(N, 0.02, 0.5)[:, None]
+n = min(len(MEME), N - m0)
+mix[m0 : m0 + n] += MEME[:n] * 0.62
 mix = np.tanh(mix * 1.15) / np.tanh(1.15)
 mix /= np.abs(mix).max() / 0.89
 wavfile.write(sys.argv[1], SR, (mix * 32767).astype(np.int16))

@@ -7,7 +7,7 @@ import { clamp01, easeOut, prog } from "./three";
 
 export const BRAND_RED = "#C10111";
 export const OUTRO_START = 2196;
-export const OUTRO_LEN = 144; // 2196 → 2340 (78 s total)
+export const OUTRO_LEN = 176; // 2196 → 2372 (79.07 s): holds until the meme line ends
 export const FILM_LEN = OUTRO_START + OUTRO_LEN;
 
 /** Small logo in the top-left corner on every frame (hands over to the big logo in the outro). */
