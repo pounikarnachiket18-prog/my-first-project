@@ -1,0 +1,25 @@
+Aapke phone par aane wale SMS ke peeche chhupe in letters ka matlab jaante ho?
+
+Kabhi aapne notice kiya hai ki jab bhi aapke phone par bank ya kisi company ka message aata hai, toh sender ke naam ke aage kuch letters likhe hote hain?
+
+Jaise G, P, S ya T.
+
+Lekin kya aapko pata hai inka matlab kya hota hai?
+
+Actually, India mein SMS sender IDs ke aakhir mein aane wale ye letters message ki category batate hain.
+
+Sabse pehle hai G, yaani Government. Agar kisi government department ki taraf se message aata hai, toh sender ID ke end mein G ho sakta hai.
+
+Doosra hai P, yaani Promotional. Jaise shopping offers, discounts, cashback aur marketing messages.
+
+Teesra hai S, yaani Service. Ismein aate hain service-related updates, jaise appointment reminders, delivery updates aur customer service notifications.
+
+Aur aakhri hai T, yaani Transactional. Jaise bank transaction alerts, OTP aur payment-related messages.
+
+Toh agli baar jab bhi aapke phone par koi SMS aaye, toh sender ID ke aakhir mein likhe in letters ko zaroor notice karna.
+
+Aur haan, sirf sender ID dekhkar kisi message ko genuine mat samajhna. Suspicious links aur OTP requests se hamesha savdhaan rehna.
+
+Ab ye information apne friends aur family ke saath share karo, kyunki ye chhoti si information unhe bhi kaam aa sakti hai.
+
+Aisi aur jaankari ke liye Just KnowIt ko follow aur subscribe karo!

@@ -14,7 +14,7 @@ const S = (k: keyof typeof SEG) => ({ from: SEG[k][0], durationInFrames: SEG[k][
 
 // Scenes hand off through objects (card lift-off, letters lifting out, keycap dive,
 // card rush, tilt-down, whip-pan, power-down), so no generic cross-fades here.
-export const Film2: React.FC = () => (
+export const Film2: React.FC<{ captions?: boolean }> = ({ captions = true }) => (
   <AbsoluteFill style={{ backgroundColor: "black" }}>
     <Sequence {...S("hook")}>
       <HookScene2 />
@@ -53,8 +53,8 @@ export const Film2: React.FC = () => (
       <CtaScene2 />
     </Sequence>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)", pointerEvents: "none" }} />
-    <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,0) 9%, rgba(0,0,0,0.72) 14.5%, rgba(0,0,0,0.72) 25%, rgba(0,0,0,0) 30.5%)", pointerEvents: "none" }} />
-    <Captions />
+    {captions && <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,0) 9%, rgba(0,0,0,0.72) 14.5%, rgba(0,0,0,0.72) 25%, rgba(0,0,0,0) 30.5%)", pointerEvents: "none" }} />}
+    {captions && <Captions />}
     {/* branded outro: red ribbons resolve into the logo + follow/subscribe */}
     <Sequence from={OUTRO_START} durationInFrames={OUTRO_LEN}>
       <Outro />
