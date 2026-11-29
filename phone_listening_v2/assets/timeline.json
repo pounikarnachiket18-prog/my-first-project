@@ -187,71 +187,79 @@
  "lines": [
   {
    "shot": "S1a_cafe_wide",
-   "text": "Kal shaam aapne dost se Goa trip ki baat ki.",
+   "text": "Kal shaam, do dost ek café mein Goa ki baat kar rahe the.",
    "start": 0.6,
-   "end": 3.665,
+   "end": 4.44,
    "phrases": [
     {
-     "text": "Kal shaam aapne dost se",
+     "text": "Kal shaam, do dost ek café mein Goa ki baat kar rahe the.",
      "start": 0.6,
-     "end": 2.185,
+     "end": 4.44,
      "words": [
       {
        "w": "Kal",
        "start": 0.6,
-       "end": 0.85
+       "end": 0.868
       },
       {
-       "w": "shaam",
-       "start": 0.85,
-       "end": 1.267
+       "w": "shaam,",
+       "start": 0.868,
+       "end": 1.314
       },
       {
-       "w": "aapne",
-       "start": 1.267,
-       "end": 1.684
+       "w": "do",
+       "start": 1.314,
+       "end": 1.493
       },
       {
        "w": "dost",
-       "start": 1.684,
-       "end": 2.018
+       "start": 1.493,
+       "end": 1.85
       },
       {
-       "w": "se",
-       "start": 2.018,
-       "end": 2.185
-      }
-     ]
-    },
-    {
-     "text": "Goa trip ki baat ki.",
-     "start": 2.225,
-     "end": 3.665,
-     "words": [
+       "w": "ek",
+       "start": 1.85,
+       "end": 2.029
+      },
+      {
+       "w": "café",
+       "start": 2.029,
+       "end": 2.386
+      },
+      {
+       "w": "mein",
+       "start": 2.386,
+       "end": 2.743
+      },
       {
        "w": "Goa",
-       "start": 2.225,
-       "end": 2.513
-      },
-      {
-       "w": "trip",
-       "start": 2.513,
-       "end": 2.897
+       "start": 2.743,
+       "end": 3.011
       },
       {
        "w": "ki",
-       "start": 2.897,
-       "end": 3.089
+       "start": 3.011,
+       "end": 3.19
       },
       {
        "w": "baat",
-       "start": 3.089,
-       "end": 3.473
+       "start": 3.19,
+       "end": 3.547
       },
       {
-       "w": "ki.",
-       "start": 3.473,
-       "end": 3.665
+       "w": "kar",
+       "start": 3.547,
+       "end": 3.815
+      },
+      {
+       "w": "rahe",
+       "start": 3.815,
+       "end": 4.172
+      },
+      {
+       "w": "the.",
+       "start": 4.172,
+       "end": 4.44
       }
      ]
     }
@@ -259,56 +267,76 @@
   },
   {
    "shot": "S1b_cafe_macro",
-   "text": "Phone table par pada tha. Screen band.",
+   "text": "Raju: December mein chalte hain, pakka. Sharma: Pehle hotels dekh lo.",
    "start": 4.175,
-   "end": 6.655,
+   "end": 7.832,
    "phrases": [
     {
-     "text": "Phone table par pada tha.",
+     "text": "Raju: December mein chalte hain, pakka.",
      "start": 4.175,
-     "end": 5.72,
+     "end": 6.116,
      "words": [
       {
-       "w": "Phone",
+       "w": "Raju:",
        "start": 4.175,
-       "end": 4.561
+       "end": 4.425
       },
       {
-       "w": "table",
-       "start": 4.561,
-       "end": 4.948
+       "w": "December",
+       "start": 4.425,
+       "end": 4.926
       },
       {
-       "w": "par",
-       "start": 4.948,
-       "end": 5.179
+       "w": "mein",
+       "start": 4.926,
+       "end": 5.177
       },
       {
-       "w": "pada",
-       "start": 5.179,
-       "end": 5.488
+       "w": "chalte",
+       "start": 5.177,
+       "end": 5.553
       },
       {
-       "w": "tha.",
-       "start": 5.488,
-       "end": 5.72
+       "w": "hain,",
+       "start": 5.553,
+       "end": 5.803
+      },
+      {
+       "w": "pakka.",
+       "start": 5.803,
+       "end": 6.116
       }
      ]
     },
     {
-     "text": "Screen band.",
-     "start": 5.76,
-     "end": 6.655,
+     "text": "Sharma: Pehle hotels dekh lo.",
+     "start": 6.275,
+     "end": 7.832,
      "words": [
       {
-       "w": "Screen",
-       "start": 5.76,
-       "end": 6.297
+       "w": "Sharma:",
+       "start": 6.275,
+       "end": 6.681
       },
       {
-       "w": "band.",
-       "start": 6.297,
-       "end": 6.655
+       "w": "Pehle",
+       "start": 6.681,
+       "end": 7.02
+      },
+      {
+       "w": "hotels",
+       "start": 7.02,
+       "end": 7.426
+      },
+      {
+       "w": "dekh",
+       "start": 7.426,
+       "end": 7.697
+      },
+      {
+       "w": "lo.",
+       "start": 7.697,
+       "end": 7.832
       }
      ]
     }
@@ -316,56 +344,59 @@
   },
   {
    "shot": "S1c_bedside_overhead",
-   "text": "Aur agli subah… Goa flights ka ad.",
-   "start": 7.265,
-   "end": 9.975,
+   "text": "Agli subah, phone par Goa ke ads ka sailaab.",
+   "start": 7.465,
+   "end": 10.58,
    "phrases": [
     {
-     "text": "Aur agli subah…",
-     "start": 7.265,
-     "end": 8.37,
+     "text": "Agli subah, phone par Goa ke ads ka sailaab.",
+     "start": 7.465,
+     "end": 10.58,
      "words": [
       {
-       "w": "Aur",
-       "start": 7.265,
-       "end": 7.541
+       "w": "Agli",
+       "start": 7.465,
+       "end": 7.831
       },
       {
-       "w": "agli",
-       "start": 7.541,
-       "end": 7.91
+       "w": "subah,",
+       "start": 7.831,
+       "end": 8.289
       },
       {
-       "w": "subah…",
-       "start": 7.91,
-       "end": 8.37
-      }
-     ]
-    },
-    {
-     "text": "Goa flights ka ad.",
-     "start": 8.51,
-     "end": 9.975,
-     "words": [
+       "w": "phone",
+       "start": 8.289,
+       "end": 8.748
+      },
+      {
+       "w": "par",
+       "start": 8.748,
+       "end": 9.022
+      },
       {
        "w": "Goa",
-       "start": 8.51,
-       "end": 8.824
+       "start": 9.022,
+       "end": 9.297
       },
       {
-       "w": "flights",
-       "start": 8.824,
-       "end": 9.556
+       "w": "ke",
+       "start": 9.297,
+       "end": 9.48
+      },
+      {
+       "w": "ads",
+       "start": 9.48,
+       "end": 9.755
       },
       {
        "w": "ka",
-       "start": 9.556,
-       "end": 9.766
+       "start": 9.755,
+       "end": 9.938
       },
       {
-       "w": "ad.",
-       "start": 9.766,
-       "end": 9.975
+       "w": "sailaab.",
+       "start": 9.938,
+       "end": 10.58
       }
      ]
     }
@@ -373,70 +404,10 @@
   },
   {
    "shot": "S1d_notif_ecu",
-   "text": "Toh kya aapka phone sach mein sun raha tha?",
+   "text": "",
    "start": 11.035,
    "end": 13.715,
-   "phrases": [
-    {
-     "text": "Toh kya aapka phone",
-     "start": 11.035,
-     "end": 12.38,
-     "words": [
-      {
-       "w": "Toh",
-       "start": 11.035,
-       "end": 11.287
-      },
-      {
-       "w": "kya",
-       "start": 11.287,
-       "end": 11.539
-      },
-      {
-       "w": "aapka",
-       "start": 11.539,
-       "end": 11.96
-      },
-      {
-       "w": "phone",
-       "start": 11.96,
-       "end": 12.38
-      }
-     ]
-    },
-    {
-     "text": "sach mein sun raha tha?",
-     "start": 12.42,
-     "end": 13.715,
-     "words": [
-      {
-       "w": "sach",
-       "start": 12.42,
-       "end": 12.708
-      },
-      {
-       "w": "mein",
-       "start": 12.708,
-       "end": 12.996
-      },
-      {
-       "w": "sun",
-       "start": 12.996,
-       "end": 13.211
-      },
-      {
-       "w": "raha",
-       "start": 13.211,
-       "end": 13.499
-      },
-      {
-       "w": "tha?",
-       "start": 13.499,
-       "end": 13.715
-      }
-     ]
-    }
-   ]
+   "phrases": []
   },
   {
    "shot": "S2a_port_track",
