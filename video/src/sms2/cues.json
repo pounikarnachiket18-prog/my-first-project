@@ -1,0 +1,14 @@
+{
+  "_note": "Global frame numbers (30 fps). Shared by the Remotion scenes and tools/make_audio2.py so picture and sound stay in sync.",
+  "hook": { "wake": 7, "notif": 12, "type": 16, "snap": 29, "flare": 36, "lift": 118 },
+  "inbox": { "start": 135, "P": 215, "S": 260, "G": 305, "sweep": 345, "capsule": 385, "push": 410 },
+  "letters": { "lift": 450, "land": [462, 480, 498, 516], "q": 548, "tilt": [560, 570, 580, 590], "glitch": [600, 606, 612] },
+  "anatomy": { "tFly": 630, "tLand": 650, "type": 636, "sink": 680, "company": 690, "rise": 700, "label": 708, "flaps": [742, 754, 766, 778, 790], "dive": 796 },
+  "G": { "impact": 856, "hall": 905, "card": 935, "connector": 975, "label": 990, "exit": 1066 },
+  "P": { "flicker": [1086, 1090, 1095, 1098], "cards": [1118, 1130, 1142], "exit": 1212 },
+  "S": { "arrive": 1236, "stop": 1262, "scan": 1264, "line": 1278, "cards": [1286, 1318, 1350], "exit": 1396 },
+  "T": { "title": 1428, "rise": 1436, "lock": 1462, "cards": [1478, 1494, 1510], "otp": 1500, "check": 1522 },
+  "recap": { "start": 1560, "fly": [1566, 1572, 1578], "sms": 1660, "sFly": 1688, "check": 1710, "glow": 1750, "off": [1776, 1782, 1788, 1794] },
+  "warning": { "start": 1800, "card1": 1816, "card2": 1856, "box": [1878, 1884], "reveal": 1892, "stamp2": 1936 },
+  "cta": { "start": 2010, "converge": 2080, "icon": 2106, "avatars": [2130, 2140, 2150], "text": 2160, "end": 2196 }
+}
