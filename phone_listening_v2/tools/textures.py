@@ -388,8 +388,8 @@ def ad_card(i, path):
     im.convert("RGB").save(path)
 
 
-DATA_CARDS = [("SEARCH", "goa hotels near baga beach", "#F2B544"), ("LOCATION", "Irani Café · 6:40 pm", "#5CC8A8"),
-              ("BROWSING", "beach packing list", "#7EA6F2"), ("NEARBY", "1 known device · friend", "#E58BB0"),
+DATA_CARDS = [("SEARCH", "best air fryer under ₹5,000", "#F2B544"), ("LOCATION", "Irani Café · 6:40 pm", "#5CC8A8"),
+              ("BROWSING", "air fryer recipes", "#7EA6F2"), ("NEARBY", "1 known device · friend", "#E58BB0"),
               ("WI-FI", "IraniCafe_Guest", "#9C8CF2"), ("INTEREST", "travel · weekend trips", "#F28C6B"),
               ("AGE", "25–34", "#B7C4CF"), ("TIME", "Saturday evening", "#B7C4CF"), ("APP", "maps opened · 3×", "#7EA6F2"),
               ("PURCHASE", "sunscreen · last month", "#F2B544")]

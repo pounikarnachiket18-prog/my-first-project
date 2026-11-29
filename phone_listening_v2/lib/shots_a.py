@@ -175,6 +175,8 @@ def bedside_set(N, screen_a="textures/screen_off.png", screen_b="textures/screen
     tumbler = C.lathe("bd_tumbler", [(0, 0), (0.03, 0), (0.033, 0.004), (0.038, 0.11), (0.0365, 0.11), (0.0315, 0.006),
                                      (0, 0.006)], steel, steps=96)
     tumbler.location = (0.17, 0.12, 0.565)
+    tumbler.hide_render = True                      # the chai glass takes its place
+    chai = K.chai_glass("bd_chai", (0.085, 0.1, 0.565), K.M(), 0.7)
     book = C.box("bd_book", (0.15, 0.22, 0.025), (-0.13, 0.08, 0.578), C.mat("bd_bookm", "#7A2E2A", rough=0.6), bevel=0.003)
     book.rotation_euler = (0, 0, 0.25)
     C.box("bd_pages", (0.142, 0.212, 0.019), (-0.13, 0.08, 0.578), C.mat("bd_pagesm", "#EDE4CF", rough=0.9),
