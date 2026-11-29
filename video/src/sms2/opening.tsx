@@ -20,7 +20,13 @@ const CARD_K = (DW - 28) / 940; // NotifCard is laid out at 940px and scaled int
 
 const hookGeom = (f: number) => {
   const cf = Math.min(CLIP_START + f, track.frames.length - 1);
-  const r = track.frames[Math.max(cf, track.first)];
+  // interpolate the tracked screen rect (fractional frames happen in time-warped cuts)
+  const c0 = Math.max(Math.floor(cf), track.first);
+  const c1 = Math.min(c0 + 1, track.frames.length - 1);
+  const u = Math.max(0, Math.min(1, cf - c0));
+  const A = track.frames[c0];
+  const B = track.frames[c1];
+  const r = { cx: A.cx + (B.cx - A.cx) * u, cy: A.cy + (B.cy - A.cy) * u, w: A.w + (B.w - A.w) * u, h: A.h + (B.h - A.h) * u };
   const sx = (r.w + 8) / DW;
   const sy = (r.h + 8) / DH;
   const sfx = cardSuffix(BANK);

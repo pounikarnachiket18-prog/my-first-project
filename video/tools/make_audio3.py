@@ -2,7 +2,7 @@
 (src/sms60/timeline.json), with the voiceover on top and the bed ducked under it.
 Cue times stay in original-film seconds and are mapped through M().
 
-Usage: python3 tools/make_audio3.py out/sms60_audio.wav
+Usage: python3 tools/make_audio3.py out.wav [timeline.json] [vo.wav]   (defaults: the 60 s cut)
 All music is synthesised here; impacts also use the user's own Flow clips.
 """
 import json
@@ -14,7 +14,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 SR = 48000
-TL = json.load(open("src/sms60/timeline.json"))
+TL = json.load(open(sys.argv[2] if len(sys.argv) > 2 else "src/sms60/timeline.json"))
 DUR = TL["length"]
 N = int(SR * DUR)
 rng = np.random.default_rng(11)
@@ -497,7 +497,7 @@ put(bell * env(int(1.6 * SR), 0.003), O + F(113), 0.09, pan=0.3)
 # ---------------- mix ----------------
 mus = np.stack([MUS_L, MUS_R], 1)
 sfx = np.stack([SFX_L, SFX_R], 1)
-VO = load_audio("out/vo60.wav")
+VO = load_audio(sys.argv[3] if len(sys.argv) > 3 else "out/vo60.wav")
 VO = VO[:N] if len(VO) >= N else np.pad(VO, ((0, N - len(VO)), (0, 0)))
 VO /= np.abs(VO).max()
 ve = np.sqrt(np.maximum(lp(VO[:, 0] ** 2, 4), 0))
