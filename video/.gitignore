@@ -3,3 +3,6 @@ out/
 *.log
 .env
 .env.local
+
+# Upscaled Flow clips (large media, regenerated from the originals)
+public/clips/
