@@ -36,6 +36,9 @@ def shot_info(name):
     sh = next(s for s in TL["shots"] if s["name"] == name)
     ln = next(l for l in TL["lines"] if l["shot"] == name)
     ph = [int(round((p["start"] - sh["start"]) * TL["fps"])) + 1 for p in ln["phrases"]]
+    if not ph:   # silent cut: no narration cues, so space the beats evenly through the shot
+        n = sh["frames"]
+        ph = [1, int(n * 0.25), int(n * 0.45), int(n * 0.65), int(n * 0.8)]
     return sh["frames"], ph
 
 
