@@ -128,16 +128,16 @@ export const Reel: React.FC<ReelProps> = ({ captions = true, audio = true }) => 
       <SciLabel at={7.8} until={8.35} shot={openingShot} anchor={antennaAnchor} text="ANTENNAE" sub="odour · heat" dx={120} dy={-200} color="#ffc46b" size={38} />
       <Headline at={CUE.senseBreath} until={10.3} lines={["IT CAN", "*SENSE YOUR", "*BREATH"]} y={330} size={112} accent={BRAND_RED_HOT} />
 
-      <SciLabel at={CUE.co2Label} until={13.25} shot={signalsShot} anchor={(tt) => co2Pos(4, tt)} text={<CO2Text />} sub="from your breath" dx={110} dy={-190} color="#7ff3ff" size={64} />
+      <SciLabel at={CUE.co2Label} until={13.25} shot={signalsShot} anchor={(tt) => co2Pos(4, tt)} text={<CO2Text />} sub="from your breath" dx={110} dy={-380} color="#7ff3ff" size={64} />
       <SciLabel at={CUE.heatLabel} until={14.8} shot={signalsShot} anchor={() => [5.3, 0.9, 5.2]} text="BODY HEAT" sub="rising off your skin" dx={-120} dy={-260} color="#ff9a4a" size={60} />
-      <SciLabel at={CUE.odourLabel} until={16.75} shot={signalsShot} anchor={(tt) => odourPos(0, tt)} text="SKIN ODOUR" sub="sweat + skin chemicals" dx={120} dy={-230} color="#d8ff7a" size={60} />
+      <SciLabel at={CUE.odourLabel} until={16.75} shot={signalsShot} anchor={(tt) => odourPos(0, tt)} text="SKIN ODOUR" sub="sweat + skin chemicals" dx={60} dy={-440} color="#d8ff7a" size={60} />
 
-      <StudyChip at={CUE.studyChip} until={27.7} y={1180} />
+      <StudyChip at={CUE.studyChip} until={24.3} y={1180} />
       <SciLabel at={20.3} until={22.2} shot={moleculeShot} anchor={coohA} text="–COOH" sub="carboxyl group" dx={130} dy={-220} color="#ffc04d" size={58} />
       <Headline at={CUE.carboxylic} until={24.45} lines={["*CARBOXYLIC", "*ACIDS"]} y={330} size={128} accent={BRAND_RED_HOT} />
       <SciLabel at={CUE.comparison + 0.5} until={27.75} shot={compareShot} anchor={() => anchorA} text="SKIN A" sub="more carboxylic acids" dx={-60} dy={-170} color="#ffc04d" size={44} />
       <SciLabel at={CUE.comparison + 0.8} until={27.75} shot={compareShot} anchor={() => anchorB} text="SKIN B" sub="fewer carboxylic acids" dx={-60} dy={-110} color="#9fdcff" size={44} />
-      <Caveat at={26.0} until={27.75} text="Linked to higher attraction — one factor among several" />
+      <Caveat at={26.0} until={27.75} text="Linked to higher attraction — one factor among several" y={1185} />
 
       <Myth />
       <Headline at={CUE.signature} until={32.75} lines={["YOUR SKIN HAS A", "*CHEMICAL", "*SIGNATURE"]} y={300} size={98} accent={BRAND_RED_HOT} />

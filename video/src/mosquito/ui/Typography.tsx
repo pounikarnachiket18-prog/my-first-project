@@ -151,7 +151,8 @@ export const SciLabel: React.FC<{
   if (dx < 0 && lx - estW < SAFE.left) lx = p.x + Math.abs(dx);
   if (dx >= 0 && lx + estW > SAFE.right) lx = p.x - Math.abs(dx);
   lx = Math.min(Math.max(lx, SAFE.left), SAFE.right);
-  ly = Math.min(Math.max(ly, SAFE.top + 40), SAFE.bottom - 80);
+  // never below the subtitle band (subtitles start at y≈1350)
+  ly = Math.min(Math.max(ly, SAFE.top + 40), 1180);
   const len = Math.hypot(lx - p.x, ly - p.y);
   const ang = Math.atan2(ly - p.y, lx - p.x);
   const ring = 18 + (1 - inn) * 30;
