@@ -124,7 +124,7 @@ export const Reel: React.FC<ReelProps> = ({ captions = true, audio = true }) => 
       {/* ---------------- Typography (reel time) ---------------- */}
       <Headline at={CUE.whyYou} until={4.35} lines={["WHY", "*YOU?"]} y={430} size={190} accent={BRAND_RED_HOT} tracking={-6} />
 
-      <SciLabel at={7.3} until={8.35} shot={openingShot} anchor={palpAnchor} text="MAXILLARY PALPS" sub="CO₂ sensors" dx={150} dy={210} color="#7ff3ff" size={38} />
+      <SciLabel at={7.3} until={8.35} shot={openingShot} anchor={palpAnchor} text="MAXILLARY PALPS" sub="CO₂ sensors" dx={150} dy={-330} color="#7ff3ff" size={38} />
       <SciLabel at={7.8} until={8.35} shot={openingShot} anchor={antennaAnchor} text="ANTENNAE" sub="odour · heat" dx={120} dy={-200} color="#ffc46b" size={38} />
       <Headline at={CUE.senseBreath} until={10.3} lines={["IT CAN", "*SENSE YOUR", "*BREATH"]} y={330} size={112} accent={BRAND_RED_HOT} />
 

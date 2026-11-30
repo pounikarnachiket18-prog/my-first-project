@@ -303,12 +303,6 @@
       "end": 40.74,
       "hi": "आपकी skin की chemical signature अलग है!",
       "en": "your skin's chemical signature is different!"
-    },
-    {
-      "start": 41.02,
-      "end": 43.92,
-      "hi": "Just Know It… Curiosity starts here.",
-      "en": ""
     }
   ],
   "vo_note": "'vo' entries are the guide-narration phrases in STORY time (used only when no voFile is set). Subtitles are in VIDEO time."
