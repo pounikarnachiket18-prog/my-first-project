@@ -10,7 +10,7 @@ its own entry point: `src/mosquito/index.ts`.
 
 ## Outputs
 
-- `out/jki-mosquito-final.mp4`: final, 1080×1920, 30 fps, 45 s, H.264 CRF 16 with AAC 48 kHz stereo (not committed, regenerate with `npm run mosquito:render`)
+- `out/jki-mosquito-final.mp4`: final, 1080×1920, 30 fps, 45.06 s, H.264 CRF 16 with AAC 48 kHz stereo (not committed, regenerate with `npm run mosquito:render`)
 - `renders/jki-mosquito-preview.mp4`: preview, 540×960, downscaled from the final (committed)
 - `renders/jki-mosquito-contact-sheet.png`: one frame per second, for review
 
