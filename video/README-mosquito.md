@@ -1,6 +1,7 @@
 # JUST KNOW IT — "Why do mosquitoes bite some people more?"
 
-A 35-second, 1080×1920, 30 fps vertical 3D science-documentary reel, built with
+A 45-second, 1080×1920, 30 fps vertical 3D science docuseries reel (Hindi/Hinglish
+narration, burned-in Hindi + English subtitles, channel logo on every frame), built with
 **Remotion + three.js**. Every model, texture, particle system and sound is
 generated procedurally and deterministically; nothing is downloaded at render time.
 
@@ -9,7 +10,7 @@ its own entry point: `src/mosquito/index.ts`.
 
 ## Outputs
 
-- `out/jki-mosquito-final.mp4`: final, 1080×1920, 30 fps, 35.05 s, H.264 CRF 16 with AAC 48 kHz stereo (≈78 MB; not committed, regenerate with `npm run mosquito:render`)
+- `out/jki-mosquito-final.mp4`: final, 1080×1920, 30 fps, 45 s, H.264 CRF 16 with AAC 48 kHz stereo (not committed, regenerate with `npm run mosquito:render`)
 - `renders/jki-mosquito-preview.mp4`: preview, 540×960, downscaled from the final (committed)
 - `renders/jki-mosquito-contact-sheet.png`: one frame per second, for review
 
@@ -18,7 +19,7 @@ its own entry point: `src/mosquito/index.ts`.
 ```bash
 cd video
 npm install
-npm run mosquito:audio      # (re)build public/jki/audio/{sfx,vo}.wav from the timeline
+npm run mosquito:audio      # (re)build public/jki/audio/{sfx,vo}.wav (recorded VO + sound design)
 npm run mosquito:preview    # out/jki-mosquito-preview.mp4  (540×960 screenshot scale; 3D cost is the same as the final)
 npm run mosquito:render     # out/jki-mosquito-final.mp4    (1080×1920, CRF 16)
 npm run mosquito:studio     # interactive preview / scrubbing
@@ -27,23 +28,38 @@ npm run mosquito:studio     # interactive preview / scrubbing
 Requirements: Node 18+, Chromium (Remotion's own, or a local headless shell; see
 `remotion.config.ts`), ffmpeg, Python 3 with numpy, and espeak-ng (only for the
 guide narration). No GPU is needed. WebGL runs on ANGLE/SwiftShader. A full 1080p
-render takes roughly 15–30 minutes on 4 CPU cores.
+render takes roughly 45–50 minutes on 4 CPU cores.
 
-## Replacing the narration (important)
+## Narration, timing and subtitles
 
-`public/jki/audio/vo.wav` is currently a **guide narration made with espeak-ng**.
-It exists to lock the timing and is not broadcast quality. To use a real Hindi/Hinglish voice:
+- The narration is the recorded ElevenLabs take, `assets/vo/elevenlabs_vo.mp3`
+  (`timeline.json` → `voFile`, placed at `voOffset` = 0.25 s, used as-is).
+- All animation is authored in **story time** (the original 35 s cut). The
+  `timeline.json` → `warp` knots `[videoSec, storySec]` map the 45 s video
+  onto that story through monotone cubic interpolation, so each visual beat
+  lands on its spoken phrase (for example "WHY YOU?" → "फिर भी मच्छर…", and
+  "CARBOXYLIC ACIDS" → "carboxylic acids"). The same warp is used by
+  `core/anim.ts` (picture) and `scripts/generate_audio.py` (sound design).
+  Sounds are re-timed, never pitch-shifted.
+- Subtitles (`timeline.json` → `subtitles`, video seconds) hold the Hindi line
+  as spoken plus an English translation. Turn them off with
+  `--props='{"captions":false}'`.
 
-1. Record or generate the VO following the phrase timings in
-   `src/mosquito/config/timeline.json` (`vo[].start`). Each phrase must fit
-   before the next one starts. The `display` field holds the script.
-2. Export one 35-second WAV/MP3 that starts at 0:00.
-3. Run `python3 scripts/generate_audio.py --vo path/to/voiceover.wav`.
-   This copies your VO to `vo.wav` and re-ducks the sound design under it.
-4. Re-render.
+**To use a new voice take:** replace `assets/vo/elevenlabs_vo.mp3` with the new take, find its
+pauses with `ffmpeg -i take.mp3 -af silencedetect=noise=-38dB:d=0.18 -f null -`,
+update `subtitles` start/end times and the `warp` knots so the beats land on
+the new phrases, then run `npm run mosquito:audio` and re-render.
+`python3 scripts/generate_audio.py --guide` rebuilds the espeak-ng timing guide instead.
 
-Optional: burned-in Hindi captions of the narration can be turned on with
-`--props='{"captions":true}'`.
+## Branding and look
+
+- Channel logo: `assets/justknowit-logo-source.png` → `scripts/extract_logo.py`
+  (`npm run mosquito:logo`) → transparent white PNGs in `public/jki/logo/`.
+  It appears top-left on every frame and in the end card's red light-streak reveal.
+- Docuseries look (`ui/DocuStyle.tsx`): cold-open card, chapter cards 01–05,
+  brand-red accents, filmic top/bottom gradients, and a series-wide grade
+  (`docLook()` in `core/Stage.tsx`). The look is inspired by streaming documentaries,
+  but no third-party logos, idents or sounds are used.
 
 ## How it is built
 
@@ -59,9 +75,9 @@ Optional: burned-in Hindi captions of the narration can be turned on with
 | `models/Molecule.tsx` | Ball-and-stick molecules with real bond orders and approximate geometry: CO₂, NH₃, lactic acid, and long-chain carboxylic acids with the –COOH group taggable for highlighting |
 | `models/Human.tsx`, `Bedroom.tsx` | Seated figures and the night bedroom (moonlight shaft with motivated dust, warm practical lamp) |
 | `fx/FlowParticles.tsx` | Closed-form GPU particles (plume, rise, drift, orbit), deterministic per frame |
-| `scenes/` | S1/S2 one continuous world (0–11 s), S3 skin signals, S4 molecular reveal and comparison, S5 split screen, S6 3D wordmark |
-| `ui/Typography.tsx` | Headlines, 3D-anchored scientific labels (projected through the same camera function as the renderer), study chip, brand bug |
-| `scripts/generate_audio.py` | Synthesized sound design (buzz with Doppler and slow-motion pitch ramp, night ambience, drones, whooshes, risers, impacts, scientific pulses), guide narration, ducking |
+| `scenes/` | S1/S2 one continuous world, S3 skin signals, S4 molecular reveal and comparison, S5 split screen (the logo end card lives in `ui/DocuStyle.tsx`) |
+| `ui/Typography.tsx`, `ui/Subtitles.tsx`, `ui/DocuStyle.tsx` | Headlines, 3D-anchored scientific labels (projected through the same camera function as the renderer), study chip, subtitles, docuseries layer |
+| `scripts/generate_audio.py` | Synthesized sound design (buzz with Doppler and slow-motion pitch ramp, night ambience, drones, whooshes, risers, impacts, scientific pulses), warp-aware placement, narration, ducking |
 
 Dev compositions in the same entry point: `Lookdev` (mosquito turntable),
 `SkinLook`, `RoomLook`.
