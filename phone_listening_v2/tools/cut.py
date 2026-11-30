@@ -28,47 +28,27 @@ BRAND = (192, 1, 16)
 CORAL, TEAL, AMBER, VIOLET, CREAM, INK = (255, 90, 78), (18, 181, 166), (255, 176, 32), (108, 92, 231), (255, 246, 234), (24, 22, 30)
 
 # ------------------------------------------------------------------ the script (reference lines 2, 4-16)
-L = {
-    2: ("So, is your phone secretly listening to you?",
-        "Toh kya aapka phone chupke se aapki baatein sun raha hai?"),
-    4: ("That night, you see an air fryer ad. You never searched for it.",
-        "Usi raat aapko air fryer ka ad dikhta hai. Aapne kabhi search nahi kiya."),
-    5: ("It feels like your phone must have been listening.",
-        "Lagta hai phone zaroor sun raha tha."),
-    "6a": ("But researchers who've studied thousands of apps",
-           "Lekin hazaaron apps study karne wale researchers ko"),
-    "6b": ("haven't found evidence of apps secretly recording conversations for ads.",
-           "ads ke liye chupke se baatein record karne ka koi saboot nahi mila."),
-    7: ("And big tech companies like Google and Meta say they don't.",
-        "Aur Google aur Meta jaisi badi tech companies kehti hain ki woh aisa nahi karti."),
-    8: ("So how did the ad know? Here's what's really going on.",
-        "Toh ad ko pata kaise chala? Asli baat yeh hai."),
-    9: ("Your phone knows where you are, and it knows who you were with: your friend.",
-        "Aapka phone jaanta hai aap kahan ho, aur kiske saath the: aapka dost."),
-    10: ("If your phones were in the same café, ad systems can guess you're connected.",
-         "Agar dono phone ek hi café mein the, toh ad systems samajh jaate hain ki aap jude ho."),
-    11: ("So when your friend searched for air fryers, they decided you might be interested too.",
-         "Toh jab dost ne air fryer search kiya, system ne socha aapko bhi interest hoga."),
-    "12a": ("Add in your browsing, your shopping, your age,",
-            "Aapki browsing, shopping, umar,"),
-    "12b": ("and what people like you buy, and the guesses get scarily good.",
-            "aur aap jaise log kya khareedte hain, sab milake andaza darawna had tak sahi."),
-    "13a": ("But here's the twist. Ad systems don't need to hear you.",
-            "Lekin twist yeh hai: ad systems ko aapko sunne ki zaroorat hi nahi."),
-    "13b": ("They often already know enough about you to predict what you'll talk about.",
-            "Woh aksar pehle se itna jaante hain ki aap kya baat karoge, andaza laga lete hain."),
-    "14a": ("And if an app is using your microphone,",
-            "Aur agar koi app aapka mic use kar raha hai,"),
-    "14b": ("most modern phones show a small coloured dot at the top of the screen.",
-            "toh zyadatar naye phones screen ke upar ek chhota rangeen dot dikhate hain."),
-    "15a": ("So that ad that seemed to read your mind probably wasn't listening.",
-            "Toh jo ad aapka mann padh raha tha, woh shayad sun nahi raha tha."),
-    "15b": ("It was watching everything else.",
-            "Woh baaki sab kuch dekh raha tha."),
-    "16a": ("Have you ever seen an ad after just talking about something?",
-            "Kya aapne kabhi baat karte hi koi ad dekha hai?"),
-    "16b": ("Maybe your friend who's convinced their phone is listening to them.",
-            "Shayad aapka woh dost, jo maanta hai ki uska phone sunta hai."),
+L = {   # Hinglish captions (same words as the Hinglish voice-over); second slot unused
+    2: ("Toh kya aapka phone chupke se aapki baatein sun raha hai?", ""),
+    4: ("Usi raat aapko air fryer ka ad dikhta hai. Aapne toh kabhi search bhi nahi kiya.", ""),
+    5: ("Lagta hai phone zaroor sun raha tha.", ""),
+    "6a": ("Lekin researchers ne hazaaron apps study kiye hain,", ""),
+    "6b": ("aur unhe ads ke liye chupke se baatein record karne ka koi saboot nahi mila.", ""),
+    7: ("Aur Google aur Meta jaisi badi tech companies bhi kehti hain ki woh aisa nahi karti.", ""),
+    8: ("Toh ad ko pata kaise chala? Asli baat yeh hai.", ""),
+    9: ("Aapka phone jaanta hai ki aap kahan ho, aur aap kiske saath the: aapke dost ke saath.", ""),
+    10: ("Agar dono phones ek hi café mein the, toh ad systems andaza laga lete hain ki aap connected ho.", ""),
+    11: ("Toh jab aapke dost ne air fryer search kiya, system ne socha ki aapko bhi interest ho sakta hai.", ""),
+    "12a": ("Ab isme aapki browsing, shopping, aapki umar,", ""),
+    "12b": ("aur aap jaise log kya khareedte hain, sab jod do, toh andaze darawne had tak sahi ho jaate hain.", ""),
+    "13a": ("Lekin twist yeh hai: ad systems ko aapko sunne ki zaroorat hi nahi.", ""),
+    "13b": ("Woh aksar pehle se itna jaante hain ki aap kis baare mein baat karoge.", ""),
+    "14a": ("Aur agar koi app aapka microphone use kar raha hai,", ""),
+    "14b": ("toh zyadatar naye phones screen ke upar ek chhota rangeen dot dikhate hain.", ""),
+    "15a": ("Toh jo ad aapka mann padhta hua lag raha tha, woh shayad sun nahi raha tha.", ""),
+    "15b": ("Woh baaki sab kuch dekh raha tha.", ""),
+    "16a": ("Kya aapne kabhi kisi cheez ki baat karte hi uska ad dekha hai?", ""),
+    "16b": ("Shayad aapka koi dost bhi hai, jo pakka maanta hai ki uska phone sunta hai.", ""),
 }
 
 # ------------------------------------------------------------------ the edit
@@ -176,8 +156,8 @@ def caption(ov, key, a, rise):
         return
     en, hi = L[key]
     fe, fh = F("dm", 54, 700), F("dm", 40, 550)
-    le, lh = wrap(en, fe, 930), wrap(hi, fh, 930)
-    blk = len(le) * 66 + 18 + len(lh) * 50
+    le, lh = wrap(en, fe, 930), (wrap(hi, fh, 930) if hi else [])
+    blk = len(le) * 66 + (18 + len(lh) * 50 if lh else 0)
     y = 1600 - blk + (1 - rise) * 22
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
