@@ -28,27 +28,27 @@ BRAND = (192, 1, 16)
 CORAL, TEAL, AMBER, VIOLET, CREAM, INK = (255, 90, 78), (18, 181, 166), (255, 176, 32), (108, 92, 231), (255, 246, 234), (24, 22, 30)
 
 # ------------------------------------------------------------------ the script (reference lines 2, 4-16)
-L = {   # Hinglish captions (same words as the Hinglish voice-over); second slot unused
-    2: ("Toh kya aapka phone chupke se aapki baatein sun raha hai?", ""),
-    4: ("Usi raat aapko air fryer ka ad dikhta hai. Aapne toh kabhi search bhi nahi kiya.", ""),
-    5: ("Lagta hai phone zaroor sun raha tha.", ""),
-    "6a": ("Lekin researchers ne hazaaron apps study kiye hain,", ""),
-    "6b": ("aur unhe ads ke liye chupke se baatein record karne ka koi saboot nahi mila.", ""),
-    7: ("Aur Google aur Meta jaisi badi tech companies bhi kehti hain ki woh aisa nahi karti.", ""),
-    8: ("Toh ad ko pata kaise chala? Asli baat yeh hai.", ""),
-    9: ("Aapka phone jaanta hai ki aap kahan ho, aur aap kiske saath the: aapke dost ke saath.", ""),
-    10: ("Agar dono phones ek hi café mein the, toh ad systems andaza laga lete hain ki aap connected ho.", ""),
-    11: ("Toh jab aapke dost ne air fryer search kiya, system ne socha ki aapko bhi interest ho sakta hai.", ""),
-    "12a": ("Ab isme aapki browsing, shopping, aapki umar,", ""),
-    "12b": ("aur aap jaise log kya khareedte hain, sab jod do, toh andaze darawne had tak sahi ho jaate hain.", ""),
-    "13a": ("Lekin twist yeh hai: ad systems ko aapko sunne ki zaroorat hi nahi.", ""),
-    "13b": ("Woh aksar pehle se itna jaante hain ki aap kis baare mein baat karoge.", ""),
-    "14a": ("Aur agar koi app aapka microphone use kar raha hai,", ""),
-    "14b": ("toh zyadatar naye phones screen ke upar ek chhota rangeen dot dikhate hain.", ""),
-    "15a": ("Toh jo ad aapka mann padhta hua lag raha tha, woh shayad sun nahi raha tha.", ""),
-    "15b": ("Woh baaki sab kuch dekh raha tha.", ""),
-    "16a": ("Kya aapne kabhi kisi cheez ki baat karte hi uska ad dekha hai?", ""),
-    "16b": ("Shayad aapka koi dost bhi hai, jo pakka maanta hai ki uska phone sunta hai.", ""),
+L = {   # Hinglish captions = the Hinglish voice-over, each line sized to fit its scene
+    2: ('Kya phone chupke se sun raha hai?', ""),
+    4: ('Usi raat air fryer ka ad. Search kabhi kiya hi nahi.', ""),
+    5: ('Lagta hai phone sun raha tha.', ""),
+    '6a': ('Lekin researchers ne hazaaron apps check kiye.', ""),
+    '6b': ('Chupke se recording ka koi saboot nahi mila.', ""),
+    7: ('Google aur Meta bhi kehte hain, hum nahi sunte.', ""),
+    8: ('Toh ad ko pata kaise chala? Suno asli baat.', ""),
+    9: ('Phone jaanta hai aap kahan the, aur kis dost ke saath.', ""),
+    10: ('Dono phone ek hi café mein? Matlab aap jude ho.', ""),
+    11: ('Dost ne air fryer search kiya, system bola: aapko bhi chahiye.', ""),
+    '12a': ('Browsing, shopping, umar, log kya kharidte hain,', ""),
+    '12b': ('sab milake andaza darawna had tak sahi.', ""),
+    '13a': ('Twist: ad ko aapko sunne ki zaroorat hi nahi.', ""),
+    '13b': ('Woh pehle se jaante hain aap kya baat karoge.', ""),
+    '14a': ('Aur agar koi app mic use kare,', ""),
+    '14b': ('toh screen par upar ek chhota dot jalta hai.', ""),
+    '15a': ('Mann padhne wala woh ad shayad sun nahi raha tha.', ""),
+    '15b': ('Woh baaki sab kuch dekh raha tha.', ""),
+    '16a': ('Kabhi baat karte hi uska ad dikha hai?', ""),
+    '16b': ('Us dost ko bhejo, jo kehta hai: phone sunta hai.', ""),
 }
 
 # ------------------------------------------------------------------ the edit
