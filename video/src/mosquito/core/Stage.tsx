@@ -9,7 +9,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { FPS } from "./anim";
+import { FPS, storyAt, videoAt } from "./anim";
 import { CameraPipeline, BloomSettings, GradeSettings } from "./postfx";
 import { EnvKind, makeEnvironment } from "./environment";
 
@@ -127,7 +127,8 @@ const Pipeline: React.FC<{ shot: ShotFn; timeRef: React.MutableRefObject<number>
     });
     const cam = camera as THREE.PerspectiveCamera;
     const aspect = size.width / size.height;
-    const t0 = timeRef.current;
+    const tv0 = timeRef.current; // video seconds
+    const t0 = storyAt(tv0); // story seconds (what every animation is authored in)
     const s0 = shot(t0);
     const n = Math.max(1, Math.round(s0.samples ?? 1));
     const shutter = s0.shutter ?? 0.5;
@@ -143,7 +144,7 @@ const Pipeline: React.FC<{ shot: ShotFn; timeRef: React.MutableRefObject<number>
       order.splice(mid, 1);
       order.push(mid);
       order.forEach((i, k) => {
-        const ti = t0 + (((i + 0.5) / n - 0.5) * shutter) / FPS;
+        const ti = storyAt(tv0 + (((i + 0.5) / n - 0.5) * shutter) / FPS);
         runAt(k === n - 1 ? t0 : ti);
         pipe.renderScene(gl, scene, cam);
         pipe.accumulate(gl, 1 / n, k === 0);
@@ -184,7 +185,10 @@ export const Stage: React.FC<{
   const width = wProp ?? vc.width;
   const height = hProp ?? vc.height;
   const timeRef = useRef(0);
-  timeRef.current = (frame + from) / FPS;
+  // `from` is the STORY frame where this shot's Sequence starts; the Sequence
+  // itself is placed at the matching VIDEO frame (see vframe()).
+  const vFrom = Math.round(videoAt(from / FPS) * FPS);
+  timeRef.current = (frame + vFrom) / FPS;
   const ticks = useMemo(() => new Set<TickFn>(), []);
   const ctx = useMemo(
     () => ({

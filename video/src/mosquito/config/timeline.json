@@ -2,7 +2,7 @@
   "fps": 30,
   "width": 1080,
   "height": 1920,
-  "durationInFrames": 1050,
+  "durationInFrames": 1350,
   "scenes": {
     "mystery": {
       "from": 0,
@@ -149,5 +149,167 @@
     "sweetBlood": 28.5,
     "signature": 30.55,
     "brand": 33.0
-  }
+  },
+  "storyDurationInFrames": 1050,
+  "voFile": "assets/vo/elevenlabs_vo.mp3",
+  "voOffset": 0.25,
+  "warp": [
+    [
+      0,
+      0
+    ],
+    [
+      5.5,
+      3.6
+    ],
+    [
+      7.6,
+      5.0
+    ],
+    [
+      12.98,
+      8.45
+    ],
+    [
+      14.7,
+      11.0
+    ],
+    [
+      16.3,
+      11.6
+    ],
+    [
+      18.44,
+      13.45
+    ],
+    [
+      19.67,
+      14.95
+    ],
+    [
+      24.35,
+      19.0
+    ],
+    [
+      30.0,
+      23.35
+    ],
+    [
+      33.65,
+      28.0
+    ],
+    [
+      35.0,
+      28.5
+    ],
+    [
+      37.4,
+      29.5
+    ],
+    [
+      38.16,
+      30.55
+    ],
+    [
+      40.8,
+      33.0
+    ],
+    [
+      45.0,
+      35.0
+    ]
+  ],
+  "subtitles": [
+    {
+      "start": 0.25,
+      "end": 2.58,
+      "hi": "क्या मच्छर आपको ही काटते हैं?",
+      "en": "Do mosquitoes bite only you?"
+    },
+    {
+      "start": 2.88,
+      "end": 5.24,
+      "hi": "कमरे में पाँच लोग बैठे हैं…",
+      "en": "Five people are sitting in the room…"
+    },
+    {
+      "start": 5.5,
+      "end": 7.68,
+      "hi": "फिर भी मच्छर सिर्फ आपको काटते हैं!",
+      "en": "Yet the mosquitoes bite only you!"
+    },
+    {
+      "start": 8.08,
+      "end": 12.69,
+      "hi": "ऐसा इसलिए, क्योंकि मच्छर सिर्फ इंसानों को देखते नहीं…",
+      "en": "That's because mosquitoes don't just see humans…"
+    },
+    {
+      "start": 12.98,
+      "end": 14.78,
+      "hi": "वो उन्हें सूंघकर ढूंढते हैं!",
+      "en": "they track them down by smell!"
+    },
+    {
+      "start": 14.97,
+      "end": 18.25,
+      "hi": "आपकी सांस से निकलने वाली CO₂,",
+      "en": "The CO₂ in your breath,"
+    },
+    {
+      "start": 18.44,
+      "end": 19.54,
+      "hi": "शरीर की गर्मी,",
+      "en": "your body heat,"
+    },
+    {
+      "start": 19.67,
+      "end": 21.83,
+      "hi": "और पसीने से निकलने वाले chemicals…",
+      "en": "and the chemicals in your sweat…"
+    },
+    {
+      "start": 21.99,
+      "end": 24.19,
+      "hi": "उन्हें आपकी तरफ attract करते हैं।",
+      "en": "draw them towards you."
+    },
+    {
+      "start": 24.68,
+      "end": 28.01,
+      "hi": "2022 की एक scientific study में पाया गया कि…",
+      "en": "A 2022 scientific study found that…"
+    },
+    {
+      "start": 28.24,
+      "end": 31.27,
+      "hi": "कुछ लोगों की skin पर मौजूद carboxylic acids,",
+      "en": "carboxylic acids on some people's skin"
+    },
+    {
+      "start": 31.35,
+      "end": 33.55,
+      "hi": "मच्छरों को ज़्यादा आकर्षित कर सकते हैं।",
+      "en": "can attract mosquitoes more strongly."
+    },
+    {
+      "start": 33.87,
+      "end": 37.93,
+      "hi": "इसलिए ऐसा नहीं कि आपका खून ज़्यादा मीठा है…",
+      "en": "So it's not that your blood is sweeter…"
+    },
+    {
+      "start": 38.16,
+      "end": 40.74,
+      "hi": "आपकी skin की chemical signature अलग है!",
+      "en": "your skin's chemical signature is different!"
+    },
+    {
+      "start": 41.02,
+      "end": 43.92,
+      "hi": "Just Know It… Curiosity starts here.",
+      "en": ""
+    }
+  ],
+  "vo_note": "'vo' entries are the guide-narration phrases in STORY time (used only when no voFile is set). Subtitles are in VIDEO time."
 }

@@ -5,8 +5,9 @@
  */
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { SC, TL, CUE, FPS, smoothstep, clamp } from "./core/anim";
-import { useBrandFonts, Headline, SciLabel, StudyChip, Caption, CO2Text, FONT, SAFE } from "./ui/Typography";
+import { SC, TL, CUE, FPS, smoothstep, clamp, storyAt, vframe } from "./core/anim";
+import { useBrandFonts, Headline, SciLabel, StudyChip, CO2Text, FONT, SAFE } from "./ui/Typography";
+import { Subtitles } from "./ui/Subtitles";
 import { LogoBug, PresentsCard, ChapterCard, FilmFrame, LogoEndCard, BRAND_RED_HOT } from "./ui/DocuStyle";
 import { OpeningScene, openingShot, palpAnchor, antennaAnchor } from "./scenes/S2Detection";
 import { SignalsScene, signalsShot, co2Pos, odourPos } from "./scenes/S3Signals";
@@ -16,7 +17,9 @@ import { PEOPLE } from "./scenes/cast";
 
 export type ReelProps = { captions?: boolean; audio?: boolean };
 
-const f = (s: number) => Math.round(s * FPS);
+/** Video frame for a story time (scenes are placed through the narration time-warp). */
+const f = (storySec: number) => vframe(storySec);
+const fs = (storyFrame: number) => vframe(storyFrame / FPS);
 
 /** Sequence that fades its content in over `fadeIn` frames (for overlapping match-dissolves). */
 const Seq: React.FC<{ from: number; to: number; fadeIn?: number; children: React.ReactNode }> = ({ from, to, fadeIn = 0, children }) => (
@@ -32,7 +35,7 @@ const Fade: React.FC<{ fadeIn: number; children: React.ReactNode }> = ({ fadeIn,
 
 /** "SWEET BLOOD?" with an animated strike-through — the myth being corrected. */
 const Myth: React.FC = () => {
-  const t = useCurrentFrame() / FPS;
+  const t = storyAt(useCurrentFrame() / FPS);
   if (t < CUE.sweetBlood - 0.1 || t > 30.6) return null;
   const a = smoothstep(CUE.sweetBlood, CUE.sweetBlood + 0.35, t) * (1 - smoothstep(30.1, 30.5, t));
   const strike = smoothstep(29.35, 29.75, t);
@@ -47,8 +50,8 @@ const Myth: React.FC = () => {
   );
 };
 
-const Caveat: React.FC<{ at: number; until: number; text: string; y?: number }> = ({ at, until, text, y = 1395 }) => {
-  const t = useCurrentFrame() / FPS;
+const Caveat: React.FC<{ at: number; until: number; text: string; y?: number }> = ({ at, until, text, y = 1262 }) => {
+  const t = storyAt(useCurrentFrame() / FPS);
   if (t < at || t > until + 0.4) return null;
   const a = smoothstep(at, at + 0.4, t) * (1 - smoothstep(until, until + 0.35, t));
   return (
@@ -59,10 +62,10 @@ const Caveat: React.FC<{ at: number; until: number; text: string; y?: number }> 
 };
 
 const SplitTags: React.FC = () => {
-  const t = useCurrentFrame() / FPS;
+  const t = storyAt(useCurrentFrame() / FPS);
   const a = smoothstep(28.4, 28.9, t) * (1 - smoothstep(32.7, 33.0, t));
   const tag = (txt: string, sub: string, color: string, x: number) => (
-    <div style={{ position: "absolute", left: x, width: 470, top: 1300, textAlign: "center", fontFamily: FONT.mono, opacity: a }}>
+    <div style={{ position: "absolute", left: x, width: 470, top: 1150, textAlign: "center", fontFamily: FONT.mono, opacity: a }}>
       <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 3, color }}>{txt}</div>
       <div style={{ fontSize: 22, letterSpacing: 2, color: "rgba(255,255,255,0.75)", marginTop: 6 }}>{sub}</div>
     </div>
@@ -77,34 +80,34 @@ const SplitTags: React.FC = () => {
 
 /** Warm light-flash that bridges the breath chase into the macro skin world. */
 const Flash: React.FC<{ at: number; color?: string }> = ({ at, color = "#fff1e0" }) => {
-  const t = useCurrentFrame() / FPS;
+  const t = storyAt(useCurrentFrame() / FPS);
   const a = smoothstep(at - 0.22, at, t) * (1 - smoothstep(at, at + 0.38, t));
   if (a <= 0.001) return null;
   return <AbsoluteFill style={{ background: color, opacity: a, mixBlendMode: "screen" }} />;
 };
 
-export const Reel: React.FC<ReelProps> = ({ captions = false, audio = true }) => {
+export const Reel: React.FC<ReelProps> = ({ captions = true, audio = true }) => {
   useBrandFonts();
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {/* Scenes 1+2: one continuous world & camera (0–11 s) */}
-      <Seq from={0} to={SC.signals.from}>
+      <Seq from={0} to={fs(SC.signals.from)}>
         <OpeningScene />
       </Seq>
       {/* Scene 3 (flash match from the breath chase) */}
-      <Seq from={SC.signals.from} to={SC.reveal.from}>
+      <Seq from={fs(SC.signals.from)} to={fs(SC.reveal.from)}>
         <SignalsScene />
       </Seq>
       {/* Scene 4a — molecular reveal (match-cut from Scene 3's dive) */}
-      <Seq from={SC.reveal.from} to={f(T_A1)}>
+      <Seq from={fs(SC.reveal.from)} to={f(T_A1)}>
         <MoleculeScene />
       </Seq>
       {/* Scene 4b — side-by-side skin samples (dissolve through the molecule field) */}
-      <Seq from={f(T_B0)} to={SC.payoff.from} fadeIn={f(T_A1) - f(T_B0)}>
+      <Seq from={f(T_B0)} to={fs(SC.payoff.from)} fadeIn={f(T_A1) - f(T_B0)}>
         <CompareScene />
       </Seq>
       {/* Scene 5 — split screen */}
-      <Seq from={SC.payoff.from} to={SC.brand.from} fadeIn={6}>
+      <Seq from={fs(SC.payoff.from)} to={fs(SC.brand.from)} fadeIn={6}>
         <PayoffScene leftLook={PEOPLE[3].look} rightLook={PEOPLE[1].look} />
       </Seq>
       <Flash at={SC.signals.from / FPS} />
@@ -129,7 +132,7 @@ export const Reel: React.FC<ReelProps> = ({ captions = false, audio = true }) =>
       <SciLabel at={CUE.heatLabel} until={14.8} shot={signalsShot} anchor={() => [5.3, 0.9, 5.2]} text="BODY HEAT" sub="rising off your skin" dx={-120} dy={-260} color="#ff9a4a" size={60} />
       <SciLabel at={CUE.odourLabel} until={16.75} shot={signalsShot} anchor={(tt) => odourPos(0, tt)} text="SKIN ODOUR" sub="sweat + skin chemicals" dx={120} dy={-230} color="#d8ff7a" size={60} />
 
-      <StudyChip at={CUE.studyChip} until={27.7} y={1300} />
+      <StudyChip at={CUE.studyChip} until={27.7} y={1180} />
       <SciLabel at={20.3} until={22.2} shot={moleculeShot} anchor={coohA} text="–COOH" sub="carboxyl group" dx={130} dy={-220} color="#ffc04d" size={58} />
       <Headline at={CUE.carboxylic} until={24.45} lines={["*CARBOXYLIC", "*ACIDS"]} y={330} size={128} accent={BRAND_RED_HOT} />
       <SciLabel at={CUE.comparison + 0.5} until={27.75} shot={compareShot} anchor={() => anchorA} text="SKIN A" sub="more carboxylic acids" dx={-60} dy={-170} color="#ffc04d" size={44} />
@@ -139,13 +142,13 @@ export const Reel: React.FC<ReelProps> = ({ captions = false, audio = true }) =>
       <Myth />
       <Headline at={CUE.signature} until={32.75} lines={["YOUR SKIN HAS A", "*CHEMICAL", "*SIGNATURE"]} y={300} size={98} accent={BRAND_RED_HOT} />
       <SplitTags />
-      <Caveat at={31.4} until={32.75} text="CO₂ + body heat + skin odour, together" y={1430} />
+      <Caveat at={31.4} until={32.75} text="CO₂ + body heat + skin odour, together" y={1262} />
 
       {/* Scene 6 — logo end card */}
       <LogoEndCard at={SC.brand.from / FPS} />
       {/* Channel logo on every frame */}
       <LogoBug />
-      {captions && TL.vo.map((v) => <Caption key={v.id} text={v.display} at={v.start} until={v.start + v.slot} />)}
+      {captions && <Subtitles />}
       {audio ? (
         <>
           <Audio src={staticFile("jki/audio/sfx.wav")} />

@@ -77,3 +77,53 @@ export function noise1(x: number, seed = 0) {
 /** Fractal 1D noise (organic hovering motion). */
 export const fbm1 = (x: number, seed = 0) =>
   noise1(x, seed) * 0.6 + noise1(x * 2.13, seed + 7) * 0.28 + noise1(x * 4.7, seed + 13) * 0.12;
+
+// ---------------------------------------------------------------------------
+// Story-time warp. All animation is authored in STORY time (35 s, the
+// original cut). The finished reel follows the recorded narration, so video
+// time is mapped to story time through monotone cubic (Fritsch–Carlson)
+// interpolation of timeline.json "warp" knots [videoSec, storySec]. Smooth
+// speed changes, no kinks; scripts/generate_audio.py uses the same maths.
+// ---------------------------------------------------------------------------
+const KN: [number, number][] = (TIMELINE as any).warp ?? [
+  [0, 0],
+  [TIMELINE.durationInFrames / TIMELINE.fps, TIMELINE.durationInFrames / TIMELINE.fps],
+];
+const KX = KN.map((k) => k[0]);
+const KY = KN.map((k) => k[1]);
+const KM = (() => {
+  const n = KX.length;
+  const d = KX.slice(0, -1).map((_, i) => (KY[i + 1] - KY[i]) / (KX[i + 1] - KX[i]));
+  const m = new Array(n).fill(0);
+  m[0] = d[0];
+  m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+  return m;
+})();
+
+/** Video seconds → story seconds. */
+export function storyAt(v: number): number {
+  if (v <= KX[0]) return KY[0] + (v - KX[0]) * KM[0];
+  const n = KX.length;
+  if (v >= KX[n - 1]) return KY[n - 1] + (v - KX[n - 1]) * KM[n - 1];
+  let i = 0;
+  while (v > KX[i + 1]) i++;
+  const h = KX[i + 1] - KX[i];
+  const s = (v - KX[i]) / h;
+  const s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * KY[i] + (s3 - 2 * s2 + s) * h * KM[i] + (-2 * s3 + 3 * s2) * KY[i + 1] + (s3 - s2) * h * KM[i + 1];
+}
+
+/** Story seconds → video seconds (inverse, by bisection; storyAt is monotone). */
+export function videoAt(st: number): number {
+  let lo = KX[0] - 5, hi = KX[KX.length - 1] + 5;
+  for (let k = 0; k < 60; k++) {
+    const mid = (lo + hi) / 2;
+    if (storyAt(mid) < st) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/** Video frame at which a story time occurs. */
+export const vframe = (storySec: number) => Math.round(videoAt(storySec) * FPS);

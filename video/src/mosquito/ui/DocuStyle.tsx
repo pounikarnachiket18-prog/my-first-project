@@ -6,14 +6,15 @@
  */
 import React from "react";
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { FPS, clamp, easeOut, smoothstep, cine } from "../core/anim";
+import { FPS, clamp, easeOut, smoothstep, cine, storyAt } from "../core/anim";
 import { FONT, SAFE } from "./Typography";
 
 /** Brand red sampled from the logo artwork (#C0010F) + a brighter screen-red for glows. */
 export const BRAND_RED = "#c0010f";
 export const BRAND_RED_HOT = "#ff2d3a";
 
-const useT = () => useCurrentFrame() / FPS;
+/** Story-time clock (overlays are cued in story time). */
+const useT = () => storyAt(useCurrentFrame() / FPS);
 
 /** The channel logo, top-left, on every frame. */
 export const LogoBug: React.FC = () => {
@@ -41,7 +42,7 @@ export const PresentsCard: React.FC<{ at?: number; until?: number }> = ({ at = 0
   const a = smoothstep(at, at + 0.45, t) * (1 - smoothstep(until, until + 0.45, t));
   const bar = cine(clamp((t - at) / 0.6));
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1255, textAlign: "center", opacity: a }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1160, textAlign: "center", opacity: a }}>
       <div style={{ width: 120 * bar, height: 4, background: BRAND_RED_HOT, margin: "0 auto 22px", boxShadow: `0 0 18px ${BRAND_RED_HOT}` }} />
       <div style={{ fontFamily: FONT.sans, fontWeight: 600, fontSize: 30, letterSpacing: 12, color: "rgba(255,255,255,0.9)", textShadow: "0 2px 16px rgba(0,0,0,0.8)" }}>
         A JUST KNOW IT DOCUMENTARY

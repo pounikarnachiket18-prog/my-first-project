@@ -5,7 +5,7 @@
  */
 import React, { useEffect, useState } from "react";
 import { continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { clamp, smoothstep, easeOut, FPS } from "../core/anim";
+import { clamp, smoothstep, easeOut, FPS, storyAt } from "../core/anim";
 import { projectPoint, Shot, V3 } from "../core/Stage";
 
 export const FONT = {
@@ -46,10 +46,8 @@ export function useBrandFonts() {
   }, [handle]);
 }
 
-const useT = () => {
-  const frame = useCurrentFrame();
-  return frame / FPS;
-};
+/** Story-time clock (overlays are cued in story time; see core/anim storyAt). */
+const useT = () => storyAt(useCurrentFrame() / FPS);
 
 /** Big kinetic headline: words resolve from blur, then exit upward. */
 export const Headline: React.FC<{
