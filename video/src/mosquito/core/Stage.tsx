@@ -53,6 +53,23 @@ export function useTick(fn: TickFn) {
 
 const tmpV = new THREE.Vector3();
 
+/**
+ * Series-wide "streaming docuseries" look layered over each shot's grade:
+ * a touch more contrast, restrained saturation, cool-teal shadows,
+ * deeper vignette and slightly heavier film grain.
+ */
+function docLook(g: GradeSettings): GradeSettings {
+  const lift = g.lift ?? [0, 0, 0];
+  return {
+    ...g,
+    contrast: (g.contrast ?? 1.04) * 1.06,
+    saturation: (g.saturation ?? 1) * 0.9,
+    vignette: Math.min(0.9, (g.vignette ?? 0.55) + 0.1),
+    grain: (g.grain ?? 0.035) + 0.012,
+    lift: [lift[0] - 0.004, lift[1] + 0.006, lift[2] + 0.012],
+  };
+}
+
 export function applyShot(cam: THREE.PerspectiveCamera, s: Shot, aspect: number) {
   cam.position.set(...s.pos);
   cam.up.set(0, 1, 0);
@@ -142,7 +159,7 @@ const Pipeline: React.FC<{ shot: ShotFn; timeRef: React.MutableRefObject<number>
       accumulated: n > 1,
       dof: aperture > 0,
       bloom: s0.bloom ?? { strength: 0.35, radius: 0.55, threshold: 0.8 },
-      grade: s0.grade ?? {},
+      grade: docLook(s0.grade ?? {}),
       time: t0,
     });
   }, 1);

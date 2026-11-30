@@ -235,40 +235,20 @@ export const StudyChip: React.FC<{ at: number; until: number; seqStart?: number;
         padding: "16px 26px",
         borderRadius: 16,
         background: "rgba(6,14,20,0.62)",
-        border: "1.5px solid rgba(127,243,255,0.45)",
+        border: "1.5px solid rgba(255,45,58,0.6)",
         backdropFilter: "blur(10px)",
         fontFamily: FONT.mono,
         color: "#dff9ff",
       }}
     >
-      <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 3, color: "#7ff3ff" }}>2022 STUDY</div>
-      <div style={{ width: 2, height: 38, background: "rgba(127,243,255,0.45)" }} />
+      <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 3, color: "#ff2d3a" }}>2022 STUDY</div>
+      <div style={{ width: 2, height: 38, background: "rgba(255,45,58,0.6)" }} />
       <div style={{ fontSize: 27, fontWeight: 500, letterSpacing: 1 }}>
         <span style={{ fontWeight: 700 }}>Cell</span> · De Obaldia et al.
       </div>
     </div>
   );
 };
-
-/** Persistent tiny brand bug (top-left). */
-export const BrandBug: React.FC<{ opacity?: number }> = ({ opacity = 0.75 }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: SAFE.left,
-      top: 120,
-      fontFamily: FONT.sans,
-      fontWeight: 900,
-      fontSize: 28,
-      letterSpacing: 6,
-      color: "#ffffff",
-      opacity,
-      textShadow: "0 2px 12px rgba(0,0,0,0.6)",
-    }}
-  >
-    JUST KNOW IT<span style={{ color: "#7ff3ff" }}>.</span>
-  </div>
-);
 
 /** Optional Hindi captions of the narration (off by default; see README). */
 export const Caption: React.FC<{ text: string; at: number; until: number; seqStart?: number }> = ({ text, at, until, seqStart = 0 }) => {

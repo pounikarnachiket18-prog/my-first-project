@@ -126,7 +126,7 @@ export const PayoffScene: React.FC<{ leftLook: PersonLook; rightLook: PersonLook
       <Half side={1} look={rightLook} strong={false} flights={rightFlights} />
     </div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 1150, height: 770, background: "linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 30%, rgba(0,0,0,0.7) 100%)" }} />
-    <div style={{ position: "absolute", left: 539, top: 0, width: 2, height: 1920, background: "linear-gradient(180deg, rgba(127,243,255,0) 0%, rgba(127,243,255,0.55) 30%, rgba(127,243,255,0.55) 70%, rgba(127,243,255,0) 100%)" }} />
+    <div style={{ position: "absolute", left: 539, top: 0, width: 2, height: 1920, background: "linear-gradient(180deg, rgba(255,45,58,0) 0%, rgba(255,45,58,0.75) 30%, rgba(255,45,58,0.75) 70%, rgba(255,45,58,0) 100%)", boxShadow: "0 0 14px rgba(255,45,58,0.5)" }} />
   </AbsoluteFill>
 );
 
