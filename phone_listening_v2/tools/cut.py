@@ -60,6 +60,7 @@ EDIT = [
          names=[(14, "RAJU", 0.24, 0.36), (22, "SHARMA", 0.62, 0.40)]),
     dict(src=("shot", "S1b_cafe_macro", 1, 74, 1.0), beats=[], chips=[(4, "Talking about Goa", 0.08, 0.13, CORAL)]),
     dict(src=("shot", "S1c_bedside_overhead", 1, 91, 1.0), beats=[], chips=[(4, "Next morning", 0.08, 0.13, TEAL)]),
+    dict(src=("gfx", "title", 60), beats=[]),
     dict(src=("shot", "S2a_port_track", 62, 138, 1.0), beats=[(0, 2)]),
     dict(src=("gfx", "ad", 110), beats=[(0, 4)]),
     dict(src=("shot", "S2b_mems_orbit", 25, 102, 1.0), beats=[(0, 5)], chips=[(10, "Microphone", 0.08, 0.13, TEAL)]),
@@ -155,14 +156,17 @@ def caption(ov, key, a, rise):
     if a <= 0:
         return
     en, hi = L[key]
-    fe, fh = F("dm", 54, 700), F("dm", 40, 550)
+    fe, fh = F("dm", 52, 600), F("dm", 40, 550)
     le, lh = wrap(en, fe, 930), (wrap(hi, fh, 930) if hi else [])
     blk = len(le) * 66 + (18 + len(lh) * 50 if lh else 0)
     y = 1600 - blk + (1 - rise) * 22
-    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lay)
-    d.rounded_rectangle((60, y - 26, W - 60, y + blk + 18), 34, fill=(10, 10, 14, int(150 * a)))
-    ov.alpha_composite(lay.filter(ImageFilter.GaussianBlur(2)))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ds = ImageDraw.Draw(sh)
+    yy = y
+    for line in le:
+        ds.text((W / 2, yy + 33), line, font=fe, fill=(0, 0, 0, int(220 * a)), anchor="mm")
+        yy += 66
+    ov.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))
     d = ImageDraw.Draw(ov)
     for line in le:
         d.text((W / 2, y + 30), line, font=fe, fill=(255, 255, 255, int(255 * a)), anchor="mm")
@@ -186,26 +190,33 @@ def logo(size, white=True):
 
 
 def bug(ov, on_bright=False):
-    """Small Just KnowIt logo, top-right, on every shot (red on bright backgrounds, white on footage)."""
-    lg = logo(170)
+    """Just KnowIt logo, top-right, on every frame."""
+    lg = logo(230)
     if on_bright:
         red = Image.new("RGBA", lg.size, (*BRAND, 255))
         red.putalpha(lg.split()[3])
         lg = red
-    a = lg.split()[3].point(lambda v: int(v * 0.85))
+    a = lg.split()[3].point(lambda v: int(v * 0.92))
     lg2 = lg.copy()
     lg2.putalpha(a)
-    ov.alpha_composite(lg2, (W - 170 - 54, 70))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shl = Image.new("RGBA", lg2.size, (0, 0, 0, 255))
+    shl.putalpha(a.point(lambda v: int(v * 0.5)))
+    sh.alpha_composite(shl, (W - 230 - 50, 66))
+    ov.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    ov.alpha_composite(lg2, (W - 230 - 50, 62))
 
 
 # ------------------------------------------------------------------ 2D motion-graphic scenes (bright)
-def bright_bg(k, c1=(255, 236, 214), c2=(255, 201, 186)):
+def bright_bg(k, c1=(20, 21, 28), c2=(8, 8, 12)):
     y = np.linspace(0, 1, H)[:, None, None]
     a = np.array(c1, np.float32) * (1 - y) + np.array(c2, np.float32) * y
     a = np.repeat(a, W, 1)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     g = np.exp(-(((xx - W * (0.3 + 0.1 * math.sin(k / 30))) / 600) ** 2 + ((yy - 700) / 700) ** 2))[..., None]
-    a = a + g * 18
+    a = a + g * np.array([38, 10, 12], np.float32)      # a faint brand-red glow
+    rng = np.random.default_rng(k)
+    a = a + rng.normal(0, 3.5, a.shape[:2])[..., None]
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
@@ -231,7 +242,7 @@ def gfx(kind, k, n):
         scr = phone_frame(im, W / 2, 780 + (1 - e) * 60, 470)
         d = ImageDraw.Draw(im)
         x0, y0, x1, y1 = scr
-        d.text((x0 + 40, y0 + 70), "11:47 PM", font=F("dm", 34, 650), fill=INK, anchor="lm")
+        d.text((x0 + 40, y0 + 70), "11:47 PM", font=F("dm", 34, 650), fill=INK, anchor="lm")   # on the white screen
         ec = ease_out((k - 10) / 14)
         if ec > 0:   # the ad card slides up into the screen and stays inside it
             card = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -270,7 +281,7 @@ def gfx(kind, k, n):
                 if yy < 1150:
                     for cxx in (-90, -30, 30, 90):
                         d.rounded_rectangle((cx + cxx - 18, yy, cx + cxx + 18, yy + 34), 6, fill=(255, 255, 255, 120))
-            d.text((cx, 1230), "BIG TECH", font=F("dm", 38, 800), fill=INK, anchor="mm")
+            d.text((cx, 1230), "BIG TECH", font=F("dm", 38, 800), fill=(255, 255, 255), anchor="mm")
             em = ease_out((k - 24 - j * 6) / 12)
             if em > 0:   # a mic, then a red line through it
                 my = 1180 - h - 120
@@ -286,7 +297,7 @@ def gfx(kind, k, n):
         cx, cy = W / 2, 420
         d.ellipse((cx - 110 * e, cy - 110 * e, cx + 110 * e, cy + 110 * e), fill=VIOLET)
         d.text((cx, cy), "R", font=F("dm", 110, 800), fill=(255, 255, 255), anchor="mm")
-        d.text((cx, cy + 160), "Raju · 25–34 · Mumbai", font=F("dm", 40, 650), fill=INK, anchor="mm")
+        d.text((cx, cy + 160), "Raju · 25–34 · Mumbai", font=F("dm", 40, 650), fill=(255, 255, 255), anchor="mm")
         chips = [("Location", TEAL, -1), ("Friend nearby", CORAL, 1), ("Searches", AMBER, -1), ("Browsing", VIOLET, 1)]
         for j, (txt, col, sd) in enumerate(chips):
             ej = ease_out((k - 10 - j * 6) / 12)
@@ -301,11 +312,11 @@ def gfx(kind, k, n):
         ep = ease_out((k - 46) / 30)
         if ep > 0:
             y = 1060
-            d.text((cx, y - 70), "Predicted next topic", font=F("dm", 36, 600), fill=(80, 80, 86), anchor="mm")
-            d.text((cx, y), "Air fryer", font=F("dm", 72, 800), fill=INK, anchor="mm")
-            d.rounded_rectangle((cx - 300, y + 70, cx + 300, y + 100), 15, fill=(255, 255, 255))
+            d.text((cx, y - 70), "Predicted next topic", font=F("dm", 36, 600), fill=(190, 190, 196), anchor="mm")
+            d.text((cx, y), "Air fryer", font=F("dm", 72, 800), fill=(255, 255, 255), anchor="mm")
+            d.rounded_rectangle((cx - 300, y + 70, cx + 300, y + 100), 15, fill=(60, 60, 68))
             d.rounded_rectangle((cx - 300, y + 70, cx - 300 + 600 * 0.87 * ep, y + 100), 15, fill=BRAND)
-            d.text((cx + 330, y + 85), f"{int(87 * ep)}%", font=F("dm", 36, 750), fill=INK, anchor="lm")
+            d.text((cx + 330, y + 85), f"{int(87 * ep)}%", font=F("dm", 36, 750), fill=(255, 255, 255), anchor="lm")
     elif kind == "share":
         e1 = ease_out(k / 12)
         a = phone_frame(im, W * 0.30, 820, 330, 0.9 + 0.1 * e1)
@@ -324,6 +335,16 @@ def gfx(kind, k, n):
             x2 = (b[0] + b[2]) / 2
             d.rounded_rectangle((x2 - 120, 540 - (1 - ed) * 20, x2 + 120, 610 - (1 - ed) * 20), 35, fill=(*TEAL, int(255 * ed)))
             d.text((x2, 575 - (1 - ed) * 20), "Shared ✓", font=F("dm", 34, 750), fill=(255, 255, 255, int(255 * ed)), anchor="mm")
+    elif kind == "title":
+        e = ease_out((k - 4) / 18)
+        out = min(1.0, (n - k) / 10)
+        a_ = e * out
+        f1 = F("play", 92, 700)
+        f2 = F("dm", 34, 500)
+        d.text((W / 2, 880 + (1 - e) * 16), "Kya aapka phone", font=f1, fill=(255, 255, 255, int(255 * a_)), anchor="mm")
+        d.text((W / 2, 990 + (1 - e) * 16), "sunta hai?", font=f1, fill=(255, 255, 255, int(255 * a_)), anchor="mm")
+        d.line((W / 2 - 70, 1080, W / 2 + 70, 1080), fill=(*BRAND, int(255 * a_)), width=5)
+        d.text((W / 2, 1130), "A  JUST KNOWIT  DOCUMENTARY", font=f2, fill=(200, 200, 206, int(255 * a_)), anchor="mm")
     elif kind == "end":
         im = Image.new("RGBA", (W, H), (*BRAND, 255))
         lg = logo(720)
@@ -409,13 +430,13 @@ def compose(gi):
             a_out = min(1.0, (b1 - k) / 6)
             caption(ov, key, min(a_in, a_out), a_in)
     if not (src[0] == "gfx" and src[1] == "end"):
-        bug(ov, on_bright=src[0] == "gfx")
+        bug(ov)
     img.alpha_composite(ov)
     # short dips to black between scenes 1, 2 and the explanation
     dim = 1.0
-    if si in (1, 2) and k >= n - 5:
+    if si in (1, 2, 3) and k >= n - 5:
         dim = (n - k) / 6
-    if si in (2, 3) and k < 5:
+    if si in (2, 3, 4) and k < 5:
         dim = min(dim, (k + 1) / 6)
     out = img.convert("RGB")
     if dim < 1:

@@ -68,9 +68,11 @@ NO_SUBS = {"S7b", "S7c"}
 
 def grade(a, look):
     gain, sat, con, sh, hi = GRADE[look]
-    a = a * np.array(gain, np.float32) * 1.06          # brighter overall
+    a = a * np.array(gain, np.float32) * 1.02
     a = np.clip(a, 0, 1)
-    sat = sat * 1.18                                    # bright, vivid colours
+    sat = sat * 1.15                                    # vivid colours
+    con = con * 1.08                                    # deeper, cinematic contrast
+    sh = (sh[0], sh[1] + 0.008, sh[2] + 0.016)          # teal in the shadows
     lum = (a * np.array([0.2126, 0.7152, 0.0722], np.float32)).sum(2, keepdims=True)
     a = lum + (a - lum) * sat
     a = (a - 0.5) * con + 0.5
