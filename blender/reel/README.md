@@ -40,7 +40,7 @@ in [VOICEOVER_elevenlabs.md](VOICEOVER_elevenlabs.md)). `vo_fit.py` cuts it into
 speeds a line up by at most 1.12x, and slows the picture where a line needs more time than its shot, writing
 `build/narration_take.wav` and the time map `build/warp.json`. `sound.py --warp` and `post.py --warp` follow the map:
 sound cues move with the picture, slowed shots blend neighbouring 3D frames, and graphics are drawn crisp on top. The
-reel comes out at 52.3 s (the limit is 55 s). There are no captions of the voiceover in any version.
+reel comes out at 52.3 s (the limit is 55 s). There are no captions of the voiceover in any version, and no text over the opening: the hook is spoken.
 
 ```bash
 python vo_fit.py --take assets/voice/elevenlabs_anant.mp3 --out build/narration_take.wav --warp build/warp.json
