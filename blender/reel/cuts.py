@@ -82,5 +82,5 @@ OUT_END = END + 66            # total frames in the finished reel
 # Lower-third step titles (Hinglish), shown as each of the five steps begins
 STEP_SUB = {"Field": "field banta hai", "Metal": "metal andar aata hai", "Current": "current paida hota hai",
             "Sensor": "sensor badlaav pakadta hai", "Alarm": "alarm bajta hai"}
-CAPTIONS = None         # subtitles off; "hinglish" (Roman Hindi) or "english" turns them back on
+CAPTIONS = None         # no captions of the voiceover in any version (the channel's rule); the sets stay in prep_audio.py
 END_CTA = ("Aise hi aur explainers ke liye", "follow for more")

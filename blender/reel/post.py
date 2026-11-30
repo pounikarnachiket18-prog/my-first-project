@@ -17,6 +17,7 @@ import argparse, json, math, os, re, subprocess, sys
 from functools import lru_cache
 from multiprocessing import Pool
 
+import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -502,18 +503,22 @@ def draw_logo_end(canvas, f):
 
 
 # --------------------------------------------------------------------------- #
-def compose(job):
-    f, frames_dir, phrases, anchors = job
+def base_frame(f, frames_dir):
+    """The 3D frame f, upscaled, sharpened and vignetted."""
     src = os.path.join(frames_dir, f"f_{min(f, END - 1):04d}.png")     # the logo ending runs past the 3D
+    im = Image.open(src).convert("RGB").resize((W, H), Image.LANCZOS)
+    im = im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=35, threshold=2))
+    return Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), im, vignette())
+
+
+def render(f, frames_dir, phrases, anchors, base=None):
+    """One finished frame of the original timeline (frame f), as an RGB image. base: a ready 3D picture to draw on
+    (a blend of two frames when the picture is slowed down); the graphics are always drawn for frame f."""
     if f >= LOGO_IN + IRIS + 1:
         canvas = Image.new("RGBA", (W, H))
         canvas = draw_logo_end(canvas, f)
-        return f, canvas.convert("RGB").tobytes()
-    im = Image.open(src).convert("RGB").resize((W, H), Image.LANCZOS)
-    im = im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=35, threshold=2))
-    # gentle vignette
-    im = Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), im, vignette())
-    canvas = im.convert("RGBA")
+        return canvas.convert("RGB")
+    canvas = (base or base_frame(f, frames_dir)).convert("RGBA")
     # alarm edge pulse (synced with the red light), only on the two big alarm moments
     for a, b in (ALARM[0], ALARM[2]):
         if a <= f < min(b, a + 34) and (f - a) % BLINK < BLINK // 2:
@@ -532,7 +537,26 @@ def compose(job):
     draw_wipe(canvas, f)
     draw_bug(canvas, f)
     canvas = draw_logo_end(canvas, f)
-    return f, canvas.convert("RGB").tobytes()
+    return canvas.convert("RGB")
+
+
+CUT_FRAMES = set(CUT.values()) | {LOGO_IN}
+
+
+def compose(job):
+    """Output frame o shows original frame s (fractional when the picture is slowed down by a --warp time map):
+    the two neighbouring frames are blended, except across a hard cut, where the earlier shot holds."""
+    o, s, frames_dir, phrases, anchors = job
+    f0 = int(math.floor(s + 1e-6)); u = s - f0
+    if u < 0.12 or (f0 + 1) in CUT_FRAMES:
+        img = render(f0, frames_dir, phrases, anchors)
+    elif u > 0.88:
+        img = render(f0 + 1, frames_dir, phrases, anchors)
+    else:
+        # blend the 3D only; the graphics are drawn once, for the nearer frame, so text stays crisp
+        base = Image.blend(base_frame(f0, frames_dir), base_frame(f0 + 1, frames_dir), u)
+        img = render(int(round(s)), frames_dir, phrases, anchors, base)
+    return o, img.tobytes()
 
 
 def main():
@@ -545,11 +569,19 @@ def main():
     ap.add_argument("--png")
     ap.add_argument("--only", default="")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--warp", help="time map from vo_fit.py: re-time the reel to a new voiceover")
     args = ap.parse_args()
     tl = json.load(open(args.timeline))
     anchors = json.load(open(args.anchors))
-    frames = [int(x) for x in args.only.split(",")] if args.only else list(range(OUT_END))
-    jobs = [(f, args.frames, tl["phrases"], anchors) for f in frames]
+    if args.warp:
+        w = json.load(open(args.warp))
+        src_s, out_s = [a for a, _ in w["anchors"]], [b for _, b in w["anchors"]]
+        n_out = w["out_frames"]
+        to_src = lambda o: min(OUT_END - 1.0, float(np.interp(o / FPS, out_s, src_s)) * FPS)
+    else:
+        n_out, to_src = OUT_END, float
+    frames = [int(x) for x in args.only.split(",")] if args.only else list(range(n_out))
+    jobs = [(o, to_src(o), args.frames, tl["phrases"], anchors) for o in frames]
     if args.png:
         os.makedirs(args.png, exist_ok=True)
         with Pool(args.jobs) as pool:

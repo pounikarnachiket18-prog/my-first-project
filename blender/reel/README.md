@@ -35,7 +35,21 @@ The Just KnowIt logo (`assets/justknowit_logo.png`) is keyed out of its red back
   the frame. The wordmark then wipes in, a ring pulses out and the follow line rises in. The last frame matches the
   logo, with a whoosh, a soft hit and an A-major shimmer under it.
 
-The reel's voice is the metro script in [VOICEOVER_v3.md](VOICEOVER_v3.md), synthesised offline by
+**Current voice:** the ElevenLabs take of the metro script (`assets/voice/elevenlabs_anant.mp3`, voice "Anant"; script
+in [VOICEOVER_elevenlabs.md](VOICEOVER_elevenlabs.md)). `vo_fit.py` cuts it into its 15 lines, shortens long pauses,
+speeds a line up by at most 1.12x, and slows the picture where a line needs more time than its shot, writing
+`build/narration_take.wav` and the time map `build/warp.json`. `sound.py --warp` and `post.py --warp` follow the map:
+sound cues move with the picture, slowed shots blend neighbouring 3D frames, and graphics are drawn crisp on top. The
+reel comes out at 52.3 s (the limit is 55 s). There are no captions of the voiceover in any version.
+
+```bash
+python vo_fit.py --take assets/voice/elevenlabs_anant.mp3 --out build/narration_take.wav --warp build/warp.json
+python sound.py --narration build/narration_take.wav --out build/mix_take.wav --warp build/warp.json
+python post.py --frames build/frames --timeline build/timeline.json --anchors build/anchors.json \
+               --audio build/mix_take.wav --warp build/warp.json --out ../out/metal-detector-reel-justknowit.mp4
+```
+
+An earlier version used the same script synthesised offline by
 `tts_voiceover.py` with Kokoro (male Hindi voice `hm_omega`) and laid line by line on the shots
 (`build/narration_metro.wav`, which `sound.py` takes as `--narration`). The original Hindi narration and its script are
 still in `prep_audio.py` and [VOICEOVER.md](VOICEOVER.md).

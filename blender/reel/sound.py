@@ -17,14 +17,31 @@ from cuts import FPS, END, CUT, PULSE, ALARM, BLINK, WALKS, LABELS, METER, LOGO_
 
 SR = 48000
 C = CUT
-T = OUT_END / FPS          # the reel runs on past the 3D (END) for the logo ending
+# Optional time map from vo_fit.py (--warp warp.json): original timeline seconds -> finished reel seconds. Every cue
+# below is written in original frames and goes through fs(), so the sound follows a re-timed picture.
+_WARP = None
+if "--warp" in sys.argv:
+    _w = json.load(open(sys.argv[sys.argv.index("--warp") + 1]))
+    _WARP = (np.array([a for a, _ in _w["anchors"]]), np.array([b for _, b in _w["anchors"]]))
+
+
+def warp(t_src):
+    return float(np.interp(t_src, *_WARP)) if _WARP else t_src
+
+
+def src_t(t_out):
+    """Finished-reel seconds -> original timeline seconds."""
+    return np.interp(t_out, _WARP[1], _WARP[0]) if _WARP else t_out
+
+
+T = warp(OUT_END / FPS)    # the reel runs on past the 3D (END) for the logo ending
 N = int((T + 0.6) * SR)
 rng = np.random.default_rng(23)
 BUS = {k: np.zeros((N, 2)) for k in ("amb", "music", "sfx", "long")}   # "long" = beds/swells (ducked harder)
 
 
 def fs(f):
-    return f / FPS
+    return warp(f / FPS)
 
 
 def db(x):
@@ -192,7 +209,7 @@ def amb_level(f):
 lv = np.array([amb_level(f) for f in range(OUT_END + 30)])
 kern = np.ones(12) / 12
 lv = np.convolve(np.pad(lv, (6, 5), mode="edge"), kern, mode="valid")
-gain_curve = np.interp(np.arange(N) / SR * FPS, np.arange(len(lv)), lv)
+gain_curve = np.interp(src_t(np.arange(N) / SR) * FPS, np.arange(len(lv)), lv)
 room = np.stack([spectral(N, lambda f: (f / 100) ** -0.5 * lowpass(1800)(f), 1 + c) for c in (0, 1)], 1)
 murmur = np.stack([spectral(N, band(600, 0.9), 11 + c) for c in (0, 1)], 1)
 lfo = 0.6 + 0.4 * np.sin(2 * np.pi * 0.37 * tt(N)[:, None] + np.array([[0, 1.3]])) * np.sin(2 * np.pi * 0.11 * tt(N))[:, None]
@@ -206,7 +223,7 @@ for f0, f1, cad in WALKS:
     near = f0 == 0
     k = 0
     while True:
-        t = fs(f0) + 0.12 + k / cad
+        t = warp(f0 / FPS + 0.12 + k / cad)
         if t > fs(f1) - 0.05: break
         place("sfx", footstep(1.2 if near else 0.8), t, -17 if near else -24, -0.15 if k % 2 else 0.15)
         k += 1
@@ -315,7 +332,7 @@ def saw(f, t, nh=9):
 
 
 def intensity(t):
-    f = t * FPS
+    f = src_t(t) * FPS
     if f < C["S1"]: return 0.0
     if f < C["S8"]: return 0.55
     if f < C["S13"]: return 0.7
@@ -329,11 +346,10 @@ t_abs = tt(N)
 k = 0
 t = t0_music
 while t < T + 0.5:
-    end_chord = (t + seg) * FPS >= C["S28"] + 10
-    name, notes = ("A", AMAJ) if t * FPS >= C["S28"] - 20 else PROG[k % len(PROG)]
+    name, notes = ("A", AMAJ) if src_t(t) * FPS >= C["S28"] - 20 else PROG[k % len(PROG)]
     n = int((seg + 0.8) * SR); tl = tt(n)
     e = np.minimum(1, tl / 0.9) * np.clip((seg + 0.8 - tl) / 0.8, 0, 1)
-    if t * FPS >= C["S28"] - 20:
+    if src_t(t) * FPS >= C["S28"] - 20:
         n = int((T + 0.6 - t) * SR); tl = tt(n)
         e = np.minimum(1, tl / 0.9) * np.clip((T + 0.4 - t - tl) / 1.5, 0, 1)
     pad = np.zeros((n, 2))
@@ -343,7 +359,7 @@ while t < T + 0.5:
     pad[:, 0] += saw(notes[0] / 2, tl) * 0.25; pad[:, 1] += saw(notes[0] / 2 * 1.002, tl) * 0.25
     i0 = int(t * SR); m = min(n, N - i0)
     music[i0:i0 + m] += (pad * e[:, None])[:m]
-    if t * FPS >= C["S28"] - 20:
+    if src_t(t) * FPS >= C["S28"] - 20:
         break
     t += seg; k += 1
 music *= db(-25)
@@ -356,7 +372,7 @@ pluck_t = tt(int(0.35 * SR))
 nb = 0
 t = t0_music
 while t < T:
-    f = t * FPS
+    f = src_t(t) * FPS
     I = intensity(t)
     if I > 0 and nb % 2 == 0 and f < C["S28"] + 30:
         i0 = int(t * SR); m = min(len(kick), N - i0)
@@ -399,6 +415,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--narration", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--warp", help="time map from vo_fit.py (read at import)")
     args = ap.parse_args()
     vo = np.zeros((N, 2)); v = read_wav(args.narration); vo[:min(N, len(v))] = v[:N]
     # sidechain envelope at 1 kHz: fast attack, slow release
