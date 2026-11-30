@@ -28,27 +28,27 @@ BRAND = (192, 1, 16)
 CORAL, TEAL, AMBER, VIOLET, CREAM, INK = (255, 90, 78), (18, 181, 166), (255, 176, 32), (108, 92, 231), (255, 246, 234), (24, 22, 30)
 
 # ------------------------------------------------------------------ the script (reference lines 2, 4-16)
-L = {   # Hinglish captions = the Hinglish voice-over, each line sized to fit its scene
-    2: ('Kya phone chupke se sun raha hai?', ""),
-    4: ('Usi raat air fryer ka ad. Search kabhi kiya hi nahi.', ""),
-    5: ('Lagta hai phone sun raha tha.', ""),
-    '6a': ('Lekin researchers ne hazaaron apps check kiye.', ""),
-    '6b': ('Chupke se recording ka koi saboot nahi mila.', ""),
-    7: ('Google aur Meta bhi kehte hain, hum nahi sunte.', ""),
-    8: ('Toh ad ko pata kaise chala? Suno asli baat.', ""),
-    9: ('Phone jaanta hai aap kahan the, aur kis dost ke saath.', ""),
-    10: ('Dono phone ek hi café mein? Matlab aap jude ho.', ""),
-    11: ('Dost ne air fryer search kiya, system bola: aapko bhi chahiye.', ""),
-    '12a': ('Browsing, shopping, umar, log kya kharidte hain,', ""),
-    '12b': ('sab milake andaza darawna had tak sahi.', ""),
-    '13a': ('Twist: ad ko aapko sunne ki zaroorat hi nahi.', ""),
-    '13b': ('Woh pehle se jaante hain aap kya baat karoge.', ""),
-    '14a': ('Aur agar koi app mic use kare,', ""),
-    '14b': ('toh screen par upar ek chhota dot jalta hai.', ""),
-    '15a': ('Mann padhne wala woh ad shayad sun nahi raha tha.', ""),
+L = {   # Hinglish captions = the Hinglish voice-over (Goa)
+    2: ('Toh kya aapka phone chupke se aapki baatein sun raha hai?', ""),
+    4: ('Agli subah aapko Goa ke ads dikhte hain. Aapne kabhi search nahi kiya.', ""),
+    5: ('Lagta hai phone zaroor sun raha tha.', ""),
+    '6a': ('Lekin hazaaron apps study karne wale researchers ko', ""),
+    '6b': ('ads ke liye chupke se baatein record karne ka koi saboot nahi mila.', ""),
+    7: ('Aur Google aur Meta jaisi badi tech companies kehti hain ki woh aisa nahi karti.', ""),
+    8: ('Toh ad ko pata kaise chala? Asli baat yeh hai.', ""),
+    9: ('Aapka phone jaanta hai aap kahan ho, aur kiske saath the: aapka dost.', ""),
+    10: ('Agar dono phone ek hi café mein the, toh ad systems samajh jaate hain ki aap jude ho.', ""),
+    11: ('Toh jab dost ne Goa hotels search kiye, system ne socha aapko bhi interest hoga.', ""),
+    '12a': ('Aapki browsing, shopping, umar,', ""),
+    '12b': ('aur aap jaise log kya khareedte hain, sab milake andaza darawna had tak sahi.', ""),
+    '13a': ('Lekin twist yeh hai: ad systems ko aapko sunne ki zaroorat hi nahi.', ""),
+    '13b': ('Woh aksar pehle se itna jaante hain ki aap kya baat karoge, andaza laga lete hain.', ""),
+    '14a': ('Aur agar koi app aapka mic use kar raha hai,', ""),
+    '14b': ('toh zyadatar naye phones screen ke upar ek chhota rangeen dot dikhate hain.', ""),
+    '15a': ('Toh jo ad aapka mann padh raha tha, woh shayad sun nahi raha tha.', ""),
     '15b': ('Woh baaki sab kuch dekh raha tha.', ""),
-    '16a': ('Kabhi baat karte hi uska ad dikha hai?', ""),
-    '16b': ('Us dost ko bhejo, jo kehta hai: phone sunta hai.', ""),
+    '16a': ('Kya aapne kabhi baat karte hi koi ad dekha hai?', ""),
+    '16b': ('Shayad aapka woh dost, jo maanta hai ki uska phone sunta hai.', ""),
 }
 
 # ------------------------------------------------------------------ the edit
@@ -72,7 +72,7 @@ EDIT = [
     dict(src=("shot", "S7a_reveal", 1, 120, 1.0), beats=[(0, 9)],
          chips=[(12, "Location: Irani Café", 0.08, 0.13, TEAL), (40, "With: your friend", 0.08, 0.19, CORAL)]),
     dict(src=("shot", "S7b_close", 1, 110, 1.0), beats=[(0, 10)], chips=[(10, "Same café · same Wi-Fi", 0.08, 0.13, VIOLET)]),
-    dict(src=("shot", "S5b_cards_track", 1, 63, 0.6), beats=[(0, 11)], chips=[(8, "Friend searched: air fryer", 0.08, 0.13, AMBER)]),
+    dict(src=("shot", "S5b_cards_track", 1, 63, 0.6), beats=[(0, 11)], chips=[(8, "Friend searched: Goa hotels", 0.08, 0.13, AMBER)]),
     dict(src=("shot", "S5c_auction", 1, 184, 1.0), beats=[(0, "12a"), (92, "12b")],
          chips=[(6, "Browsing", 0.08, 0.13, TEAL), (24, "Shopping", 0.08, 0.19, CORAL), (42, "Age", 0.08, 0.25, AMBER),
                 (100, "People like you", 0.08, 0.31, VIOLET)]),
@@ -242,7 +242,7 @@ def gfx(kind, k, n):
         scr = phone_frame(im, W / 2, 780 + (1 - e) * 60, 470)
         d = ImageDraw.Draw(im)
         x0, y0, x1, y1 = scr
-        d.text((x0 + 40, y0 + 70), "11:47 PM", font=F("dm", 34, 650), fill=INK, anchor="lm")   # on the white screen
+        d.text((x0 + 40, y0 + 70), "7:12 AM", font=F("dm", 34, 650), fill=INK, anchor="lm")   # on the white screen
         ec = ease_out((k - 10) / 14)
         if ec > 0:   # the ad card slides up into the screen and stays inside it
             card = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -252,13 +252,12 @@ def gfx(kind, k, n):
             d.rounded_rectangle((x0 + 24, cy - 300, x1 - 24, cy + 160), 36, fill=(255, 255, 255))
             d.rounded_rectangle((x0 + 24, cy - 300, x1 - 24, cy - 30), 36, fill=CORAL)
             d.rectangle((x0 + 24, cy - 66, x1 - 24, cy - 30), fill=CORAL)
-            bx, by = (x0 + x1) / 2, cy - 165   # a simple air-fryer drawing
-            d.rounded_rectangle((bx - 90, by - 80, bx + 90, by + 90), 40, fill=(255, 255, 255))
-            d.rounded_rectangle((bx - 60, by - 20, bx + 60, by + 50), 18, fill=(40, 40, 46))
-            d.ellipse((bx - 14, by - 64, bx + 14, by - 36), fill=CORAL)
+            bx, by = (x0 + x1) / 2, cy - 165   # a paper-plane mark (travel ad)
+            d.polygon([(bx - 95, by + 10), (bx + 95, by - 70), (bx + 25, by + 85), (bx - 5, by + 30)], fill=(255, 255, 255))
+            d.polygon([(bx - 5, by + 30), (bx + 95, by - 70), (bx - 15, by + 55)], fill=(230, 236, 240))
             d.text((x0 + 50, cy + 10), "Sponsored", font=F("dm", 28, 500), fill=(120, 120, 126), anchor="lm")
-            d.text((x0 + 50, cy + 62), "CrispPot Air Fryer", font=F("dm", 40, 750), fill=INK, anchor="lm")
-            d.text((x0 + 50, cy + 112), "Crispy, with 80% less oil", font=F("dm", 30, 500), fill=(70, 70, 76), anchor="lm")
+            d.text((x0 + 50, cy + 62), "Goa flights from ₹3,499", font=F("dm", 36, 750), fill=INK, anchor="lm")
+            d.text((x0 + 50, cy + 112), "Skyways · Book this weekend", font=F("dm", 30, 500), fill=(70, 70, 76), anchor="lm")
             mask = Image.new("L", im.size, 0)
             ImageDraw.Draw(mask).rounded_rectangle((x0, y0, x1, y1), 58, fill=255)
             card.putalpha(Image.fromarray(np.minimum(np.asarray(card.split()[3]), np.asarray(mask))))
@@ -313,7 +312,7 @@ def gfx(kind, k, n):
         if ep > 0:
             y = 1060
             d.text((cx, y - 70), "Predicted next topic", font=F("dm", 36, 600), fill=(190, 190, 196), anchor="mm")
-            d.text((cx, y), "Air fryer", font=F("dm", 72, 800), fill=(255, 255, 255), anchor="mm")
+            d.text((cx, y), "Goa trip", font=F("dm", 72, 800), fill=(255, 255, 255), anchor="mm")
             d.rounded_rectangle((cx - 300, y + 70, cx + 300, y + 100), 15, fill=(60, 60, 68))
             d.rounded_rectangle((cx - 300, y + 70, cx - 300 + 600 * 0.87 * ep, y + 100), 15, fill=BRAND)
             d.text((cx + 330, y + 85), f"{int(87 * ep)}%", font=F("dm", 36, 750), fill=(255, 255, 255), anchor="lm")
@@ -329,7 +328,7 @@ def gfx(kind, k, n):
         y = 760 - 160 * math.sin(math.pi * es)
         d.rounded_rectangle((x - 120, y - 80, x + 120, y + 80), 24, fill=(255, 255, 255))
         d.rounded_rectangle((x - 120, y - 80, x + 120, y - 10), 24, fill=CORAL)
-        d.text((x, y + 30), "Air fryer ad", font=F("dm", 28, 700), fill=INK, anchor="mm")
+        d.text((x, y + 30), "Goa trip ad", font=F("dm", 28, 700), fill=INK, anchor="mm")
         ed = ease_out((k - 52) / 10)
         if ed > 0:
             x2 = (b[0] + b[2]) / 2
