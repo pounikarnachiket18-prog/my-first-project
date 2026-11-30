@@ -56,7 +56,7 @@ export const Wide85: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#050507" }}>
       <AbsoluteFill style={{ overflow: "hidden" }}>
-        <OffthreadVideo src={SRC} muted style={{ position: "absolute", left: 0, top: -1166, width: 1920, height: 3413, filter: "blur(46px) brightness(0.32) saturate(1.3)" }} />
+        <OffthreadVideo src={staticFile("render/reel85_bg.mp4")} muted style={{ width: 1920, height: 1080 }} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 60% 80% at 50% 50%, transparent 30%, rgba(0,0,0,.55) 100%)" }} />
       {/* left: brand */}
