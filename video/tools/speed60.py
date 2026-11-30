@@ -1,7 +1,7 @@
 """Piecewise speed: each original film section is retimed to its anchor span (timeline.json)."""
 import json, subprocess, sys
 
-tl = json.load(open("src/sms60/timeline.json"))
+tl = json.load(open(sys.argv[3] if len(sys.argv) > 3 else "src/sms60/timeline.json"))
 A = tl["anchors"]
 parts, labels = [], []
 for i, ((o0, n0), (o1, n1)) in enumerate(zip(A, A[1:])):
