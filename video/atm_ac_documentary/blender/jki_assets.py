@@ -37,7 +37,7 @@ def reset(fps=30, frames=150, res=(1920, 1080)):
     w.use_nodes = True
     bg = w.node_tree.nodes['Background']
     bg.inputs[0].default_value = (0.85, 0.92, 1.0, 1)
-    bg.inputs[1].default_value = 0.35
+    bg.inputs[1].default_value = 0.12
     return s
 
 
@@ -177,28 +177,30 @@ def build_room():
     box('Stripe right Y', (0.025, D, 0.025), (W / 2 - 0.01, 0, 1.15), stripe_y, bevel=0.003)
     box('Skirting', (W, 0.03, 0.08), (0, D / 2 - 0.02, 0.04), alu, bevel=0.004)
     # glass door + aluminium frame
-    glass = mat('Door glass', (0.9, 0.97, 1.0), rough=0.02, transmission=1.0)
+    glass = mat('Door glass', (0.75, 0.92, 1.0), rough=0.04, alpha=0.18, coat=1.0)
     box('Door glass', (0.02, 1.16, 2.26), (-W / 2 - 0.05, 0.4, 1.15), glass, bevel=0)
     for y in (-0.2, 1.0):
         box('Door frame', (0.06, 0.05, 2.3), (-W / 2 - 0.05, y, 1.15), alu, bevel=0.005)
     box('Door frame top', (0.06, 1.25, 0.05), (-W / 2 - 0.05, 0.4, 2.3), alu, bevel=0.005)
     box('Door handle', (0.04, 0.03, 0.5), (-W / 2 + 0.0, 0.85, 1.05), alu, bevel=0.01)
     # sunny exterior seen through the door
-    sky = mat('Exterior daylight', (1.0, 0.93, 0.78), emit=6.0)
-    box('Exterior card', (0.02, 3.0, 3.0), (-W / 2 - 1.6, 0.4, 1.5), sky, bevel=0)
+    sky = mat('Exterior daylight', (1.0, 0.93, 0.78), emit=2.0)
+    box('Exterior card', (0.02, 8.0, 5.0), (-W / 2 - 2.5, 0.4, 2.0), sky, bevel=0)
+    box('Exterior pavement', (2.6, 8.0, 0.04), (-W / 2 - 1.25, 0.4, -0.03),
+        mat('Pavement sunlit', (0.75, 0.70, 0.62), rough=0.7, emit=0.6, emit_col=(1.0, 0.9, 0.75)), bevel=0)
 
     # ceiling LED panels (real emitters + visible panels)
-    led = mat('LED panel', (1, 1, 1), emit=9.0, emit_col=(1.0, 0.97, 0.92))
+    led = mat('LED panel', (1, 1, 1), emit=4.0, emit_col=(1.0, 0.97, 0.92))
     for x in (-1.0, 1.0):
         for y in (-0.6, 0.9):
             box('LED panel', (0.6, 0.6, 0.02), (x, y, H - 0.01), led, bevel=0.003)
             bpy.ops.object.light_add(type='AREA', location=(x, y, H - 0.06))
             L = bpy.context.object; L.data.shape = 'SQUARE'; L.data.size = 0.6
-            L.data.energy = 260; L.data.color = (1.0, 0.96, 0.9)
+            L.data.energy = 70; L.data.color = (1.0, 0.96, 0.9)
     # daylight spilling through the door
     bpy.ops.object.light_add(type='AREA', location=(-W / 2 - 0.4, 0.4, 1.4),
                              rotation=(0, math.radians(-90), 0))
-    L = bpy.context.object; L.data.size = 1.6; L.data.energy = 900; L.data.color = (1.0, 0.88, 0.7)
+    L = bpy.context.object; L.data.size = 1.6; L.data.energy = 220; L.data.color = (1.0, 0.88, 0.7)
 
     # wall sign "JUST KNOW IT 24x7"
     sign_bg = mat('Sign graphite', GRAPH, metal=0.4, rough=0.3, coat=1.0)
@@ -361,7 +363,7 @@ def build_ac(loc=AC_LOC):
 
 
 # ---------------------------------------------------------------- airflow
-def build_airflow(src=AC_LOC, n=16, spread=0.9, reach=1.6, drop=1.7, start=1, period=60, name='Air'):
+def build_airflow(src=AC_LOC, n=13, spread=0.7, reach=2.3, drop=1.25, start=1, period=60, name='Air'):
     """Cool-air ribbons leaving the AC outlet, falling toward the ATM and
     floor. Each ribbon is a bevelled curve whose emissive, alpha-masked
     gradient slides along it (keyframed mapping offset) to read as flow."""
@@ -374,57 +376,61 @@ def build_airflow(src=AC_LOC, n=16, spread=0.9, reach=1.6, drop=1.7, start=1, pe
     except Exception:
         pass
     nt = m.node_tree; nt.nodes.clear()
+    sx, sy, sz = src[0], src[1] - 0.14, src[2] - 0.16
     out = nt.nodes.new('ShaderNodeOutputMaterial')
     mix = nt.nodes.new('ShaderNodeMixShader')
     tr = nt.nodes.new('ShaderNodeBsdfTransparent')
-    em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (0.25, 0.75, 1.0, 1); em.inputs[1].default_value = 6.0
-    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.name = 'flow'
-    wave = nt.nodes.new('ShaderNodeTexWave'); wave.wave_type = 'BANDS'; wave.bands_direction = 'X'
-    wave.inputs['Scale'].default_value = 2.2; wave.inputs['Distortion'].default_value = 1.5
-    wave.inputs['Detail'].default_value = 2
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (0.25, 0.75, 1.0, 1); em.inputs[1].default_value = 4.0
+    # distance from the outlet = how far along the stream this point is
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    dist = nt.nodes.new('ShaderNodeVectorMath'); dist.operation = 'DISTANCE'
+    dist.inputs[1].default_value = (sx, sy, sz)
+    nt.links.new(geo.outputs['Position'], dist.inputs[0])
+    # travelling pulses: fract(d * 2.5 - t)
+    t = nt.nodes.new('ShaderNodeValue'); t.name = 'flow'
+    mulk = nt.nodes.new('ShaderNodeMath'); mulk.operation = 'MULTIPLY'; mulk.inputs[1].default_value = 2.5
+    sub = nt.nodes.new('ShaderNodeMath'); sub.operation = 'SUBTRACT'
+    fr = nt.nodes.new('ShaderNodeMath'); fr.operation = 'FRACT'
+    nt.links.new(dist.outputs['Value'], mulk.inputs[0]); nt.links.new(mulk.outputs[0], sub.inputs[0])
+    nt.links.new(t.outputs[0], sub.inputs[1]); nt.links.new(sub.outputs[0], fr.inputs[0])
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position = 0.55; ramp.color_ramp.elements[0].color = (0, 0, 0, 1)
-    ramp.color_ramp.elements[1].position = 0.95; ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
-    # fade along curve length (UV x 0..1): strong near AC, gone at the end
-    sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-    fade = nt.nodes.new('ShaderNodeMapRange'); fade.inputs[1].default_value = 0.0; fade.inputs[2].default_value = 1.0
-    fade.inputs[3].default_value = 0.85; fade.inputs[4].default_value = 0.0
+    ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.15, 0.15, 0.15, 1)
+    ramp.color_ramp.elements[1].position = 0.35; ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
+    e = ramp.color_ramp.elements.new(0.7); e.color = (0.15, 0.15, 0.15, 1)
+    nt.links.new(fr.outputs[0], ramp.inputs[0])
+    # fade out with distance: strong at the AC, gone by ~2 m
+    fade = nt.nodes.new('ShaderNodeMapRange'); fade.inputs[1].default_value = 0.0; fade.inputs[2].default_value = 2.6
+    fade.inputs[3].default_value = 0.75; fade.inputs[4].default_value = 0.0
+    nt.links.new(dist.outputs['Value'], fade.inputs[0])
     mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'
     gm = nt.nodes.new('ShaderNodeMath'); gm.operation = 'MULTIPLY'; gm.name = 'gain'; gm.inputs[1].default_value = 1.0
-    nt.links.new(tc.outputs['UV'], mp.inputs['Vector'])
-    nt.links.new(mp.outputs['Vector'], wave.inputs['Vector'])
-    nt.links.new(wave.outputs['Fac'], ramp.inputs[0])
-    nt.links.new(tc.outputs['UV'], sep.inputs[0])
-    nt.links.new(sep.outputs['X'], fade.inputs[0])
     nt.links.new(ramp.outputs[0], mul.inputs[0]); nt.links.new(fade.outputs[0], mul.inputs[1])
     nt.links.new(mul.outputs[0], gm.inputs[0])
     nt.links.new(gm.outputs[0], mix.inputs[0])
     nt.links.new(tr.outputs[0], mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs[0])
-    # flow animation: slide the wave pattern along the curve
-    mp.inputs['Location'].default_value = (0, 0, 0)
-    mp.inputs['Location'].keyframe_insert('default_value', frame=start)
-    mp.inputs['Location'].default_value = (-(1.0 / 2.2) * 6, 0, 0)
-    mp.inputs['Location'].keyframe_insert('default_value', frame=start + period * 3)
+    t.outputs[0].default_value = 0.0
+    t.outputs[0].keyframe_insert('default_value', frame=start)
+    t.outputs[0].default_value = 3.0
+    t.outputs[0].keyframe_insert('default_value', frame=start + period * 3)
     for fc in _fcurves(nt):
         for kp in fc.keyframe_points:
             kp.interpolation = 'LINEAR'
         fc.modifiers.new('CYCLES')
-    sx, sy, sz = src[0], src[1] - 0.14, src[2] - 0.16
     for i in range(n):
         u = (i / (n - 1) - 0.5)
         x0 = sx + u * 0.82
         cu = bpy.data.curves.new(f'{name}{i}', 'CURVE'); cu.dimensions = '3D'
-        cu.use_uv_as_generated = True
-        cu.bevel_depth = 0.006 + random.random() * 0.004; cu.bevel_resolution = 2
+        cu.bevel_depth = 0.010 + random.random() * 0.006; cu.bevel_resolution = 2
         cu.extrude = 0.0
         sp = cu.splines.new('BEZIER'); sp.bezier_points.add(3)
         r = reach * (0.8 + random.random() * 0.4)
         dr = drop * (0.75 + random.random() * 0.4)
+        w = (random.random() - 0.5) * 0.12
         pts = [(x0, sy, sz),
-               (x0 + u * spread * 0.4, sy - r * 0.45, sz - dr * 0.12),
-               (x0 + u * spread * 0.9, sy - r * 0.85, sz - dr * 0.5),
-               (x0 + u * spread * 1.3, sy - r * 1.05, sz - dr)]
+               (x0 + u * spread * 0.3 + w, sy - r * 0.35, sz - dr * 0.10),
+               (x0 + u * spread * 0.8 - w, sy - r * 0.70, sz - dr * 0.38),
+               (x0 + u * spread * 1.2 + w, sy - r * 1.0, sz - dr)]
         for bp, co in zip(sp.bezier_points, pts):
             bp.co = co; bp.handle_left_type = bp.handle_right_type = 'AUTO'
         ob = bpy.data.objects.new(f'{name}{i}', cu); coll.objects.link(ob)
