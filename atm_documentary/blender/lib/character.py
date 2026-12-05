@@ -1,6 +1,6 @@
 """The customer — keeps the reference character's identity: bald, stocky adult man,
 grey crew-neck T-shirt, purple shorts, black ankle boots. Adds the one new accessory:
-premium black goggles (worn on the eyes, glossy smoked lenses, strap, tiny orange
+premium black goggles (worn on the eyes, glossy smoked lenses, strap, tiny red
 hinge accent).
 
 Body: skin-modifier skeleton → subdivided mesh, split into skin / shirt / shorts /
@@ -140,7 +140,7 @@ def materials():
         "frame": mat_basic("Goggle_Frame", (0.006, 0.006, 0.007), rough=0.22, coat=0.8),
         "lens": _lens_mat(),
         "strap": mat_basic("Goggle_Strap", (0.01, 0.01, 0.011), rough=0.75),
-        "accent": mat_basic("Goggle_Accent", BRAND["orange"], rough=0.3, metal=0.6),
+        "accent": mat_basic("Goggle_Accent", BRAND["accent"], rough=0.3, metal=0.6),
         "lip": mat_basic("Lip", (0.35, 0.14, 0.12), rough=0.45),
         "ear": skin,
     }
@@ -486,7 +486,7 @@ def _head(mats, coll):
 
 def _goggles(mats, coll, head):
     """Premium black goggles: two rounded frames seated on the face, smoked reflective
-    lenses, bridge, side hinges with a hairline orange accent, strap round the back."""
+    lenses, bridge, side hinges with a hairline red accent, strap round the back."""
     c = HEAD_C
     parts = []
     ez = c.z + 0.016

@@ -22,7 +22,7 @@ def build(loc=(-0.12, 0.0, 2.72)):
     vane = mat_basic("AC_Vane", (0.05, 0.05, 0.055), rough=0.5)
     alu = mat_brushed("AC_Trim", (0.6, 0.61, 0.63), rough=0.22)
     badge = mat_image("AC_Badge", os.path.join(TEX, "ac_badge.png"), emit_strength=0.6, alpha=True, rough=0.3)
-    disp = mat_emission("AC_Display", BRAND["orange"], 18.0)
+    disp = mat_emission("AC_Display", BRAND["accent"], 18.0)
     root = empty("AC_Root", (0, 0, 0), c)
     parts = []
 

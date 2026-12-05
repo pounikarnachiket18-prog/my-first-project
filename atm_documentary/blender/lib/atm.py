@@ -1,7 +1,7 @@
 """JUST KNOW IT ATM — same silhouette and placement as the reference floor-standing ATM
 (lower safe cabinet, cash-dispenser band, tilted head unit with screen, keypad shelf,
 card reader on the right, illuminated header), re-skinned in graphite + brushed
-aluminium with selective orange accents.
+aluminium with selective red accents.
 
 All parts are parented to the empty `ATM_Root`. Local frame: +x right, -y towards
 the customer (front face at y = -D/2), z up from the floor.
@@ -27,8 +27,8 @@ def materials():
         "alu_dark": mat_brushed("ATM_BrushedAluDark", (0.25, 0.26, 0.28), rough=0.3),
         "steel": mat_brushed("ATM_Steel", (0.7, 0.7, 0.72), rough=0.18, scale=(1, 1, 60)),
         "rubber": mat_basic("ATM_Rubber", (0.01, 0.01, 0.012), rough=0.7),
-        "orange": mat_painted_metal("ATM_OrangeAccent", BRAND["orange"], rough=0.3),
-        "led_o": mat_emission("ATM_LED_Orange", BRAND["orange"], 12.0),
+        "accent": mat_painted_metal("ATM_RedAccent", BRAND["accent"], rough=0.3),
+        "led_accent": mat_emission("ATM_LED_Red", BRAND["accent"], 12.0),
         "led_w": mat_emission("ATM_LED_White", (1.0, 0.95, 0.88), 8.0),
         "red": mat_basic("Key_Red", (0.55, 0.03, 0.03), rough=0.35, coat=0.6),
         "yellow": mat_basic("Key_Yellow", (0.8, 0.5, 0.02), rough=0.35, coat=0.6),
@@ -78,7 +78,7 @@ def build(loc=(0, -0.33, 0), coll_name="ATM"):
     dw, dh = W - 0.06, SAFE_TOP - 0.17
     door.append(B("ATM_Door", (dw, 0.045, dh), (0, fy - 0.004, 0.46), m["body"], bevel=0.01))
     door.append(B("ATM_DoorInset", (dw - 0.1, 0.01, dh - 0.12), (0, fy - 0.03, 0.46), m["alu_dark"], bevel=0.006))
-    door.append(B("ATM_DoorStripe", (dw - 0.1, 0.006, 0.012), (0, fy - 0.037, 0.46 + dh / 2 - 0.09), m["orange"], bevel=0.002))
+    door.append(B("ATM_DoorStripe", (dw - 0.1, 0.006, 0.012), (0, fy - 0.037, 0.46 + dh / 2 - 0.09), m["accent"], bevel=0.002))
     door.append(B("ATM_DoorHandle", (0.025, 0.04, 0.2), (-dw / 2 + 0.07, fy - 0.05, 0.5), m["steel"], bevel=0.008))
     door.append(C("ATM_LockDial", 0.045, 0.025, (-dw / 2 + 0.07, fy - 0.045, 0.33), m["steel"],
                   rot=(math.pi / 2, 0, 0), bevel=0.004))
@@ -92,8 +92,8 @@ def build(loc=(0, -0.33, 0), coll_name="ATM"):
     B("ATM_Shell_Fascia", (W, D + 0.03, fh), (0, -0.015, SAFE_TOP + fh / 2), m["body"], bevel=0.008)
     B("ATM_CashBezel", (0.40, 0.02, 0.085), (0, fy - 0.035, SAFE_TOP + fh / 2), m["alu"], bevel=0.008)
     B("ATM_CashSlot", (0.32, 0.03, 0.03), (0, fy - 0.04, SAFE_TOP + fh / 2), m["rubber"], bevel=0.004)
-    B("ATM_CashSlotLED", (0.30, 0.01, 0.006), (0, fy - 0.047, SAFE_TOP + fh / 2 - 0.022), m["led_o"], bevel=0)
-    B("ATM_FasciaLine", (W, 0.006, 0.006), (0, fy - 0.03, FASCIA_TOP - 0.004), m["orange"], bevel=0)
+    B("ATM_CashSlotLED", (0.30, 0.01, 0.006), (0, fy - 0.047, SAFE_TOP + fh / 2 - 0.022), m["led_accent"], bevel=0)
+    B("ATM_FasciaLine", (W, 0.006, 0.006), (0, fy - 0.03, FASCIA_TOP - 0.004), m["accent"], bevel=0)
 
     # --- head unit
     hh = HEAD_TOP - FASCIA_TOP
@@ -120,11 +120,11 @@ def build(loc=(0, -0.33, 0), coll_name="ATM"):
               bevel=0.004, rot=(tilt, 0, 0))
     # lower fascia with card reader and receipt slot
     B("ATM_LowerFascia", (W - 0.08, 0.03, 0.17), (0, fy + 0.17, 1.2), m["body"], bevel=0.004)
-    # card reader (right) — orange light-pipe bezel
+    # card reader (right) — red light-pipe bezel
     B("ATM_CardBezel", (0.11, 0.06, 0.1), (0.22, fy + 0.13, 1.29), m["alu"], bevel=0.012)
     B("ATM_CardMouth", (0.09, 0.03, 0.04), (0.22, fy + 0.095, 1.29), m["dark"], bevel=0.01)
     B("ATM_CardSlot", (0.07, 0.03, 0.006), (0.22, fy + 0.085, 1.29), m["rubber"], bevel=0)
-    B("ATM_CardLED", (0.085, 0.004, 0.006), (0.22, fy + 0.08, 1.315), m["led_o"], bevel=0)
+    B("ATM_CardLED", (0.085, 0.004, 0.006), (0.22, fy + 0.08, 1.315), m["led_accent"], bevel=0)
     # receipt (left)
     B("ATM_ReceiptBezel", (0.12, 0.03, 0.05), (-0.22, fy + 0.15, 1.29), m["alu_dark"], bevel=0.008)
     B("ATM_ReceiptSlot", (0.09, 0.03, 0.006), (-0.22, fy + 0.14, 1.29), m["rubber"], bevel=0)
@@ -162,10 +162,10 @@ def build(loc=(0, -0.33, 0), coll_name="ATM"):
     B("ATM_CamHousing", (0.06, 0.02, 0.03), (0, fy + 0.08, 1.735), m["dark"], bevel=0.006)
     # under-hood light (soft wash onto keypad — premium touch)
     B("ATM_HoodLED", (W - 0.12, 0.01, 0.006), (0, fy - 0.03, HEAD_TOP - 0.03), m["led_w"], bevel=0)
-    # orange edge accents on the safe corners (subtle)
+    # red edge accents on the safe corners (subtle)
     for side in (-1, 1):
         B(f"ATM_EdgeAccent{side}", (0.006, 0.006, sh - 0.1), (side * (W / 2 + 0.001), fy + 0.02, 0.06 + sh / 2),
-          m["orange"], bevel=0)
+          m["accent"], bevel=0)
 
     parent([p for p in parts if p.parent is None], root)
     root.location = loc

@@ -12,6 +12,7 @@ BRAND = {
     "red": (0.863, 0.058, 0.058),      # #EF4444 linear
     "yellow": (0.955, 0.603, 0.010),   # #FACC15 linear
     "graphite": (0.0086, 0.0097, 0.0168),  # #171923 linear
+    "accent": (0.527, 0.0003, 0.0048),     # #C0010F channel logo red (linear) — the one accent colour
 }
 
 
@@ -62,7 +63,7 @@ def setup_render(sc, w=1920, h=1080, fps=30, samples=48, frame_start=1, frame_en
     except TypeError:
         vs.view_transform = "Filmic"
         vs.look = "Medium High Contrast"
-    vs.exposure = -1.0
+    vs.exposure = -1.2
     sc.display_settings.display_device = "sRGB"
 
 

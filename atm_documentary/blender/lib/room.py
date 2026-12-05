@@ -1,7 +1,7 @@
 """ATM lobby — same layout as the reference: one long back wall (light horizontal
 panelling below, dark upper band), a speckled stone floor, a coloured skirting band,
 and a corner on the left. Re-skinned: graphite upper wall, warm-grey panels,
-dark terrazzo floor, graphite skirting with a thin orange LED line."""
+dark terrazzo floor, graphite skirting with a thin red LED line."""
 import bpy
 from .common import (box, collection, mat_basic, mat_painted_metal, mat_emission, BRAND, link)
 
@@ -121,11 +121,11 @@ def build(length=9.0, height=3.4, corner_x=-2.2):
     # chair-rail metal trim at top of panelling
     box("Trim", (length, 0.05, 0.03), (0, WALL_Y - 0.025, PANEL_TOP), mat_painted_metal("TrimMetal", (0.25, 0.25, 0.27)),
         bevel=0.004, coll=c)
-    # skirting: graphite + thin orange LED reveal (selective brand accent)
+    # skirting: graphite + thin red LED reveal (selective brand accent)
     sk = mat_painted_metal("Skirting", BRAND["graphite"], rough=0.4)
     box("Skirting", (length, 0.05, 0.14), (0, WALL_Y - 0.04, 0.07), sk, bevel=0.003, coll=c)
     box("SkirtLED", (length, 0.012, 0.008), (0, WALL_Y - 0.066, 0.145),
-        mat_emission("LED_Orange", BRAND["orange"], 6.0), bevel=0, coll=c)
+        mat_emission("LED_Red", BRAND["accent"], 6.0), bevel=0, coll=c)
     # left corner wall (reference shows a corner on the left)
     box("WallLeft", (0.1, 6.0, height), (corner_x - 0.05, -3.0, height / 2), mat_plaster_dark(), bevel=0, coll=c)
     box("WallLeftPanel", (0.04, 6.0, PANEL_TOP), (corner_x + 0.02, -3.0, PANEL_TOP / 2), pan, bevel=0.004, coll=c)

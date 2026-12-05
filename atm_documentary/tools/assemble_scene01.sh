@@ -15,6 +15,8 @@ for f in "$FR"/f_*.png; do
   ffmpeg -v error -y -i "$f" -vf "scale=1920:1080:flags=lanczos,unsharp=5:5:0.35" -q:v 2 "$PUB/$b.jpg"
 done
 python3 "$HERE/tools/sound_scene01.py"
+python3 "$HERE/tools/sound_ident.py"
+cp "$HERE/renders/audio/ident.wav" "$REPO/video/public/atm/audio/"
 cp "$HERE/renders/audio/scene01_sfx.wav" "$REPO/video/public/atm/audio/"
 
 cd "$REPO/video"

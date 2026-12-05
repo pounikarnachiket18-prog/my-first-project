@@ -1,8 +1,10 @@
-"""Brand textures for JUST KNOW IT — ATM documentary.
+"""Brand textures for Just KnowIt — ATM documentary.
 
 Generates (into blender/textures/):
-  jki_logo.png        original JUST KNOW IT mark + wordmark (transparent)
-  jki_mark.png        mark only (transparent)
+  jki_logo.png        channel logo, horizontal lockup (white, transparent)
+  jki_logo_stacked.png  channel logo as supplied, stacked (white, transparent)
+  jki_icon.png        brain icon only (white, transparent)
+  jki_tile.png        logo on the channel red square
   atm_topper.png      illuminated header panel for the ATM
   atm_screen.png      ATM screen UI ("Please insert your card")
   ac_badge.png        small AC front badge
@@ -16,6 +18,7 @@ OUT = os.path.join(HERE, "textures")
 os.makedirs(OUT, exist_ok=True)
 
 ORANGE = (249, 115, 22)
+ACCENT = (226, 18, 32)   # on-dark version of the logo red
 RED = (239, 68, 68)
 YELLOW = (250, 204, 21)
 GRAPHITE = (23, 25, 35)
@@ -102,7 +105,7 @@ def topper():
     im.paste(lg, ((760 - lg.width) // 2, (H - 14 - lg.height) // 2), lg)
     fa = font("black", 150)
     d.text((W - 70 - fa.getlength("ATM"), 50), "ATM", font=fa, fill=WHITE + (255,))
-    d.rectangle([0, H - 14, W, H], fill=ORANGE + (255,))
+    d.rectangle([0, H - 14, W, H], fill=ACCENT + (255,))
     return im
 
 
@@ -114,7 +117,7 @@ def screen():
     d.rectangle([0, 0, W, 150], fill=LOGO_RED + (255,))
     lg = logo(96)
     im.paste(lg, ((W - lg.width) // 2, 27), lg)
-    d.rectangle([0, 150, W, 153], fill=ORANGE + (255,))
+    d.rectangle([0, 150, W, 153], fill=ACCENT + (255,))
     t1 = font("bold", 64)
     msg = "Please insert your card"
     d.text(((W - t1.getlength(msg)) / 2, 250), msg, font=t1, fill=WHITE + (255,))
@@ -127,8 +130,8 @@ def screen():
         pass
     # card icon
     cx, cy = W // 2, 520
-    d.rounded_rectangle([cx - 120, cy - 70, cx + 120, cy + 70], radius=16, outline=ORANGE + (255,), width=6)
-    d.rectangle([cx - 120, cy - 40, cx + 120, cy - 20], fill=ORANGE + (255,))
+    d.rounded_rectangle([cx - 120, cy - 70, cx + 120, cy + 70], radius=16, outline=ACCENT + (255,), width=6)
+    d.rectangle([cx - 120, cy - 40, cx + 120, cy - 20], fill=ACCENT + (255,))
     d.rounded_rectangle([cx - 90, cy + 5, cx - 30, cy + 45], radius=6, fill=YELLOW + (255,))
     d.text((W - 300, H - 60), "Secure • Encrypted", font=font("reg", 26), fill=(120, 126, 140, 255))
     return im

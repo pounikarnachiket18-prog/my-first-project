@@ -36,11 +36,11 @@ AIR_ON = 46
 
 def lights():
     # overhead softbox: neutral-warm key on ATM + customer
-    C.area_light("Key", (0.6, -2.2, 3.25), (math.radians(38), 0, math.radians(12)), 1.6, 380,
+    C.area_light("Key", (0.6, -2.2, 3.25), (math.radians(38), 0, math.radians(12)), 1.6, 300,
                  color=(1.0, 0.93, 0.85), size_y=0.8)
     # downlight pool over the ATM
     sp = bpy.data.lights.new("Downlight", "SPOT")
-    sp.energy = 420
+    sp.energy = 520
     sp.spot_size = math.radians(70)
     sp.spot_blend = 0.6
     sp.shadow_soft_size = 0.15
@@ -54,7 +54,7 @@ def lights():
     C.area_light("FillCool", (2.6, -2.4, 1.2), (math.radians(80), 0, math.radians(55)), 2.0, 45,
                  color=(0.6, 0.75, 1.0))
     # soft wash on the upper wall around the AC
-    C.area_light("ACWash", (-0.1, -1.3, 3.3), (math.radians(20), 0, 0), 1.6, 70, color=(0.8, 0.88, 1.0), size_y=0.3)
+    C.area_light("ACWash", (-0.1, -1.3, 3.3), (math.radians(20), 0, 0), 1.6, 45, color=(0.8, 0.88, 1.0), size_y=0.3)
     # a cool practical bounce from the airflow region
     C.point_light("AirGlow", (-0.1, -0.9, 2.0), 25, color=(0.3, 0.6, 1.0), radius=0.5)
 
