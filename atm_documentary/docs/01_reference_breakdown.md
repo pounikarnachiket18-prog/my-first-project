@@ -35,7 +35,7 @@
 
 **Implied narration (to confirm):** *"Have you noticed that every ATM room has an AC running all the time? Most people think it's for the customer… but it's actually for the machine. Inside the ATM are a computer, control boards, a power supply, a printer and a cash dispenser, all running non-stop and producing heat. Without cooling, the parts overheat, the machine throws errors, and in the worst case it can even catch fire. That's why the AC is there: to keep the ATM cool."*
 
-## 3. JUST KNOW IT recreation: scene plan (16:9, 1920×1080, 30 fps, ~32 s)
+## 3. Just KnowIt recreation: scene plan (16:9, 1920×1080, 30 fps, ~32 s)
 
 | Scene | Ref | Duration | Original action (kept) | Added camera angles (each with a purpose) |
 |---|---|---|---|---|
@@ -48,7 +48,12 @@
 
 ## 4. Brand changes (identity only, shapes kept)
 
-- **ATM:** same silhouette and parts. Graphite powder-coat body, brushed-aluminium head cheeks, illuminated JUST KNOW IT header (replaces "ATM / bank"), new screen UI, orange card-reader light pipe and cash-slot LED, red/yellow/green function keys kept.
-- **AC:** same slim split unit at the same wall spot. Gloss graphite front, silver body, small JUST KNOW IT badge, orange temperature read-out, animated louver.
-- **Room:** same layout (panelled lower wall, dark upper band, corner on the left, stone floor). Warm-grey panels, graphite upper wall, dark terrazzo floor. The blue skirting becomes graphite with a hairline orange LED.
-- **Character:** same build, bald head, grey tee, purple shorts and black boots, plus black goggles with smoked reflective lenses, a strap, and a hairline orange hinge accent.
+- **ATM:** same silhouette and parts. Graphite powder-coat body, brushed-aluminium head cheeks, illuminated Just KnowIt logo header (replaces "ATM / bank"), new screen UI, channel-red card-reader light pipe and cash-slot LED, red/yellow/green function keys kept.
+- **AC:** same slim split unit at the same wall spot. Gloss graphite front, silver body, small Just KnowIt badge, red temperature read-out, animated louver.
+- **Room:** same layout (panelled lower wall, dark upper band, corner on the left, stone floor). Warm-grey panels, graphite upper wall, dark terrazzo floor. The blue skirting becomes graphite with a hairline red LED.
+- **Character:** same build, bald head, grey tee, purple shorts and black boots, plus black goggles with smoked reflective lenses, a strap, and a hairline red hinge accent.
+
+## 5. Brand update (after the logo was supplied)
+- The channel logo (white brain + "Just KnowIt" on red #C0010F) replaces every earlier placeholder mark: ATM topper, screen header, AC badge, the on-screen logo bug (every frame) and the end ident.
+- The accent colour everywhere in 3D and the overlays is the logo red, which replaces the orange.
+- Documentary treatment: deeper, desaturated grade with heavy vignette and grain; a cold-open title ("A JUST KNOWIT DOCUMENTARY" / Hindi title / English subtitle) in restrained serif-free type with a red rule; chapter cards between scenes; and a 3.2 s channel ident (red light streaks resolving into the logo, with an original sound logo).

@@ -1,6 +1,6 @@
-# JUST KNOW IT — "Why every ATM room has an AC" (3D documentary)
+# Just KnowIt — "Why every ATM room has an AC" (3D documentary)
 
-A recreation of the reference explainer: same story, same ATM explanation and the same character style, with the JUST KNOW IT identity and new cinematography.
+A recreation of the reference explainer: same story, same ATM explanation and the same character style, with the Just KnowIt identity (the channel's own logo and red #C0010F), a Netflix-style documentary finish (dark grade, cold-open title card, channel ident, logo on every frame) and new cinematography.
 The 3D is made in Blender (procedural Python, Cycles). The edit, typography and sound are assembled in Remotion, and FFmpeg does the final encode.
 
 **Status: Phase 5.** The Scene 01 preview is waiting for visual-direction approval. Scenes 2–6 start after sign-off.
@@ -14,7 +14,7 @@ atm_documentary/
     lib/                           reusable assets (procedural, parametric)
       common.py                    render setup, materials (brushed alu, powder-coat…), helpers
       room.py                      ATM lobby (panelled wall, graphite band, terrazzo, LED skirting)
-      atm.py                       JUST KNOW IT ATM (hinged safe door, tilted head, keypad, card reader)
+      atm.py                       Just KnowIt ATM (hinged safe door, tilted head, keypad, card reader)
       ac.py                        split AC (animated louver, badge, display)
       airflow.py                   animated blue airflow streams (shader-driven dashes + reveal)
       character.py                 customer: body, garments, sculpted head, goggles, rig, IK posing
