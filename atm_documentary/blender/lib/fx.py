@@ -107,12 +107,16 @@ def _volume_mat(name, kind, gate_expr, speed=0.35, scale=3.2):
     return m
 
 
-def build(smoke_gate, fire_gate, coll_name="FX"):
+def build(smoke_gate, fire_gate, coll_name="FX", smoke=True, detail=6.0):
     """smoke_gate/fire_gate: driver expressions of `frame` returning 0..1."""
     c = collection(coll_name)
-    smoke = _domain("FX_Smoke", (0.0, -0.45, 1.25), (0.75, 0.75, 1.2), c)
-    smoke.data.materials.append(_volume_mat("FX_SmokeVol", "smoke", smoke_gate, speed=0.3, scale=2.6))
+    if smoke:
+        sm = _domain("FX_Smoke", (0.0, -0.45, 1.25), (0.75, 0.75, 1.2), c)
+        sm.data.materials.append(_volume_mat("FX_SmokeVol", "smoke", smoke_gate, speed=0.3, scale=2.6))
     fmat = _volume_mat("FX_FireVol", "fire", fire_gate, speed=0.9, scale=4.5)
+    for nd in fmat.node_tree.nodes:
+        if nd.type == "TEX_NOISE":
+            nd.inputs["Detail"].default_value = detail
     # in front of the cassettes (seen through the open door) and along the open left side
     fire = _domain("FX_Fire", (-0.04, -0.61, 0.40), (0.30, 0.09, 0.34), c)
     fire.data.materials.append(fmat)

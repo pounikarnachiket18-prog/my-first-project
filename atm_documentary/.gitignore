@@ -8,3 +8,5 @@ __pycache__/
 renders/final/*.mov
 renders/film/f_*.png
 renders/film/still_*.png
+renders/reel/f_*.png
+renders/reel/still_*.png

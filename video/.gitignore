@@ -5,3 +5,4 @@ out/
 .env.local
 public/atm/s*/
 public/atm/film/
+public/atm/reel/
