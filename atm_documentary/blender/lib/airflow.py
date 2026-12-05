@@ -44,7 +44,11 @@ def _tube(name, pts, radius_fn, sides=6):
     return me
 
 
-def material(on_frame=40, reveal_frames=45, speed=0.9, name="Airflow"):
+def material(on_frame=40, reveal_frames=45, speed=0.9, name="Airflow", power=None, pulse=(1.5, 1.0)):
+    """power: list of (on_s, off_s) seconds when the AC blows (None = on from on_frame forever).
+    pulse: (blow_s, pause_s) — air comes in bursts, not a continuous stream. Gating is done on the
+    *emission time* te = t - u * travel, so each burst visibly travels down the stream and the
+    pause opens up behind it."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -85,11 +89,25 @@ def material(on_frame=40, reveal_frames=45, speed=0.9, name="Airflow"):
     dash = M("ADD", M("MULTIPLY", dash, 0.96), 0.04)  # faint continuous core
     # end fades
     fade = M("MULTIPLY", M("DIVIDE", u, 0.06, clamp=True), M("DIVIDE", M("SUBTRACT", 1.0, u), 0.35, clamp=True))
-    # reveal front: (time - on)/dur > u
-    on_t = on_frame / 30.0
-    front = M("DIVIDE", M("SUBTRACT", time, on_t), reveal_frames / 30.0)
-    reveal = M("MULTIPLY", M("SUBTRACT", front, u), 12.0, clamp=True)
-    alpha = M("MULTIPLY", M("MULTIPLY", dash, fade), reveal)
+    # emission time of the air now at u: te = t - u * travel
+    travel = reveal_frames / 30.0
+    te = M("SUBTRACT", time, M("MULTIPLY", u, travel))
+    if power is None:
+        power = [(on_frame / 30.0, 1e4)]
+    soft = 0.12
+    gate = None
+    for a, b in power:
+        w = M("MULTIPLY", M("DIVIDE", M("SUBTRACT", te, a), soft, clamp=True),
+              M("DIVIDE", M("SUBTRACT", b, te), soft, clamp=True))
+        gate = w if gate is None else M("ADD", gate, w)
+    if pulse:
+        blow, pause = pulse
+        P = blow + pause
+        c = M("MULTIPLY", M("FRACT", M("DIVIDE", M("SUBTRACT", te, power[0][0]), P)), P)
+        g = M("MULTIPLY", M("DIVIDE", c, soft, clamp=True),
+              M("DIVIDE", M("SUBTRACT", blow, c), 0.25, clamp=True))
+        gate = M("MULTIPLY", gate, g)
+    alpha = M("MULTIPLY", M("MULTIPLY", dash, fade), gate)
     alpha = M("MULTIPLY", alpha, 0.75, clamp=True)
     # colour: deep blue -> icy cyan along dash
     ramp = nt.nodes.new("ShaderNodeValToRGB")
@@ -109,11 +127,11 @@ def material(on_frame=40, reveal_frames=45, speed=0.9, name="Airflow"):
 
 
 def build(outlet_obj, n_streams=24, length_y=1.25, drop=2.0, spread=1.1, on_frame=40, reveal_frames=45,
-          seed=7, coll_name="Airflow"):
+          seed=7, coll_name="Airflow", power=None, pulse=None):
     """Streams start along the AC outlet (width ~0.9 m) and fall forward/down."""
     random.seed(seed)
     c = collection(coll_name)
-    mat = material(on_frame, reveal_frames)
+    mat = material(on_frame, reveal_frames, power=power, pulse=pulse)
     o = outlet_obj.matrix_world.translation
     objs = []
     for i in range(n_streams):

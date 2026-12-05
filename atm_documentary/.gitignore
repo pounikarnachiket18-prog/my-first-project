@@ -5,3 +5,6 @@ renders/previews/*.mov
 renders/audio/stems_*/
 __pycache__/
 *.blend1
+renders/final/*.mov
+renders/film/f_*.png
+renders/film/still_*.png

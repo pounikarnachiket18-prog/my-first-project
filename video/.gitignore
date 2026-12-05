@@ -4,3 +4,4 @@ out/
 .env
 .env.local
 public/atm/s*/
+public/atm/film/

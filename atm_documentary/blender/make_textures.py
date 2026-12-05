@@ -137,6 +137,35 @@ def screen():
     return im
 
 
+def screen_error():
+    """Overheat error screen (original design): red header, thermometer-in-triangle icon."""
+    W, H = 1024, 768
+    im = gradient((W, H), (40, 10, 12), (14, 4, 6)).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, 150], fill=LOGO_RED + (255,))
+    lg = logo(96)
+    im.paste(lg, ((W - lg.width) // 2, 27), lg)
+    # warning triangle with thermometer
+    cx, cy = W // 2, 330
+    d.polygon([(cx, cy - 130), (cx - 150, cy + 120), (cx + 150, cy + 120)], outline=YELLOW + (255,), width=12)
+    d.rounded_rectangle([cx - 14, cy - 60, cx + 14, cy + 50], radius=14, outline=WHITE + (255,), width=6)
+    d.ellipse([cx - 30, cy + 35, cx + 30, cy + 95], fill=ACCENT + (255,), outline=WHITE + (255,), width=6)
+    d.rectangle([cx - 5, cy - 20, cx + 5, cy + 50], fill=ACCENT + (255,))
+    t1 = font("bold", 60)
+    msg = "SYSTEM OVERHEATED"
+    d.text(((W - t1.getlength(msg)) / 2, 485), msg, font=t1, fill=WHITE + (255,))
+    try:
+        fdev = ImageFont.truetype("/usr/share/fonts/truetype/freefont/FreeSans.ttf", 40)
+        sub = "मशीन बहुत गर्म हो गई है"
+        d.text(((W - fdev.getlength(sub)) / 2, 570), sub, font=fdev, fill=(235, 200, 200, 255))
+    except OSError:
+        pass
+    t3 = font("med", 30)
+    m3 = "ERROR 0x0E7  •  Temporarily out of service"
+    d.text(((W - t3.getlength(m3)) / 2, 650), m3, font=t3, fill=(200, 150, 150, 255))
+    return im
+
+
 def badge():
     W, H = 600, 120
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -152,6 +181,7 @@ def main():
     icon().save(os.path.join(OUT, "jki_icon.png"))
     topper().save(os.path.join(OUT, "atm_topper.png"))
     screen().save(os.path.join(OUT, "atm_screen.png"))
+    screen_error().save(os.path.join(OUT, "atm_screen_error.png"))
     badge().save(os.path.join(OUT, "ac_badge.png"))
     print("textures ->", OUT)
 
