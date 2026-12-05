@@ -365,9 +365,9 @@ export const CloseFill: React.FC<{ cam: { pos: number[]; tgt: number[] } }> = ({
   return <pointLight position={[cam.pos[0] + 0.6, cam.pos[1] + 0.9, cam.pos[2]]} intensity={5.5 * k} distance={9} decay={1.6} color="#ffe6c8" />;
 };
 
-export const RailWorld: React.FC<{ f: number; cam?: ReturnType<typeof camAt> }> = ({ f, cam: camOverride }) => {
+export const RailWorld: React.FC<{ f: number }> = ({ f }) => {
   const s = distAt(f);
-  const cam = camOverride ?? camAt(f);
+  const cam = camAt(f);
   return (
     <>
       <Env />

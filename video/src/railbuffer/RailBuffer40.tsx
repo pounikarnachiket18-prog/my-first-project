@@ -185,8 +185,7 @@ const Sound: React.FC = () => (
   </>
 );
 
-/** fonts gate shared by the native cuts */
-export const useFontsReady = () => {
+export const RailBuffer40: React.FC = () => {
   const { delayRender, continueRender } = useDelayRender();
   const [handle] = useState(() => delayRender("fonts for canvas textures"));
   const [ready, setReady] = useState(false);
@@ -198,11 +197,9 @@ export const useFontsReady = () => {
         continueRender(handle);
       });
   }, [continueRender, handle]);
-  return ready;
-};
+  if (!ready) return null;
 
-/** picture + graphics of the 40 s cut, without sound (the 60 s cut replays it through a time-warp) */
-export const Picture40: React.FC = () => (
+  return (
     <AbsoluteFill style={{ background: "#000" }}>
       {/* ===== picture ===== */}
       <AbsoluteFill style={{ filter: LOOK }}>
@@ -273,15 +270,7 @@ export const Picture40: React.FC = () => (
       </Sequence>
       <BrandBug />
       <Disclaimer40 />
-    </AbsoluteFill>
-);
 
-export const RailBuffer40: React.FC = () => {
-  const ready = useFontsReady();
-  if (!ready) return null;
-  return (
-    <AbsoluteFill>
-      <Picture40 />
       <Sound />
     </AbsoluteFill>
   );

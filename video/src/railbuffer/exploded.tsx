@@ -182,18 +182,18 @@ export const ExplodeWorld: React.FC<{ L: number }> = ({ L }) => {
 };
 
 // ---------------- HERO (end card) ----------------
-export const heroCam = (L: number, len = 126) => {
+export const heroCam = (L: number) => {
   // buffer sits in the upper half, above the wordmark
-  const th = 0.55 - 0.5 * easeInOut(L / len);
-  const R = 4.4 - 0.25 * easeInOut(L / len);
+  const th = 0.55 - 0.5 * easeInOut(L / 126);
+  const R = 4.4 - 0.25 * easeInOut(L / 126);
   const ty = 0.06;
   return { pos: [R * Math.sin(th), ty + 0.5, R * Math.cos(th)] as V3, tgt: [0, ty, 0] as V3, fov: 36 };
 };
 /** one firm press when the title lands */
 export const heroComp = (L: number) => COMP_MAX * 0.8 * cycle(L, 22, 6, 3, 18);
 
-export const HeroWorld: React.FC<{ L: number; len?: number; comp?: number }> = ({ L, len = 126, comp }) => {
-  const cam = heroCam(L, len);
+export const HeroWorld: React.FC<{ L: number }> = ({ L }) => {
+  const cam = heroCam(L);
   const block = useMemo(() => new THREE.BoxGeometry(0.7, 0.2, 0.55), []);
   const red = useMemo(() => new THREE.MeshPhysicalMaterial({ color: IR_RED, metalness: 0.3, roughness: 0.45, clearcoat: 0.4 }), []);
   return (
@@ -203,7 +203,7 @@ export const HeroWorld: React.FC<{ L: number; len?: number; comp?: number }> = (
       <StudioLights redRim={2.6 + 1.4 * Math.sin(L / 18)} />
       <group position={[0, 0.3, 0]}>
         <mesh geometry={block} material={red} position={[0, -0.1, 0]} castShadow receiveShadow />
-        <SideBuffer comp={comp ?? heroComp(L)} />
+        <SideBuffer comp={heroComp(L)} />
       </group>
     </>
   );
