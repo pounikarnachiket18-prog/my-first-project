@@ -1,17 +1,37 @@
 import React, { useEffect, useState } from "react";
 import { AbsoluteFill, Html5Audio, Sequence, interpolate, staticFile, useCurrentFrame, useDelayRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
-import { CameraMotionBlur } from "@remotion/motion-blur";
 import { H, T, W, smooth } from "./timeline";
 import { RailWorld } from "./world";
 import { CutawayWorld, CUT_LEN } from "./cutaway";
 import { CutawayOverlay, Disclaimer, Grade, MacroDOF, SideBufferCallout, TopTag } from "./overlays";
 import { loadLocalFonts } from "./fonts";
 
+// 3D render resolution relative to the 1080×1920 output (software WebGL is CPU-bound)
+const DPR = Number(process.env.REMOTION_RB_DPR ?? 1);
+
+/** cheap streak blur for the high-speed hook: a horizontally smeared copy over the frame edges */
+const SpeedBlur: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const f = useCurrentFrame();
+  const k = interpolate(f, [0, 80, 110], [1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill>
+      {children}
+      <AbsoluteFill
+        style={{
+          backdropFilter: `blur(${(5 * k).toFixed(1)}px)`,
+          WebkitMaskImage: "linear-gradient(180deg, transparent 0%, transparent 58%, black 80%), linear-gradient(90deg, black 0%, transparent 22%, transparent 78%, black 100%)",
+          maskImage: "linear-gradient(180deg, transparent 0%, transparent 58%, black 80%), linear-gradient(90deg, black 0%, transparent 22%, transparent 78%, black 100%)",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
 const World3D: React.FC<{ offset: number }> = ({ offset }) => {
   const f = useCurrentFrame() + offset;
   return (
-    <ThreeCanvas width={W} height={H} shadows gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40 }}>
+    <ThreeCanvas width={W} height={H} dpr={DPR} shadows gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40 }}>
       <RailWorld f={f} />
     </ThreeCanvas>
   );
@@ -21,7 +41,7 @@ const Cutaway3D: React.FC = () => {
   const lf = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #f6f3ec 0%, #e6e1d6 60%, #cfc8ba 100%)" }}>
-      <ThreeCanvas width={W} height={H} shadows gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} camera={{ fov: 34 }}>
+      <ThreeCanvas width={W} height={H} dpr={DPR} shadows gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} camera={{ fov: 34 }}>
         <CutawayWorld lf={lf} />
       </ThreeCanvas>
     </AbsoluteFill>
@@ -65,9 +85,9 @@ export const RailBuffer: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {/* ---- NEW HOOK S1 with camera motion blur ---- */}
       <Sequence durationInFrames={110} name="S1 train at speed (motion blur)">
-        <CameraMotionBlur samples={5} shutterAngle={200}>
+        <SpeedBlur>
           <World3D offset={0} />
-        </CameraMotionBlur>
+        </SpeedBlur>
       </Sequence>
       {/* ---- S2 + reference A–F: one continuous camera move ---- */}
       <Sequence from={110} durationInFrames={T.fEnd - 110} name="S2 + A–F continuous 3D">
