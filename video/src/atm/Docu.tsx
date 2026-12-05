@@ -41,6 +41,9 @@ export const DocuTitle: React.FC<{ start: number; end: number; eyebrow: string; 
   const rule = interpolate(f, [start + 4, start + 40], [0, 1], { ...clamp, easing: ease });
   const track = interpolate(f, [start, end], [10, 13], clamp);
   return (
+    <>
+    {/* soft scrim so the title reads over busy plates */}
+    <AbsoluteFill style={{ opacity: inn * out, background: "radial-gradient(ellipse 60% 50% at 18% 82%, rgba(2,3,6,.78) 0%, rgba(2,3,6,.45) 45%, rgba(0,0,0,0) 80%)" }} />
     <div style={{ position: "absolute", left: 120, bottom: 140, opacity: inn * out }}>
       <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 20, letterSpacing: track, color: "rgba(245,245,240,.82)" }}>
         {eyebrow}
@@ -53,6 +56,7 @@ export const DocuTitle: React.FC<{ start: number; end: number; eyebrow: string; 
         {en}
       </div>
     </div>
+    </>
   );
 };
 
