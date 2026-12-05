@@ -9,19 +9,47 @@ import { BUF_LEN, GAUGE, T, Vehicle, camAt, compressionAt, distAt, trainLayout }
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 // ---------- environment lighting ----------
-export const Env: React.FC<{ background?: boolean; envIntensity?: number }> = ({ background = true, envIntensity = 0.9 }) => {
+/** direction the sun comes from (late afternoon, raking across the coach sides) */
+export const SUN_DIR = new THREE.Vector3(24, 15, 21).normalize();
+
+/** outdoor reflection probe: sky gradient dome, warm sun disc, dark ground */
+const outdoorEnvScene = () => {
+  const sc = new THREE.Scene();
+  const c = document.createElement("canvas");
+  c.width = 8;
+  c.height = 256;
+  const g = c.getContext("2d")!;
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, "#5d7fa0");
+  gr.addColorStop(0.42, "#a9bccb");
+  gr.addColorStop(0.5, "#f0dcb8"); // horizon
+  gr.addColorStop(0.53, "#6d6650"); // fields
+  gr.addColorStop(1, "#2e2a22");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 8, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }));
+  sc.add(dome);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.86, 0.62).multiplyScalar(14) }));
+  sun.position.copy(SUN_DIR).multiplyScalar(44);
+  sc.add(sun);
+  return sc;
+};
+
+export const Env: React.FC<{ background?: boolean; envIntensity?: number; studio?: boolean; exposure?: number }> = ({ background = true, envIntensity = 0.9, studio = false, exposure = 1.0 }) => {
   const { gl, scene } = useThree();
   useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = (studio ? pm.fromScene(new RoomEnvironment(), 0.04) : pm.fromScene(outdoorEnvScene(), 0.0)).texture;
     scene.environmentIntensity = envIntensity;
     if (background) {
       scene.background = skyTex();
-      scene.fog = new THREE.Fog("#dcd9c8", 70, 420);
+      scene.fog = new THREE.Fog("#d8ccb4", 55, 380);
     }
     gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = 1.05;
-  }, [gl, scene, background, envIntensity]);
+    gl.toneMappingExposure = exposure;
+  }, [gl, scene, background, envIntensity, studio, exposure]);
   return null;
 };
 
@@ -37,12 +65,12 @@ export const Sun: React.FC<{ focus: [number, number, number]; size?: number }> =
   });
   return (
     <>
-      <hemisphereLight args={["#cfe0f0", "#5a5240", 0.9]} />
+      <hemisphereLight args={["#b9cde0", "#5c5038", 0.55]} />
       <directionalLight
         ref={light}
-        position={[focus[0] + 18, focus[1] + 30, focus[2] + 22]}
-        intensity={3.1}
-        color="#fff1dc"
+        position={[focus[0] + SUN_DIR.x * 36, focus[1] + SUN_DIR.y * 36, focus[2] + SUN_DIR.z * 36]}
+        intensity={3.6}
+        color="#ffdcae"
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
@@ -63,9 +91,13 @@ const Track: React.FC<{ z: number; s: number }> = ({ z, s }) => {
     const head = new THREE.BoxGeometry(X1 - X0, 0.05, 0.072);
     const web = new THREE.BoxGeometry(X1 - X0, 0.09, 0.022);
     const foot = new THREE.BoxGeometry(X1 - X0, 0.02, 0.14);
-    const clip = new THREE.BoxGeometry(0.08, 0.05, 0.05);
-    return { sleeper, head, web, foot, clip };
+    const clip = new THREE.TorusGeometry(0.035, 0.011, 6, 12, Math.PI * 1.2);
+    const plate = new THREE.BoxGeometry(0.2, 0.014, 0.34);
+    return { sleeper, head, web, foot, clip, plate };
   }, []);
+  const plates = useRef<THREE.InstancedMesh>(null);
+  const clips = useRef<THREE.InstancedMesh>(null);
+  const rz = GAUGE / 2 + 0.036;
   const sleeperMat = useMemo(() => new THREE.MeshStandardMaterial({ map: concreteTex(), roughness: 0.9 }), []);
   useLayoutEffect(() => {
     const m = new THREE.Matrix4();
@@ -75,12 +107,30 @@ const Track: React.FC<{ z: number; s: number }> = ({ z, s }) => {
       ref.current!.setMatrixAt(i, m);
     }
     ref.current!.instanceMatrix.needsUpdate = true;
+    // rail seats: a plate under each rail on every sleeper, two elastic clips per seat
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, Math.PI / 2));
+    const one = new THREE.Vector3(1, 1, 1);
+    let k = 0, kc = 0;
+    for (let i = 0; i < n; i++) {
+      const x = X0 + i * SLEEPER_GAP - off;
+      for (const rzz of [-rz, rz]) {
+        m.makeTranslation(x, -0.012, rzz);
+        plates.current!.setMatrixAt(k++, m);
+        for (const side of [-1, 1]) {
+          m.compose(new THREE.Vector3(x, 0.012, rzz + side * 0.075), q, one);
+          clips.current!.setMatrixAt(kc++, m);
+        }
+      }
+    }
+    plates.current!.instanceMatrix.needsUpdate = true;
+    clips.current!.instanceMatrix.needsUpdate = true;
   });
   const cx = (X0 + X1) / 2;
-  const rz = GAUGE / 2 + 0.036;
   return (
     <group position={[0, 0, z]}>
       <instancedMesh ref={ref} args={[g.sleeper, sleeperMat, n]} position={[0, -0.12, 0]} castShadow receiveShadow />
+      <instancedMesh ref={plates} args={[g.plate, M.ironDark, n * 2]} receiveShadow />
+      <instancedMesh ref={clips} args={[g.clip, M.iron, n * 4]} castShadow />
       {[-rz, rz].map((rzz) => (
         <group key={rzz} position={[cx, 0, rzz]}>
           <mesh geometry={g.foot} material={M.rail} position={[0, -0.01, 0]} receiveShadow />
@@ -307,6 +357,14 @@ export const ghostAt = (f: number) => {
   return env * (0.65 + 0.35 * Math.cos(t * Math.PI * 6));
 };
 
+/** soft bounce fill that travels with the camera on close shots (lifts the shadowed gap) */
+export const CloseFill: React.FC<{ cam: { pos: number[]; tgt: number[] } }> = ({ cam }) => {
+  const d = Math.hypot(cam.pos[0] - cam.tgt[0], cam.pos[1] - cam.tgt[1], cam.pos[2] - cam.tgt[2]);
+  const k = Math.max(0, Math.min(1, (6 - d) / 3));
+  if (k <= 0) return null;
+  return <pointLight position={[cam.pos[0] + 0.6, cam.pos[1] + 0.9, cam.pos[2]]} intensity={5.5 * k} distance={9} decay={1.6} color="#ffe6c8" />;
+};
+
 export const RailWorld: React.FC<{ f: number }> = ({ f }) => {
   const s = distAt(f);
   const cam = camAt(f);
@@ -314,6 +372,7 @@ export const RailWorld: React.FC<{ f: number }> = ({ f }) => {
     <>
       <Env />
       <CameraRig {...cam} />
+      <CloseFill cam={cam} />
       <Sun focus={[cam.tgt[0], 0, 0]} size={f > 470 && f < 700 ? 22 : 12} />
       <Scenery s={s} />
       <Train f={f} ghost={ghostAt(f)} />

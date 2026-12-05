@@ -10,7 +10,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { BUF_H, BUF_LEN, BUF_Z, Key, camFromKeys, distAt, easeInOut, layoutFromGaps, shake, smooth } from "./timeline";
-import { Env, Sun, CameraRig, Scenery, TrainView, TrainState } from "./world";
+import { Env, Sun, CameraRig, CloseFill, Scenery, TrainView, TrainState } from "./world";
 import { rng } from "./tex";
 
 export const X = { x1: 1155, x2: 1275, x3: 1385, x4: 1565, x5: 1685, x6: 1745, x7: 2055, end: 2400 };
@@ -144,6 +144,7 @@ export const StoryWorld: React.FC<{ E: number; buffers: boolean; cam: { pos: num
     <>
       <Env />
       <CameraRig {...cam} />
+      <CloseFill cam={cam} />
       <Sun focus={[cam.tgt[0], 0, 0]} size={16} />
       <Scenery s={s} />
       <TrainView {...crash} s={s} bufScale={bufScale ?? (buffers ? 1 : 0)} ghost={ghost} />

@@ -41,7 +41,7 @@ export const cutCamAt = (lf: number) => {
   return { pos, tgt, fov: 40 };
 };
 
-const Headstock: React.FC = () => {
+export const Headstock: React.FC<{ bracketMat?: THREE.Material; plain?: boolean }> = ({ bracketMat, plain }) => {
   const g = useMemo(() => {
     const block = new THREE.BoxGeometry(0.3, 1.0, 0.7);
     block.translate(-0.15, -0.05, -0.35);
@@ -61,13 +61,14 @@ const Headstock: React.FC = () => {
     return { block, gus, gusCap, foot, bolt };
   }, []);
   const red = useMemo(() => new THREE.MeshPhysicalMaterial({ color: IR_RED, metalness: 0.25, roughness: 0.45, clearcoat: 0.4 }), []);
-  const blockMats = [red, red, red, red, M.hatch, red];
+  const blockMats = plain ? red : [red, red, red, red, M.hatch, red];
+  const br = bracketMat ?? M.ironDark;
   return (
     <group>
       <mesh geometry={g.block} material={blockMats} castShadow receiveShadow />
-      <mesh geometry={g.gus} material={M.ironDark} castShadow />
-      <mesh geometry={g.gusCap} material={M.hatch} position={[0, 0, 0.0005]} />
-      <mesh geometry={g.foot} material={M.ironDark} castShadow />
+      <mesh geometry={g.gus} material={br} castShadow />
+      {!plain && <mesh geometry={g.gusCap} material={M.hatch} position={[0, 0, 0.0005]} />}
+      <mesh geometry={g.foot} material={br} castShadow />
       {[-0.38, -0.5].map((y) => (
         <mesh key={y} geometry={g.bolt} material={M.iron} position={[0.07, y, -0.08]} rotation={[0, 0, Math.PI / 2]} />
       ))}
@@ -83,7 +84,7 @@ export const CutawayWorld: React.FC<{ lf: number }> = ({ lf }) => {
   const oppBase = face + (BUF_LEN - c);
   return (
     <>
-      <Env background={false} envIntensity={0.7} />
+      <Env background={false} envIntensity={0.7} studio />
       <CameraRig {...cam} />
       <hemisphereLight args={["#ffffff", "#b8b0a2", 0.9]} />
       <directionalLight position={[-1.5, 2.5, 3]} intensity={2.6} color="#fff4e6" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0003} />

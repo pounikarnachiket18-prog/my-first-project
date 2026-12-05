@@ -1,6 +1,7 @@
 // Procedural textures + shared materials. Everything is generated on canvas
 // with a seeded PRNG so every rendered frame is identical across workers.
 import * as THREE from "three";
+import { drawBrandLogo } from "./brand";
 
 export const IR_RED = "#8f1912"; // deep railway red
 export const IR_RED_DARK = "#5e0f0b";
@@ -39,6 +40,7 @@ const toTex = (c: HTMLCanvasElement, repeat?: [number, number], srgb = true) => 
 
 const FONT_HI = "'Mukta', 'Noto Sans Devanagari', sans-serif";
 const FONT_EN = "'Oswald', 'Barlow Condensed', sans-serif";
+const FONT_BRAND = "'Inter', sans-serif";
 
 // ---------------- coach side livery ----------------
 // canvas covers the body side from floor (y=1.30) to cant rail (y=3.75), 21.2 m long
@@ -130,6 +132,8 @@ export const coachSideTex = (num: string) =>
     g.fillText("SL", W - 1.3 * m, 0.33 * m);
     g.font = `500 26px ${FONT_EN}`;
     g.fillText("NR  •  ICF", W - 1.3 * m, 2.1 * m);
+    // JUST KNOW IT livery badge (fan-made livery) on the upper panel
+    drawBrandLogo(g, 1.15 * m, 0.08 * m, 0.46 * m, FONT_BRAND);
     // grime / dust towards the bottom edge + streaks
     const dirt = g.createLinearGradient(0, H * 0.7, 0, H);
     dirt.addColorStop(0, "rgba(40,25,15,0)");
@@ -179,6 +183,7 @@ export const locoSideTex = () =>
     }
     // machine-room side windows + louvred grilles
     for (let i = 0; i < 5; i++) {
+      if (i === 2) continue; // brand decal panel
       const X = (2.8 + i * 2.75) * m, Y = 0.22 * m, Wd = 2.0 * m, Hd = 1.05 * m;
       g.fillStyle = "#3a0a07";
       g.fillRect(X - 6, Y - 6, Wd + 12, Hd + 12);
@@ -203,6 +208,13 @@ export const locoSideTex = () =>
     g.fillStyle = "#f6f1e4";
     g.font = `600 46px ${FONT_EN}`;
     g.fillText("30451", 9.5 * m, 2.06 * m);
+    // JUST KNOW IT decal across the middle machine-room panel, centred
+    {
+      const h = 0.7 * m;
+      g.font = `600 ${h * 0.5}px ${FONT_BRAND}`;
+      const probe = drawBrandLogo(document.createElement("canvas").getContext("2d")!, 0, 0, h, FONT_BRAND, { alpha: 0 });
+      drawBrandLogo(g, 9.55 * m - probe / 2, 0.4 * m, h, FONT_BRAND);
+    }
     const dirt = g.createLinearGradient(0, H * 0.75, 0, H);
     dirt.addColorStop(0, "rgba(30,20,12,0)");
     dirt.addColorStop(1, "rgba(30,20,12,0.5)");
@@ -310,10 +322,10 @@ export const grassTex = () =>
     const S = 1024;
     const [c, g] = canvas(S, S);
     const R = rng(11);
-    g.fillStyle = "#4c6a2c";
+    g.fillStyle = "#56602f";
     g.fillRect(0, 0, S, S);
     for (let i = 0; i < 400; i++) {
-      g.fillStyle = `rgba(${60 + R() * 60},${80 + R() * 60},${20 + R() * 30},0.35)`;
+      g.fillStyle = R() < 0.3 ? `rgba(${140 + R() * 40},${120 + R() * 30},${60 + R() * 20},0.16)` : `rgba(${60 + R() * 50},${78 + R() * 45},${28 + R() * 25},0.2)`;
       g.beginPath();
       g.arc(R() * S, R() * S, 20 + R() * 80, 0, Math.PI * 2);
       g.fill();
@@ -321,7 +333,7 @@ export const grassTex = () =>
     for (let i = 0; i < 26000; i++) {
       const x = R() * S, y = R() * S;
       const v = R();
-      g.strokeStyle = v < 0.1 ? "rgba(160,140,80,0.6)" : `rgba(${50 + v * 70},${90 + v * 70},${25 + v * 25},0.7)`;
+      g.strokeStyle = v < 0.18 ? "rgba(170,148,92,0.6)" : `rgba(${58 + v * 60},${84 + v * 55},${30 + v * 22},0.7)`;
       g.lineWidth = 1.5;
       g.beginPath();
       g.moveTo(x, y);
@@ -353,10 +365,12 @@ export const skyTex = () =>
   once("sky", () => {
     const [c, g] = canvas(16, 512);
     const grad = g.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, "#5f8fc0");
-    grad.addColorStop(0.55, "#a9c6dc");
-    grad.addColorStop(0.8, "#e6e2d2");
-    grad.addColorStop(1, "#efe6cf");
+    // late-afternoon: deep zenith, hazy warm horizon
+    grad.addColorStop(0, "#4f7396");
+    grad.addColorStop(0.45, "#8fa9bd");
+    grad.addColorStop(0.72, "#cfc6b3");
+    grad.addColorStop(0.88, "#ead2aa");
+    grad.addColorStop(1, "#efd9b3");
     g.fillStyle = grad;
     g.fillRect(0, 0, 16, 512);
     return toTex(c);
@@ -376,12 +390,16 @@ export const hillsTex = () =>
         const t = (x / W) * Math.PI * 2;
         const y = base - amp * (0.55 * Math.sin(t * freq + ph[0]) + 0.3 * Math.sin(t * freq * 2.3 + ph[1]) + 0.15 * Math.sin(t * freq * 5.1 + ph[2]));
         g.lineTo(x, y);
-        if (trees && R() < 0.5) {
+        if (trees) {
+          // ragged canopy line: small irregular bumps, read as a distant tree line
           g.save();
           g.fillStyle = trees;
-          g.beginPath();
-          g.arc(x, y + 4, 6 + R() * 10, 0, Math.PI * 2);
-          g.fill();
+          for (let k = 0; k < 4; k++) {
+            const r = 1.5 + R() * R() * 5;
+            g.beginPath();
+            g.ellipse(x + R() * 8, y - r * 0.6 + R() * 2, r * 1.2, r, 0, 0, Math.PI * 2);
+            g.fill();
+          }
           g.restore();
         }
       }
@@ -389,10 +407,18 @@ export const hillsTex = () =>
       g.closePath();
       g.fill();
     };
-    layer(330, 150, "rgba(132,158,170,0.9)", 3, null);
-    layer(400, 110, "rgba(96,128,110,0.95)", 5, "rgba(84,112,94,1)");
-    layer(470, 70, "#4e6e3c", 7, "#3f5c30");
-    layer(540, 30, "#5f7d3a", 11, "#3a5226");
+    // aerial perspective: far ridges pale and blue, near ones darker and warmer
+    layer(330, 150, "rgba(146,160,172,0.55)", 3, null);
+    layer(390, 110, "rgba(124,138,136,0.8)", 5, "rgba(116,130,126,0.85)");
+    layer(460, 70, "rgba(104,118,92,0.95)", 7, "rgba(96,110,84,1)");
+    layer(535, 32, "#5d6a3e", 11, "#4f5c33");
+    // haze band sitting on the horizon
+    const hz = g.createLinearGradient(0, 420, 0, H);
+    hz.addColorStop(0, "rgba(234,214,180,0)");
+    hz.addColorStop(0.6, "rgba(234,214,180,0.35)");
+    hz.addColorStop(1, "rgba(234,214,180,0.55)");
+    g.fillStyle = hz;
+    g.fillRect(0, 0, W, H);
     return toTex(c, [1, 1]);
   });
 
@@ -427,10 +453,48 @@ export const bellowsTex = () =>
     return toTex(c);
   });
 
+/** greyscale roughness variation (scuffs, grime, wear) for weathered metal */
+export const metalRoughTex = () =>
+  once("metalRough", () => {
+    const S = 512;
+    const [c, g] = canvas(S, S);
+    const R = rng(91);
+    g.fillStyle = "rgb(150,150,150)";
+    g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 700; i++) {
+      const v = 90 + R() * 140;
+      g.fillStyle = `rgba(${v},${v},${v},0.18)`;
+      g.beginPath();
+      g.ellipse(R() * S, R() * S, 4 + R() * 40, 2 + R() * 14, R() * 3, 0, Math.PI * 2);
+      g.fill();
+    }
+    // fine directional scratches (polished by contact)
+    for (let i = 0; i < 900; i++) {
+      const v = R() < 0.5 ? 60 : 210;
+      g.strokeStyle = `rgba(${v},${v},${v},0.12)`;
+      g.lineWidth = 1;
+      const x = R() * S, y = R() * S;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + 10 + R() * 50, y + (R() - 0.5) * 4);
+      g.stroke();
+    }
+    return toTex(c, [2, 2], false);
+  });
+const weathered = (color: string, metalness: number, roughness: number) =>
+  new THREE.MeshStandardMaterial({ color, metalness, roughness: roughness * 1.35, roughnessMap: metalRoughTex() });
+
 // ---------------- materials ----------------
 export const M = {
+  /** polished, lightly greased buffer contact face */
+  get bufferHead() {
+    return once("m_bufferHead", () => new THREE.MeshPhysicalMaterial({ color: "#a7abb1", metalness: 0.95, roughness: 0.26, roughnessMap: metalRoughTex(), clearcoat: 0.35, clearcoatRoughness: 0.4 }));
+  },
+  get brake() {
+    return once("m_brake", () => weathered("#3b3530", 0.4, 0.75));
+  },
   get red() {
-    return once("m_red", () => new THREE.MeshPhysicalMaterial({ color: IR_RED, metalness: 0.25, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.3 }));
+    return once("m_red", () => new THREE.MeshPhysicalMaterial({ color: IR_RED, metalness: 0.3, roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.35 }));
   },
   get redDark() {
     return once("m_redDark", () => new THREE.MeshPhysicalMaterial({ color: IR_RED_DARK, metalness: 0.3, roughness: 0.5, clearcoat: 0.3 }));
@@ -439,25 +503,25 @@ export const M = {
     return once("m_roof", () => new THREE.MeshStandardMaterial({ color: "#8a8d91", metalness: 0.6, roughness: 0.45 }));
   },
   get under() {
-    return once("m_under", () => new THREE.MeshStandardMaterial({ color: "#2a2927", metalness: 0.5, roughness: 0.7 }));
+    return once("m_under", () => weathered("#2a2927", 0.5, 0.62));
   },
   get iron() {
-    return once("m_iron", () => new THREE.MeshStandardMaterial({ color: "#6a6e75", metalness: 0.75, roughness: 0.38 }));
+    return once("m_iron", () => weathered("#6a6e75", 0.8, 0.36));
   },
   get ironDark() {
-    return once("m_ironDark", () => new THREE.MeshStandardMaterial({ color: "#45484e", metalness: 0.7, roughness: 0.45 }));
+    return once("m_ironDark", () => weathered("#45484e", 0.75, 0.42));
   },
   get steel() {
     return once("m_steel", () => new THREE.MeshStandardMaterial({ color: "#cfd3d8", metalness: 1, roughness: 0.16 }));
   },
   get spring() {
-    return once("m_spring", () => new THREE.MeshStandardMaterial({ color: "#3d4046", metalness: 0.85, roughness: 0.28 }));
+    return once("m_spring", () => weathered("#3d4046", 0.9, 0.26));
   },
   get wheel() {
-    return once("m_wheel", () => new THREE.MeshStandardMaterial({ color: "#5c5d61", metalness: 0.85, roughness: 0.35 }));
+    return once("m_wheel", () => weathered("#5c5d61", 0.9, 0.32));
   },
   get rail() {
-    return once("m_rail", () => new THREE.MeshStandardMaterial({ color: "#6d625a", metalness: 0.85, roughness: 0.45 }));
+    return once("m_rail", () => weathered("#6b5a4c", 0.7, 0.55));
   },
   get railHead() {
     return once("m_railHead", () => new THREE.MeshStandardMaterial({ color: "#d9dade", metalness: 1, roughness: 0.12 }));

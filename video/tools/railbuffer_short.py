@@ -1,4 +1,7 @@
-"""40-second cut of the side-buffer video, re-ordered from the 1:20 master.
+"""50-second (and legacy 40-second) ffmpeg cuts, re-ordered from the 1:20 master.
+
+The 40 s version is now built natively as the RailBuffer40 composition
+(src/railbuffer/RailBuffer40.tsx); use this script for the 50 s cut.
 
 Order: train moving → buffer shown → what if there is no buffer →
 explanation (cutaway) → with vs without → channel name.
@@ -6,9 +9,9 @@ explanation (cutaway) → with vs without → channel name.
 Needs out/railbuffer_story_1m20.mp4 (render it first):
     npx remotion render src/railbuffer/index.ts RailBuffer out/railbuffer_story_1m20.mp4 --gl=angle --concurrency=2
 Then:
-    python3 tools/railbuffer_short.py          # both cuts
-    python3 tools/railbuffer_short.py 50       # one cut
-Output: out/railbuffer_40s.mp4, out/railbuffer_50s.mp4
+    python3 tools/railbuffer_short.py          # 50 s cut
+    python3 tools/railbuffer_short.py 40       # legacy 40 s re-edit
+Output: out/railbuffer_50s.mp4 (out/railbuffer_40s_legacy.mp4)
 """
 import subprocess
 from pathlib import Path
@@ -55,7 +58,7 @@ def run(cmd):
 
 def main(length="40"):
     SEGMENTS = CUTS[length]
-    OUT = ROOT / "out" / f"railbuffer_{length}s.mp4"
+    OUT = ROOT / "out" / (f"railbuffer_{length}s.mp4" if length != "40" else "railbuffer_40s_legacy.mp4")
     GEN.mkdir(parents=True, exist_ok=True)
     # background for the channel outro: the departure shot, sped up, no audio
     _, a, b, sp, _ = SEGMENTS[-1]
@@ -98,5 +101,5 @@ def main(length="40"):
 if __name__ == "__main__":
     import sys
 
-    for length in sys.argv[1:] or ["40", "50"]:
+    for length in sys.argv[1:] or ["50"]:
         main(length)

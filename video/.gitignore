@@ -4,3 +4,4 @@ out/
 .env
 .env.local
 public/railbuffer/gen/
+__pycache__/

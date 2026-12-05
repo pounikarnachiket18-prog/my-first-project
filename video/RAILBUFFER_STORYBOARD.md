@@ -53,3 +53,45 @@ a voiceover.
 cd video
 npx remotion render src/railbuffer/index.ts RailBuffer out/railbuffer.mp4 --gl=angle
 ```
+
+## 40 s premium cut (`RailBuffer40`)
+
+A native Remotion composition (`src/railbuffer/RailBuffer40.tsx`). It replaces the
+ffmpeg re-edit of the 1:20 master. Each shot plays a stretch of the master
+timelines through a monotone-cubic time remap (`cut40.ts`), so speed-ups ease in
+and out.
+
+| frames | beat | source |
+|---|---|---|
+| 0–150 | train at speed → push-in to the gap | rail world |
+| 150–310 | close-up, X-ray, "SIDE BUFFER" callout | rail world |
+| 310–375 | "बफर न हों तो? / What if…" — buffers removed | story world |
+| 375–445 | brake, coaches slam (closer 3/4 tracking angle) | story world |
+| 445–520 | slow-motion replay at the gap | story world |
+| 520–615 | overriding → freeze verdict | story world |
+| 615–640 | rewind | story world |
+| 640–684 | back in the gap, camera dives at the buffer | rail world |
+| 676–910 | match dissolve → section turns upright → exploded view (4 numbered labels, part highlights) → reassembly → spring demo (spring glows with stored energy) | `exploded.tsx` |
+| 904–1080 | split reveal: without vs with buffers | story world ×2 |
+| 1074–1200 | JUST KNOW IT end card over a hero buffer shot | `exploded.tsx` |
+
+Look: an outdoor reflection probe (sky dome, sun disc and ground), late-afternoon
+sun, aerial-perspective hills, and weathered metal roughness. The buffer heads are
+polished. The track carries rail seats and clips, and the bogies have brake blocks
+and dampers. A bounce fill comes in on close shots. There is a filmic CSS grade
+(split tone, vignette and grain) and edge depth of field on the macro shots.
+
+Branding: the JUST KNOW IT logo appears as a livery decal on the loco and as a
+badge on every coach (`brand.ts`, `tex.ts`), as the corner bug and on the end
+card. The logo is a stand-in drawn from the channel's description: a white brain
+icon and "Just KnowIt" on #C0010F. To use the real artwork, replace
+`BRAIN_PATHS` / `drawBrandLogo`.
+
+Sound: `tools/railbuffer40_sfx.py` → `public/railbuffer/sfx40.wav`. It compiles
+`cut40.ts` with esbuild and inverts the remaps, so the impacts, slides, locks
+and spring sounds land on the frames the picture shows. It uses the shared voices
+in `tools/rb_synth.py`. The recorded train beds are mixed and ducked per scene in
+the composition.
+
+    python3 tools/railbuffer40_sfx.py
+    npx remotion render src/railbuffer/index.ts RailBuffer40 out/railbuffer_40s.mp4 --gl=angle --concurrency=2

@@ -9,10 +9,10 @@ const v2 = (p: V2[]) => p.map(([r, y]) => new THREE.Vector2(r, y));
 // ============ SIDE BUFFER ============
 // Built along local +Y (headstock face at y=0). Parent rotates it to point
 // along the track. `cut` = half-section for the cutaway (cut plane z=0, facing +z).
-const CASING: V2[] = [[0.11, 0.035], [0.19, 0.035], [0.19, 0.07], [0.13, 0.1], [0.13, 0.4], [0.14, 0.405], [0.14, 0.43], [0.106, 0.43], [0.106, 0.4], [0.11, 0.395], [0.11, 0.035]];
-const PLUNGER: V2[] = [[0.092, 0.16], [0.105, 0.16], [0.105, 0.595], [0.235, 0.595], [0.235, 0.625], [0.215, 0.64], [0.13, 0.651], [0.0, 0.655], [0.0, 0.58], [0.092, 0.58], [0.092, 0.16]];
+export const CASING: V2[] = [[0.11, 0.035], [0.19, 0.035], [0.19, 0.07], [0.13, 0.1], [0.13, 0.4], [0.14, 0.405], [0.14, 0.43], [0.106, 0.43], [0.106, 0.4], [0.11, 0.395], [0.11, 0.035]];
+export const PLUNGER: V2[] = [[0.092, 0.16], [0.105, 0.16], [0.105, 0.595], [0.235, 0.595], [0.235, 0.625], [0.215, 0.64], [0.13, 0.651], [0.0, 0.655], [0.0, 0.58], [0.092, 0.58], [0.092, 0.16]];
 
-class Helix extends THREE.Curve<THREE.Vector3> {
+export class Helix extends THREE.Curve<THREE.Vector3> {
   constructor(private R: number, private y0: number, private len: number, private turns: number) {
     super();
   }
@@ -28,10 +28,10 @@ class Helix extends THREE.Curve<THREE.Vector3> {
   }
 }
 
-const lathe = (pts: V2[], cut: boolean, seg = 48) =>
+export const lathe = (pts: V2[], cut: boolean, seg = 48) =>
   cut ? new THREE.LatheGeometry(v2(pts), seg / 2, Math.PI / 2, Math.PI) : new THREE.LatheGeometry(v2(pts), seg);
 
-const capGeo = (pts: V2[]) => {
+export const capGeo = (pts: V2[]) => {
   // section face: profile on +r side and mirrored on −r side, lying in z=0
   const right = new THREE.Shape(v2(pts));
   const left = new THREE.Shape(v2(pts.map(([r, y]) => [-r, y] as V2)));
@@ -78,7 +78,7 @@ export const SideBuffer: React.FC<{ comp: number; mode?: BufferMode; ghostOpacit
       <mesh geometry={geo.casing} material={mat(M.iron)} {...sh} />
       {geo.casingCap && <mesh geometry={geo.casingCap} material={M.hatch} position={[0, 0, 0.0005]} />}
       <group position={[0, -comp, 0]}>
-        <mesh geometry={geo.plunger} material={mat(M.ironDark)} {...sh} />
+        <mesh geometry={geo.plunger} material={mat(M.bufferHead)} {...sh} />
         {geo.plungerCap && <mesh geometry={geo.plungerCap} material={M.hatch} position={[0, 0, 0.0006]} />}
         {/* piston rod: fixed to the head, slides back through the base */}
         <mesh geometry={geo.rod} material={mat(M.steel)} position={[0, 0.58 - 0.35, 0]} {...sh} />
@@ -192,6 +192,10 @@ export const Bogie: React.FC<{ x: number; axles: number; spacing: number; angle:
       coil: coilGeo(),
       cyl: new THREE.CylinderGeometry(0.11, 0.11, 0.3, 14),
       bolster: new THREE.BoxGeometry(0.5, 0.2, 2.7),
+      brake: new THREE.BoxGeometry(0.07, 0.3, 0.11),
+      hanger: new THREE.BoxGeometry(0.04, 0.32, 0.04),
+      damper: new THREE.CylinderGeometry(0.045, 0.045, 0.42, 12),
+      damperRod: new THREE.CylinderGeometry(0.018, 0.018, 0.2, 8),
     }),
     [len],
   );
@@ -205,6 +209,13 @@ export const Bogie: React.FC<{ x: number; axles: number; spacing: number; angle:
             <group key={s}>
               <mesh geometry={g.coil} material={M.spring} position={[0.2, 0.62, s * zSide]} castShadow />
               <mesh geometry={g.coil} material={M.spring} position={[-0.2, 0.62, s * zSide]} castShadow />
+              {/* tread brake blocks on hangers, either side of the wheel */}
+              {[-1, 1].map((d) => (
+                <group key={d} position={[d * (0.457 + 0.05), 0.457, s * (GAUGE / 2 + 0.035)]}>
+                  <mesh geometry={g.brake} material={M.brake} castShadow />
+                  <mesh geometry={g.hanger} material={M.ironDark} position={[d * 0.02, 0.3, 0]} castShadow />
+                </group>
+              ))}
             </group>
           ))}
         </group>
@@ -216,6 +227,13 @@ export const Bogie: React.FC<{ x: number; axles: number; spacing: number; angle:
         <mesh key={dx} geometry={g.transom} material={M.under} position={[dx, 0.98, 0]} castShadow />
       ))}
       <mesh geometry={g.bolster} material={M.under} position={[0, 1.18, 0]} castShadow />
+      {/* vertical dampers between bolster and side frame */}
+      {[-1, 1].map((s) => (
+        <group key={"d" + s} position={[0.32, 0.86, s * (zSide + 0.12)]} rotation={[0, 0, 0.12]}>
+          <mesh geometry={g.damper} material={M.ironDark} castShadow />
+          <mesh geometry={g.damperRod} material={M.steel} position={[0, 0.28, 0]} />
+        </group>
+      ))}
       {[-1, 1].map((s) => (
         <mesh key={s} geometry={g.cyl} material={M.ironDark} position={[0, 0.95, s * (zSide - 0.25)]} rotation={[0, 0, Math.PI / 2]} castShadow />
       ))}
