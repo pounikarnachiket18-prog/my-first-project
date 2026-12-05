@@ -15,7 +15,7 @@ import numpy as np
 
 SR = 48000
 FPS = 30
-DUR = 1155 / FPS
+DUR = 2400 / FPS
 N = int(SR * DUR)
 rng = np.random.default_rng(42)
 L = np.zeros(N)
@@ -170,9 +170,116 @@ for lf in (58, 150, 232):
     add(spring_compress(1.05, release=True), a + 40, 0.18)
 add(boom(2.0), 1140, 0.18)
 
+# ================= STORY EXTENSION (frames from src/railbuffer/story.tsx) =================
+def crash(dur=2.2, slow=1.0):
+    """steel headstocks slamming: low boom + clustered clanks + broadband burst"""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = boom(dur) * 0.9
+    for k, d in enumerate([0, 0.012, 0.03, 0.055]):
+        c = metal_clank(dur, base=(0.8 + 0.17 * k) / slow, body=0.8)
+        i = int(d * slow * SR)
+        y[i:] += c[: n - i] * (0.7 - 0.12 * k)
+    y += bandnoise(dur, 300, 7000) * np.exp(-t / (0.09 * slow)) * 0.9
+    return y / (np.abs(y).max() + 1e-9)
+
+
+def sparks_crackle(dur=0.9):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = np.zeros(n)
+    for _ in range(140):
+        i = int(rng.random() ** 1.6 * (n - 400))
+        y[i : i + 200] += bandnoise(200 / SR, 3000, 12000)[:200] * np.exp(-np.arange(200) / 30) * rng.random()
+    return y * np.exp(-t / 0.5)
+
+
+def groan(dur=3.0, f0=48):
+    """metal under stress: slow, detuned, rough low tone"""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = f0 * (1 + 0.15 * np.sin(2 * np.pi * 0.7 * t) + 0.05 * rng.standard_normal(n).cumsum() / np.sqrt(n))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    saw = 2 * ((ph / (2 * np.pi)) % 1) - 1
+    y = onepole_lp(saw, 600) * 0.7 + bandnoise(dur, 150, 1200) * 0.25
+    y *= (0.6 + 0.4 * np.sin(2 * np.pi * 3.1 * t) ** 2) * np.sin(np.pi * t / dur) ** 0.6
+    return y / (np.abs(y).max() + 1e-9)
+
+
+def glitch(dur=0.8):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    y = np.sign(np.sin(2 * np.pi * (900 - 700 * t / dur) * t)) * 0.3
+    y *= (np.floor(t * 40) % 2)
+    y += bandnoise(dur, 2000, 9000) * 0.2 * (np.floor(t * 25) % 3 == 0)
+    return y * np.exp(-t / 0.5)
+
+
+def rewind(dur=2.0):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 300 + 2200 * (t / dur) ** 1.5
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    y = (np.sin(ph) * 0.3 + np.sin(ph * 1.5) * 0.15) * (0.5 + 0.5 * np.sin(2 * np.pi * 22 * t))
+    y += bandnoise(dur, 1500, 8000) * 0.12
+    return y * np.sin(np.pi * t / dur) ** 0.5
+
+
+def tape_stop(dur=0.7):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = 220 * (1 - t / dur) ** 2 + 20
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.exp(-t / 0.4) * 0.8
+
+
+# X1: question riser, buffers glitched out of existence
+add(whoosh(1.0, rising=True, lo=400, hi=8000), 1160, 0.22)
+add(scan_tone(2.0), 1175, 0.07)
+add(glitch(0.8), 1208, 0.18)
+add(glitch(0.5), 1222, 0.12, 0.3)
+# X2: real-time crash ripple + overriding groan
+add(squeal, 1318, 0.09)
+for j, pan in enumerate([0.5, 0.0, -0.5]):
+    add(crash(2.2), 1335 + 5 * j, 0.75 - 0.12 * j, pan)
+    add(sparks_crackle(0.9), 1335 + 5 * j, 0.18, pan)
+add(groan(2.0, 52), 1356, 0.22)
+# X3: slow-motion replay of the hero impact (pitched down, stretched)
+add(whoosh(1.2, rising=True, lo=80, hi=1800), 1395, 0.25)
+add(crash(3.2, slow=2.2), 1446, 0.8)
+add(sparks_crackle(2.2), 1446, 0.12)
+add(groan(3.5, 38), 1470, 0.2)
+# X4: coach climbs, metal groans; freeze
+add(groan(3.4, 44), 1565, 0.3)
+add(metal_clank(1.6, base=0.7, body=1.0), 1600, 0.25, 0.3)
+add(metal_clank(1.6, base=0.75, body=1.0), 1630, 0.2, -0.3)
+add(tape_stop(0.7), 1664, 0.35)
+add(boom(1.8), 1665, 0.35)
+# X5: rewind, buffers snap back
+add(rewind(2.0), 1685, 0.3)
+add(metal_clank(0.9, base=1.6, body=0.2), 1735, 0.2)
+# X6: split — crash (top) vs soft buffered thunk (bottom), same brake
+add(whoosh(0.6, rising=True, lo=500, hi=9000), 1740, 0.2)
+add(squeal, 1808, 0.07)
+for j in range(3):
+    add(metal_clank(1.3, base=0.95, body=0.9), 1822 + 5 * j, 0.3 - 0.06 * j, 0.4)
+    add(crash(2.2), 1830 + 5 * j, 0.55 - 0.1 * j, -0.4)
+    add(sparks_crackle(0.8), 1830 + 5 * j, 0.12, -0.4)
+add(spring_compress(0.6), 1824, 0.12, 0.4)
+add(groan(3.0, 50), 1852, 0.18, -0.4)
+# X7: couplings stretch, departure, end card
+add(metal_clank(1.2, base=1.1, body=0.6), 2070, 0.22)
+add(metal_clank(1.2, base=1.15, body=0.5), 2078, 0.15)
+add(whoosh(2.4, rising=False, lo=120, hi=5000), 2150, 0.25)
+add(boom(3.0), 2286, 0.3)
+add(drone(4.0), 2280, 0.1)
+
 mix = np.stack([L, R], 1)
-peak = np.abs(mix).max()
+# level is set by the original 38.5 s so that section sounds unchanged;
+# the louder story crashes are soft-limited instead of turning everything down
+peak = np.abs(mix[: int(t_of(1155) * SR)]).max()
 mix = mix / peak * 0.89
+mix = np.where(np.abs(mix) > 0.8, np.sign(mix) * (0.8 + 0.19 * np.tanh((np.abs(mix) - 0.8) / 0.19)), mix)
 out = Path(__file__).resolve().parents[1] / "public" / "railbuffer" / "sfx.wav"
 with wave.open(str(out), "wb") as w:
     w.setnchannels(2)

@@ -4,7 +4,7 @@ import { useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { M, ballastTex, concreteTex, grassTex, hillsTex, skyTex } from "./tex";
 import { Coach, Loco, ScrewCoupling } from "./parts";
-import { BUF_LEN, GAUGE, T, camAt, compressionAt, distAt, trainLayout } from "./timeline";
+import { BUF_LEN, GAUGE, T, Vehicle, camAt, compressionAt, distAt, trainLayout } from "./timeline";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -202,45 +202,89 @@ const Backdrop: React.FC<{ s: number }> = ({ s }) => {
 };
 
 // ---------- train ----------
-const Train: React.FC<{ f: number; ghost: number }> = ({ f, ghost }) => {
-  const v = trainLayout(f);
-  const s = distAt(f);
+export type TrainState = {
+  vehicles: Vehicle[];
+  comps: number[]; // per joint
+  s: number; // distance travelled (wheel rotation)
+  sway: number[]; // per vehicle 0..3
+  ghost?: number;
+  bufScale?: number;
+  droop?: number[]; // coupling damage per joint
+  /** coach index lifted at its front end, pivoting on its rear bogie (overriding) */
+  ride?: { i: number; lift: number };
+};
+
+export const TrainView: React.FC<TrainState> = ({ vehicles: v, comps: c, s, sway, ghost = 0, bufScale = 1, droop = [0, 0, 0], ride }) => {
   const angle = s / 0.457;
-  const c = [0, 1, 2].map((j) => compressionAt(f, j));
-  // body sway: small running roll + the jolt
-  const jolt = (k: number) => {
-    const fe = f - 632 - k * 4;
-    return fe > 0 ? 0.006 * Math.exp(-fe / 14) * Math.sin(fe / 3) : 0;
-  };
-  const run = (k: number) => 0.0015 * Math.sin(f * 0.35 + k * 2) * Math.min(1, distAt(f + 1) - s > 0.2 ? 1 : 0.3);
   const coachNums = ["", "IR 24117", "IR 24118", "IR 24119"];
   const joints: [number, number][] = [];
   for (let j = 0; j < 3; j++) {
     const front = v[j], rear = v[j + 1];
     joints.push([front.x - front.len / 2 + 0.25, rear.x + rear.len / 2 - 0.25]);
   }
+  const coach = (i: number) => (
+    <Coach
+      key={i}
+      x={v[i].x}
+      L={v[i].len}
+      num={coachNums[i]}
+      angle={angle + i}
+      compFront={c[i - 1]}
+      compRear={c[i] ?? 0.012}
+      ghost={i === 1 || i === 2 ? ghost : 0}
+      sway={sway[i] ?? 0}
+      bufScale={bufScale}
+    />
+  );
   return (
     <group>
-      <Loco x={v[0].x} L={v[0].len} angle={angle} comp={c[0]} />
-      {[1, 2, 3].map((i) => (
-        <Coach
-          key={i}
-          x={v[i].x}
-          L={v[i].len}
-          num={coachNums[i]}
-          angle={angle + i}
-          compFront={c[i - 1]}
-          compRear={c[i] ?? 0.012}
-          ghost={i === 1 || i === 2 ? ghost : 0}
-          sway={jolt(i) + run(i)}
-        />
-      ))}
+      <Loco x={v[0].x} L={v[0].len} angle={angle} comp={c[0]} bufScale={bufScale} />
+      {[1, 2, 3].map((i) => {
+        if (!ride || ride.i !== i || ride.lift <= 0) return coach(i);
+        const pivot = v[i].x - v[i].len / 2 + 3.6;
+        const pitch = Math.atan2(ride.lift, v[i].len - 3.6);
+        return (
+          <group key={i} position={[pivot, 0, 0]} rotation={[0, 0, pitch]}>
+            <group position={[-pivot, 0, 0]}>{coach(i)}</group>
+          </group>
+        );
+      })}
       {joints.map(([a, b], i) => (
-        <ScrewCoupling key={i} x0={b} x1={a} />
+        <ScrewCoupling key={i} x0={b} x1={a} droop={droop[i]} />
       ))}
     </group>
   );
 };
+
+const Train: React.FC<{ f: number; ghost: number }> = ({ f, ghost }) => {
+  const s = distAt(f);
+  // body sway: small running roll + the jolt
+  const jolt = (k: number) => {
+    const fe = f - 632 - k * 4;
+    return fe > 0 ? 0.006 * Math.exp(-fe / 14) * Math.sin(fe / 3) : 0;
+  };
+  const run = (k: number) => 0.0015 * Math.sin(f * 0.35 + k * 2) * Math.min(1, distAt(f + 1) - s > 0.2 ? 1 : 0.3);
+  return (
+    <TrainView
+      vehicles={trainLayout(f)}
+      comps={[0, 1, 2].map((j) => compressionAt(f, j))}
+      s={s}
+      sway={[0, 1, 2, 3].map((k) => jolt(k) + run(k))}
+      ghost={ghost}
+    />
+  );
+};
+
+/** everything that is not the train: sky, hills, ground, two tracks, catenary */
+export const Scenery: React.FC<{ s: number }> = ({ s }) => (
+  <>
+    <Backdrop s={s} />
+    <Ground s={s} />
+    <Track z={0} s={s} />
+    <Track z={-5.3} s={s} />
+    <Catenary s={s} />
+  </>
+);
 
 // ---------- camera ----------
 export const CameraRig: React.FC<{ pos: number[]; tgt: number[]; fov: number }> = ({ pos, tgt, fov }) => {
@@ -271,11 +315,7 @@ export const RailWorld: React.FC<{ f: number }> = ({ f }) => {
       <Env />
       <CameraRig {...cam} />
       <Sun focus={[cam.tgt[0], 0, 0]} size={f > 470 && f < 700 ? 22 : 12} />
-      <Backdrop s={s} />
-      <Ground s={s} />
-      <Track z={0} s={s} />
-      <Track z={-5.3} s={s} />
-      <Catenary s={s} />
+      <Scenery s={s} />
       <Train f={f} ghost={ghostAt(f)} />
     </>
   );

@@ -139,7 +139,7 @@ export const CutawayOverlay: React.FC = () => {
 export const TopTag: React.FC = () => {
   const f = useCurrentFrame();
   const o = smooth((f - 10) / 12);
-  const dark = f >= T.fEnd;
+  const dark = f >= T.fEnd && f < T.gEnd;
   return (
     <div style={{ position: "absolute", top: 70, left: 60, display: "flex", alignItems: "center", gap: 16, opacity: o }}>
       <div style={{ width: 10, height: 58, background: RED }} />
@@ -155,7 +155,7 @@ export const Disclaimer: React.FC = () => {
   const f = useCurrentFrame();
   const o = Math.max(Math.min(smooth((f - 8) / 10), smooth((150 - f) / 12)), smooth((f - (T.total - 75)) / 12));
   return (
-    <div style={{ position: "absolute", bottom: 60, width: W, textAlign: "center", opacity: o * 0.85, fontFamily: IN, fontSize: 22, letterSpacing: 0.5, color: f >= T.fEnd ? "#4a4a4c" : "#fff", textShadow: f >= T.fEnd ? "none" : "0 1px 6px rgba(0,0,0,0.8)" }}>
+    <div style={{ position: "absolute", bottom: 60, width: W, textAlign: "center", opacity: o * 0.85, fontFamily: IN, fontSize: 22, letterSpacing: 0.5, color: f >= T.fEnd && f < T.gEnd ? "#4a4a4c" : "#fff", textShadow: f >= T.fEnd && f < T.gEnd ? "none" : "0 1px 6px rgba(0,0,0,0.8)" }}>
       Independent fan-made educational animation · Not an official Indian Railways production
     </div>
   );

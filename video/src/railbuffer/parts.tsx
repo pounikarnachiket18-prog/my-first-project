@@ -105,7 +105,7 @@ const GhostOpacity: React.FC<{ value: number }> = ({ value }) => {
 };
 
 /** buffer pair (+ headstock beam) at one end of a vehicle. dir=+1 points +x */
-export const BufferEnd: React.FC<{ x: number; dir: 1 | -1; comp: number; ghost?: number; width?: number }> = ({ x, dir, comp, ghost = 0, width = 2.9 }) => {
+export const BufferEnd: React.FC<{ x: number; dir: 1 | -1; comp: number; ghost?: number; width?: number; bufScale?: number }> = ({ x, dir, comp, ghost = 0, width = 2.9, bufScale = 1 }) => {
   const rot: [number, number, number] = [0, 0, dir === 1 ? -Math.PI / 2 : Math.PI / 2];
   const beam = useMemo(() => new THREE.BoxGeometry(0.22, 0.34, width), [width]);
   const hook = useMemo(() => new THREE.BoxGeometry(0.42, 0.09, 0.14), []);
@@ -113,7 +113,7 @@ export const BufferEnd: React.FC<{ x: number; dir: 1 | -1; comp: number; ghost?:
     <group position={[x, 0, 0]}>
       <mesh geometry={beam} material={M.redDark} position={[-dir * 0.11, BUF_H, 0]} castShadow receiveShadow />
       {[-BUF_Z, BUF_Z].map((z) => (
-        <group key={z} position={[0, BUF_H, z]} rotation={rot}>
+        <group key={z} position={[0, BUF_H, z]} rotation={rot} scale={[bufScale, bufScale, bufScale]} visible={bufScale > 0.001}>
           <SideBuffer comp={comp} />
           {ghost > 0.01 && <SideBuffer comp={comp} mode="ghost" ghostOpacity={ghost} />}
         </group>
@@ -125,14 +125,14 @@ export const BufferEnd: React.FC<{ x: number; dir: 1 | -1; comp: number; ghost?:
 };
 
 /** screw coupling hanging between two hooks */
-export const ScrewCoupling: React.FC<{ x0: number; x1: number }> = ({ x0, x1 }) => {
+export const ScrewCoupling: React.FC<{ x0: number; x1: number; droop?: number }> = ({ x0, x1, droop = 0 }) => {
   const len = Math.abs(x1 - x0);
   const mid = (x0 + x1) / 2;
   const link = useMemo(() => new THREE.TorusGeometry(0.11, 0.022, 10, 24), []);
   const screw = useMemo(() => new THREE.CylinderGeometry(0.03, 0.03, 0.42, 12), []);
   const lever = useMemo(() => new THREE.CylinderGeometry(0.014, 0.014, 0.4, 8), []);
   return (
-    <group position={[mid, BUF_H - 0.1, 0]}>
+    <group position={[mid, BUF_H - 0.1 - droop * 0.25, 0]} rotation={[droop * 0.6, 0, droop * 0.35]}>
       <mesh geometry={link} material={M.iron} position={[-len / 2 + 0.38, 0, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.6, 1, 1]} castShadow />
       <mesh geometry={link} material={M.iron} position={[len / 2 - 0.38, 0, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.6, 1, 1]} castShadow />
       <mesh geometry={screw} material={M.steel} rotation={[0, 0, Math.PI / 2]} castShadow />
@@ -256,8 +256,8 @@ const roofGeo = (L: number) => {
   return g;
 };
 
-export const Coach: React.FC<{ x: number; L: number; num: string; angle: number; compFront: number; compRear: number; ghost?: number; sway?: number }> = ({
-  x, L, num, angle, compFront, compRear, ghost = 0, sway = 0,
+export const Coach: React.FC<{ x: number; L: number; num: string; angle: number; compFront: number; compRear: number; ghost?: number; sway?: number; bufScale?: number }> = ({
+  x, L, num, angle, compFront, compRear, ghost = 0, sway = 0, bufScale = 1,
 }) => {
   const g = useMemo(
     () => ({
@@ -305,8 +305,8 @@ export const Coach: React.FC<{ x: number; L: number; num: string; angle: number;
           </group>
         ))}
       </group>
-      <BufferEnd x={L / 2} dir={1} comp={compFront} ghost={ghost} />
-      <BufferEnd x={-L / 2} dir={-1} comp={compRear} ghost={ghost} />
+      <BufferEnd x={L / 2} dir={1} comp={compFront} ghost={ghost} bufScale={bufScale} />
+      <BufferEnd x={-L / 2} dir={-1} comp={compRear} ghost={ghost} bufScale={bufScale} />
     </group>
   );
 };
@@ -328,7 +328,7 @@ const locoBodyGeo = (L: number) => {
   return g;
 };
 
-export const Loco: React.FC<{ x: number; L: number; angle: number; comp: number; ghost?: number }> = ({ x, L, angle, comp, ghost = 0 }) => {
+export const Loco: React.FC<{ x: number; L: number; angle: number; comp: number; ghost?: number; bufScale?: number }> = ({ x, L, angle, comp, ghost = 0, bufScale = 1 }) => {
   const g = useMemo(
     () => ({
       body: locoBodyGeo(L),
@@ -397,7 +397,7 @@ export const Loco: React.FC<{ x: number; L: number; angle: number; comp: number;
       {pan(h - 4.5, 1)}
       {pan(-h + 4.5, -1)}
       <BufferEnd x={h} dir={1} comp={0.012} />
-      <BufferEnd x={-h} dir={-1} comp={comp} ghost={ghost} />
+      <BufferEnd x={-h} dir={-1} comp={comp} ghost={ghost} bufScale={bufScale} />
     </group>
   );
 };

@@ -23,7 +23,8 @@ export const T = {
   dEnd: 630,
   eEnd: 675,
   fEnd: 840,
-  total: 1155,
+  gEnd: 1155,
+  total: 2400, // 1:20 with the story extension (see story.ts)
 };
 
 // ---------- geometry constants (metres, broad gauge) ----------
@@ -101,7 +102,10 @@ export const compressionAt = (f: number, joint: number) => {
 export type Vehicle = { kind: "loco" | "coach"; x: number; len: number; id: number };
 export const trainLayout = (f: number): Vehicle[] => {
   const gap = (j: number) => 2 * (BUF_LEN - compressionAt(f, j));
-  const g0 = gap(0), g1 = gap(1), g2 = gap(2);
+  return layoutFromGaps([gap(0), gap(1), gap(2)]);
+};
+/** vehicle centres from the three headstock gaps (loco–A, A–B, B–C) */
+export const layoutFromGaps = ([g0, g1, g2]: number[]): Vehicle[] => {
   const a = g1 / 2 + COACH_L / 2;
   const b = -g1 / 2 - COACH_L / 2;
   const loco = g1 / 2 + COACH_L + g0 + LOCO_L / 2;
@@ -116,7 +120,7 @@ export const trainLayout = (f: number): Vehicle[] => {
 
 // ---------- camera path ----------
 type V3 = [number, number, number];
-type Key = { f: number; pos: V3; tgt: V3; fov: number; ease?: "io" | "lin" | "out" | "in" };
+export type Key = { f: number; pos: V3; tgt: V3; fov: number; ease?: "io" | "lin" | "out" | "in" };
 const camKeys: Key[] = [
   // S1 — low-angle tracking shot, 3/4 front of the locomotive
   { f: 0, pos: [48.5, 0.45, 7.2], tgt: [40.5, 2.2, 0.4], fov: 50 },
@@ -145,28 +149,39 @@ const camKeys: Key[] = [
 const ease = (e: Key["ease"], t: number) =>
   e === "lin" ? clamp(t) : e === "out" ? 1 - (1 - clamp(t)) ** 2 : e === "in" ? clamp(t) ** 2 : easeInOut(t);
 
-export const camAt = (f: number) => {
-  let k0 = camKeys[0], k1 = camKeys[0];
-  for (let i = 0; i < camKeys.length - 1; i++) {
-    if (f <= camKeys[i + 1].f) {
-      k0 = camKeys[i];
-      k1 = camKeys[i + 1];
+/** interpolate a camera keyframe list at frame f */
+export const camFromKeys = (keys: Key[], f: number) => {
+  let k0 = keys[keys.length - 1], k1 = k0;
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (f <= keys[i + 1].f) {
+      k0 = keys[i];
+      k1 = keys[i + 1];
       break;
     }
-    k0 = k1 = camKeys[camKeys.length - 1];
   }
+  if (f <= keys[0].f) k0 = k1 = keys[0];
   const t = k1.f === k0.f ? 1 : ease(k1.ease, (f - k0.f) / (k1.f - k0.f));
   const pos = k0.pos.map((v, i) => lerp(v, k1.pos[i], t)) as V3;
   const tgt = k0.tgt.map((v, i) => lerp(v, k1.tgt[i], t)) as V3;
-  let fov = lerp(k0.fov, k1.fov, t);
+  return { pos, tgt, fov: lerp(k0.fov, k1.fov, t) };
+};
+
+/** add handheld shake to a camera state (amp in metres) */
+export const shake = (cam: { pos: V3; tgt: V3; fov: number }, f: number, amp: number) => {
+  const pos = [...cam.pos] as V3;
+  pos[1] += amp * (Math.sin(f * 1.7) * 0.6 + Math.sin(f * 3.1 + 1) * 0.4);
+  pos[0] += amp * 0.6 * Math.sin(f * 2.3 + 2);
+  return { ...cam, pos };
+};
+
+export const camAt = (f: number) => {
+  const cam = camFromKeys(camKeys, f);
   // handheld micro-shake: stronger at speed and on the jolt
   const sp = speedAt(f) / 30;
   const jolt = f > 630 && f < 680 ? Math.exp(-(f - 634) / 10) * (f > 632 ? 1 : 0) : 0;
   const amp = 0.006 + 0.02 * sp + 0.09 * jolt;
-  pos[1] += amp * (Math.sin(f * 1.7) * 0.6 + Math.sin(f * 3.1 + 1) * 0.4);
-  pos[0] += amp * 0.6 * Math.sin(f * 2.3 + 2);
-  fov += jolt * 0.8;
-  return { pos, tgt, fov };
+  const out = shake(cam, f, amp);
+  return { ...out, fov: cam.fov + jolt * 0.8 };
 };
 
 /** project a world point to pixel coordinates for a given camera state */

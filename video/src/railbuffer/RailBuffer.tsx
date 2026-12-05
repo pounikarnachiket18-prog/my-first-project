@@ -6,6 +6,8 @@ import { RailWorld } from "./world";
 import { CutawayWorld, CUT_LEN } from "./cutaway";
 import { CutawayOverlay, Disclaimer, Grade, MacroDOF, SideBufferCallout, TopTag } from "./overlays";
 import { loadLocalFonts } from "./fonts";
+import { X } from "./story";
+import { EndCard, Flash, OutroCanvas, RewindOverlay, SplitCanvas, SplitOverlay, StoryCanvas, StoryOverlay } from "./storyUI";
 
 // 3D render resolution relative to the 1080×1920 output (software WebGL is CPU-bound)
 const DPR = Number(process.env.REMOTION_RB_DPR ?? 1);
@@ -62,6 +64,15 @@ const CutFlash: React.FC = () => {
   return <AbsoluteFill style={{ background: "#fbf8f2", opacity: o }} />;
 };
 
+/** DOF on the story's macro beats (X1, X3, start of X7) */
+const StoryLenses: React.FC = () => {
+  const f = useCurrentFrame();
+  const a = f >= X.x1 && f < X.x2 ? smooth((f - X.x1) / 10) : 0;
+  const b = f >= X.x3 && f < X.x4 ? 1 : 0;
+  const c = f >= X.x7 && f < X.x7 + 120 ? smooth((X.x7 + 120 - f) / 40) : 0;
+  return <MacroDOF amount={Math.max(a, b, c)} />;
+};
+
 const Lenses: React.FC = () => {
   const f = useCurrentFrame();
   return <MacroDOF amount={dofAt(f)} />;
@@ -109,6 +120,41 @@ export const RailBuffer: React.FC = () => {
       <Sequence from={T.fEnd - 10} durationInFrames={24} name="cut flash">
         <CutFlash />
       </Sequence>
+      {/* ================= STORY EXTENSION (38.5 s → 1:20) ================= */}
+      <Sequence from={X.x1} durationInFrames={X.x6 - X.x1} name="X1–X5 what if no buffers">
+        <StoryCanvas />
+      </Sequence>
+      <Sequence from={X.x6} durationInFrames={X.x7 - X.x6} name="X6 split: without vs with">
+        <SplitCanvas />
+      </Sequence>
+      <Sequence from={X.x7} durationInFrames={X.end - X.x7} name="X7 departure + end card">
+        <OutroCanvas />
+      </Sequence>
+      <StoryLenses />
+      <Sequence from={X.x1} durationInFrames={X.end - X.x1} name="grade (story)">
+        <Grade />
+      </Sequence>
+      <Sequence from={X.x1} durationInFrames={X.x6 - X.x1} name="story titles + impact flashes">
+        <StoryOverlay />
+      </Sequence>
+      <Sequence from={X.x5} durationInFrames={X.x6 - X.x5} name="rewind">
+        <RewindOverlay />
+      </Sequence>
+      <Sequence from={X.x6} durationInFrames={X.x7 - X.x6} name="split labels">
+        <SplitOverlay />
+      </Sequence>
+      <Sequence from={X.x7} durationInFrames={X.end - X.x7} name="end card">
+        <EndCard />
+      </Sequence>
+      <Sequence from={X.x1 - 10} durationInFrames={22} name="flash back to the train">
+        <Flash len={22} />
+      </Sequence>
+      <Sequence from={X.x6 - 6} durationInFrames={14} name="flash into split">
+        <Flash len={14} color="#ffffff" />
+      </Sequence>
+      <Sequence from={X.x7 - 6} durationInFrames={14} name="flash out of split">
+        <Flash len={14} color="#ffffff" />
+      </Sequence>
       <TopTag />
       <Disclaimer />
 
@@ -122,6 +168,22 @@ export const RailBuffer: React.FC = () => {
           trimBefore={300}
           volume={(f) => interpolate(f, [0, 10, 140, 200, 440, 500, 625, 660, 820, 870], [0, 0.55, 0.5, 0.22, 0.22, 0.42, 0.42, 0.32, 0.25, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
         />
+      </Sequence>
+      <Sequence from={X.x1} durationInFrames={X.x5 - X.x1} name="ambience: crash run">
+        <Html5Audio
+          src={staticFile("railbuffer/train_inside_ambience.mp3")}
+          trimBefore={30 * 40}
+          volume={(f) => interpolate(f, [0, 30, 115, 125, 170, 230, 240, 500, 530], [0, 0.2, 0.2, 0.45, 0.45, 0.12, 0.12, 0.25, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+        />
+      </Sequence>
+      <Sequence from={X.x6} durationInFrames={X.x7 - X.x6} name="ambience: split">
+        <Html5Audio src={staticFile("railbuffer/train_inside_ambience.mp3")} trimBefore={30 * 60} volume={(f) => interpolate(f, [0, 10, 75, 140, 290, 310], [0, 0.4, 0.4, 0.15, 0.15, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+      </Sequence>
+      <Sequence from={X.x7} durationInFrames={X.end - X.x7} name="ambience: departure">
+        <Html5Audio src={staticFile("railbuffer/train_inside_ambience.mp3")} trimBefore={30 * 75} volume={(f) => interpolate(f, [0, 60, 200, 300, 345], [0, 0.2, 0.5, 0.3, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+      </Sequence>
+      <Sequence from={X.x7 + 150} durationInFrames={200} name="departure horn/bell tail">
+        <Html5Audio src={staticFile("railbuffer/train_passby_clatter.mp3")} trimBefore={226} volume={(f) => 0.6 * interpolate(f, [0, 4, 140, 190], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
       </Sequence>
       <Html5Audio src={staticFile("railbuffer/sfx.wav")} volume={0.9} />
     </AbsoluteFill>
