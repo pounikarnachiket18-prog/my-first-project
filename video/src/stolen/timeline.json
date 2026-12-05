@@ -1,0 +1,787 @@
+{
+ "fps": 30,
+ "duration": 67.01,
+ "hasVO": false,
+ "beats": [
+  {
+   "id": "hook",
+   "start": 0.3,
+   "speechEnd": 2.415,
+   "end": 2.765,
+   "vo": "Phone chori ho gaya? Ghabrao mat.",
+   "words": [
+    {
+     "w": "Phone",
+     "hl": false,
+     "t": 0.3
+    },
+    {
+     "w": "chori",
+     "hl": true,
+     "t": 0.592
+    },
+    {
+     "w": "ho",
+     "hl": false,
+     "t": 0.884
+    },
+    {
+     "w": "gaya?",
+     "hl": false,
+     "t": 1.066
+    },
+    {
+     "w": "Ghabrao",
+     "hl": false,
+     "t": 1.577
+    },
+    {
+     "w": "mat.",
+     "hl": false,
+     "t": 1.941
+    }
+   ]
+  },
+  {
+   "id": "brick",
+   "start": 3.015,
+   "speechEnd": 7.812,
+   "end": 8.312,
+   "vo": "Bas teen steps, aur chor ke liye aapka phone sirf ek dabba ban jaayega.",
+   "words": [
+    {
+     "w": "Bas",
+     "hl": false,
+     "t": 3.015
+    },
+    {
+     "w": "3 steps",
+     "hl": true,
+     "t": 3.277
+    },
+    {
+     "w": ",",
+     "hl": false,
+     "t": 3.713
+    },
+    {
+     "w": "aur",
+     "hl": false,
+     "t": 4.149
+    },
+    {
+     "w": "chor",
+     "hl": false,
+     "t": 4.411
+    },
+    {
+     "w": "ke",
+     "hl": false,
+     "t": 4.716
+    },
+    {
+     "w": "liye",
+     "hl": false,
+     "t": 4.934
+    },
+    {
+     "w": "aapka",
+     "hl": false,
+     "t": 5.239
+    },
+    {
+     "w": "phone",
+     "hl": false,
+     "t": 5.588
+    },
+    {
+     "w": "sirf",
+     "hl": false,
+     "t": 5.937
+    },
+    {
+     "w": "ek",
+     "hl": false,
+     "t": 6.242
+    },
+    {
+     "w": "dabba",
+     "hl": true,
+     "t": 6.46
+    },
+    {
+     "w": "ban",
+     "hl": false,
+     "t": 6.809
+    },
+    {
+     "w": "jaayega.",
+     "hl": false,
+     "t": 7.07
+    }
+   ]
+  },
+  {
+   "id": "s1",
+   "start": 8.562,
+   "speechEnd": 16.598,
+   "end": 17.098,
+   "vo": "Step one. Turant SIM block karwao, aur same number ki nayi SIM lo. Aapke OTP, UPI, bank, sab isi number pe hain.",
+   "words": [
+    {
+     "w": "Step",
+     "hl": false,
+     "t": 8.562
+    },
+    {
+     "w": "one.",
+     "hl": true,
+     "t": 8.85
+    },
+    {
+     "w": "Turant",
+     "hl": false,
+     "t": 9.386
+    },
+    {
+     "w": "SIM block",
+     "hl": true,
+     "t": 9.757
+    },
+    {
+     "w": "karwao,",
+     "hl": false,
+     "t": 10.251
+    },
+    {
+     "w": "aur",
+     "hl": false,
+     "t": 10.911
+    },
+    {
+     "w": "same",
+     "hl": false,
+     "t": 11.158
+    },
+    {
+     "w": "number",
+     "hl": false,
+     "t": 11.447
+    },
+    {
+     "w": "ki",
+     "hl": false,
+     "t": 11.818
+    },
+    {
+     "w": "nayi SIM",
+     "hl": true,
+     "t": 12.024
+    },
+    {
+     "w": "lo.",
+     "hl": false,
+     "t": 12.477
+    },
+    {
+     "w": "Aapke",
+     "hl": false,
+     "t": 12.972
+    },
+    {
+     "w": "OTP,",
+     "hl": true,
+     "t": 13.301
+    },
+    {
+     "w": "UPI,",
+     "hl": true,
+     "t": 13.837
+    },
+    {
+     "w": "bank,",
+     "hl": true,
+     "t": 14.373
+    },
+    {
+     "w": "sab",
+     "hl": false,
+     "t": 14.95
+    },
+    {
+     "w": "isi",
+     "hl": false,
+     "t": 15.197
+    },
+    {
+     "w": "number",
+     "hl": false,
+     "t": 15.444
+    },
+    {
+     "w": "pe",
+     "hl": false,
+     "t": 15.815
+    },
+    {
+     "w": "hain.",
+     "hl": false,
+     "t": 16.021
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "start": 17.348,
+   "speechEnd": 22.505,
+   "end": 22.905,
+   "vo": "Step two. Police complaint karo, online bhi hoti hai. Complaint number sambhaal ke rakhna.",
+   "words": [
+    {
+     "w": "Step",
+     "hl": false,
+     "t": 17.348
+    },
+    {
+     "w": "two.",
+     "hl": true,
+     "t": 17.608
+    },
+    {
+     "w": "Police complaint",
+     "hl": true,
+     "t": 18.09
+    },
+    {
+     "w": "karo,",
+     "hl": false,
+     "t": 18.795
+    },
+    {
+     "w": "online",
+     "hl": true,
+     "t": 19.314
+    },
+    {
+     "w": "bhi",
+     "hl": false,
+     "t": 19.648
+    },
+    {
+     "w": "hoti",
+     "hl": false,
+     "t": 19.871
+    },
+    {
+     "w": "hai.",
+     "hl": false,
+     "t": 20.13
+    },
+    {
+     "w": "Complaint number",
+     "hl": true,
+     "t": 20.613
+    },
+    {
+     "w": "sambhaal",
+     "hl": false,
+     "t": 21.317
+    },
+    {
+     "w": "ke",
+     "hl": false,
+     "t": 21.726
+    },
+    {
+     "w": "rakhna.",
+     "hl": false,
+     "t": 21.911
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "start": 23.155,
+   "speechEnd": 31.011,
+   "end": 32.311,
+   "vo": "Aur step three, sabse important. Sanchar Saathi portal kholo, Block Lost or Stolen Mobile chuno, IMEI aur complaint number daalo, aur submit.",
+   "words": [
+    {
+     "w": "Aur",
+     "hl": false,
+     "t": 23.155
+    },
+    {
+     "w": "step",
+     "hl": false,
+     "t": 23.38
+    },
+    {
+     "w": "three,",
+     "hl": true,
+     "t": 23.643
+    },
+    {
+     "w": "sabse",
+     "hl": false,
+     "t": 24.207
+    },
+    {
+     "w": "important.",
+     "hl": true,
+     "t": 24.508
+    },
+    {
+     "w": "Sanchar Saathi",
+     "hl": true,
+     "t": 25.222
+    },
+    {
+     "w": "portal",
+     "hl": false,
+     "t": 25.861
+    },
+    {
+     "w": "kholo,",
+     "hl": false,
+     "t": 26.199
+    },
+    {
+     "w": "Block Lost/Stolen Mobile",
+     "hl": true,
+     "t": 26.763
+    },
+    {
+     "w": "chuno,",
+     "hl": false,
+     "t": 27.778
+    },
+    {
+     "w": "IMEI",
+     "hl": true,
+     "t": 28.342
+    },
+    {
+     "w": "aur",
+     "hl": false,
+     "t": 28.605
+    },
+    {
+     "w": "complaint",
+     "hl": false,
+     "t": 28.831
+    },
+    {
+     "w": "number",
+     "hl": false,
+     "t": 29.282
+    },
+    {
+     "w": "daalo,",
+     "hl": false,
+     "t": 29.62
+    },
+    {
+     "w": "aur",
+     "hl": false,
+     "t": 30.184
+    },
+    {
+     "w": "submit.",
+     "hl": true,
+     "t": 30.41
+    }
+   ]
+  },
+  {
+   "id": "inside",
+   "start": 32.561,
+   "speechEnd": 42.656,
+   "end": 43.456,
+   "vo": "Ab andar dekho. Aapka IMEI ek central list mein chala jaata hai, jo desh ke har network ke paas hai. Ab chor koi bhi SIM daale, network nahi milega.",
+   "words": [
+    {
+     "w": "Ab",
+     "hl": false,
+     "t": 32.561
+    },
+    {
+     "w": "andar",
+     "hl": true,
+     "t": 32.78
+    },
+    {
+     "w": "dekho.",
+     "hl": false,
+     "t": 33.129
+    },
+    {
+     "w": "Aapka",
+     "hl": false,
+     "t": 33.785
+    },
+    {
+     "w": "IMEI",
+     "hl": false,
+     "t": 34.135
+    },
+    {
+     "w": "ek",
+     "hl": false,
+     "t": 34.44
+    },
+    {
+     "w": "central list",
+     "hl": true,
+     "t": 34.659
+    },
+    {
+     "w": "mein",
+     "hl": false,
+     "t": 35.314
+    },
+    {
+     "w": "chala",
+     "hl": false,
+     "t": 35.62
+    },
+    {
+     "w": "jaata",
+     "hl": false,
+     "t": 35.97
+    },
+    {
+     "w": "hai,",
+     "hl": false,
+     "t": 36.32
+    },
+    {
+     "w": "jo",
+     "hl": false,
+     "t": 36.888
+    },
+    {
+     "w": "desh",
+     "hl": false,
+     "t": 37.106
+    },
+    {
+     "w": "ke",
+     "hl": false,
+     "t": 37.412
+    },
+    {
+     "w": "har network",
+     "hl": true,
+     "t": 37.631
+    },
+    {
+     "w": "ke",
+     "hl": false,
+     "t": 38.242
+    },
+    {
+     "w": "paas",
+     "hl": false,
+     "t": 38.461
+    },
+    {
+     "w": "hai.",
+     "hl": false,
+     "t": 38.767
+    },
+    {
+     "w": "Ab",
+     "hl": false,
+     "t": 39.335
+    },
+    {
+     "w": "chor",
+     "hl": false,
+     "t": 39.553
+    },
+    {
+     "w": "koi",
+     "hl": false,
+     "t": 39.859
+    },
+    {
+     "w": "bhi",
+     "hl": false,
+     "t": 40.121
+    },
+    {
+     "w": "SIM",
+     "hl": true,
+     "t": 40.384
+    },
+    {
+     "w": "daale,",
+     "hl": false,
+     "t": 40.646
+    },
+    {
+     "w": "network nahi",
+     "hl": true,
+     "t": 41.301
+    },
+    {
+     "w": "milega.",
+     "hl": false,
+     "t": 41.957
+    }
+   ]
+  },
+  {
+   "id": "trace",
+   "start": 43.706,
+   "speechEnd": 47.535,
+   "end": 48.035,
+   "vo": "Aur koi use chalaaye, toh khabar police tak pahunch jaati hai.",
+   "words": [
+    {
+     "w": "Aur",
+     "hl": false,
+     "t": 43.706
+    },
+    {
+     "w": "koi",
+     "hl": false,
+     "t": 43.943
+    },
+    {
+     "w": "use",
+     "hl": false,
+     "t": 44.18
+    },
+    {
+     "w": "chalaaye,",
+     "hl": true,
+     "t": 44.417
+    },
+    {
+     "w": "toh",
+     "hl": false,
+     "t": 45.127
+    },
+    {
+     "w": "khabar",
+     "hl": false,
+     "t": 45.364
+    },
+    {
+     "w": "police",
+     "hl": true,
+     "t": 45.719
+    },
+    {
+     "w": "tak",
+     "hl": false,
+     "t": 46.074
+    },
+    {
+     "w": "pahunch",
+     "hl": false,
+     "t": 46.311
+    },
+    {
+     "w": "jaati",
+     "hl": false,
+     "t": 46.706
+    },
+    {
+     "w": "hai.",
+     "hl": false,
+     "t": 47.021
+    }
+   ]
+  },
+  {
+   "id": "unblock",
+   "start": 48.285,
+   "speechEnd": 51.368,
+   "end": 52.068,
+   "vo": "Phone mil gaya? Usi portal se unblock kar do.",
+   "words": [
+    {
+     "w": "Phone",
+     "hl": false,
+     "t": 48.285
+    },
+    {
+     "w": "mil gaya?",
+     "hl": true,
+     "t": 48.618
+    },
+    {
+     "w": "Usi",
+     "hl": false,
+     "t": 49.368
+    },
+    {
+     "w": "portal",
+     "hl": false,
+     "t": 49.618
+    },
+    {
+     "w": "se",
+     "hl": false,
+     "t": 49.993
+    },
+    {
+     "w": "unblock",
+     "hl": true,
+     "t": 50.201
+    },
+    {
+     "w": "kar",
+     "hl": false,
+     "t": 50.618
+    },
+    {
+     "w": "do.",
+     "hl": false,
+     "t": 50.868
+    }
+   ]
+  },
+  {
+   "id": "tip",
+   "start": 52.318,
+   "speechEnd": 59.875,
+   "end": 60.475,
+   "vo": "Isliye abhi star hash zero six hash dial karo, aur apna IMEI note kar lo. Complaint mein yahi sabse pehle lagta hai.",
+   "words": [
+    {
+     "w": "Isliye",
+     "hl": false,
+     "t": 52.318
+    },
+    {
+     "w": "abhi",
+     "hl": false,
+     "t": 52.774
+    },
+    {
+     "w": "*#06#",
+     "hl": true,
+     "t": 53.129
+    },
+    {
+     "w": "dial",
+     "hl": false,
+     "t": 53.535
+    },
+    {
+     "w": "karo,",
+     "hl": false,
+     "t": 53.89
+    },
+    {
+     "w": "aur",
+     "hl": false,
+     "t": 54.6
+    },
+    {
+     "w": "apna",
+     "hl": false,
+     "t": 54.904
+    },
+    {
+     "w": "IMEI note",
+     "hl": true,
+     "t": 55.259
+    },
+    {
+     "w": "kar",
+     "hl": false,
+     "t": 55.868
+    },
+    {
+     "w": "lo.",
+     "hl": false,
+     "t": 56.172
+    },
+    {
+     "w": "Complaint",
+     "hl": false,
+     "t": 56.781
+    },
+    {
+     "w": "mein",
+     "hl": false,
+     "t": 57.389
+    },
+    {
+     "w": "yahi",
+     "hl": false,
+     "t": 57.744
+    },
+    {
+     "w": "sabse pehle",
+     "hl": true,
+     "t": 58.099
+    },
+    {
+     "w": "lagta",
+     "hl": false,
+     "t": 58.809
+    },
+    {
+     "w": "hai.",
+     "hl": false,
+     "t": 59.215
+    }
+   ]
+  },
+  {
+   "id": "outro",
+   "start": 60.725,
+   "speechEnd": 64.41,
+   "end": 66.81,
+   "vo": "Save karo, family ko bhejo. Follow karo Just Know It.",
+   "words": [
+    {
+     "w": "Save",
+     "hl": true,
+     "t": 60.725
+    },
+    {
+     "w": "karo,",
+     "hl": false,
+     "t": 61.018
+    },
+    {
+     "w": "family",
+     "hl": true,
+     "t": 61.604
+    },
+    {
+     "w": "ko",
+     "hl": false,
+     "t": 61.981
+    },
+    {
+     "w": "bhejo.",
+     "hl": false,
+     "t": 62.19
+    },
+    {
+     "w": "Follow",
+     "hl": false,
+     "t": 62.819
+    },
+    {
+     "w": "karo",
+     "hl": false,
+     "t": 63.196
+    },
+    {
+     "w": "JUST KNOW IT.",
+     "hl": true,
+     "t": 63.489
+    }
+   ]
+  }
+ ]
+}
