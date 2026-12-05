@@ -95,3 +95,17 @@ the composition.
 
     python3 tools/railbuffer40_sfx.py
     npx remotion render src/railbuffer/index.ts RailBuffer40 out/railbuffer_40s.mp4 --gl=angle --concurrency=2
+
+## 56 s cut (RailBuffer60)
+
+`src/railbuffer/cut60.ts`, `RailBuffer60.tsx`, `ui60.tsx`. 1680 frames.
+
+| Frames | Beat |
+|---|---|
+| 0–180 | Cold open: macro on the buffer pair, letterbox, lens reticle locks on, "HAVE YOU EVER WONDERED / WHY IS THIS ON EVERY TRAIN?" + Hindi |
+| 180 | Light-flash smash cut to the train at speed |
+| 180–1406 | The 40 s cut replayed through a time-warp (`<Freeze>` with a fractional frame): real time up to the exploded view, exploded view ×0.71, split screen ×0.74. Chapter markers 01–04 top right |
+| 1406–1530 | "NOW YOU KNOW." over the hero buffer |
+| 1530–1680 | JUST KNOW IT end card |
+
+Sound: `python3 tools/railbuffer40_sfx.py --cut60` writes `public/railbuffer/sfx60.wav` (40 s events pushed through the same warp, plus the hook and takeaway).
