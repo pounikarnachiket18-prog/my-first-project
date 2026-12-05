@@ -5,8 +5,15 @@ import React from "react";
 import { Composition, registerRoot } from "remotion";
 import { RailBuffer } from "./RailBuffer";
 import { T } from "./timeline";
+import { ChannelOutro, OUTRO_LEN } from "./ChannelOutro";
 
 const RailRoot: React.FC = () =>
-  React.createElement(Composition, { id: "RailBuffer", component: RailBuffer, durationInFrames: T.total, fps: 30, width: 1080, height: 1920 });
+  React.createElement(
+    React.Fragment,
+    null,
+    React.createElement(Composition, { id: "RailBuffer", component: RailBuffer, durationInFrames: T.total, fps: 30, width: 1080, height: 1920 }),
+    // end card of the 40 s cut (tools/railbuffer_short.py)
+    React.createElement(Composition, { id: "ChannelOutro", component: ChannelOutro, durationInFrames: OUTRO_LEN, fps: 30, width: 1080, height: 1920 }),
+  );
 
 registerRoot(RailRoot);
