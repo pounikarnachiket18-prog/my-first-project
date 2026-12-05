@@ -172,8 +172,11 @@ const contactlessTex = (color: string) =>
 
 export const POS_DIM = { w: 8.2, h: 2.6, l: 17 }; // x, y (height), z (length; +z towards customer)
 /** handheld Indian-market POS: colour screen, 4×3 keypad, red/yellow/green row, side swipe rail, front chip slot */
-export const POS: React.FC<{ screen: PosState; amount?: string; glowScreen?: number } & GProps> = ({ screen, amount, ...p }) => {
+export const POS: React.FC<{ screen: PosState; amount?: string; glowScreen?: number; ghost?: number; pinsGlow?: number } & GProps> = ({ screen, amount, ghost = 0, pinsGlow = 0, ...p }) => {
   const m = mats();
+  const bodyMat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#232527", roughness: 0.42, metalness: 0.1, transparent: true, clearcoat: 0.3 }), []);
+  bodyMat.opacity = 1 - 0.8 * ghost;
+  bodyMat.depthWrite = ghost < 0.05;
   const geo = useMemo(
     () => ({
       body: new RoundedBoxGeometry(POS_DIM.w, POS_DIM.h, POS_DIM.l, 4, 0.9),
@@ -189,7 +192,26 @@ export const POS: React.FC<{ screen: PosState; amount?: string; glowScreen?: num
   const top = POS_DIM.h / 2;
   return (
     <group {...p}>
-      <mesh geometry={geo.body} material={m.dark} castShadow receiveShadow />
+      <mesh geometry={geo.body} material={bodyMat} castShadow={ghost < 0.05} receiveShadow />
+      {ghost > 0.01 && (
+        <group position={[0, -0.25, POS_DIM.l / 2 - 3.2]}>
+          {/* card guide + 8 spring contact pins that meet the chip pads */}
+          <mesh position={[0, -0.25, 0]}>
+            <boxGeometry args={[6, 0.12, 6.2]} />
+            <meshStandardMaterial color="#5b6068" metalness={0.6} roughness={0.4} transparent opacity={ghost} />
+          </mesh>
+          <mesh position={[0, -0.6, -0.5]}>
+            <boxGeometry args={[6.4, 0.5, 7]} />
+            <meshStandardMaterial color="#1f5a3a" roughness={0.5} transparent opacity={ghost} />
+          </mesh>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <mesh key={i} position={[0.32 - 0.38 + (i % 2) * 0.76, 0.22, 1.0 + Math.floor(i / 2) * 0.3]} rotation={[0.5, 0, 0]}>
+              <boxGeometry args={[0.12, 0.5, 0.06]} />
+              <meshStandardMaterial color="#e0b85a" metalness={1} roughness={0.25} emissive="#4fd8ea" emissiveIntensity={pinsGlow * 2} transparent opacity={ghost} />
+            </mesh>
+          ))}
+        </group>
+      )}
       {/* screen bezel + lit screen */}
       <mesh position={[0, top - 0.02, -4.6]} material={m.glass}>
         <boxGeometry args={[6.6, 0.1, 5.2]} />
@@ -235,69 +257,109 @@ export const POS: React.FC<{ screen: PosState; amount?: string; glowScreen?: num
 
 // ------------------------------------------------------------------ petrol pump
 /** generic Indian fuel dispenser front: read-out panel, card terminal, slot, nozzle holster. No oil-company branding. */
-export const Pump: React.FC<{ screen: PumpScreen; amount?: string; litres?: string; xray?: number; skimmerGlow?: number } & GProps> = ({
-  screen, amount = "0.00", litres = "0.00", xray = 0, skimmerGlow = 0, ...p
+export const Pump: React.FC<{ screen: PumpScreen; amount?: string; litres?: string; door?: number; skimmerGlow?: number; cabinet?: string } & GProps> = ({
+  screen, amount = "0.00", litres = "0.00", door = 0, skimmerGlow = 0, cabinet = "#dedcd6", ...p
 }) => {
   const m = mats();
   const keyGeo = useMemo(() => new RoundedBoxGeometry(1.5, 1.2, 0.5, 2, 0.12), []);
-  const panelMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2a2c2d", roughness: 0.5, transparent: true }), []);
-  panelMat.opacity = 1 - 0.55 * xray;
+  const panelMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2a2c2d", roughness: 0.5 }), []);
+  const cabMat = useMemo(() => new THREE.MeshStandardMaterial({ color: cabinet, roughness: 0.5, metalness: 0.15 }), [cabinet]);
   return (
     <group {...p}>
       {/* cabinet */}
-      <mesh position={[0, 0, -8]} material={m.light} receiveShadow castShadow>
-        <boxGeometry args={[70, 120, 16]} />
+      <mesh position={[0, 60, -8]} material={cabMat} receiveShadow castShadow>
+        <boxGeometry args={[70, 240, 16]} />
       </mesh>
       {/* read-out */}
       <mesh position={[16, 30, 0.2]}>
         <planeGeometry args={[26, 22]} />
         <meshBasicMaterial map={pumpDisplayTex(amount, litres)} toneMapped={false} color="#dddddd" />
       </mesh>
-      {/* card terminal */}
+      {/* card terminal: a hinged door (pivot on its left edge) over an internal tray */}
       <group position={[-12, 6, 0]}>
-        <mesh position={[0, 0, 0.6]} material={panelMat}>
-          <boxGeometry args={[30, 44, 1.2]} />
-        </mesh>
-        <mesh position={[0, 12, 1.32]}>
-          <planeGeometry args={[13, 9.5]} />
-          <meshBasicMaterial map={pumpScreenTex(screen)} toneMapped={false} color="#e4e4e4" />
-        </mesh>
-        <mesh position={[0, 12, 1.22]} material={m.glass}>
-          <boxGeometry args={[14.4, 10.9, 0.1]} />
-        </mesh>
-        {Array.from({ length: 16 }).map((_, i) => (
-          <mesh key={i} geometry={keyGeo} material={m.key} position={[-9 + (i % 4) * 2.0, -2 - Math.floor(i / 4) * 1.7, 1.4]} castShadow />
-        ))}
-        {/* card slot */}
-        <mesh position={[7.5, -4, 1.6]} material={m.darker}>
-          <boxGeometry args={[9.6, 1.6, 1.0]} />
-        </mesh>
-        <mesh position={[7.5, -4, 2.12]}>
-          <boxGeometry args={[8.9, 0.22, 0.05]} />
-          <meshBasicMaterial color="#0a0a0a" />
-        </mesh>
-        <mesh position={[7.5, -2.9, 2.12]}>
-          <boxGeometry args={[6, 0.12, 0.05]} />
-          <meshBasicMaterial color="#9fe3ff" toneMapped={false} />
-        </mesh>
-        <mesh position={[7.5, -12, 1.25]}>
-          <planeGeometry args={[3.4, 3.4]} />
-          <meshBasicMaterial map={contactlessTex("#d8d8d4")} transparent toneMapped={false} />
-        </mesh>
-        {/* hidden skimmer behind the slot (shown in x-ray) */}
-        {xray > 0.01 && (
-          <group position={[7.5, -5.2, -0.4]}>
-            <mesh renderOrder={5}>
-              <boxGeometry args={[7, 2.8, 1.2]} />
-              <meshStandardMaterial color="#101010" roughness={0.4} transparent opacity={xray} depthTest={false} />
+        {/* internal tray, visible when the door opens */}
+        {door > 0.01 && (
+          <group>
+            <mesh position={[0, 0, 0.3]}>
+              <boxGeometry args={[29, 43, 0.4]} />
+              <meshStandardMaterial color="#1a1c1e" roughness={0.7} />
             </mesh>
-            <mesh position={[2.2, 0.6, 0.62]} renderOrder={6}>
-              <circleGeometry args={[0.25, 16]} />
-              <meshBasicMaterial color="#4aa3ff" toneMapped={false} transparent opacity={xray} depthTest={false} />
+            {/* genuine card reader */}
+            <mesh position={[7.5, -4, 1.0]}>
+              <boxGeometry args={[10, 2.6, 1.0]} />
+              <meshStandardMaterial color="#8d9196" metalness={0.7} roughness={0.35} />
             </mesh>
-            <Glow w={7.6} h={3.4} opacity={skimmerGlow} position={[0, 0, 0.8]} />
+            {/* controller PCB */}
+            <mesh position={[-4, 4, 0.6]}>
+              <boxGeometry args={[18, 14, 0.2]} />
+              <meshStandardMaterial color="#163d2c" roughness={0.45} metalness={0.2} />
+            </mesh>
+            {Array.from({ length: 22 }).map((_, i) => {
+              const x = -12 + (i % 6) * 3.1 + ((i * 7) % 3) * 0.3, y = -1.5 + Math.floor(i / 6) * 3.2;
+              const big = i % 5 === 0;
+              return (
+                <mesh key={i} position={[x, y, 0.78]}>
+                  <boxGeometry args={[big ? 2.2 : 0.9 + (i % 3) * 0.3, big ? 2.2 : 0.6, 0.25]} />
+                  <meshStandardMaterial color={i % 4 === 1 ? "#b08a3a" : "#121314"} metalness={i % 4 === 1 ? 0.8 : 0.2} roughness={0.4} />
+                </mesh>
+              );
+            })}
+            {Array.from({ length: 7 }).map((_, i) => (
+              <mesh key={"t" + i} position={[-4, -2.2 + i * 1.9, 0.72]}>
+                <boxGeometry args={[17, 0.08, 0.02]} />
+                <meshBasicMaterial color="#c9a24a" />
+              </mesh>
+            ))}
+            {/* the skimmer piggy-backed on the reader */}
+            <group position={[7.5, -6.6, 1.25]}>
+              <mesh>
+                <boxGeometry args={[7, 2.4, 1.3]} />
+                <meshStandardMaterial color="#0c0c0c" roughness={0.35} emissive="#ff3b2e" emissiveIntensity={0.25 * skimmerGlow} />
+              </mesh>
+              <mesh position={[2.3, 0.5, 0.67]}>
+                <circleGeometry args={[0.28, 16]} />
+                <meshBasicMaterial color="#4aa3ff" toneMapped={false} />
+              </mesh>
+            </group>
+            {/* ribbon wires: reader → skimmer */}
+            <mesh position={[3.6, -5.3, 1.2]} rotation={[0, 0, 0.6]}>
+              <boxGeometry args={[0.6, 2.6, 0.1]} />
+              <meshStandardMaterial color="#d84a2a" roughness={0.5} />
+            </mesh>
           </group>
         )}
+        <group position={[-15, 0, 0]} rotation={[0, -door * 1.75, 0]}>
+          <group position={[15, 0, 0]}>
+            <mesh position={[0, 0, 0.6]} material={panelMat}>
+              <boxGeometry args={[30, 44, 1.2]} />
+            </mesh>
+            <mesh position={[0, 12, 1.32]}>
+              <planeGeometry args={[13, 9.5]} />
+              <meshBasicMaterial map={pumpScreenTex(screen)} toneMapped={false} color="#e4e4e4" />
+            </mesh>
+            <mesh position={[0, 12, 1.22]} material={m.glass}>
+              <boxGeometry args={[14.4, 10.9, 0.1]} />
+            </mesh>
+            {Array.from({ length: 16 }).map((_, i) => (
+              <mesh key={i} geometry={keyGeo} material={m.key} position={[-9 + (i % 4) * 2.0, -2 - Math.floor(i / 4) * 1.7, 1.4]} castShadow />
+            ))}
+            <mesh position={[7.5, -4, 1.6]} material={m.darker}>
+              <boxGeometry args={[9.6, 1.6, 1.0]} />
+            </mesh>
+            <mesh position={[7.5, -4, 2.12]}>
+              <boxGeometry args={[8.9, 0.22, 0.05]} />
+              <meshBasicMaterial color="#0a0a0a" />
+            </mesh>
+            <mesh position={[7.5, -2.9, 2.12]}>
+              <boxGeometry args={[6, 0.12, 0.05]} />
+              <meshBasicMaterial color="#9fe3ff" toneMapped={false} />
+            </mesh>
+            <mesh position={[7.5, -12, 1.25]}>
+              <planeGeometry args={[3.4, 3.4]} />
+              <meshBasicMaterial map={contactlessTex("#d8d8d4")} transparent toneMapped={false} />
+            </mesh>
+          </group>
+        </group>
       </group>
       {/* nozzle holster on the side */}
       <mesh position={[30, -6, 2]} material={m.darker}>

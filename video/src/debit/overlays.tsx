@@ -145,3 +145,86 @@ export const Tag: React.FC<{ en: string; hi: string; x: number; y: number; t: nu
     </div>
   );
 };
+
+// ------------------------------------------------------------------ premium annotation kit
+/** technical callout: dot on the 3D anchor, elbow leader, label block (draws on with t) */
+export const Anno: React.FC<{ at: [number, number]; to: [number, number]; en: string; hi?: string; t: number; color?: string; align?: "left" | "right" }> = ({ at, to, en, hi, t, color = "#7fe3f0", align }) => {
+  if (t <= 0.001) return null;
+  const k = easeOut(t);
+  const right = align ? align === "right" : to[0] >= at[0];
+  const elbow: [number, number] = [at[0] + (to[0] - at[0]) * 0.35, to[1]];
+  const segA = Math.min(1, k * 2), segB = Math.max(0, k * 2 - 1);
+  const e1: [number, number] = [at[0] + (elbow[0] - at[0]) * segA, at[1] + (elbow[1] - at[1]) * segA];
+  const e2: [number, number] = [elbow[0] + (to[0] - elbow[0]) * segB, to[1]];
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <svg width={W} height={H} style={{ position: "absolute" }}>
+        <circle cx={at[0]} cy={at[1]} r={7} fill={color} opacity={k} />
+        <circle cx={at[0]} cy={at[1]} r={16 * k} fill="none" stroke={color} strokeWidth={2} opacity={0.6 * k} />
+        <polyline points={`${at[0]},${at[1]} ${e1[0]},${e1[1]} ${segB > 0 ? `${e2[0]},${e2[1]}` : ""}`} fill="none" stroke={color} strokeWidth={2.5} />
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          bottom: H - to[1] + 8,
+          ...(right ? { right: W - to[0] } : { left: to[0] }),
+          opacity: segB,
+          transform: `translateX(${(right ? -1 : 1) * (1 - segB) * 12}px)`,
+          textAlign: right ? "right" : "left",
+        }}
+      >
+        <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, color: "#fff", letterSpacing: 3, textShadow: "0 2px 10px rgba(0,0,0,0.7)" }}>{en}</div>
+        {hi && <div style={{ fontFamily: HI, fontWeight: 700, fontSize: 28, color, marginTop: -2, textShadow: "0 2px 10px rgba(0,0,0,0.7)" }}>{hi}</div>}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** four corner brackets around a screen-space box */
+export const Brackets: React.FC<{ x: number; y: number; w: number; h: number; t: number; color?: string }> = ({ x, y, w, h, t, color = "#7fe3f0" }) => {
+  if (t <= 0.001) return null;
+  const k = easeOut(t);
+  const L = Math.min(w, h) * 0.18 * k;
+  const pad = 14 * (1 - k) + 6;
+  const X0 = x - pad, Y0 = y - pad, X1 = x + w + pad, Y1 = y + h + pad;
+  const d = `M${X0},${Y0 + L} L${X0},${Y0} L${X0 + L},${Y0} M${X1 - L},${Y0} L${X1},${Y0} L${X1},${Y0 + L} M${X1},${Y1 - L} L${X1},${Y1} L${X1 - L},${Y1} M${X0 + L},${Y1} L${X0},${Y1} L${X0},${Y1 - L}`;
+  return (
+    <svg width={W} height={H} style={{ position: "absolute", pointerEvents: "none" }}>
+      <path d={d} fill="none" stroke={color} strokeWidth={4} opacity={k} />
+    </svg>
+  );
+};
+
+/** editorial chapter header: index number, rule, bilingual title */
+export const Chapter: React.FC<{ n: string; en: string; hi: string; t: number; y?: number; dark?: boolean }> = ({ n, en, hi, t, y = 250, dark = false }) => {
+  if (t <= 0.001) return null;
+  const k = easeOut(t);
+  const ink = dark ? "#151515" : "#fff";
+  return (
+    <div style={{ position: "absolute", left: 70, top: y, opacity: k, transform: `translateY(${(1 - k) * 20}px)` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 26, color: "#ff8a3d", letterSpacing: 3 }}>{n}</span>
+        <div style={{ width: 120 * k, height: 3, background: "#ff8a3d" }} />
+      </div>
+      <div style={{ fontFamily: IN, fontWeight: 800, fontSize: 64, color: ink, letterSpacing: 1, marginTop: 6, lineHeight: 1.05 }}>{en}</div>
+      <div style={{ fontFamily: HI, fontWeight: 700, fontSize: 44, color: dark ? "#333" : "rgba(255,255,255,0.82)", marginTop: 4 }}>{hi}</div>
+    </div>
+  );
+};
+
+/** soft foreground bokeh (shop practicals / forecourt lights) for depth layering */
+export const Bokeh: React.FC<{ seed: number; color: string; drift: number; n?: number; opacity?: number }> = ({ seed, color, drift, n = 9, opacity = 0.5 }) => {
+  let s = seed;
+  const R = () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", mixBlendMode: "screen", opacity }}>
+      {Array.from({ length: n }).map((_, i) => {
+        const x = R() * W, y = R() * H, r = 60 + R() * 170, z = 0.5 + R();
+        return <div key={i} style={{ position: "absolute", left: x + drift * 120 * z - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `radial-gradient(circle, ${color} 0%, ${color}55 45%, transparent 70%)`, filter: "blur(6px)" }} />;
+      })}
+    </AbsoluteFill>
+  );
+};

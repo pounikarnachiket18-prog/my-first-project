@@ -34,7 +34,7 @@ export const CamRig: React.FC<{ pos: V3; look: V3; fov?: number }> = ({ pos, loo
 };
 
 /** soft key from upper-left, cool fill, warm rim — product-shot lighting */
-export const Lights: React.FC<{ focus?: V3; size?: number; key?: number }> = ({ focus = [0, 0, 0], size = 30, key = 2.6 }) => {
+export const Lights: React.FC<{ focus?: V3; size?: number; keyI?: number; keyColor?: string; rim?: string; rimI?: number; dir?: V3 }> = ({ focus = [0, 0, 0], size = 30, keyI = 2.6, keyColor = "#fff4e6", rim = "#a9c4ff", rimI = 1.1, dir = [-40, 90, 50] }) => {
   const light = useRef<THREE.DirectionalLight>(null);
   useLayoutEffect(() => {
     const l = light.current!;
@@ -52,16 +52,16 @@ export const Lights: React.FC<{ focus?: V3; size?: number; key?: number }> = ({ 
       <hemisphereLight args={["#dfe6f0", "#3a3530", 0.5]} />
       <directionalLight
         ref={light}
-        position={[focus[0] - 40, focus[1] + 90, focus[2] + 50]}
-        intensity={key}
-        color="#fff4e6"
+        position={[focus[0] + dir[0], focus[1] + dir[1], focus[2] + dir[2]]}
+        intensity={keyI}
+        color={keyColor}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
         shadow-radius={6}
       />
-      <directionalLight position={[focus[0] + 60, focus[1] + 20, focus[2] - 40]} intensity={1.1} color="#a9c4ff" />
+      <directionalLight position={[focus[0] + 60, focus[1] + 20, focus[2] - 40]} intensity={rimI} color={rim} />
     </>
   );
 };
@@ -99,7 +99,7 @@ export const DarkStudio: React.FC = () => (
   </>
 );
 
-const GL = { antialias: true, preserveDrawingBuffer: true } as const;
+const GL = { antialias: true, preserveDrawingBuffer: true, alpha: true } as const;
 export const Plate: React.FC<{ children: React.ReactNode; bg?: string; style?: React.CSSProperties }> = ({ children, bg = "#2b2e33", style }) => (
   <AbsoluteFill style={{ background: bg, ...style }}>
     <ThreeCanvas width={W} height={H} dpr={1} shadows gl={GL} camera={{ fov: 30 }}>
