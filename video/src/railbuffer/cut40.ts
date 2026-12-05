@@ -2,7 +2,8 @@
 // Every shot plays a stretch of the 1:20 master timelines through a smooth
 // (monotone cubic) time remap, so speed-ups ease in and out instead of jumping.
 //
-//   HOOK      0–150   train at speed, push-in to the coach gap      (rail world)
+//   MACRO     0–100   slow macro push on the buffer pair ("magnet-like thing")
+//   HOOK    100–150   train at speed, sped through the push-in to the gap (rail world)
 //   BUFFER  150–310   close-up, X-ray, "Side Buffer" callout          (rail world)
 //   QUESTION310–375   "what if there were no buffers?" — removed      (story world)
 //   CRASH   375–445   brake, coaches slam together                    (story world)
@@ -15,8 +16,10 @@
 //   OUTRO  1074–1200  JUST KNOW IT end card                           (studio)
 export const D40 = 1200;
 
+// beats are synced to the voiceover (tools/railbuffer40_vo.py)
 export const S40 = {
   buffer: 150,
+  callout: 200, // "ये है Side Buffer"
   question: 310,
   crash: 375,
   slowmo: 445,
@@ -25,8 +28,8 @@ export const S40 = {
   rewind: 615,
   push: 640,
   explode: 676,
-  compare: 904,
-  outro: 1074,
+  compare: 970, // "बिना buffer — टक्कर"
+  outro: 1090, // "अगली बार…"
   end: 1200,
 };
 
@@ -68,8 +71,9 @@ export const remap = (keys: [number, number][]) => {
 
 // ---- master-frame remaps per shot (input: absolute output frame) ----
 /** rail world (RailWorld, master 0–840) for HOOK + BUFFER */
+export const MACRO_END = 100;
 export const railA = remap([
-  [0, 0],
+  [MACRO_END, 22],
   [150, 150],
   [190, 200], // A close-up: barely sped up
   [250, 345], // B X-ray glides by
@@ -92,10 +96,35 @@ export const railB = remap([
 /** split screen (splitFrame, F 1745–2055): fast approach, real-time impacts, quick settle */
 export const splitMap = remap([
   [S40.compare, 1755],
-  [S40.compare + 40, 1825], // approach & brake
-  [S40.compare + 112, 1897], // impacts at real speed (E 60–90)
-  [S40.outro + 12, 1990],
+  [S40.compare + 32, 1825], // approach & brake
+  [S40.compare + 104, 1897], // impacts at real speed (E 60–90)
+  [S40.outro + 12, 1960],
 ]);
 
-/** explode/studio local frame */
-export const exLocal = (o: number) => o - S40.explode;
+/** explode/studio local frame: real time through the part names, then eased
+ *  slower so the spring demo lands on "spring दबती है… झटका सोख लेती है" */
+const exMap = remap([
+  [0, 0],
+  [140, 140],
+  [S40.compare + 10 - S40.explode, 234],
+]);
+export const exLocal = (o: number) => exMap(o - S40.explode);
+
+// ---- opening macro on the hero buffer pair (custom camera, train creeping) ----
+type V3 = [number, number, number];
+const io = (t: number) => {
+  const x = Math.min(1, Math.max(0, t));
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+const mix3 = (a: V3, b: V3, t: number) => a.map((v, i) => v + (b[i] - v) * t) as V3;
+/** master rail frame for the macro: slow creep before the X-ray ghost (234) */
+export const macroRail = (o: number) => 200 + (20 * o) / MACRO_END;
+export const macroCam = (o: number) => {
+  const t = io(o / (MACRO_END + 10));
+  const pos = mix3([1.05, 1.5, 3.35], [0.62, 1.3, 2.6], t);
+  return {
+    pos: [pos[0] + 0.004 * Math.sin(o / 23), pos[1] + 0.004 * Math.sin(o / 31 + 1), pos[2]] as V3,
+    tgt: mix3([0, 1.08, 0.82], [0, 1.105, 0.94], t),
+    fov: 34 - 4 * t,
+  };
+};

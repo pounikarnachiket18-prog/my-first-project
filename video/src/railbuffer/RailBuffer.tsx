@@ -13,9 +13,9 @@ import { EndCard, Flash, OutroCanvas, RewindOverlay, SplitCanvas, SplitOverlay, 
 const DPR = Number(process.env.REMOTION_RB_DPR ?? 1);
 
 /** cheap streak blur for the high-speed hook: a horizontally smeared copy over the frame edges */
-export const SpeedBlur: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const SpeedBlur: React.FC<{ children: React.ReactNode; hold?: number; end?: number }> = ({ children, hold = 80, end = 110 }) => {
   const f = useCurrentFrame();
-  const k = interpolate(f, [0, 80, 110], [1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const k = interpolate(f, [0, hold, end], [1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <AbsoluteFill>
       {children}

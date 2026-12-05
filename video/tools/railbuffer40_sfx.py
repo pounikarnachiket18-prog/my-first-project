@@ -50,6 +50,7 @@ const st = (a, b, F) => inv(c.storyMap, a, b, F);
 const slowF = (E) => 1385 + (E - 52) / 38 * 180;
 const out = {
   S,
+  exInv: Array.from({ length: 241 }, (_, a) => inv(c.exLocal, S.explode, S.compare + 40, a)),
   xray: inv(c.railA, 150, 310, 240),
   label: inv(c.railA, 150, 310, 330),
   removeStart: st(S.question - 8, S.crash - 0.01, 1210),
@@ -119,10 +120,23 @@ def swell(dur=1.2):
 
 ev = events()
 S = ev["S"]
-print("events:", json.dumps({k: v for k, v in ev.items() if k != "S"}))
+EXI = ev["exInv"]
 
-# ---------- HOOK + BUFFER ----------
-add(whoosh(1.9, rising=True, lo=150, hi=5000), 92, 0.3, -0.2)  # push-in to the gap
+
+def EX(a):
+    """output frame of exploded-view local frame a (the studio scene is eased slower)"""
+    i = min(int(a), 239)
+    return EXI[i] + (EXI[i + 1] - EXI[i]) * (a - i)
+
+
+print("events:", json.dumps({k: v for k, v in ev.items() if k not in ("S", "exInv")}))
+
+# ---------- MACRO + HOOK + BUFFER ----------
+add(drone(3.6) * 0.9, 0, 0.12)  # low bed under the opening macro
+add(boom(2.2), 2, 0.1)
+add(swell(0.9), 100 - 27, 0.16)  # riser into the cut to the train
+add(whoosh(0.7, rising=False, lo=200, hi=9000), 98, 0.28)
+add(whoosh(1.4, rising=True, lo=150, hi=5000), 112, 0.26, -0.2)  # dive into the gap
 add(metal_clank(1.2, base=1.3, body=0.3), 150, 0.12)
 add(scan_tone(2.0), ev["xray"] - 6, 0.07)  # X-ray highlight
 add(whoosh(0.6, rising=True, lo=800, hi=9000), 244, 0.16)  # callout lands
@@ -168,23 +182,23 @@ add(spring_compress(0.5), ev["gapPulse"] + 2, 0.15)
 add(spring_compress(0.55, release=True), ev["gapPulse"] + 16, 0.11)
 X = S["explode"]
 add(swell(0.5), X - 15, 0.14)
-add(boom(2.2), X + 2, 0.32)  # match dissolve into the section
-add(drone(DUR - (X + 2) / FPS - 2.0), X + 2, 0.11)  # studio bed under the explainer
-add(whoosh(1.2, rising=False, lo=120, hi=3000), X + 8, 0.16)  # assembly turns upright
-add(mech_slide(0.9, 0.8), X + 12, 0.12, 0.3)  # next buffer withdraws
+add(boom(2.2), EX(2), 0.32)  # match dissolve into the section
+add(drone(DUR - (EX(2)) / FPS - 2.0), EX(2), 0.11)  # studio bed under the explainer
+add(whoosh(1.2, rising=False, lo=120, hi=3000), EX(8), 0.16)  # assembly turns upright
+add(mech_slide(0.9, 0.8), EX(12), 0.12, 0.3)  # next buffer withdraws
 for k, (a, pitch, pan) in enumerate([(50, 1.0, 0.25), (58, 1.25, -0.2), (66, 0.8, 0.1)]):
-    add(mech_slide(0.6, pitch), X + a, 0.2, pan)  # parts slide apart
-    add(lock(1.1 + 0.25 * k), X + a + 16, 0.12, pan)
+    add(mech_slide(0.6, pitch), EX(a), 0.2, pan)  # parts slide apart
+    add(lock(1.1 + 0.25 * k), EX(a + 16), 0.12, pan)
 for a in (70, 80, 90, 100):
-    add(tick(2300 + 150 * (a - 70) / 10), X + a + 4, 0.06)  # labels land
-add(mech_slide(0.8, 1.1), X + 142, 0.2)  # reassemble
-add(lock(1.25), X + 166, 0.3)
-add(mech_slide(0.6, 0.9), X + 156, 0.12, -0.3)  # next buffer returns
-add(metal_clank(0.9, base=1.2, body=0.4), X + 176, 0.14)
+    add(tick(2300 + 150 * (a - 70) / 10), EX(a + 4), 0.06)  # labels land
+add(mech_slide(0.8, 1.1), EX(142), 0.2)  # reassemble
+add(lock(1.25), EX(166), 0.3)
+add(mech_slide(0.6, 0.9), EX(156), 0.12, -0.3)  # next buffer returns
+add(metal_clank(0.9, base=1.2, body=0.4), EX(176), 0.14)
 for a, press, hold in [(178, 14, 6), (212, 10, 2)]:  # spring demo, synced to exploded.tsx cycles
-    add(metal_clank(1.3, base=0.92, body=1.0), X + a, 0.36)
-    add(spring_compress(press / FPS + 0.08), X + a + 1, 0.24)
-    add(spring_compress((press + 4) / FPS, release=True), X + a + press + hold, 0.2)
+    add(metal_clank(1.3, base=0.92, body=1.0), EX(a), 0.36)
+    add(spring_compress(press / FPS + 0.08), EX(a + 1), 0.24)
+    add(spring_compress((press + 4) / FPS, release=True), EX(a + press + hold), 0.2)
 
 # ---------- WITH vs WITHOUT ----------
 add(whoosh(0.5, rising=True, lo=500, hi=9000), S["compare"] - 12, 0.2)

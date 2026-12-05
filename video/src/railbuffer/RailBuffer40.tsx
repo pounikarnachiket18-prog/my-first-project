@@ -10,7 +10,7 @@ import { ExplodeWorld, HeroWorld } from "./exploded";
 import { MacroDOF } from "./overlays";
 import { loadLocalFonts } from "./fonts";
 import { SpeedBlur } from "./RailBuffer";
-import { S40, exLocal, railA, railB, splitMap, storyMap } from "./cut40";
+import { MACRO_END, S40, exLocal, macroCam, macroRail, railA, railB, splitMap, storyMap } from "./cut40";
 import {
   BrandBug,
   Chip,
@@ -44,6 +44,18 @@ const RailShot: React.FC<{ from: number; map: (o: number) => number; fadeIn?: nu
     <AbsoluteFill style={{ opacity: fadeIn ? dissolveIn(o, from, fadeIn) : 1 }}>
       <ThreeCanvas width={W} height={H} dpr={DPR} shadows gl={GL} camera={{ fov: 40 }}>
         <RailWorld f={map(o)} />
+      </ThreeCanvas>
+    </AbsoluteFill>
+  );
+};
+
+/** opening: slow macro push on the buffer pair, out of black */
+const MacroShot: React.FC = () => {
+  const o = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ opacity: dissolveIn(o, 0, 12), filter: "brightness(0.95) saturate(0.9)" }}>
+      <ThreeCanvas width={W} height={H} dpr={DPR} shadows gl={GL} camera={{ fov: 34 }}>
+        <RailWorld f={macroRail(o)} cam={macroCam(o)} />
       </ThreeCanvas>
     </AbsoluteFill>
   );
@@ -139,6 +151,7 @@ const HeroShot: React.FC = () => {
 
 /** depth of field by shot (macro shots soft at the edges, wides crisp) */
 const dof40 = (o: number) => {
+  if (o < MACRO_END) return 0.6;
   if (o < S40.question) {
     const f = railA(o);
     return smooth((f - 120) / 30) * smooth((470 - f) / 25);
@@ -159,7 +172,7 @@ const Lens: React.FC = () => <MacroDOF amount={dof40(useCurrentFrame())} />;
 const v = (f: number, xs: number[], ys: number[]) => interpolate(f, xs, ys, clampO);
 const Sound: React.FC = () => (
   <>
-    <Sequence durationInFrames={170} name="pass-by clatter">
+    <Sequence from={MACRO_END} durationInFrames={170} name="pass-by clatter">
       <Html5Audio src={staticFile("railbuffer/train_passby_clatter.mp3")} trimBefore={36} volume={(f) => 0.85 * v(f, [0, 6, 130, 170], [0, 1, 1, 0])} />
     </Sequence>
     <Sequence durationInFrames={330} name="ambience: hook + buffer">
@@ -203,13 +216,16 @@ export const RailBuffer40: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {/* ===== picture ===== */}
       <AbsoluteFill style={{ filter: LOOK }}>
-        <Sequence durationInFrames={110} name="1 hook (speed blur)">
-          <SpeedBlur>
-            <RailShot from={0} map={railA} />
+        <Sequence durationInFrames={MACRO_END} name="0 macro: the buffer">
+          <MacroShot />
+        </Sequence>
+        <Sequence from={MACRO_END} durationInFrames={142 - MACRO_END} name="1 hook (speed blur)">
+          <SpeedBlur hold={26} end={42}>
+            <RailShot from={MACRO_END} map={railA} />
           </SpeedBlur>
         </Sequence>
-        <Sequence from={110} durationInFrames={S40.question + 8 - 110} name="1–2 push-in → buffer">
-          <RailShot from={110} map={railA} />
+        <Sequence from={142} durationInFrames={S40.question + 8 - 142} name="1–2 push-in → buffer">
+          <RailShot from={142} map={railA} />
         </Sequence>
         <Sequence from={S40.question - 8} durationInFrames={S40.push + 6 - (S40.question - 8)} name="3 what if: removed, crash, slow-mo, override, rewind">
           <StoryShot from={S40.question - 8} />
@@ -242,7 +258,7 @@ export const RailBuffer40: React.FC = () => {
       </Sequence>
 
       {/* ===== type + graphics ===== */}
-      <Sequence from={250} durationInFrames={64} name="Side Buffer callout">
+      <Sequence from={S40.callout} durationInFrames={S40.question + 4 - S40.callout} name="Side Buffer callout">
         <SideBufferCallout40 />
       </Sequence>
       <Sequence from={S40.question} durationInFrames={S40.crash + 4 - S40.question} name="question">

@@ -103,12 +103,12 @@ const Leader: React.FC<{ from: { x: number; y: number }; to: { x: number; y: num
 
 // ---------------- BUFFER: "Side Buffer" callout (master scene C) ----------------
 export const SideBufferCallout40: React.FC = () => {
-  const o = useAbs(250);
+  const o = useAbs(S40.callout);
   const cam = camAt(railA(o));
   const near = project([0, 1.105 + 0.15, 0.978], cam);
   const far = project([0, 1.105 + 0.15, -0.978], cam);
-  const a = fadeInOut(o, 252, 312, 12, 8);
-  const d = smooth((o - 258) / 16);
+  const a = fadeInOut(o, S40.callout + 2, S40.question + 2, 12, 8);
+  const d = smooth((o - (S40.callout + 8)) / 16);
   const anchor = { x: W / 2, y: 520 };
   return (
     <AbsoluteFill>
