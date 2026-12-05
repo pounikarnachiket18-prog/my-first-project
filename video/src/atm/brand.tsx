@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, continueRender, delayRender, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, Img, staticFile, useCurrentFrame } from "remotion";
 
 export const BRAND = {
   orange: "#F97316",
@@ -38,17 +38,26 @@ export const useBrandFonts = () => {
 export const SANS = "'JKI Inter', 'JKI Deva', sans-serif";
 export const DEVA = "'JKI Deva', 'JKI Inter', sans-serif";
 
-/** Logo bug: top-left on every frame, quiet. */
-export const LogoBug: React.FC<{ delay?: number }> = ({ delay = 0 }) => {
-  const f = useCurrentFrame();
-  const o = interpolate(f - delay, [0, 18], [0, 0.88], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return (
-    <Img
-      src={staticFile("atm/brand/jki_logo.png")}
-      style={{ position: "absolute", left: 56, top: 44, height: 46, opacity: o, filter: "drop-shadow(0 2px 8px rgba(0,0,0,.5))" }}
-    />
-  );
-};
+/** Channel logo bug: the supplied Just KnowIt logo (white brain + wordmark on the channel
+ *  red), top-left on every frame — fully visible from frame 0, never faded out. */
+export const LogoBug: React.FC = () => (
+  <div
+    style={{
+      position: "absolute",
+      left: 48,
+      top: 40,
+      height: 64,
+      padding: "0 20px 0 14px",
+      display: "flex",
+      alignItems: "center",
+      background: "#C0010F",
+      borderRadius: 6,
+      boxShadow: "0 6px 22px rgba(0,0,0,.45)",
+    }}
+  >
+    <Img src={staticFile("atm/brand/jki_logo.png")} style={{ height: 44 }} />
+  </div>
+);
 
 /** Filmic finishing: vignette, very light grain, subtle warm/cool split tone. */
 export const FilmFinish: React.FC = () => {

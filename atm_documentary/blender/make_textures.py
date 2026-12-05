@@ -39,57 +39,69 @@ def gradient(size, c1, c2, horizontal=False):
     return g
 
 
-def mark(size=512):
-    """Original mark: rounded square, orange->red gradient, white 'eye of knowledge' —
-    a lens ring with a yellow spark — reads well tiny and large."""
-    s = size
-    m = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    grad = gradient((s, s), ORANGE, RED).convert("RGBA")
-    mask = Image.new("L", (s, s), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], radius=int(s * 0.24), fill=255)
-    m.paste(grad, (0, 0), mask)
-    d = ImageDraw.Draw(m)
-    # lens ring
-    r1, r2 = s * 0.30, s * 0.19
-    c = s / 2
-    d.ellipse([c - r1, c - r1, c + r1, c + r1], fill=WHITE + (255,))
-    d.ellipse([c - r2, c - r2, c + r2, c + r2], fill=(0, 0, 0, 0))
-    # spark (4-point star) inside, yellow
-    k = s * 0.12
-    pts = [(c, c - k), (c + k * 0.28, c - k * 0.28), (c + k, c), (c + k * 0.28, c + k * 0.28),
-           (c, c + k), (c - k * 0.28, c + k * 0.28), (c - k, c), (c - k * 0.28, c - k * 0.28)]
-    d.polygon(pts, fill=YELLOW + (255,))
-    # handle -> magnifier: knowledge / curiosity
-    w = s * 0.075
-    d.line([(c + r1 * 0.72, c + r1 * 0.72), (c + s * 0.40, c + s * 0.40)], fill=WHITE + (255,), width=int(w))
-    return m
+SRC = os.path.join(OUT, "source", "justknowit_logo_source.png")
+LOGO_RED = (192, 1, 15)  # the channel's logo red (#C0010F)
+
+
+def _white_alpha(box):
+    """Cut the white artwork out of the red source logo -> white RGBA with soft alpha."""
+    import numpy as np
+    im = np.asarray(Image.open(SRC).convert("RGB").crop(box)).astype(float)
+    a = np.clip((im[..., 1] - 25) / (235 - 25), 0, 1)
+    out = np.zeros(im.shape[:2] + (4,), np.uint8)
+    out[..., :3] = 255
+    out[..., 3] = (a * 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
+def icon():
+    return _white_alpha((540, 470, 745, 674))          # brain
+
+
+def wordmark():
+    return _white_alpha((250, 708, 1032, 803))          # "Just KnowIt"
+
+
+def stacked():
+    return _white_alpha((240, 460, 1040, 810))          # brain over wordmark
 
 
 def logo(h=256, on_dark=True):
-    mk = mark(h)
-    ft = font("black", int(h * 0.36))
-    fs = font("semi", int(h * 0.14))
-    txt = "JUST KNOW IT"
-    tw = int(ft.getlength(txt))
-    W = h + int(h * 0.18) + tw + 10
-    im = Image.new("RGBA", (W, h), (0, 0, 0, 0))
-    im.paste(mk, (0, 0), mk)
-    d = ImageDraw.Draw(im)
-    x0 = h + int(h * 0.18)
-    col = WHITE if on_dark else GRAPHITE
-    d.text((x0, int(h * 0.12)), txt, font=ft, fill=col + (255,))
-    d.text((x0 + 4, int(h * 0.62)), "CURIOSITY STARTS HERE", font=fs, fill=ORANGE + (255,))
+    """Horizontal lockup: brain + wordmark, white (used on screens and overlays)."""
+    ic, wm = icon(), wordmark()
+    ic = ic.resize((int(ic.width * h / ic.height), h), Image.LANCZOS)
+    wh = int(h * 0.46)
+    wm = wm.resize((int(wm.width * wh / wm.height), wh), Image.LANCZOS)
+    gap = int(h * 0.22)
+    im = Image.new("RGBA", (ic.width + gap + wm.width, h), (0, 0, 0, 0))
+    im.paste(ic, (0, 0), ic)
+    im.paste(wm, (ic.width + gap, (h - wh) // 2 + int(h * 0.04)), wm)
     return im
+
+
+def tile(size=512):
+    """The logo as supplied: white mark on the red square."""
+    t = Image.new("RGBA", (size, size), LOGO_RED + (255,))
+    st = stacked()
+    w = int(size * 0.86)
+    st = st.resize((w, int(st.height * w / st.width)), Image.LANCZOS)
+    t.paste(st, ((size - st.width) // 2, (size - st.height) // 2), st)
+    return t
+
+
+def mark(size=512):
+    return tile(size)
 
 
 def topper():
     W, H = 1400, 300
     im = gradient((W, H), (30, 32, 44), (14, 15, 22)).convert("RGBA")
     d = ImageDraw.Draw(im)
-    lg = logo(190)
-    im.paste(lg, (60, 55), lg)
+    d.rectangle([0, 0, 760, H - 14], fill=LOGO_RED + (255,))
+    lg = logo(150)
+    im.paste(lg, ((760 - lg.width) // 2, (H - 14 - lg.height) // 2), lg)
     fa = font("black", 150)
-    d.text((W - 60 - fa.getlength("ATM"), 50), "ATM", font=fa, fill=WHITE + (255,))
+    d.text((W - 70 - fa.getlength("ATM"), 50), "ATM", font=fa, fill=WHITE + (255,))
     d.rectangle([0, H - 14, W, H], fill=ORANGE + (255,))
     return im
 
@@ -99,8 +111,9 @@ def screen():
     im = gradient((W, H), (20, 26, 40), (8, 10, 16)).convert("RGBA")
     d = ImageDraw.Draw(im)
     # subtle grid glow
-    lg = logo(84)
-    im.paste(lg, ((W - lg.width) // 2, 44), lg)
+    d.rectangle([0, 0, W, 150], fill=LOGO_RED + (255,))
+    lg = logo(96)
+    im.paste(lg, ((W - lg.width) // 2, 27), lg)
     d.rectangle([0, 150, W, 153], fill=ORANGE + (255,))
     t1 = font("bold", 64)
     msg = "Please insert your card"
@@ -130,9 +143,10 @@ def badge():
 
 
 def main():
-    mark(1024).save(os.path.join(OUT, "jki_mark.png"))
+    tile(1024).save(os.path.join(OUT, "jki_tile.png"))
     logo(256).save(os.path.join(OUT, "jki_logo.png"))
-    logo(256, on_dark=False).save(os.path.join(OUT, "jki_logo_dark.png"))
+    stacked().save(os.path.join(OUT, "jki_logo_stacked.png"))
+    icon().save(os.path.join(OUT, "jki_icon.png"))
     topper().save(os.path.join(OUT, "atm_topper.png"))
     screen().save(os.path.join(OUT, "atm_screen.png"))
     badge().save(os.path.join(OUT, "ac_badge.png"))

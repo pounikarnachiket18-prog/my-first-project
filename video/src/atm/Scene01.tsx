@@ -23,7 +23,7 @@ const ColdOpenTitle: React.FC = () => {
   return (
     <div style={{ position: "absolute", left: 120, bottom: 150, opacity: o, transform: `translateY(${(1 - inn) * 18}px)` }}>
       <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 22, letterSpacing: 6, color: BRAND.orange }}>
-        JUST KNOW IT · EXPLAINED
+        JUST KNOWIT · EXPLAINED
       </div>
       <div style={{ height: 3, width: rule, background: BRAND.orange, margin: "16px 0 22px" }} />
       <div style={{ fontFamily: DEVA, fontSize: 64, color: BRAND.white, lineHeight: 1.15, textShadow: "0 4px 24px rgba(0,0,0,.6)" }}>
@@ -80,8 +80,8 @@ export const ATMScene01: React.FC = () => {
       <FilmFinish />
       <ColdOpenTitle />
       <ACCallout x={1000} y={96} />
-      <LogoBug delay={6} />
       <AbsoluteFill style={{ background: "#000", opacity: fadeIn }} />
+      <LogoBug />
       <Audio src={staticFile("atm/audio/scene01_sfx.wav")} />
     </AbsoluteFill>
   );
