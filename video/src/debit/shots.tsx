@@ -636,7 +636,9 @@ export const ShotPumpErr: React.FC<S> = ({ f }) => {
   const cam = camAt(f, [
     { f: 0, pos: [t1[0] + 4, t1[1] + 4, 52], look: t1, fov: 30 },
     { f: 40, pos: [t1[0] + 8, t1[1] + 6, 62], look: t1, fov: 30 },
-    { f: 82, pos: [t2[0] - 60, t2[1] + 40, 150], look: [t2[0] - 20, t2[1], 0], fov: 30 },
+    { f: 56, pos: [t1[0] + 8, t1[1] + 4, 92], look: t1, fov: 30 },
+    { f: 76, pos: [t2[0] - 8, t2[1] + 8, 112], look: t2, fov: 30 },
+    { f: 90, pos: [t2[0] - 2, t2[1] + 6, 84], look: t2, fov: 30 },
     { f: 135, pos: [t2[0] + 6, t2[1] + 4, 66], look: t2, fov: 30 },
   ]);
   const ins = ramp(f, 92, 112);
@@ -656,9 +658,9 @@ export const ShotPumpErr: React.FC<S> = ({ f }) => {
         {f > 84 && ins < 1 && <Card position={[slot[0], slot[1], slot[2] + CARD.w / 2 + 14 * (1 - ins) - 3.4 * ins]} quaternion={DIP_Q} />}
       </Plate>
       <Badge kind="no" t={ramp(f, 10, 20) * (1 - ramp(f, 44, 52))} x={860} y={520} size={100} />
-      <Tag en="CHIP ERROR? SWIPE?" hi="नहीं — दूसरी मशीन" x={540} y={1560} t={ramp(f, 16, 28) * (1 - ramp(f, 46, 54))} color="#ff9a8f" />
+      <Tag en="CHIP ERROR? SWIPE?" hi="नहीं — दूसरी मशीन" x={540} y={1730} t={ramp(f, 16, 28) * (1 - ramp(f, 46, 54))} color="#ff9a8f" />
       <Badge kind="ok" t={ramp(f, 112, 120)} x={540} y={420} size={110} />
-      <Tag en="USE ANOTHER MACHINE" hi="दूसरी मशीन इस्तेमाल करें" x={540} y={1560} t={ramp(f, 100, 112)} />
+      <Tag en="USE ANOTHER MACHINE" hi="दूसरी मशीन इस्तेमाल करें" x={540} y={1730} t={ramp(f, 100, 112)} />
     </AbsoluteFill>
   );
 };
