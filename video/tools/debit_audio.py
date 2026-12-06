@@ -10,7 +10,16 @@ import numpy as np
 
 SR = 48000
 FPS = 30
-DUR = 1980 / FPS
+SRC_CUTS = [0, 90, 270, 330, 480, 630, 780, 900, 1170, 1320, 1470, 1620, 1770, 1905, 1980]
+OUT_CUTS = [0, 101, 300, 393, 521, 732, 922, 1041, 1373, 1527, 1647, 1750, 1878, 2038, 2100]  # timed to the VO (timeline.ts)
+
+
+def warp(fr):
+    """authored frame -> output frame (piecewise-linear, same as DebitCard's per-shot time-warp)"""
+    return float(np.interp(fr, SRC_CUTS, OUT_CUTS))
+
+
+DUR = OUT_CUTS[-1] / FPS
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 t_all = np.arange(N) / SR
@@ -23,7 +32,7 @@ def env(n, a=0.002, d=0.2):
 
 
 def place(buf, sig, frame, gain=1.0):
-    i = int(frame / FPS * SR)
+    i = int(warp(frame) / FPS * SR)
     j = min(N, i + len(sig))
     if i < N:
         buf[i:j] += sig[: j - i] * gain
@@ -300,14 +309,14 @@ for start in range(int(3 * SR), N, n8):
 build = np.clip((t_all - 3) / 50, 0, 1)
 music += pl * (0.4 + 0.6 * build)
 # soft kick from 26 s (chip reveal) to the end
-for start in range(int(26 * SR), int(63.5 * SR), int(SR * beat)):
+for start in range(int(warp(780) / FPS * SR), int(warp(1905) / FPS * SR), int(SR * beat)):
     tt = np.arange(int(SR * 0.3)) / SR
     kick = np.sin(2 * np.pi * (45 + 80 * np.exp(-tt * 25)) * tt) * np.exp(-tt / 0.12) * 0.22
     j = min(N, start + len(kick))
     music[start:j] += kick[: j - start]
 # fade in/out, drop to the logo
 music *= np.clip(t_all / 1.5, 0, 1) * np.clip((DUR - t_all) / 1.0, 0, 1)
-music[int(63.4 * SR):] *= 0.6
+music[int(warp(1902) / FPS * SR):] *= 0.6
 
 # ---------------------------------------------------------------- optional VO + ducking
 vo_path = "public/debit/vo.wav"

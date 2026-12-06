@@ -26,7 +26,16 @@ export const SHOTS: { id: ShotId; from: number; to: number }[] = [
   { id: "pumpErr", from: 1770, to: 1905 }, // 59–63.5 chip error → other machine
   { id: "outro", from: 1905, to: 1980 }, //   63.5–66 JUST KNOW IT
 ];
-export const TOTAL = 1980;
+/** cut points (output frames) timed to the user's ElevenLabs take: each cut lands ~5 frames before its line */
+const VO_CUTS = [0, 101, 300, 393, 521, 732, 922, 1041, 1373, 1527, 1647, 1750, 1878, 2038];
+export const TOTAL = 2100;
+/** output timeline: each shot is linearly time-warped from its authored length to its VO length */
+export const CUTS: { id: ShotId; from: number; to: number; srcLen: number }[] = SHOTS.map((s, i) => ({
+  id: s.id,
+  from: VO_CUTS[i],
+  to: i + 1 < VO_CUTS.length ? VO_CUTS[i + 1] : TOTAL,
+  srcLen: s.to - s.from,
+}));
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const smooth = (x: number) => {

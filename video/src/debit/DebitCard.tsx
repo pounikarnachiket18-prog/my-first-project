@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { AbsoluteFill, Html5Audio, Sequence, staticFile, useCurrentFrame, useDelayRender } from "remotion";
 import { loadLocalFonts } from "./fonts";
 import { loadCassettePhoto } from "./tex";
-import { SHOTS, ramp } from "./timeline";
+import { CUTS, ramp } from "./timeline";
 import { SHOT_COMPONENTS } from "./shots";
 import { Watermark } from "./overlays";
 
@@ -31,7 +31,7 @@ const CutBlur: React.FC<{ len: number; children: React.ReactNode; first: boolean
 /** anamorphic light sweep across each cut: brand orange core, electric-blue fringe */
 const CutLight: React.FC = () => {
   const f = useCurrentFrame();
-  const cut = SHOTS.map((s) => s.from).filter((c) => c > 0 && Math.abs(f - c) <= 8)[0];
+  const cut = CUTS.map((s) => s.from).filter((c) => c > 0 && Math.abs(f - c) <= 8)[0];
   if (cut === undefined) return null;
   const u = (f - cut + 8) / 16;
   const o = Math.sin(Math.PI * u);
@@ -42,12 +42,12 @@ const CutLight: React.FC = () => {
   );
 };
 
-const Shot: React.FC<{ id: string; len: number; first: boolean; last: boolean }> = ({ id, len, first, last }) => {
+const Shot: React.FC<{ id: string; len: number; srcLen: number; first: boolean; last: boolean }> = ({ id, len, srcLen, first, last }) => {
   const f = useCurrentFrame();
   const C = SHOT_COMPONENTS[id];
   return (
     <CutBlur len={len} first={first} last={last}>
-      <C f={f} />
+      <C f={(f * srcLen) / len} />
     </CutBlur>
   );
 };
@@ -65,9 +65,9 @@ export const DebitCard: React.FC<{ only?: string; audio?: boolean }> = ({ only, 
   if (!ok) return null;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {SHOTS.filter((s) => !only || s.id === only).map((s, i, arr) => (
+      {CUTS.filter((s) => !only || s.id === only).map((s, i, arr) => (
         <Sequence key={s.id} from={s.from} durationInFrames={s.to - s.from} name={s.id}>
-          <Shot id={s.id} len={s.to - s.from} first={i === 0} last={i === arr.length - 1} />
+          <Shot id={s.id} len={s.to - s.from} srcLen={s.srcLen} first={i === 0} last={i === arr.length - 1} />
         </Sequence>
       ))}
       <CutLight />
