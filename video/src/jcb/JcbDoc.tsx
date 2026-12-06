@@ -135,7 +135,13 @@ const LabelView: React.FC<{ l: Label; t: number; pts: XY[]; size: number }> = ({
   const cy = (pts.reduce((s, p) => s + p[1], 0) / pts.length) * size;
   const right = (l.side ?? "r") === "r" ? cx < size * 0.68 : cx < size * 0.32;
   const dx = right ? 1 : -1;
-  const ex = Math.max(60, Math.min(size - 60, cx + dx * size * 0.12));
+  // estimated box width (Inter Bold 30px + 2.5 tracking ≈ 23px/char; sub 21px ≈ 11.5px/char)
+  const boxW = Math.max(l.title.length * 23.5, (l.sub ?? "").length * 11.8, l.title.startsWith("THEN HOLD") ? 240 : 0) + 36 + 5;
+  const margin = 36;
+  const exRaw = cx + dx * size * 0.12;
+  const ex = right
+    ? Math.max(60, Math.min(size - margin - 34 - boxW, exRaw))
+    : Math.min(size - 60, Math.max(margin + 34 + boxW, exRaw));
   const ey = Math.max(150, Math.min(size - 140, cy - size * 0.1));
   const grow = interpolate(t, [l.t0, l.t0 + 0.35], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const lx = cx + (ex - cx) * grow;
