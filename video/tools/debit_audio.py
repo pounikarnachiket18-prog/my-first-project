@@ -152,33 +152,131 @@ def riser(len_s=1.2):
     return s * (t / len_s) ** 1.5
 
 
-# ---------------------------------------------------------------- SFX timeline (abs frames)
+# ---------------------------------------------------------------- extra atoms (premium pass)
+def whoom(len_s=0.9):
+    """deep transition: sub sweep + air, peaks at the cut"""
+    n = int(SR * len_s)
+    t = np.arange(n) / SR
+    u = t / len_s
+    f = 38 + 70 * (1 - u)
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * u) ** 2
+    air = lp(noise(n), 0.04 + 0.1 * 0.5) * np.sin(np.pi * u) ** 3
+    return sub * 0.9 + air * 0.6
+
+
+def motor(len_s=0.55):
+    """card-reader transport motor whirr"""
+    n = int(SR * len_s)
+    t = np.arange(n) / SR
+    e = np.minimum(1, t / 0.04) * np.minimum(1, (len_s - t) / 0.08)
+    s = np.sin(2 * np.pi * 310 * t + 0.6 * np.sin(2 * np.pi * 47 * t)) * 0.25 + np.sin(2 * np.pi * 620 * t) * 0.08
+    return (s + lp(noise(n), 0.15) * 0.12) * e
+
+
+def creak(len_s=0.8):
+    n = int(SR * len_s)
+    t = np.arange(n) / SR
+    f = 420 + 160 * np.sin(2 * np.pi * 1.3 * t)
+    s = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (np.sin(2 * np.pi * 23 * t) > 0.6)
+    return lp(s, 0.18) * np.sin(np.pi * t / len_s) * 0.16
+
+
+def clunk():
+    n = int(SR * 0.35)
+    t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * 95 * t) * 0.8 + lp(noise(n), 0.4) * 0.5) * np.exp(-t / 0.06)
+
+
+def blip(f0=2600):
+    n = int(SR * 0.09)
+    t = np.arange(n) / SR
+    return np.sin(2 * np.pi * (f0 + 900 * t / 0.09) * t) * np.exp(-t / 0.03) * 0.22
+
+
+def hum(len_s=2.0, f0=110):
+    n = int(SR * len_s)
+    t = np.arange(n) / SR
+    e = np.minimum(1, t / 0.2) * np.minimum(1, (len_s - t) / 0.3)
+    s = sum(np.sin(2 * np.pi * f0 * k * t) / k for k in (1, 2, 3, 5))
+    return (s * 0.12 + data(len_s) * 0.6) * e
+
+
+def buzz():
+    n = int(SR * 0.5)
+    t = np.arange(n) / SR
+    s = np.sign(np.sin(2 * np.pi * 110 * t)) * 0.2
+    return lp(s, 0.25) * np.minimum(1, (0.5 - t) / 0.05) * np.minimum(1, t / 0.005)
+
+
+# ---------------------------------------------------------------- SFX timeline (abs frames, events from shots.tsx)
 sfx = np.zeros(N)
-place(sfx, impact(), 0, 0.8)
-CUTS = [90, 270, 330, 480, 630, 700, 780, 838, 900, 1170, 1320, 1470, 1518, 1620, 1770, 1846, 1905]
+place(sfx, impact(), 0, 0.7)
+CUTS = [90, 270, 330, 480, 630, 780, 900, 1170, 1320, 1470, 1620, 1770, 1905]
 for c in CUTS:
-    place(sfx, whoosh(0.42), c - 8, 0.32)
-for fr in [6, 336, 382, 428, 704, 1520]:
+    place(sfx, whoom(0.9), c - 22, 0.55)
+for c in [706, 958, 1522]:  # in-shot scene changes
+    place(sfx, whoosh(0.4), c - 8, 0.3)
+# swipes (rail): swipe shot, three identical swipes, clone test swipe, unused swipe
+for fr in [6, 334, 380, 426, 708, 1528]:
     place(sfx, swipe(), fr, 0.8)
-for fr, g in [(116, 0.7), (282, 0.6), (300, 0.6), (360, 0.5), (406, 0.5), (452, 0.5), (584, 0.6), (946, 0.6), (1028, 0.6), (1072, 0.5), (1150, 0.5), (1234, 0.6), (1390, 0.6), (1484, 0.6), (1684, 0.5), (1832, 0.4), (1862, 0.6)]:
-    place(sfx, pop(), fr, g)
+# keypad entry before the first swipe
+for i, fr in enumerate([2, 5, 8]):
+    place(sfx, click(2600 + i * 200), fr, 0.4)
+# label / callout appearances: soft interface blips
+for fr in [70, 74, 134, 136, 140, 190, 240, 280, 296, 360, 406, 452, 600, 606, 610, 640, 654, 740, 830, 834, 838, 842, 848, 940, 960, 980, 996, 1014, 1240, 1258, 1300, 1390, 1500, 1510, 1700, 1792, 1876]:
+    place(sfx, blip(2200 + (fr % 7) * 150), fr, 0.5)
 place(sfx, tape_clunk(), 228, 0.7)
-place(sfx, data(1.2), 273, 0.9)
-place(sfx, data(0.8), 574, 0.9)
-place(sfx, data(1.0), 660, 0.7)
+place(sfx, data(1.4), 272, 0.8)  # read head over the domains
+place(sfx, shimmer(1.4), 470, 0.6)  # "identical" brackets
+# petrol pump: card in, motor, door creak + clunk, skimmer data
+place(sfx, insert(), 545, 0.9)
+place(sfx, motor(0.6), 552, 0.8)
+place(sfx, creak(0.8), 560, 0.9)
+place(sfx, clunk(), 584, 0.8)
+place(sfx, data(1.0), 586, 0.8)
+place(sfx, pop(), 598, 0.6)
+# clone: writer data, approval
+place(sfx, hum(1.6, 98), 636, 0.6)
+place(sfx, motor(0.5), 682, 0.6)
+place(sfx, approve(), 742, 1.0)
+# chip reveal
 place(sfx, shimmer(1.6), 812, 1.0)
-place(sfx, shimmer(1.4), 862, 1.0)
-for fr in [576, 940, 1716, 1874]:
-    place(sfx, insert(), fr, 0.9)
-for fr in [738, 958, 1728, 1882]:
-    place(sfx, approve(), fr, 1.0)
-place(sfx, beep((2349,), 0.14), 1024, 1.0)  # contactless tap
-place(sfx, approve(), 1040, 0.9)
-for fr in [1200, 1114, 1578, 1784]:
-    place(sfx, error(), fr, 0.7)
-for i, fr in enumerate([12, 18, 24]):  # keypad entry of the amount
-    place(sfx, click(2600 + i * 200), fr, 0.5)
-place(sfx, riser(1.1), 1880, 0.7)
+place(sfx, riser(0.7), 880, 0.5)
+# dip: card in, pins contact, code
+place(sfx, insert(), 928, 0.9)
+place(sfx, blip(3400), 932, 0.6)
+place(sfx, data(0.6), 936, 0.6)
+# network: packet out, bank checks, approval back, copy rejected
+place(sfx, hum(2.1, 82), 964, 0.8)
+for i in range(3):
+    place(sfx, blip(2800 + i * 300), 1030 + i * 7, 0.7)
+place(sfx, hum(1.4, 123), 1050, 0.6)
+place(sfx, approve(), 1088, 1.0)
+place(sfx, hum(1.2, 70), 1108, 0.5)
+place(sfx, buzz(), 1144, 0.8)
+place(sfx, impact(), 1146, 0.35)
+# editorial page: marker + pen
+place(sfx, whoosh(0.3, up=False), 1194, 0.25)
+place(sfx, whoosh(0.5, up=False), 1374, 0.25)
+# stripe peels and dissolves
+place(sfx, creak(1.4), 1336, 0.5)
+place(sfx, shimmer(1.2), 1400, 0.7)
+# unused: x-ray, swipe, chip not used
+place(sfx, data(0.8), 1530, 0.6)
+place(sfx, error(), 1572, 0.7)
+# dip scene: hesitation ✗, dip, contact, approval
+place(sfx, error(), 1650, 0.55)
+place(sfx, insert(), 1712, 0.9)
+place(sfx, blip(3400), 1714, 0.6)
+place(sfx, approve(), 1726, 1.0)
+# pump error, move to the other machine, approval
+place(sfx, error(), 1780, 0.75)
+place(sfx, whoosh(0.5), 1826, 0.5)
+place(sfx, insert(), 1880, 0.9)
+place(sfx, motor(0.4), 1884, 0.6)
+place(sfx, approve(), 1886, 1.0)
+# outro
+place(sfx, riser(1.1), 1880, 0.6)
 place(sfx, impact(), 1921, 0.6)
 place(sfx, shimmer(2.0), 1923, 1.2)
 

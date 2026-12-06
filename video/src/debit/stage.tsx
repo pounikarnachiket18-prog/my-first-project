@@ -1,7 +1,9 @@
 // Studio stage, lighting and camera rig shared by every shot.
 import React, { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import { BloomEffect, BlendFunction, DepthOfFieldEffect, EffectComposer, EffectPass, NoiseEffect, RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
+import { N8AOPostPass } from "n8ao";
 import { ThreeCanvas } from "@remotion/three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { AbsoluteFill } from "remotion";
@@ -22,12 +24,14 @@ export const Env: React.FC<{ intensity?: number; exposure?: number }> = ({ inten
 };
 
 export const CamRig: React.FC<{ pos: V3; look: V3; fov?: number }> = ({ pos, look, fov = 30 }) => {
-  const { camera } = useThree();
+  const { camera, scene } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
+  scene.userData.look = look;
   cam.position.set(...pos);
   cam.fov = fov;
-  cam.near = 0.5;
-  cam.far = 2000;
+  const d = Math.hypot(pos[0] - look[0], pos[1] - look[1], pos[2] - look[2]);
+  cam.near = Math.max(0.3, d * 0.02);
+  cam.far = 12000;
   cam.lookAt(...look);
   cam.updateProjectionMatrix();
   return null;
@@ -99,11 +103,64 @@ export const DarkStudio: React.FC = () => (
   </>
 );
 
-const GL = { antialias: true, preserveDrawingBuffer: true, alpha: true } as const;
-export const Plate: React.FC<{ children: React.ReactNode; bg?: string; style?: React.CSSProperties }> = ({ children, bg = "#2b2e33", style }) => (
+export type PostOpts = {
+  /** world-space point to focus on (defaults to the camera's look-at point) */
+  focus?: V3;
+  /** in-focus depth range, world units (cm). Smaller = shallower DOF */
+  range?: number;
+  bokeh?: number;
+  /** ambient-occlusion radius, world units */
+  ao?: number;
+  aoI?: number;
+  bloom?: number;
+};
+
+/** filmic post stack: N8AO contact shadows → physical DOF → selective bloom → ACES → vignette + grain */
+const Post: React.FC<PostOpts & { bg: string }> = ({ focus, range = 12, bokeh = 3.2, ao = 2, aoI = 2.2, bloom = 0.55, bg }) => {
+  const { gl, scene, camera, size } = useThree();
+  const target = useMemo(() => new THREE.Vector3(), []);
+  const fx = useMemo(() => {
+    const composer = new EffectComposer(gl, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
+    composer.addPass(new RenderPass(scene, camera));
+    const aoPass = new N8AOPostPass(scene, camera, size.width, size.height);
+    aoPass.configuration.halfRes = true;
+    aoPass.configuration.gammaCorrection = false;
+    aoPass.configuration.aoSamples = 12;
+    aoPass.configuration.denoiseSamples = 6;
+    composer.addPass(aoPass);
+    const dof = new DepthOfFieldEffect(camera, { worldFocusRange: range, bokehScale: bokeh, resolutionScale: 0.5 });
+    dof.target = target;
+    const bl = new BloomEffect({ intensity: bloom, luminanceThreshold: 0.92, luminanceSmoothing: 0.12, mipmapBlur: true, radius: 0.6 });
+    composer.addPass(new EffectPass(camera, dof));
+    composer.addPass(new EffectPass(camera, bl, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }), new VignetteEffect({ offset: 0.32, darkness: 0.45 }), new SMAAEffect()));
+    const noise = new NoiseEffect({ premultiply: true, blendFunction: BlendFunction.SCREEN });
+    noise.blendMode.opacity.value = 0.035;
+    composer.addPass(new EffectPass(camera, noise));
+    composer.setSize(size.width, size.height);
+    return { composer, aoPass, dof };
+  }, [gl, scene, camera, size.width, size.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  scene.background = useMemo(() => new THREE.Color(bg), [bg]);
+  fx.aoPass.configuration.aoRadius = ao;
+  fx.aoPass.configuration.distanceFalloff = ao * 0.6;
+  fx.aoPass.configuration.intensity = aoI;
+  fx.dof.cocMaterial.worldFocusRange = range;
+  fx.dof.bokehScale = bokeh;
+  useFrame(() => {
+    const f = focus ?? (scene.userData.look as V3 | undefined) ?? [0, 0, 0];
+    target.set(...f);
+    gl.toneMapping = THREE.NoToneMapping;
+    fx.composer.render();
+  }, 1);
+  return null;
+};
+
+const GL = { antialias: false, preserveDrawingBuffer: true, alpha: true, stencil: false } as const;
+const GL_PLAIN = { antialias: true, preserveDrawingBuffer: true, alpha: true } as const;
+export const Plate: React.FC<{ children: React.ReactNode; bg?: string; style?: React.CSSProperties; post?: PostOpts | false }> = ({ children, bg = "#2b2e33", style, post = {} }) => (
   <AbsoluteFill style={{ background: bg, ...style }}>
-    <ThreeCanvas width={W} height={H} dpr={1} shadows gl={GL} camera={{ fov: 30 }}>
+    <ThreeCanvas width={W} height={H} dpr={1} shadows gl={post ? GL : GL_PLAIN} camera={{ fov: 30 }}>
       {children}
+      {post && <Post {...post} bg={bg} />}
     </ThreeCanvas>
   </AbsoluteFill>
 );

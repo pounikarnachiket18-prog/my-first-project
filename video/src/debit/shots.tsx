@@ -253,6 +253,8 @@ export const ShotPump: React.FC<S> = ({ f }) => {
             <Pump key={x} position={[x, 78, -20]} screen="insert" door={x === HERO[0] ? door : 0} skimmerGlow={x === HERO[0] ? pulse(f, 100, 108, 140, 150) : 0} amount={i === 2 ? "1500.00" : "0.00"} litres={i === 2 ? "15.84" : "0.00"} cabinet={i % 2 ? "#e4e2dc" : "#d8d6d0"} />
           ))}
         </Forecourt>
+        <pointLight position={[TERM[0] + 10, TERM[1] + 14, TERM[2] + 38]} intensity={5200} distance={140} decay={2} color="#ffe2bf" />
+        <pointLight position={[TERM[0] - 30, TERM[1] - 10, TERM[2] + 20]} intensity={1400} distance={90} decay={2} color="#6fa8ff" />
         {ins < 1 && <Card position={[SLOT_W[0], SLOT_W[1], SLOT_W[2] + CARD.w / 2 + 14 * (1 - ins) - 3.4 * ins]} quaternion={DIP_Q} />}
         <Stream pts={[reader, [reader[0] - 1, reader[1] - 1.5, reader[2] + 0.8], skim]} flow={f / 30} on={ramp(f, 104, 112)} n={18} size={0.22} />
       </Plate>
@@ -325,23 +327,24 @@ export const ShotClone: React.FC<S> = ({ f }) => {
 export const ShotChip: React.FC<S> = ({ f }) => {
   const k = ramp(f, 20, 62);
   const orbit = interpolate(f, [0, 120], [-0.1, -0.75]);
-  const r = 34 - 10 * ramp(f, 70, 120);
+  const r = 34 - 10 * ramp(f, 70, 104) - 14 * easeInOut(ramp(f, 100, 120));
   const look: V3 = [CHIP_L[0] * ramp(f, 70, 115), 0.6 * ramp(f, 70, 115), 1.2 * k];
   const cam = { pos: [Math.sin(orbit) * r + look[0], 7 + 6 * k, Math.cos(orbit) * r] as V3, look, fov: 26 };
   const P = projector(cam);
   const gap = 1.35 * k;
   const q = eulerQuat(0.1, 0, 0);
   const at = (v: V3) => P(cardPt(v, [0, 0, 0], q));
-  const lab = ramp(f, 50, 66);
+  const away = 1 - ramp(f, 98, 106);
+  const lab = ramp(f, 50, 66) * away;
   return (
     <AbsoluteFill>
       <Studio cam={cam} stops={["#020718", "#06205a", "#0d47c9", "#0a1c4c", "#02050f"]} spot="rgba(79,216,234,0.35)" rim={ORANGE}>
         <ExplodedCard rotation={[0.1, 0, 0]} k={k} coilGlow={ramp(f, 56, 76)} dieGlow={ramp(f, 46, 70)} />
       </Studio>
       <Anno at={at([CHIP_L[0], CHIP_L[1], CARD.t / 2 + gap * 1.9])} to={[110, 360]} en="CONTACT PLATE" t={lab} align="left" color="#ffd27a" />
-      <Anno at={at([CHIP_L[0], CHIP_L[1], CARD.t / 2 + gap * 1.05])} to={[110, 520]} en="SECURE CHIP" hi="CPU · CRYPTO · MEMORY" t={ramp(f, 54, 70)} align="left" />
-      <Anno at={at([CARD.w / 2 - 0.5, 0, CARD.t / 2])} to={[960, 700]} en="ANTENNA" hi="टैप के लिए" t={ramp(f, 58, 74)} align="right" color={ORANGE} />
-      <Anno at={at([2.4, -1.8, -CARD.t / 2 - gap])} to={[960, 1320]} en="PVC LAYERS" t={ramp(f, 62, 78)} align="right" />
+      <Anno at={at([CHIP_L[0], CHIP_L[1], CARD.t / 2 + gap * 1.05])} to={[110, 520]} en="SECURE CHIP" hi="CPU · CRYPTO · MEMORY" t={ramp(f, 54, 70) * away} align="left" />
+      <Anno at={at([CARD.w / 2 - 0.5, 0, CARD.t / 2])} to={[960, 700]} en="ANTENNA" hi="टैप के लिए" t={ramp(f, 58, 74) * away} align="right" color={ORANGE} />
+      <Anno at={at([2.4, -1.8, -CARD.t / 2 - gap])} to={[960, 1320]} en="PVC LAYERS" t={ramp(f, 62, 78) * away} align="right" />
       <Chapter n="04" en="A TINY COMPUTER" hi="एक छोटा-सा कंप्यूटर" t={ramp(f, 76, 92)} y={1460} />
     </AbsoluteFill>
   );
@@ -473,7 +476,7 @@ export const ShotShift: React.FC<S> = ({ f }) => {
           </span>
         </div>
       </div>
-      <Plate bg="transparent">
+      <Plate bg="transparent" post={false}>
         <ambientLight intensity={0.4} />
         <Env intensity={0.5} />
         <directionalLight position={[-20, 30, 40]} intensity={2.4} castShadow shadow-mapSize={[1024, 1024]} />
@@ -655,10 +658,12 @@ export const ShotPumpErr: React.FC<S> = ({ f }) => {
           <Pump position={OTHER} screen={ins > 0.95 ? "approved" : "insert"} />
           <Pump position={[235, 78, -20]} screen="insert" cabinet="#e4e2dc" />
         </Forecourt>
+        <pointLight position={[t1[0] + 10, t1[1] + 4, 40]} intensity={4200} distance={130} decay={2} color="#ffe2bf" />
+        <pointLight position={[t2[0] + 10, t2[1] + 4, 40]} intensity={4200} distance={130} decay={2} color="#ffe2bf" />
         {f > 84 && ins < 1 && <Card position={[slot[0], slot[1], slot[2] + CARD.w / 2 + 14 * (1 - ins) - 3.4 * ins]} quaternion={DIP_Q} />}
       </Plate>
       <Badge kind="no" t={ramp(f, 10, 20) * (1 - ramp(f, 44, 52))} x={860} y={520} size={100} />
-      <Tag en="CHIP ERROR? SWIPE?" hi="नहीं — दूसरी मशीन" x={540} y={1730} t={ramp(f, 16, 28) * (1 - ramp(f, 46, 54))} color="#ff9a8f" />
+      <Tag en="CHIP ERROR? SWIPE?" hi="नहीं — दूसरी मशीन" x={540} y={1380} t={ramp(f, 16, 28) * (1 - ramp(f, 46, 54))} color="#ff9a8f" />
       <Badge kind="ok" t={ramp(f, 112, 120)} x={540} y={420} size={110} />
       <Tag en="USE ANOTHER MACHINE" hi="दूसरी मशीन इस्तेमाल करें" x={540} y={1730} t={ramp(f, 100, 112)} />
     </AbsoluteFill>

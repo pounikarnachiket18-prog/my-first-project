@@ -145,11 +145,29 @@ export type ExplodeProps = {
 export const ExplodedCard: React.FC<ExplodeProps> = ({ k = 0, xray = 0, stripeOut = 0, stripeHot = 0, coilGlow = 0, chipOff = 0, dieGlow = 0, showStripe = true, ...p }) => {
   const gap = 1.35 * k;
   const m = useMemo(() => {
-    const front = new THREE.MeshPhysicalMaterial({ map: cardFrontTex("navy"), color: "#b4bed4", roughness: 0.6, clearcoat: 0.12, envMapIntensity: 0.3, transparent: true });
+    const front = new THREE.MeshPhysicalMaterial({ map: cardFrontTex("navy"), bumpMap: cardFrontTex("navy"), bumpScale: 1.2, color: "#b4bed4", roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.25, envMapIntensity: 0.4, transparent: true });
     const back = new THREE.MeshPhysicalMaterial({ map: cardBackTex(), color: "#b4bed4", roughness: 0.6, clearcoat: 0.12, envMapIntensity: 0.3, transparent: true });
     const core = new THREE.MeshPhysicalMaterial({ color: "#e9edf2", roughness: 0.35, transmission: 0, transparent: true, opacity: 0.92 });
     const copper = new THREE.MeshStandardMaterial({ color: "#c9733b", metalness: 1, roughness: 0.3, emissive: new THREE.Color("#ff8a3d") });
-    const stripe = new THREE.MeshPhysicalMaterial({ color: "#151210", roughness: 0.25, clearcoat: 0.8, emissive: new THREE.Color("#ff6a1f") });
+    const bars = (() => {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 64;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#000";
+      g.fillRect(0, 0, 1024, 64);
+      let sd = 3;
+      for (let row = 0; row < 3; row++)
+        for (let x = 4; x < 1020; x += 6) {
+          sd = (sd * 16807) % 2147483647;
+          g.fillStyle = sd % 3 ? "#ff8a3d" : "#ffd2a6";
+          g.fillRect(x, 6 + row * 18, sd % 2 ? 2 : 3, 14);
+        }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    })();
+    const stripe = new THREE.MeshPhysicalMaterial({ color: "#151210", roughness: 0.25, clearcoat: 0.8, emissive: new THREE.Color("#ff7a2e"), emissiveMap: bars });
     const chip = new THREE.MeshPhysicalMaterial({ map: chipTex(), metalness: 1, roughness: 0.28 });
     const die = new THREE.MeshStandardMaterial({ map: dieTex(), emissiveMap: dieTex(), emissive: new THREE.Color("#ffffff"), roughness: 0.3 });
     const edge = new THREE.MeshStandardMaterial({ color: "#22355c", roughness: 0.35, metalness: 0.3, transparent: true });
@@ -159,7 +177,7 @@ export const ExplodedCard: React.FC<ExplodeProps> = ({ k = 0, xray = 0, stripeOu
   m.back.opacity = 1 - 0.82 * xray;
   m.edge.opacity = 1 - 0.82 * xray;
   m.copper.emissiveIntensity = 0.05 + 1.6 * coilGlow;
-  m.stripe.emissiveIntensity = 0.9 * stripeHot;
+  m.stripe.emissiveIntensity = 1.6 * stripeHot;
   m.chip.color.setScalar(1 - 0.7 * chipOff);
   m.die.emissiveIntensity = (0.12 + 1.4 * dieGlow) * (1 - chipOff);
   const th = 0.02;
@@ -372,7 +390,7 @@ const concreteTex = () =>
       g.fillRect(R() * 1024, R() * 1024, 2, 2);
     }
     for (let i = 0; i < 18; i++) {
-      g.fillStyle = `rgba(20,18,16,${0.08 + R() * 0.1})`;
+      g.fillStyle = `rgba(20,18,16,${0.025 + R() * 0.04})`;
       g.beginPath();
       g.ellipse(R() * 1024, R() * 1024, 30 + R() * 80, 20 + R() * 50, R() * 3, 0, Math.PI * 2);
       g.fill();
@@ -429,7 +447,7 @@ export const Forecourt: React.FC<{ children?: React.ReactNode }> = ({ children }
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[6000, 6000]} />
-        <meshStandardMaterial map={concreteTex()} roughness={0.85} />
+        <meshStandardMaterial map={concreteTex()} roughness={0.62} metalness={0.05} />
       </mesh>
       {/* canopy */}
       <mesh position={[0, 560, -100]} castShadow>

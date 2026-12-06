@@ -14,13 +14,32 @@ const ready = () =>
     loadCassettePhoto(staticFile("debit/cassette_photo.jpg")),
   ]);
 
-/** quick blur-in / blur-out at every cut, like the reference's soft whip cuts */
+/** push-through cut: the outgoing shot accelerates into the lens, the incoming one settles out of it */
 const CutBlur: React.FC<{ len: number; children: React.ReactNode; first: boolean; last: boolean }> = ({ len, children, first, last }) => {
   const f = useCurrentFrame();
-  const inB = first ? 0 : 1 - ramp(f, 0, 6);
-  const outB = last ? 0 : ramp(f, len - 4, len);
+  const inB = first ? 0 : 1 - ramp(f, 0, 9);
+  const outB = last ? 0 : ramp(f, len - 6, len);
   const b = Math.max(inB, outB);
-  return <AbsoluteFill style={{ filter: b > 0.01 ? `blur(${b * 18}px) brightness(${1 + b * 0.15})` : undefined }}>{children}</AbsoluteFill>;
+  const scale = 1 + 0.1 * outB * outB + 0.07 * inB * inB;
+  return (
+    <AbsoluteFill style={{ transform: `scale(${scale})`, filter: b > 0.01 ? `blur(${b * b * 16}px) brightness(${1 + outB * 0.35})` : undefined }}>
+      {children}
+    </AbsoluteFill>
+  );
+};
+
+/** anamorphic light sweep across each cut: brand orange core, electric-blue fringe */
+const CutLight: React.FC = () => {
+  const f = useCurrentFrame();
+  const cut = SHOTS.map((s) => s.from).filter((c) => c > 0 && Math.abs(f - c) <= 8)[0];
+  if (cut === undefined) return null;
+  const u = (f - cut + 8) / 16;
+  const o = Math.sin(Math.PI * u);
+  return (
+    <AbsoluteFill style={{ mixBlendMode: "screen", pointerEvents: "none", opacity: 0.55 * o }}>
+      <div style={{ position: "absolute", left: -600 + 2200 * u, top: -200, width: 520, height: 2400, transform: "rotate(14deg)", background: "linear-gradient(90deg, transparent, rgba(47,123,255,0.35) 30%, rgba(255,138,61,0.9) 50%, rgba(47,123,255,0.35) 70%, transparent)", filter: "blur(40px)" }} />
+    </AbsoluteFill>
+  );
 };
 
 const Shot: React.FC<{ id: string; len: number; first: boolean; last: boolean }> = ({ id, len, first, last }) => {
@@ -51,8 +70,10 @@ export const DebitCard: React.FC<{ only?: string; audio?: boolean }> = ({ only, 
           <Shot id={s.id} len={s.to - s.from} first={i === 0} last={i === arr.length - 1} />
         </Sequence>
       ))}
-      {/* subtle filmic vignette */}
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.35) 100%)", pointerEvents: "none" }} />
+      <CutLight />
+      {/* grade: cool shadows, warm highlights, gentle filmic vignette */}
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(20,60,140,0.10), rgba(0,0,0,0) 45%, rgba(255,140,60,0.06))", mixBlendMode: "soft-light", pointerEvents: "none" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 48%, transparent 58%, rgba(0,0,0,0.28) 100%)", pointerEvents: "none" }} />
       <Watermark />
       {audio && <Html5Audio src={staticFile("debit/mix.wav")} />}
     </AbsoluteFill>
