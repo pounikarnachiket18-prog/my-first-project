@@ -1,2 +1,6 @@
 renders/*_test.png
 __pycache__/
+renders/still/
+renders/preview/
+renders/final/
+renders/soundbed.wav

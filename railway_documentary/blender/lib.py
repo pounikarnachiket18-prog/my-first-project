@@ -73,7 +73,7 @@ def box(name, size, loc, mat=None, bevel=0.0, coll=None):
     o = bpy.context.active_object
     o.name = name
     o.scale = size
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if bevel:
         m = o.modifiers.new("bev", "BEVEL")
         m.width = bevel
@@ -258,7 +258,7 @@ def coach(name, x0=0.0, y=0.0, open_door=False):
     r = cyl(name + "_roof", W / 2, L - 0.1, (x0 + L / 2, y, BODY_Z0 + BODY_H - 0.05), rot=(0, math.pi / 2, 0), mat=M.roof, verts=48)
     r.scale = (1, 1, 1)
     r.scale.x = 0.32  # after rotation, local x is world z
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     parts.append(r)
     # roof vents
     for i in range(5):
@@ -483,7 +483,7 @@ def camera(loc, target, lens=28, dof_dist=None, fstop=2.8, name="Cam"):
     return cam
 
 
-def render_settings(w=1080, h=1920, samples=64, path="/tmp/out.png", fps=30):
+def render_settings(w=1080, h=1920, samples=64, path="/tmp/out.png", fps=30, pct=100):
     s = bpy.context.scene
     s.render.engine = "CYCLES"
     s.cycles.device = "CPU"
@@ -493,7 +493,9 @@ def render_settings(w=1080, h=1920, samples=64, path="/tmp/out.png", fps=30):
     s.cycles.volume_bounces = 1
     s.render.resolution_x = w
     s.render.resolution_y = h
-    s.render.resolution_percentage = 100
+    s.render.resolution_percentage = pct
+    s.render.use_persistent_data = True
+    s.cycles.adaptive_threshold = 0.05
     s.render.fps = fps
     s.render.filepath = path
     s.render.image_settings.file_format = "PNG"
@@ -518,74 +520,200 @@ def _capsule(name, r, length, loc, mat, rot=(0, 0, 0)):
     o.name = name
     o.scale.z = (length / 2) / r
     o.rotation_euler = rot
-    bpy.ops.object.transform_apply(scale=True, rotation=True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     o.data.materials.append(mat)
     bpy.ops.object.shade_smooth()
     return o
 
 
-def person(name, loc, shirt=(0.6, 0.45, 0.05), pants=(0.03, 0.035, 0.06), skin=0, heading=0.0, stride=0.0, h=1.7):
-    """Stylised but well-proportioned adult figure (8-head canon). stride in [-1,1] poses the walk."""
+def _limb(parts, name, p0, p1, r, mat):
+    mid = (p0 + p1) / 2
+    d = p1 - p0
+    o = _capsule(name, r, d.length + r, mid, mat)
+    # orient capsule (local Z) along d
+    o.rotation_mode = "QUATERNION"
+    o.rotation_quaternion = d.to_track_quat("Z", "Y")
+    bpy.ops.object.select_all(action="DESELECT")
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    parts.append(o)
+    return o
+
+
+def person(name, loc, shirt=(0.6, 0.45, 0.05), pants=(0.03, 0.035, 0.06), skin=0, heading=0.0, stride=0.0, h=1.7,
+           seated=False, beard=0.0, hair=(0.01, 0.008, 0.006), reach=0.0, tiffin=False, kurta=False, bag=False):
+    """Stylised adult figure (8-head canon), built facing +X.
+    stride in [-1,1] poses a walk; seated bends hips/knees 90 deg (hip at z+0.88h/1.7);
+    beard 0..1 grows a beard; reach 0..1 raises the right arm forward; tiffin puts a steel tiffin in the left hand."""
     s = h / 1.7
     x, y, z = loc
     sk = principled(name + "skin", SKIN[skin % len(SKIN)], rough=0.45)
     sk.node_tree.nodes["Principled BSDF"].inputs["Subsurface Weight"].default_value = 0.25
     sh = grunge(principled(name + "shirt", shirt, rough=0.8), 30, 0.2)
     pa = grunge(principled(name + "pants", pants, rough=0.75), 30, 0.2)
-    hair = principled(name + "hair", (0.01, 0.008, 0.006), rough=0.55)
+    hm = principled(name + "hair", hair, rough=0.55)
+    O = Vector((x, y, z))
+    V = lambda a, b_, c: O + Vector((a, b_, c)) * s
     parts = []
-    parts.append(_capsule(name + "torso", 0.17 * s, 0.6 * s, (x, y, z + 1.23 * s), sh))
-    parts[-1].scale = (0.62, 1.0, 1.0)
-    bpy.context.view_layer.objects.active = parts[-1]
-    bpy.ops.object.select_all(action="DESELECT")
-    parts[-1].select_set(True)
-    bpy.ops.object.transform_apply(scale=True)
-    parts.append(_capsule(name + "hips", 0.17 * s, 0.26 * s, (x, y, z + 0.93 * s), pa))
-    parts.append(_capsule(name + "neck", 0.055 * s, 0.12 * s, (x, y, z + 1.53 * s), sk))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11 * s, location=(x, y, z + 1.65 * s), segments=32, ring_count=16)
+    torso_len = 0.78 if kurta else 0.6
+    torso_z = 1.23 - (0.09 if kurta else 0)
+    t = _capsule(name + "torso", 0.17 * s, torso_len * s, V(0, 0, torso_z), sh)
+    t.scale = (0.62, 1.0, 1.0)
+    bpy.ops.object.select_all(action="DESELECT"); t.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    parts.append(t)
+    hp = _capsule(name + "hips", 0.15 * s, 0.22 * s, V(0, 0, 0.92), pa)
+    hp.scale = (0.66, 1.0, 1.0)
+    bpy.ops.object.select_all(action="DESELECT"); hp.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    parts.append(hp)
+    parts.append(_capsule(name + "neck", 0.055 * s, 0.12 * s, V(0, 0, 1.53), sk))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11 * s, location=V(0.005, 0, 1.65), segments=32, ring_count=16)
     head = bpy.context.active_object
-    head.scale = (0.9, 0.82, 1.08)
-    bpy.ops.object.transform_apply(scale=True)
-    head.data.materials.append(sk)
-    bpy.ops.object.shade_smooth()
-    parts.append(head)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.115 * s, location=(x - 0.01 * s, y, z + 1.69 * s), segments=32, ring_count=16)
+    head.scale = (0.92, 0.8, 1.08)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    head.data.materials.append(sk); bpy.ops.object.shade_smooth(); parts.append(head)
+    # nose + ears give the head a readable front
+    parts.append(_capsule(name + "nose", 0.022 * s, 0.05 * s, V(0.105, 0, 1.64), sk))
+    for e in (-1, 1):
+        parts.append(_capsule(name + "ear", 0.018 * s, 0.05 * s, V(0.0, e * 0.092, 1.65), sk))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.116 * s, location=V(-0.012, 0, 1.69), segments=32, ring_count=16)
     hr = bpy.context.active_object
-    hr.scale = (0.95, 0.86, 0.85)
-    bpy.ops.object.transform_apply(scale=True)
-    hr.data.materials.append(hair)
-    bpy.ops.object.shade_smooth()
-    parts.append(hr)
-    # legs with stride
+    hr.scale = (0.97, 0.86, 0.84)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    hr.data.materials.append(hm); bpy.ops.object.shade_smooth(); parts.append(hr)
+    if beard > 0:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1 * s, location=V(0.03 + 0.02 * beard, 0, 1.585 - 0.02 * beard), segments=24, ring_count=12)
+        bd = bpy.context.active_object
+        bd.scale = (0.75 + 0.15 * beard, 0.88, 0.45 + 0.55 * beard)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        bd.data.materials.append(hm); bpy.ops.object.shade_smooth(); parts.append(bd)
+    # legs
+    shoe = principled(name + "shoeM", (0.05, 0.03, 0.02), rough=0.5)
     for side, ph in ((-1, 1), (1, -1)):
-        a = math.radians(24) * stride * ph
-        hip = Vector((x, y + side * 0.09 * s, z + 0.88 * s))
-        knee = hip + Vector((math.sin(a) * 0.45 * s, 0, -math.cos(a) * 0.45 * s))
-        ka = a - abs(math.radians(18) * stride) * (1 if ph * stride < 0 else 0.2)
-        ankle = knee + Vector((math.sin(ka) * 0.43 * s, 0, -math.cos(ka) * 0.43 * s))
-        for p0, p1, r in ((hip, knee, 0.075), (knee, ankle, 0.06)):
-            mid = (p0 + p1) / 2
-            d = p1 - p0
-            o = _capsule(name + "leg", r * s, d.length + r * s, mid, pa, rot=(0, math.atan2(d.x, -d.z) * -1, 0))
-            parts.append(o)
-        parts.append(box(name + "shoe", (0.26 * s, 0.1 * s, 0.08 * s), (ankle.x + 0.06 * s, ankle.y, ankle.z - 0.02 * s),
-                         principled(name + "shoeM", (0.05, 0.03, 0.02), rough=0.5), bevel=0.03 * s))
-    # arms swing opposite
+        hip = V(0, side * 0.09, 0.88)
+        if seated:
+            knee = hip + Vector((0.46, side * 0.02, 0.0)) * s
+            ankle = knee + Vector((0.04, 0, -0.44)) * s
+        else:
+            a = math.radians(24) * stride * ph
+            knee = hip + Vector((math.sin(a) * 0.45, 0, -math.cos(a) * 0.45)) * s
+            ka = a - (math.radians(22) * abs(stride) if a < 0 else 0)
+            ankle = knee + Vector((math.sin(ka) * 0.43, 0, -math.cos(ka) * 0.43)) * s
+        _limb(parts, name + "thigh", hip, knee, 0.075 * s, pa)
+        _limb(parts, name + "shin", knee, ankle, 0.06 * s, pa)
+        parts.append(box(name + "shoe", (0.26 * s, 0.1 * s, 0.08 * s), (ankle.x + 0.07 * s, ankle.y, ankle.z - 0.03 * s), shoe, bevel=0.03 * s))
+    # arms
     for side, ph in ((-1, -1), (1, 1)):
-        a = math.radians(20) * stride * ph
-        sh0 = Vector((x, y + side * 0.24 * s, z + 1.45 * s))
-        el = sh0 + Vector((math.sin(a) * 0.3 * s, side * 0.02, -math.cos(a) * 0.3 * s))
-        wr = el + Vector((math.sin(a * 1.4 + 0.15) * 0.27 * s, 0, -math.cos(a * 1.4 + 0.15) * 0.27 * s))
-        for p0, p1, r, m in ((sh0, el, 0.055, sh), (el, wr, 0.042, sk)):
-            mid = (p0 + p1) / 2
-            d = p1 - p0
-            parts.append(_capsule(name + "arm", r * s, d.length + r * s, mid, m, rot=(0, -math.atan2(d.x, -d.z), 0)))
-        parts.append(_capsule(name + "hand", 0.045 * s, 0.1 * s, wr + Vector((0, 0, -0.04 * s)), sk))
+        sh0 = V(0, side * 0.22, 1.45)
+        if seated:
+            el = sh0 + Vector((0.12, side * 0.03, -0.28)) * s
+            wr = el + Vector((0.27, 0, -0.06)) * s
+        elif side == 1 and reach > 0:
+            a = math.radians(80) * reach
+            el = sh0 + Vector((math.sin(a) * 0.3, -0.04, -math.cos(a) * 0.3)) * s
+            wr = el + Vector((math.sin(a) * 0.27, -0.04, -math.cos(a) * 0.27)) * s
+        else:
+            a = math.radians(20) * stride * ph
+            el = sh0 + Vector((math.sin(a) * 0.3, side * 0.03, -math.cos(a) * 0.3)) * s
+            b2 = a * 1.4 + 0.15
+            wr = el + Vector((math.sin(b2) * 0.27, 0, -math.cos(b2) * 0.27)) * s
+        _limb(parts, name + "uarm", sh0, el, 0.055 * s, sh)
+        _limb(parts, name + "farm", el, wr, 0.042 * s, sh if kurta else sk)
+        parts.append(_capsule(name + "hand", 0.045 * s, 0.1 * s, wr + Vector((0, 0, -0.04)) * s, sk))
+        if tiffin and side == (1 if reach > 0 else -1):
+            ts = principled(name + "tiffinM", (0.8, 0.8, 0.82), rough=0.18, metal=1.0)
+            for k in range(3):
+                parts.append(cyl(name + "tif", 0.09 * s, 0.07 * s, tuple(wr + Vector((0.0, 0, -0.17 - k * 0.075)) * s), mat=ts))
+            parts.append(box(name + "tifh", (0.02 * s, 0.02 * s, 0.2 * s), tuple(wr + Vector((0, 0, -0.08)) * s), ts))
+    if bag:
+        bm = grunge(principled(name + "bagM", (0.35, 0.16, 0.06), rough=0.6), 10, 0.2)
+        parts.append(box(name + "bag", (0.45 * s, 0.18 * s, 0.32 * s), tuple(V(0.0, 0.33, 0.6)), bm, bevel=0.03))
+    if kurta:
+        # kurta hem flares over the hips
+        hm2 = _capsule(name + "hem", 0.165 * s, 0.42 * s, V(0, 0, 0.98), sh)
+        hm2.scale = (0.7, 1.0, 1.0)
+        bpy.ops.object.select_all(action="DESELECT"); hm2.select_set(True)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        parts.append(hm2)
     o = join(parts, name)
     bpy.context.scene.cursor.location = (x, y, z)
     bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
     o.rotation_euler.z = heading
     return o
+
+
+def set_visible(obj, frame, vis):
+    obj.hide_render = not vis
+    obj.hide_viewport = not vis
+    obj.keyframe_insert("hide_render", frame=frame)
+    obj.keyframe_insert("hide_viewport", frame=frame)
+
+
+def walker(name, path, f0, f1, step_frames=5, **kw):
+    """Walking figure: three stride poses swapped every step_frames, carried by an empty from path[0] to path[1]."""
+    root = bpy.data.objects.new(name, None)
+    link(root)
+    p0, p1 = Vector(path[0]), Vector(path[1])
+    d = p1 - p0
+    root.rotation_euler.z = math.atan2(d.y, d.x)
+    root.location = p0
+    root.keyframe_insert("location", frame=f0)
+    root.location = p1
+    root.keyframe_insert("location", frame=f1)
+    for fc in root.animation_data.action.fcurves if hasattr(root.animation_data.action, "fcurves") else []:
+        for k in fc.keyframe_points:
+            k.interpolation = "LINEAR"
+    _linear(root)
+    poses = [person(name + "_p%d" % i, (0, 0, 0), stride=sv, **kw) for i, sv in enumerate((-1.0, 0.0, 1.0, 0.0))]
+    for p in poses:
+        p.parent = root
+    seq = [0, 1, 2, 3]
+    for f in range(f0 - 1, f1 + 2):
+        k = (f // step_frames) % 4
+        if f == f0 - 1 or f % step_frames == 0:
+            for i, p in enumerate(poses):
+                set_visible(p, f, i == seq[k])
+    _constant_all(poses)
+    return root, poses
+
+
+def _iter_fcurves(obj):
+    ad = obj.animation_data
+    if not ad or not ad.action:
+        return []
+    act = ad.action
+    if hasattr(act, "fcurves") and len(act.fcurves):
+        return list(act.fcurves)
+    out = []
+    try:
+        for layer in act.layers:
+            for strip in layer.strips:
+                for cb in strip.channelbags:
+                    out += list(cb.fcurves)
+    except AttributeError:
+        pass
+    return out
+
+
+def _linear(obj):
+    for fc in _iter_fcurves(obj):
+        for k in fc.keyframe_points:
+            k.interpolation = "LINEAR"
+
+
+def _constant_all(objs):
+    for o in objs:
+        for fc in _iter_fcurves(o):
+            for k in fc.keyframe_points:
+                k.interpolation = "CONSTANT"
+
+
+def key(obj, path, frame, value, interp=None):
+    setattr(obj, path, value) if not isinstance(path, tuple) else None
+    obj.keyframe_insert(path, frame=frame)
+
 
 # --------------------------------------------------------------- signage
 
@@ -614,7 +742,7 @@ def plane(name, w, h, loc, rot, mat):
     o = bpy.context.active_object
     o.name = name
     o.scale = (w, h, 1)
-    bpy.ops.object.transform_apply(scale=True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.data.materials.append(mat)
     return o
 
