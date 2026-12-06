@@ -140,7 +140,7 @@ export const ShotMacro: React.FC<S> = ({ f }) => {
   return (
     <AbsoluteFill>
       <Studio cam={cam} stops={["#120a06", "#3a1a0c", "#0a1430", "#04060c"]} rim={ORANGE} keyI={1.6}>
-        <Card position={[0, 0, 0]} rotation={[0, Math.PI, 0]} />
+        <Card position={[0, 0, 0]} />
         <MagDomains head={head} t={ramp(f, 0, 30)} position={[0, STRIPE_Y, -CARD.t / 2 - 0.03]} rotation={[0, Math.PI, 0]} />
         <mesh position={[head, STRIPE_Y, -CARD.t / 2 - 0.55]}>
           <boxGeometry args={[0.25, 1.5, 0.5]} />
