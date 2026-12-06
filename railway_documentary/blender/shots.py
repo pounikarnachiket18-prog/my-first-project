@@ -754,7 +754,7 @@ def s15():
     bl = coach_interior(long_bench=True)
     rnd = random.Random(7)
     cols = [(0.8, 0.35, 0.08), (0.15, 0.55, 0.45), (0.45, 0.2, 0.55), (0.5, 0.06, 0.15), (0.2, 0.55, 0.75)]
-    xs = [-2.4, -1.25, -0.1, 1.05, 2.2]
+    xs = [-2.2, -1.25, -0.3, 0.65, 1.6]
     ppl = []
     for i, x in enumerate(xs):
         p = seated("B%d" % i, x, shirt=cols[i], pants=PANTS[i % len(PANTS)], skin=i, h=rnd.uniform(1.62, 1.76))
@@ -763,7 +763,7 @@ def s15():
         p.keyframe_insert("location", frame=95)
         p.location.x -= 0.28
         p.keyframe_insert("location", frame=115)
-    lib.walker("Guest", ((5.5, 0.4, 0.0), (3.35, 0.15, 0.0)), 30, 75, step_frames=5, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
+    lib.walker("Guest", ((4.6, 0.4, 0.0), (2.6, 0.15, 0.0)), 30, 75, step_frames=5, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
     g = bpy.data.objects["Guest"]
     # walker root scale trick to hide before entry/after sitting
     g.scale = (1, 1, 1)
@@ -773,12 +773,12 @@ def s15():
     g.scale = (1, 1, 1)
     g.keyframe_insert("scale", frame=117)
     lib._constant_all([g])
-    sitter = seated("GuestSit", 2.9, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
+    sitter = seated("GuestSit", 2.3, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
     lib.set_visible(sitter, 1, False)
     lib.set_visible(sitter, 118, True)
     lib._constant_all([sitter])
-    c = cam((0.2, 5.2, 1.35), (0.2, -1, 1.1), lens=30, dof=6.1, fstop=5.6)
-    cam_keys(c, [(1, (0.2, 5.4, 1.35), (0.2, -1, 1.1)), (N, (0.4, 4.8, 1.3), (0.4, -1, 1.1))])
+    c = cam((0.2, 5.4, 1.3), (0.2, -1, 1.1), lens=22, dof=6.3, fstop=5.6)
+    cam_keys(c, [(1, (0.1, 5.6, 1.3), (0.1, -1, 1.1)), (N, (0.3, 5.1, 1.28), (0.3, -1, 1.1))])
     return N
 
 # ---------------------------------------------------------------- father with the tiffin (32-39.5 s)

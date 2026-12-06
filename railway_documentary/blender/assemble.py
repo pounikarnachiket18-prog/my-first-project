@@ -60,7 +60,7 @@ def ease(x):
     return 1 - (1 - x) ** 3
 
 
-def draw_headline(img, text, t0, t1, t, y=330, fnt=F_HEAD, fill=(255, 238, 210)):
+def draw_headline(img, text, t0, t1, t, y=330, fnt=F_HEAD, fill=(255, 238, 210), underline=True):
     a_in = ease((t - t0) / 0.27)
     a_out = ease((t1 - t) / 0.2)
     a = min(a_in, a_out)
@@ -76,8 +76,9 @@ def draw_headline(img, text, t0, t1, t, y=330, fnt=F_HEAD, fill=(255, 238, 210))
     sh = sh.filter(ImageFilter.GaussianBlur(14))
     d.text((x, y + rise), text, font=fnt, fill=fill + (int(255 * a),))
     uy = y + rise + (b[3] - b[1]) + b[1] + 34
-    wbar = int(140 * a_in)
-    d.rounded_rectangle((W // 2 - wbar // 2, uy, W // 2 + wbar // 2, uy + 9), 4, fill=RED + (int(255 * a),))
+    wbar = int(140 * a_in) if underline else 0
+    if wbar > 0:
+        d.rounded_rectangle((W // 2 - wbar // 2, uy, W // 2 + wbar // 2, uy + 9), 4, fill=RED + (int(255 * a),))
     img.alpha_composite(sh)
     img.alpha_composite(layer)
 
@@ -88,8 +89,8 @@ def draw_counter(img, t):
         return
     p = ease((t - t0) / 2.3)
     if p < 0.999:
-        draw_headline(img, indian(target * p), t0, t1, t, y=300)
-        draw_headline(img, "डिब्बे", t0, t1, t, y=480, fnt=F_SUB, fill=(230, 230, 230))
+        draw_headline(img, indian(target * p), t0, t1, t, y=300, underline=False)
+        draw_headline(img, "डिब्बे", t0, t1, t, y=470, fnt=F_SUB, fill=(230, 230, 230))
     else:
         draw_headline(img, "≈ 2 करोड़ डिब्बे", t0 + 2.3 - 0.27, t1, t, y=300)
 
