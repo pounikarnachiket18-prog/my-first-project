@@ -342,6 +342,7 @@ def train(n_coaches, x0=0.0, y=0.0, gap=0.5):
     wheels = []
     for i in range(n_coaches):
         c, bogies = coach("Coach%02d" % i, x0 + i * (COACH_LEN + gap), y)
+        coach_lettering(c, x0 + i * (COACH_LEN + gap), y)
         c.parent = root
         for b in bogies:
             wheels += [bpy.data.objects[w] for w in b["wheels"]]
@@ -585,3 +586,65 @@ def person(name, loc, shirt=(0.6, 0.45, 0.05), pants=(0.03, 0.035, 0.06), skin=0
     bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
     o.rotation_euler.z = heading
     return o
+
+# --------------------------------------------------------------- signage
+
+ASSETS = __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "assets")
+
+
+def image_mat(name, file, rough=0.5, metal=0.0, alpha=False, emit=0.0):
+    m, n, l = new_mat(name)
+    b = n["Principled BSDF"]
+    t = n.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(__import__("os").path.join(ASSETS, file), check_existing=True)
+    t.interpolation = "Cubic"
+    l.new(t.outputs["Color"], b.inputs["Base Color"])
+    if alpha:
+        l.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    if emit:
+        l.new(t.outputs["Color"], b.inputs["Emission Color"])
+        b.inputs["Emission Strength"].default_value = emit
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    return m
+
+
+def plane(name, w, h, loc, rot, mat):
+    bpy.ops.mesh.primitive_plane_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.active_object
+    o.name = name
+    o.scale = (w, h, 1)
+    bpy.ops.object.transform_apply(scale=True)
+    o.data.materials.append(mat)
+    return o
+
+
+def coach_lettering(coach_root, x0, y=0.0):
+    """Gold 'राजधानी एक्सप्रेस • RAJDHANI EXPRESS' on the lower blue panel, both sides."""
+    if not hasattr(M, "rajdhani"):
+        M.rajdhani = image_mat("RajdhaniLetters", "coach_rajdhani.png", rough=0.3, metal=0.8, alpha=True)
+    z = BODY_Z0 + 0.98
+    for side, rot in ((1, (math.pi / 2, 0, math.pi)), (-1, (math.pi / 2, 0, 0))):
+        p = plane(coach_root.name + "_letters", 13.0, 13.0 * 256 / 4096, (x0 + COACH_LEN / 2, y + side * (COACH_W / 2 + 0.04), z), rot, M.rajdhani)
+        p.parent = coach_root
+
+
+def station_board(loc, facing_deg=90.0, w=3.2):
+    """Yellow bilingual station-name board on two posts.
+    facing_deg rotates the face normal: 0 -> faces -Y, 90 -> faces +X."""
+    if not hasattr(M, "station"):
+        M.station = image_mat("StationBoard", "station_delhi_cantt.png", rough=0.55)
+    h = w * 900 / 2400
+    x, y, z = loc  # z = board centre height
+    a = math.radians(facing_deg)
+    nx, ny = math.sin(a), -math.cos(a)      # face normal
+    ux, uy = math.cos(a), math.sin(a)       # along the board width
+    board = plane("StationBoard", w, h, (x, y, z), (math.pi / 2, 0, a), M.station)
+    back = box("BoardBack", (w + 0.1, 0.06, h + 0.1), (x - nx * 0.035, y - ny * 0.035, z), M.pole, bevel=0.01)
+    back.rotation_euler.z = a
+    ground = 0.75
+    for s in (-0.4, 0.4):
+        px, py = x + ux * s * w - nx * 0.1, y + uy * s * w - ny * 0.1
+        top = z + h / 2
+        box("BoardPost", (0.1, 0.1, top - ground), (px, py, (top + ground) / 2), M.pole)
+    return board
