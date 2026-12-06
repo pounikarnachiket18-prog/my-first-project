@@ -584,9 +584,9 @@ def person(name, loc, shirt=(0.6, 0.45, 0.05), pants=(0.03, 0.035, 0.06), skin=0
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     hr.data.materials.append(hm); bpy.ops.object.shade_smooth(); parts.append(hr)
     if beard > 0:
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1 * s, location=V(0.03 + 0.02 * beard, 0, 1.585 - 0.02 * beard), segments=24, ring_count=12)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1 * s, location=V(0.035 + 0.015 * beard, 0, 1.555 - 0.025 * beard), segments=24, ring_count=12)
         bd = bpy.context.active_object
-        bd.scale = (0.75 + 0.15 * beard, 0.88, 0.45 + 0.55 * beard)
+        bd.scale = (0.68 + 0.12 * beard, 0.86, 0.3 + 0.45 * beard)
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         bd.data.materials.append(hm); bpy.ops.object.shade_smooth(); parts.append(bd)
     # legs

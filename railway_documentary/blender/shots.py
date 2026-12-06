@@ -631,8 +631,8 @@ def s10():
     for f, e in ((1, 4.5), (26, 4.5), (30, 1.2), (34, 4.5), (56, 4.5), (60, 1.2), (64, 4.5)):
         sun.data.energy = e
         sun.data.keyframe_insert("energy", frame=f)
-    c = cam((4.6, 6.8, 1.6), (0.3, 4.4, 1.55), lens=40, dof=4.6, fstop=2.8)
-    cam_keys(c, [(1, (4.8, 7.0, 1.6), (0.3, 4.4, 1.55)), (N, (4.1, 6.5, 1.62), (0.3, 4.4, 1.6))])
+    c = cam((6.5, 5.6, 1.6), (0.0, 3.6, 1.6), lens=35, dof=5.6, fstop=2.8)
+    cam_keys(c, [(1, (6.9, 5.7, 1.6), (0.0, 3.4, 1.6)), (N, (5.9, 5.5, 1.62), (0.0, 3.6, 1.62))])
     return N
 
 # ---------------------------------------------------------------- interiors (29-32, 43-48 s)
@@ -670,7 +670,7 @@ def coach_interior(seat_len=3.0, long_bench=False):
     ramp.color_ramp.elements[1].color = (0.35, 0.5, 0.9, 1)
     l.new(sep.outputs["Z"], ramp.inputs["Fac"])
     em = n.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 2.5
+    em.inputs["Strength"].default_value = 0.9
     mix = n.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     mix.blend_type = "MULTIPLY"
