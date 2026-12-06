@@ -69,3 +69,32 @@ Target runtime ≈ 2:40, 1:1, 1080², 30 fps. Shots marked **KEEP** reuse v1 fra
 ### Delivery
 - Two-pass x264 at ≈ 1.3 Mbps video + 96 kbps AAC → ≈ 27 MB for 2:40.
 - Output: `JUST_KNOW_IT_JCB_DOCUMENTARY_FINAL.mp4`.
+
+## Accuracy record (verified vs flagged)
+
+| Claim in the film | Status | Source / how it is shown |
+|---|---|---|
+| A controls isolation lever isolates the hydraulic controls; operating it is required before the controls work | Verified | JCB quick reference guides (370X, 131X); 150X operator manual |
+| X-series Start/Stop button: first press wakes the display, a 4-digit PIN may be requested, then the engine is started | Verified for X-series | JCB 370X / 131X quick reference guides; KHL article on the JCB immobiliser |
+| Display shows isolation locked/unlocked and low/high travel speed (turtle/rabbit) | Verified | JCB quick reference guides |
+| Joystick functions (left: swing + arm, right: boom + bucket) | ISO pattern, **flagged on screen** ("check which pattern your machine uses") | JCB machines can be set to other patterns; JS220 manual |
+| Exact start sequence | **Flagged on screen** ("varies by model — follow your operator's manual") | — |
+| Exact lever motion of the isolation lever | **Not verified**: shown generically (up = isolated, down = live) | — |
+| Sprocket at the front reverses the travel controls; low speed on slopes | General operator guidance, not model-specific | Standard excavator operator training |
+| Machine model | Generic JCB-style ~20 t tracked excavator, not a specific model | — |
+
+Sources:
+- https://www.jcb.com/globalassets/digizuite/78565-mobile-quick-reference-guide----370x
+- https://www.jcb.com/globalassets/digizuite/78562-mobile-quick-reference-guide----131x
+- https://www.notice-facile.com/en/manual/1738394/jcb+150x
+- https://www.manualslib.com/products/Jcb-Js220-12299476.html
+- https://khl.com/1078325.article
+
+The film ends with a disclaimer: an introduction, not training or certification; operate only after supervised training and follow the official operator's manual.
+
+## Phase 3–5 — as built
+- Graphics: `video/src/jcb/JcbDocV2.tsx` (composition `JcbDocumentaryV2`).
+- Sound: `audio/build_audio2.py` (SFX + original procedural score, licence-free); `audio/mix_vo_v2.py` mixes the narration when supplied.
+- Narration: `docs/voiceover_script_v2.md`.
+- Render: `blender/run_v2.sh` → `renders/frames_v2`; finish: `finalize_v2.sh` (two-pass H.264 sized below 30 MB).
+- Runtime 3:00.5 (longer than the 2:40 target: the full teaching formula for every control needed the time).
