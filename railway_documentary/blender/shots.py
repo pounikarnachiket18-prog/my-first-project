@@ -605,7 +605,7 @@ def s09():
     N = 60
     crossing(f_lower=None)
     lib.person("Ramesh", (0.9, 5.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
-    moving_rake(-60, 0.93, N, n_coaches=8, loco=False)
+    moving_rake(40, 0.93, N, n_coaches=8, loco=False)
     motion_blur(True, 0.5)
     sunset(sun_elev=6, sun_rot=15)
     c = cam((1.5, 7.6, 1.8), (0.2, 0, 1.9), lens=30, dof=2.6, fstop=2.8)
@@ -624,7 +624,7 @@ def s10():
         lib.set_visible(v, 30, i == 1)
         lib.set_visible(v, 60, i == 2)
     lib._constant_all(vers)
-    moving_rake(-200, 0.93, N, n_coaches=14, loco=False)
+    moving_rake(60, 0.93, N, n_coaches=14, loco=False)
     motion_blur(True, 0.5)
     sun = sunset(sun_elev=6, sun_rot=15)
     # time passing: light dips at each month jump
