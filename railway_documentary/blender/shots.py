@@ -26,9 +26,13 @@ WHITE_HAIR = (0.86, 0.86, 0.84)
 
 def cam_keys(cam, keys):
     """keys: [(frame, loc, target)] with bezier ease between."""
+    prev = None
     for f, loc, tgt in keys:
         cam.location = loc
-        cam.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        q = (Vector(tgt) - Vector(loc)).to_track_quat("-Z", "Y")
+        e = q.to_euler("XYZ", prev) if prev is not None else q.to_euler()
+        prev = e
+        cam.rotation_euler = e
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_euler", frame=f)
 
@@ -823,8 +827,8 @@ def s12():
     for f, e in ((1, 4.5), (56, 4.5), (60, 1.5), (64, 4.5), (116, 4.5), (120, 1.5), (124, 4.5)):
         sun.data.energy = e
         sun.data.keyframe_insert("energy", frame=f)
-    c = cam((-6, 9.5, 1.6), (-6, 2.5, 1.3), lens=35, dof=6.5, fstop=4)
-    cam_keys(c, [(1, (-5.6, 9.5, 1.6), (-5.6, 2.5, 1.3)), (N, (6.9, 9.5, 1.6), (6.9, 2.5, 1.3))])
+    c = cam((-6, 7.6, 1.5), (-6, 2.5, 1.25), lens=32, dof=4.4, fstop=4)
+    cam_keys(c, [(1, (-5.6, 7.6, 1.5), (-5.6, 2.5, 1.25)), (N, (6.9, 7.6, 1.5), (6.9, 2.5, 1.25))])
     for fc in lib._iter_fcurves(c):
         for k in fc.keyframe_points:
             k.interpolation = "LINEAR"
