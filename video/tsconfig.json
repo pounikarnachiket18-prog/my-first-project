@@ -6,6 +6,7 @@
     "strict": true,
     "moduleResolution": "Bundler",
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "allowSyntheticDefaultImports": true
   },

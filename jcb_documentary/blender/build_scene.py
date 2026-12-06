@@ -1,0 +1,139 @@
+"""Assemble the full scene in the current bpy session. import build_scene; S = build_scene.build()"""
+import os, sys, math
+import bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib import *
+import machine, cab, env
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT = '/usr/share/fonts/opentype/inter/InterDisplay-Black.otf'
+if not os.path.exists(FONT):
+    FONT = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
+
+
+def make_materials():
+    M = {}
+    yel = principled('yellow', JCB_YELLOW, rough=0.32, coat=0.35)
+    grime(yel, scale=1.6, amount=0.05, mud=srgb('#5e4e3c'), zgrad=(0.1, 0.55))
+    M['yellow'] = yel
+    for k in ('yellow_boom', 'yellow_arm'):
+        m = yel.copy(); m.name = k
+        add_highlight(m, color=(1.0, 0.92, 0.75, 1), strength=0.32, tint=0.0)
+        M[k] = m
+    M['black'] = grime(principled('black', IND_BLACK, rough=0.42, coat=0.15), scale=2.0, amount=0.2)
+    M['steel'] = principled('steel', SILVER, rough=0.32, metal=1.0)
+    M['chrome'] = principled('chrome', (0.92, 0.93, 0.94, 1), rough=0.06, metal=1.0)
+    M['rubber'] = principled('rubber', (0.012, 0.012, 0.013, 1), rough=0.62)
+    M['glass'] = glass_mat()
+    M['under'] = grime(principled('under', IND_BLACK, rough=0.5), scale=1.4, amount=0.75, zgrad=(0.0, 0.9))
+    M['track'] = grime(principled('track', (0.06, 0.055, 0.05, 1), rough=0.55, metal=0.7), coord='Generated',
+                       scale=3.0, amount=0.85)
+    M['logo'] = principled('logo', (0.008, 0.008, 0.009, 1), rough=0.3, coat=0.4)
+    bk = grime(principled('bucket', srgb('#2a2c2e'), rough=0.45, metal=0.3), scale=1.5, amount=0.6, mud=srgb('#3a2d21'))
+    add_highlight(bk, color=AMBER, strength=0.6, tint=0.1)
+    M['bucket'] = bk
+    mc = principled('mud_clump', srgb('#2c2219'), rough=0.25)
+    M['mud_clump'] = grime(mc, scale=6, amount=0.4, mud=srgb('#3a2d21'), scratch=False)
+    M['plastic'] = principled('plastic', srgb('#26292d'), rough=0.55)
+    M['plastic_dark'] = principled('plastic_dark', srgb('#141619'), rough=0.6)
+    fab = principled('fabric', srgb('#1d1f22'), rough=0.9, spec=0.2)
+    nt, ln = nodes(fab)
+    wv = nt.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 140
+    bp = nt.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.15
+    ln.new(wv.outputs['Fac'], bp.inputs['Height']); ln.new(bp.outputs['Normal'], nt.get('Principled BSDF').inputs['Normal'])
+    M['fabric'] = fab
+    M['belt'] = principled('belt', srgb('#2b2d31'), rough=0.6)
+    M['button_red'] = principled('button_red', srgb('#9a1b12'), rough=0.4)
+    M['white_print'] = principled('white_print', (0.8, 0.8, 0.8, 1), rough=0.5)
+    M['display'] = emission_image('display', os.path.join(ROOT, 'assets', 'justknowit_white.png'), strength=1.6)
+    # highlightable controls: realistic black rubber/plastic + amber glow when explained
+    for k, base, r in (('hl_ljoy', '#1a1b1e', 0.5), ('hl_rjoy', '#1a1b1e', 0.5), ('hl_lock', '#1a1c20', 0.4),
+                       ('hl_travel', '#202226', 0.38), ('hl_footrest', '#2a2c30', 0.7),
+                       ('hl_throttle', '#202226', 0.4), ('hl_start', '#3a3d42', 0.3)):
+        m = principled(k, srgb(base), rough=r, metal=0.0)
+        add_highlight(m, AMBER, strength=1.5, tint=0.12)
+        M[k] = m
+    M['ground'] = env.ground_material()
+    return M
+
+
+def setup_render(res=720, samples=16):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.samples = samples
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.04
+    sc.cycles.use_denoising = True
+    try:
+        sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+    except Exception:
+        pass
+    sc.cycles.max_bounces = 5
+    sc.cycles.diffuse_bounces = 2
+    sc.cycles.glossy_bounces = 2
+    sc.cycles.transmission_bounces = 4
+    sc.cycles.transparent_max_bounces = 10
+    sc.cycles.sample_clamp_indirect = 4.0
+    sc.cycles.caustics_reflective = False
+    sc.cycles.caustics_refractive = False
+    sc.render.use_persistent_data = True
+    sc.cycles.use_fast_gi = True
+    sc.cycles.fast_gi_method = 'REPLACE'
+    sc.cycles.ao_bounces_render = 1
+    sc.world.light_settings.distance = 2.0
+    sc.render.resolution_x = res
+    sc.render.resolution_y = res
+    sc.render.resolution_percentage = 100
+    sc.render.fps = 30
+    sc.render.image_settings.file_format = 'JPEG'
+    sc.render.image_settings.quality = 94
+    try:
+        sc.view_settings.view_transform = 'AgX'
+        sc.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception:
+        pass
+    sc.view_settings.exposure = 0.0
+
+
+class Scene:
+    pass
+
+
+def build():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    S = Scene()
+    S.mats = make_materials()
+    font = bpy.data.fonts.load(FONT)
+    S.m = machine.build(S.mats, font)
+    S.cab = cab.build(S.m, S.mats, os.path.join(ROOT, 'assets', 'display'))
+    S.ground = env.build_ground(S.mats)
+    env.build_world()
+    camd = bpy.data.cameras.new('cam')
+    camd.sensor_width = 36
+    camd.dof.use_dof = True
+    S.cam = bpy.data.objects.new('cam', camd)
+    link(S.cam)
+    bpy.context.scene.camera = S.cam
+    # soft interior fill (cab), invisible to camera
+    fl = bpy.data.lights.new('cabfill', 'AREA'); fl.energy = 18; fl.size = 0.8; fl.color = (1.0, 0.95, 0.9)
+    S.cabfill = bpy.data.objects.new('cabfill', fl)
+    link(S.cabfill, S.m.cab)
+    S.cabfill.location = (-0.3, -0.84, 1.9)
+    try:
+        S.cabfill.visible_camera = False
+    except Exception:
+        pass
+    # mud clumps for bucket dump
+    S.clumps = []
+    import random
+    rnd = random.Random(3)
+    for i in range(14):
+        c = sphere(f'clump{i}', rnd.uniform(0.09, 0.19), (0, 0, -50), S.mats['mud_clump'], n=14, m=9,
+                   scale=(1, rnd.uniform(0.7, 1.2), rnd.uniform(0.6, 0.9)))
+        dm = c.modifiers.new('disp', 'DISPLACE')
+        tx = bpy.data.textures.new(f'clumptex{i}', 'CLOUDS'); tx.noise_scale = 0.08
+        dm.texture = tx; dm.strength = 0.06
+        S.clumps.append(c)
+    setup_render()
+    return S
