@@ -4,3 +4,4 @@ out/
 .env
 .env.local
 public/jcb/frames
+public/jcb2/frames

@@ -1,0 +1,71 @@
+# JUST KNOW IT — JCB Excavator Documentary · v2 refinement plan
+
+Source inspected: `final/JCB_Excavator_JustKnowIt.mp4` (v1, 1080×1080, 30 fps, 1:47.8, 82 MB),
+the Blender project (`blender/*.py`), the Remotion layer (`video/src/jcb/`) and the sound design
+(`audio/build_audio.py`).
+
+## Phase 1 — Inspection
+
+### What v1 does well (keep)
+- Teaching order from the reference: cab tour → start-up → safety lever → left stick (slew, arm)
+  → travel levers/pedals → right stick (boom, bucket) → travel speed → close.
+- Mechanically correct, input-driven animation. Every stick move drives the machine through a
+  hydraulic-lag integrator, the bucket 4-bar linkage is solved, and cylinders follow their pins.
+- Yellow JCB tracked excavator with JCB lettering, black cab, grime and mud.
+- Amber highlight on the active control, labels with leader lines, input → result chips.
+- JUST KNOW IT logo watermark, title and "Curiosity starts here." end card.
+
+### Weak points found
+| # | Area | Problem |
+|---|---|---|
+| 1 | Accuracy | **Start-up**: "press once, then hold 3–5 s" came from the reference (a non-JCB mini excavator). JCB X-series docs describe a Start/Stop button that wakes the display, with an optional 4-digit PIN, then starting. |
+| 2 | Accuracy | **Safety lever**: JCB calls it the *controls isolation lever*. v1 animates a 90° rotation copied from the reference; JCB levers lift/lower. The exact motion needs the model's manual. |
+| 3 | Accuracy | The machine is a generic JCB-branded ~20 t tracked excavator, not one specific model. ISO control pattern is assumed and never stated on screen. |
+| 4 | Teaching | **Travel section (65–77 s) has no exterior result shot.** It is 12 s of windshield POV only, so you never see tracks counter-rotate in a turn. |
+| 5 | Teaching | No safety content: walk-around, seat belt, keeping people clear, travel direction when the cab is slewed, safe shutdown. |
+| 6 | Teaching | No recap, no "Remember" takeaways, no disclaimer that this is not operator training. |
+| 7 | Teaching | No operator hands or feet, so controls move by themselves. |
+| 8 | Look | Exterior ground is a featureless plain with an empty horizon: no site structures, no haze depth, flat midday light. |
+| 9 | Look | Joystick grips read as bowling pins. Mud clumps from the bucket read as black balls. |
+| 10 | Camera | 21 of 30 shots are near-static interior close-ups. Exteriors repeat the same side-on framing. No low-angle hero, overhead, orbit, macro cylinder or split-screen shots. |
+| 11 | Sound | No music. Transitions are plain whooshes. There is no narration track to mix against. |
+| 12 | Delivery | 82 MB, but the target is < 30 MB. Heavy grain makes compression harder. |
+
+## Phase 2 — Improvement plan (scene by scene)
+
+Target runtime ≈ 2:40, 1:1, 1080², 30 fps. Shots marked **KEEP** reuse v1 frames (time-remapped), which saves render time.
+
+| New | Scene | Treatment | v1 source |
+|---|---|---|---|
+| 0:00 | Cold open | NEW: low-angle hero push-in past the tracks to the boom at golden-hour sun, haze, dust. Title "HOW A JCB EXCAVATOR WORKS". | — |
+| 0:08 | Site establishing | NEW: high crane shot over a populated site (cabins, barriers, cones, fencing, stacked pipes, spoil). | — |
+| 0:14 | **Safety first** | NEW: walk-around orbit with numbered callouts: tracks, hoses/leaks, cylinders, "keep people clear" zone ring, three-point climb, seat belt. | — |
+| 0:28 | Cab tour 1–6 | KEEP framing, re-graded. Numbered callouts ①–⑥, an outline highlight, and a gloved hand reaching for each control. Grips reshaped. | 3–22 s |
+| 0:50 | Boom / arm / bucket | IMPROVE: orbit plus labels, adding the hydraulic cylinders. | 22–28 s |
+| 0:58 | Start-up | REWORK to the documented JCB sequence: seat belt → Start/Stop (display wakes, PIN if prompted) → engine start → throttle to mid. | 28–45 s |
+| 1:12 | Isolation lever | REWORK: lower to unlock. "COMMON BEGINNER MISTAKE: lever up = no hydraulics." | 45–52 s |
+| 1:20 | Left stick: slew | SPLIT-SCREEN, stick + hand on the left and the machine on the right, then an overhead crane shot showing the tracks staying still. REMEMBER card. | 52–59 s |
+| 1:32 | Left stick: arm | SPLIT-SCREEN, plus a slow-motion macro of the arm cylinder rod. | 59–62 s |
+| 1:40 | Travel | NEW exterior result shots: side-tracking of the tracks moving, overhead of a counter-rotation turn. SAFETY: check the drive sprocket position, because levers reverse if the cab is slewed 180°. | 65–77 s |
+| 1:56 | Pedals | KEEP + boot on pedal. | 77–80 s |
+| 2:00 | Right stick: boom, bucket | SPLIT-SCREEN, bucket digs into soil and loads, dump with better mud chunks and soil falling. | 81–91 s |
+| 2:14 | Travel speed | KEEP display shots, tap with a gloved finger. | 94–102 s |
+| 2:22 | Safe shutdown | NEW: bucket on the ground → isolation lever up → idle → stop. | — |
+| 2:30 | Recap | Grid of the 6 controls with icons and one line each. | — |
+| 2:36 | Disclaimer + end card | "An introduction, not operator training. Get supervised training and read your machine's operator manual." Then the logo and "Curiosity starts here." | 105–108 s |
+
+### Look upgrades
+- Golden-hour sun + sky, a mist pass for depth haze, dust sprites, a warmer filmic grade.
+- Lighter grain in the final, to protect compression.
+- Site props: welfare cabins, Heras fencing, barriers, cones, pipe stacks, a distant tower crane.
+- New grips, mud chunks with real displaced geometry.
+
+### Sound upgrades
+- Original licence-free documentary score generated in code: a low pulse that builds and resolves on the recap.
+- Low-frequency hits on title and chapter cards.
+- Bucket-into-soil dig, soil pour, glove/lever foley.
+- Ducking under the narration.
+
+### Delivery
+- Two-pass x264 at ≈ 1.3 Mbps video + 96 kbps AAC → ≈ 27 MB for 2:40.
+- Output: `JUST_KNOW_IT_JCB_DOCUMENTARY_FINAL.mp4`.

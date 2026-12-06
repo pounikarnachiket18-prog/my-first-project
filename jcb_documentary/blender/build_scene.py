@@ -100,15 +100,47 @@ class Scene:
     pass
 
 
-def build():
+def soil_material():
+    m = principled('soil_v2', srgb('#4b3a29'), rough=0.62)
+    nt, ln = nodes(m)
+    b = nt.get('Principled BSDF')
+    tc = nt.new('ShaderNodeTexCoord')
+    n1 = nt.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 7; n1.inputs['Detail'].default_value = 8
+    ln.new(tc.outputs['Object'], n1.inputs['Vector'])
+    ramp = nt.new('ShaderNodeValToRGB')
+    e = ramp.color_ramp.elements
+    e[0].position = 0.35; e[0].color = srgb('#2e2319'); e[1].position = 0.72; e[1].color = srgb('#6b5640')
+    ln.new(n1.outputs['Fac'], ramp.inputs['Fac']); ln.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    rr = nt.new('ShaderNodeMapRange'); rr.inputs['To Min'].default_value = 0.25; rr.inputs['To Max'].default_value = 0.85
+    ln.new(n1.outputs['Fac'], rr.inputs['Value']); ln.new(rr.outputs[0], b.inputs['Roughness'])
+    g = nt.new('ShaderNodeTexVoronoi'); g.inputs['Scale'].default_value = 60
+    ln.new(tc.outputs['Object'], g.inputs['Vector'])
+    bp = nt.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.45; bp.inputs['Distance'].default_value = 0.01
+    ln.new(g.outputs['Distance'], bp.inputs['Height']); ln.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def build(v2=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     S = Scene()
+    S.v2 = v2
     S.mats = make_materials()
+    if v2:
+        import hands
+        S.mats['mud_clump'] = soil_material()
     font = bpy.data.fonts.load(FONT)
     S.m = machine.build(S.mats, font)
     S.cab = cab.build(S.m, S.mats, os.path.join(ROOT, 'assets', 'display'))
     S.ground = env.build_ground(S.mats)
-    env.build_world()
+    if v2:
+        import jobsite, hands
+        jobsite.build(S.mats)
+        jobsite.build_world_golden()
+        S.mats.update(hands.glove_materials())
+        S.hand = {sd: hands.build_hand(sd, S.mats) for sd in ('L', 'R')}
+        S.boot = {sd: hands.build_boot(sd, S.mats) for sd in ('L', 'R')}
+    else:
+        env.build_world()
     camd = bpy.data.cameras.new('cam')
     camd.sensor_width = 36
     camd.dof.use_dof = True
@@ -128,12 +160,16 @@ def build():
     S.clumps = []
     import random
     rnd = random.Random(3)
-    for i in range(14):
-        c = sphere(f'clump{i}', rnd.uniform(0.09, 0.19), (0, 0, -50), S.mats['mud_clump'], n=14, m=9,
-                   scale=(1, rnd.uniform(0.7, 1.2), rnd.uniform(0.6, 0.9)))
+    nclump = 30 if v2 else 14
+    for i in range(nclump):
+        big = (i < 14) or not v2
+        r = rnd.uniform(0.09, 0.19) if big else rnd.uniform(0.035, 0.07)
+        c = sphere(f'clump{i}', r, (0, 0, -50), S.mats['mud_clump'], n=16, m=10,
+                   scale=(1, rnd.uniform(0.7, 1.2), rnd.uniform(0.55, 0.9)))
         dm = c.modifiers.new('disp', 'DISPLACE')
-        tx = bpy.data.textures.new(f'clumptex{i}', 'CLOUDS'); tx.noise_scale = 0.08
-        dm.texture = tx; dm.strength = 0.06
+        tx = bpy.data.textures.new(f'clumptex{i}', 'CLOUDS'); tx.noise_scale = 0.08 if not v2 else 0.05 * r / 0.12 + 0.02
+        tx.noise_depth = 2
+        dm.texture = tx; dm.strength = 0.06 if not v2 else r * 0.7
         S.clumps.append(c)
     setup_render()
     return S

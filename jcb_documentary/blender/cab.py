@@ -94,6 +94,30 @@ def uv_quad(name, w, h, mat, parent, loc, rot):
     return link(ob, parent)
 
 
+def grip_loft(name, mat, parent, n=28):
+    prof = [(0.092, 0.014, 0.014), (0.104, 0.022, 0.022), (0.118, 0.027, 0.026), (0.14, 0.029, 0.027),
+            (0.165, 0.030, 0.028), (0.19, 0.0315, 0.029), (0.212, 0.033, 0.030), (0.23, 0.034, 0.031),
+            (0.245, 0.033, 0.030), (0.256, 0.028, 0.026), (0.263, 0.018, 0.017), (0.266, 0.004, 0.004)]
+    v, f = [], []
+    for z, rx, ry in prof:
+        lean = -(z - 0.09) * 0.22
+        tilt = 0.004 if z > 0.24 else 0.0
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            ca, sa = math.cos(a), math.sin(a)
+            r = 1.0
+            if ca < 0 and 0.125 < z < 0.21:           # finger grooves on the front (-X) face
+                r -= 0.05 * (-ca) ** 2 * (0.5 + 0.5 * math.cos((z - 0.125) / 0.0283 * 2 * math.pi))
+            v.append((lean + rx * ca * r, ry * sa * r, z + tilt * ca))
+    for j in range(len(prof) - 1):
+        for i in range(n):
+            a = j * n + i; b = j * n + (i + 1) % n
+            f.append((a, b, b + n, a + n))
+    f.append(tuple(range(n))[::-1])
+    f.append(tuple(range((len(prof) - 1) * n, len(prof) * n)))
+    return mesh_ob(name, v, f, mat, parent, smooth_angle=70)
+
+
 def joystick(name, base, mat_grip, mats, parent):
     """Returns (pivot empty, list of bellows rings)."""
     rub, steel = mats['rubber'], mats['steel']
@@ -106,13 +130,12 @@ def joystick(name, base, mat_grip, mats, parent):
                                 m=8))
     pv = empty(name + '_pivot', (0, 0, 0.02), bp)
     cyl(name + '_shaft', 0.012, 0.13, (0, 0, 0), mat=steel, parent=pv, n=12)
-    # ergonomic grip: tapered body leaning slightly forward + rounded head
-    sphere(name + '_collar', 0.03, (0, 0, 0.115), mat_grip, pv, n=18, m=10, scale=(1, 1, 0.5))
-    sphere(name + '_grip', 0.03, (0.004, 0, 0.17), mat_grip, pv, n=20, m=12, scale=(1.05, 0.95, 2.0))
-    sphere(name + '_head', 0.033, (-0.008, 0, 0.228), mat_grip, pv, n=18, m=10, scale=(1.25, 1.0, 0.75))
-    for k, (dx, dy) in enumerate(((-0.025, -0.012), (-0.025, 0.012), (0.0, -0.03))):
-        cyl(f'{name}_btn{k}', 0.0065, 0.012, (dx, dy, 0.245), mat=mats['button_red' if k == 2 else 'plastic'],
-            parent=pv, n=10)
+    # ergonomic grip (v2): lofted, leans forward, finger grooves on the front, angled thumb head
+    grip_loft(name + '_grip', mat_grip, pv)
+    for k, (dx, dy, mk) in enumerate(((0.012, -0.013, 'plastic'), (0.012, 0.013, 'plastic'), (-0.004, 0.0, 'button_red'))):
+        b = cyl(f'{name}_btn{k}', 0.0068, 0.01, (dx - 0.022, dy, 0.262 + dx * 0.4), (0, -0.35, 0), mats[mk], pv, n=12,
+                bevel=0.002)
+    box(name + '_trigger', (0.012, 0.03, 0.022), (-0.052, 0, 0.218), mats['plastic'], pv, rot=(0, 0.3, 0), bevel=0.005)
     return bp, pv, rings
 
 
