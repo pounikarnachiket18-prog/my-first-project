@@ -253,7 +253,7 @@ export const ShotPump: React.FC<S> = ({ f }) => {
             <Pump key={x} position={[x, 78, -20]} screen="insert" door={x === HERO[0] ? door : 0} skimmerGlow={x === HERO[0] ? pulse(f, 100, 108, 140, 150) : 0} amount={i === 2 ? "1500.00" : "0.00"} litres={i === 2 ? "15.84" : "0.00"} cabinet={i % 2 ? "#e4e2dc" : "#d8d6d0"} />
           ))}
         </Forecourt>
-        <pointLight position={[TERM[0] + 10, TERM[1] + 14, TERM[2] + 38]} intensity={5200} distance={140} decay={2} color="#ffe2bf" />
+        <pointLight position={[TERM[0] + 34, TERM[1] + 40, TERM[2] + 46]} intensity={4200} distance={170} decay={2} color="#ffe2bf" />
         <pointLight position={[TERM[0] - 30, TERM[1] - 10, TERM[2] + 20]} intensity={1400} distance={90} decay={2} color="#6fa8ff" />
         {ins < 1 && <Card position={[SLOT_W[0], SLOT_W[1], SLOT_W[2] + CARD.w / 2 + 14 * (1 - ins) - 3.4 * ins]} quaternion={DIP_Q} />}
         <Stream pts={[reader, [reader[0] - 1, reader[1] - 1.5, reader[2] + 0.8], skim]} flow={f / 30} on={ramp(f, 104, 112)} n={18} size={0.22} />
@@ -658,13 +658,12 @@ export const ShotPumpErr: React.FC<S> = ({ f }) => {
           <Pump position={OTHER} screen={ins > 0.95 ? "approved" : "insert"} />
           <Pump position={[235, 78, -20]} screen="insert" cabinet="#e4e2dc" />
         </Forecourt>
-        <pointLight position={[t1[0] + 10, t1[1] + 4, 40]} intensity={4200} distance={130} decay={2} color="#ffe2bf" />
-        <pointLight position={[t2[0] + 10, t2[1] + 4, 40]} intensity={4200} distance={130} decay={2} color="#ffe2bf" />
+        <pointLight position={[t1[0] + 34, t1[1] + 36, 50]} intensity={3400} distance={170} decay={2} color="#ffe2bf" />
+        <pointLight position={[t2[0] + 34, t2[1] + 36, 50]} intensity={3400} distance={170} decay={2} color="#ffe2bf" />
         {f > 84 && ins < 1 && <Card position={[slot[0], slot[1], slot[2] + CARD.w / 2 + 14 * (1 - ins) - 3.4 * ins]} quaternion={DIP_Q} />}
       </Plate>
       <Badge kind="no" t={ramp(f, 10, 20) * (1 - ramp(f, 44, 52))} x={860} y={520} size={100} />
       <Tag en="CHIP ERROR? SWIPE?" hi="नहीं — दूसरी मशीन" x={540} y={1380} t={ramp(f, 16, 28) * (1 - ramp(f, 46, 54))} color="#ff9a8f" />
-      <Badge kind="ok" t={ramp(f, 112, 120)} x={540} y={420} size={110} />
       <Tag en="USE ANOTHER MACHINE" hi="दूसरी मशीन इस्तेमाल करें" x={540} y={1730} t={ramp(f, 100, 112)} />
     </AbsoluteFill>
   );
