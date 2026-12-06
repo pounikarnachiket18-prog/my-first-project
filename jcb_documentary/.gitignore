@@ -2,3 +2,4 @@ renders/
 audio/out/
 __pycache__/
 preview_*.mp4
+final/
