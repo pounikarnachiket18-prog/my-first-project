@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { AbsoluteFill, Img, interpolate, staticFile } from "remotion";
 import { CamRig, Counter, Env, Lights, Plate, eulerQuat, faceQuat, slerp } from "./stage";
 import { CHIP_POS, Card, Cassette, CardWriter, Laptop, POS, POS_DIM, Pump, STRIPE_Y } from "./models";
-import { Anno, Badge, Bokeh, Brackets, Chapter, Pill, Tag } from "./overlays";
+import { Anno, Badge, Bokeh, Brackets, Pill, Ripple, Scan, Tag, Traces } from "./overlays";
 import { BankBuilding, Backdrop, DataPath, ExplodedCard, Forecourt, GridFloor, Hub, MagDomains, Packet, PeelStripe, Stream, packetAt, projector } from "./fx";
 import { CARD, CARD_NUMBER, CYAN, OK_GREEN, PosState } from "./tex";
 import { V3, camAt, easeInOut, easeOut, pulse, ramp, smooth } from "./timeline";
@@ -90,9 +90,10 @@ export const ShotSwipe: React.FC<S> = ({ f }) => {
       </ShopSet>
       <Bokeh seed={11} color="#ffb070" drift={f / 90} opacity={0.45 * (1 - rise * 0.5)} />
       <Brackets x={corners[0][0]} y={corners[0][1]} w={corners[1][0] - corners[0][0]} h={corners[1][1] - corners[0][1]} t={lab} color="#ffffff" />
+      <Scan x={corners[0][0]} y={corners[0][1]} w={corners[1][0] - corners[0][0]} h={corners[1][1] - corners[0][1]} u={ramp(f, 58, 84)} />
+      <Ripple at={P(cardPt([-1.0, 0.45, CARD.t / 2], p, q))} t={ramp(f, 76, 84)} phase={f / 24} r={120} />
       <Anno at={P(cardPt(CHIP_L, p, q))} to={[110, 470]} en="EMV CHIP" hi="चिप" t={ramp(f, 70, 84)} align="left" />
       <Anno at={P(cardPt([-1.0, 0.45, CARD.t / 2], p, q))} to={[960, 430]} en="CONTACTLESS" hi="टैप" t={ramp(f, 74, 88)} align="right" />
-      <Chapter n="01" en="NEVER SWIPE" hi="कार्ड स्वाइप मत कीजिए" t={ramp(f, 8, 22) * (1 - ramp(f, 60, 70))} y={1380} />
     </AbsoluteFill>
   );
 };
@@ -125,9 +126,9 @@ export const ShotStripe: React.FC<S> = ({ f }) => {
       </Studio>
       <Anno at={L(3.4, CARD.h / 2 - 0.4, CARD.t / 2 + gap)} to={[960, 360]} en="FRONT LAYER" t={labT} align="right" />
       <Anno at={L(3.2, -1.6, 0)} to={[960, 520]} en="PVC CORE" t={labT} align="right" />
+      <Ripple at={L(-3.4, STRIPE_Y, -CARD.t / 2 - gap * 1.4)} t={ramp(f, 36, 48) * (1 - ramp(f, 92, 100))} phase={f / 26} color={ORANGE} r={150} />
       <Anno at={L(-3.4, STRIPE_Y, -CARD.t / 2 - gap * 1.4)} to={[110, 1250]} en="MAG STRIPE" hi="मैग्नेटिक पट्टी" t={ramp(f, 36, 52) * (1 - ramp(f, 112, 120))} color={ORANGE} align="left" />
       <Anno at={P(cardPt([0, STRIPE_Y + drop, -CARD.t / 2 - 0.5], cp, q))} to={[110, 1480]} en="= TAPE" hi="टेप जैसी पट्टी" t={ramp(f, 140, 156)} color={ORANGE} align="left" />
-      <Chapter n="02" en="THE WEAKEST PART" hi="सबसे कमज़ोर हिस्सा" t={ramp(f, 26, 40) * (1 - ramp(f, 100, 110))} y={230} />
     </AbsoluteFill>
   );
 };
@@ -258,10 +259,10 @@ export const ShotPump: React.FC<S> = ({ f }) => {
         {ins < 1 && <Card position={[SLOT_W[0], SLOT_W[1], SLOT_W[2] + CARD.w / 2 + 14 * (1 - ins) - 3.4 * ins]} quaternion={DIP_Q} />}
         <Stream pts={[reader, [reader[0] - 1, reader[1] - 1.5, reader[2] + 0.8], skim]} flow={f / 30} on={ramp(f, 104, 112)} n={18} size={0.22} />
       </Plate>
+      <Ripple at={P(skim)} t={ramp(f, 104, 112)} phase={f / 20} color="#ff5a4a" r={170} />
       <Anno at={P(skim)} to={[110, 1380]} en="SKIMMER" hi="छुपा हुआ स्किमर" t={ramp(f, 104, 118)} color="#ff6a5a" align="left" />
       <Anno at={P(reader)} to={[960, 980]} en="REAL READER" hi="असली रीडर" t={ramp(f, 110, 124)} align="right" />
       <Pill text={CARD_NUMBER} tag="COPIED" x={540} y={460} t={ramp(f, 118, 128)} />
-      <Chapter n="03" en="PETROL PUMP" hi="पेट्रोल पंप पर" t={ramp(f, 4, 16) * (1 - ramp(f, 40, 50))} y={1360} />
     </AbsoluteFill>
   );
 };
@@ -341,11 +342,11 @@ export const ShotChip: React.FC<S> = ({ f }) => {
       <Studio cam={cam} stops={["#020718", "#06205a", "#0d47c9", "#0a1c4c", "#02050f"]} spot="rgba(79,216,234,0.35)" rim={ORANGE}>
         <ExplodedCard rotation={[0.1, 0, 0]} k={k} coilGlow={ramp(f, 56, 76)} dieGlow={ramp(f, 46, 70)} />
       </Studio>
+      <Traces from={at([CHIP_L[0], CHIP_L[1], CARD.t / 2 + gap * 1.05])} t={ramp(f, 70, 92) * away} flow={f / 40} n={9} reach={260} />
       <Anno at={at([CHIP_L[0], CHIP_L[1], CARD.t / 2 + gap * 1.9])} to={[110, 360]} en="CONTACT PLATE" t={lab} align="left" color="#ffd27a" />
       <Anno at={at([CHIP_L[0], CHIP_L[1], CARD.t / 2 + gap * 1.05])} to={[110, 520]} en="SECURE CHIP" hi="CPU · CRYPTO · MEMORY" t={ramp(f, 54, 70) * away} align="left" />
       <Anno at={at([CARD.w / 2 - 0.5, 0, CARD.t / 2])} to={[960, 700]} en="ANTENNA" hi="टैप के लिए" t={ramp(f, 58, 74) * away} align="right" color={ORANGE} />
       <Anno at={at([2.4, -1.8, -CARD.t / 2 - gap])} to={[960, 1320]} en="PVC LAYERS" t={ramp(f, 62, 78) * away} align="right" />
-      <Chapter n="04" en="A TINY COMPUTER" hi="एक छोटा-सा कंप्यूटर" t={ramp(f, 76, 92)} y={1460} />
     </AbsoluteFill>
   );
 };
@@ -378,8 +379,9 @@ export const ShotCode: React.FC<S> = ({ f }) => {
           <Card position={p} quaternion={q} chipGlow={ramp(f, 30, 40)} />
         </ShopSet>
         <Pill text="7F2A 9C41" tag="NEW CODE" color={CYAN} x={540} y={480} t={ramp(f, 38, 48)} />
+        <Ripple at={P(cardPt(CHIP_L, p, q))} t={ramp(f, 30, 38)} phase={f / 16} r={160} />
+        <Traces from={P(cardPt(CHIP_L, p, q))} t={ramp(f, 34, 52)} flow={f / 30} n={6} reach={200} seed={7} />
         <Anno at={P(cardPt(CHIP_L, p, q))} to={[110, 1300]} en="CHIP ↔ READER" hi="चिप और मशीन की बातचीत" t={ramp(f, 30, 44)} align="left" />
-        <Chapter n="05" en="DIP OR TAP" hi="हर बार एक नया कोड" t={ramp(f, 2, 14) * (1 - ramp(f, 30, 38))} y={1380} />
       </AbsoluteFill>
     );
   }
@@ -430,6 +432,7 @@ export const ShotCode: React.FC<S> = ({ f }) => {
           </mesh>
         )}
       </Plate>
+      <Ripple at={P([N_ISS[0], 22, N_ISS[2]])} t={ramp(g, 68, 76) * (1 - ramp(g, 130, 140))} phase={g / 22} color={OK_GREEN} r={150} />
       {lbl(N_POS, "SHOP POS", "दुकान की मशीन", ramp(g, 2, 14) * (1 - ramp(g, 60, 70)), "right")}
       {lbl(N_ACQ, "SHOP'S BANK", "दुकान का बैंक", ramp(g, 22, 34) * (1 - ramp(g, 70, 78)), "right")}
       {lbl(N_HUB, "PAYMENT NETWORK", "पेमेंट नेटवर्क", ramp(g, 38, 50) * (1 - ramp(g, 84, 92)), "left")}
@@ -467,7 +470,6 @@ export const ShotShift: React.FC<S> = ({ f }) => {
     <AbsoluteFill style={{ background: "#efe7d6" }}>
       <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(120,100,70,0.04) 0 2px, transparent 2px 5px), radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(120,90,50,0.18) 100%)" }} />
       <div style={{ position: "absolute", left: 70, top: 210, right: 70 }}>
-        <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 4, color: "#b4532a", opacity: ramp(f, 2, 12) }}>06 — INDIA TODAY</div>
         <div style={{ fontFamily: HI, fontWeight: 800, fontSize: 80, lineHeight: 1.15, color: "#161412", marginTop: 10, opacity: ramp(f, 4, 16) }}>
           आज ज़्यादातर कार्ड{" "}
           <span style={{ position: "relative", whiteSpace: "nowrap" }}>
@@ -624,6 +626,7 @@ export const ShotDip: React.FC<S> = ({ f }) => {
       <Bokeh seed={31} color="#ffb070" drift={f / 120} opacity={0.3} />
       {f < 60 && <Badge kind="no" t={ramp(f, 30, 38) * (1 - ramp(f, 50, 56))} x={760} y={760} size={90} />}
       {f > 80 && f < 120 && <Anno at={P(cardPt(CHIP_L, p, q))} to={[110, 1280]} en="CONTACT PINS" hi="पिन चिप को छूते हैं" t={ramp(f, 84, 96) * (1 - ramp(f, 112, 120))} align="left" />}
+      <Ripple at={P(cardPt(CHIP_L, p, q))} t={ramp(f, 94, 102) * (1 - ramp(f, 126, 134))} phase={f / 18} color={OK_GREEN} r={140} />
       <Badge kind="ok" t={ramp(f, 106, 114)} x={540} y={330} size={110} />
       <Tag en="DIP  ·  TAP" hi="कार्ड डालें या टैप करें" x={540} y={1580} t={ramp(f, 108, 120)} />
     </AbsoluteFill>

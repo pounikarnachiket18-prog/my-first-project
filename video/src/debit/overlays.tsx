@@ -55,7 +55,7 @@ export const Pill: React.FC<PillProps> = ({ text, tag, x, y, t, color = RED_GLOW
         }}
       >
         {tag && <span style={{ fontSize: 22, opacity: 0.75, letterSpacing: 1 }}>{tag}</span>}
-        {text}
+        {scramble(text, clamp01(t * 1.15))}
         {strike > 0 && (
           <div style={{ position: "absolute", left: 22, right: 22, top: "50%", height: 4, background: "#d0d0d0", transform: `scaleX(${clamp01(strike * 1.4)})`, transformOrigin: "left" }} />
         )}
@@ -225,6 +225,98 @@ export const Bokeh: React.FC<{ seed: number; color: string; drift: number; n?: n
         const x = R() * W, y = R() * H, r = 60 + R() * 170, z = 0.5 + R();
         return <div key={i} style={{ position: "absolute", left: x + drift * 120 * z - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `radial-gradient(circle, ${color} 0%, ${color}55 45%, transparent 70%)`, filter: "blur(6px)" }} />;
       })}
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ motion graphics (v4)
+const GLYPHS = "0123456789ABCDEF#%/";
+/** characters resolve from random glyphs, left to right (deterministic per t) */
+export const scramble = (text: string, t: number) => {
+  if (t >= 1) return text;
+  const tick = Math.floor(t * 40);
+  return text
+    .split("")
+    .map((c, i) => {
+      if (c === " " || c === "/" || t > (i + 1) / (text.length + 2)) return c;
+      return GLYPHS[(i * 7 + tick * 13) % GLYPHS.length];
+    })
+    .join("");
+};
+
+type Pt = [number, number];
+/** circuit traces drawing outward from a point, with data pulses running along them */
+export const Traces: React.FC<{ from: Pt; t: number; flow: number; color?: string; n?: number; reach?: number; seed?: number }> = ({ from, t, flow, color = CYAN, n = 8, reach = 300, seed = 3 }) => {
+  if (t <= 0.001) return null;
+  let sd = seed * 9301 + 49297;
+  const R = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const paths = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + R() * 0.4;
+    const hx = Math.cos(a) >= 0 ? 1 : -1, vy = Math.sin(a) >= 0 ? 1 : -1;
+    const horiz = Math.abs(Math.cos(a)) > 0.5;
+    const l1 = 40 + R() * 50, l2 = 40 + R() * 60, l3 = reach * (0.45 + R() * 0.55);
+    const p0: Pt = [from[0] + hx * 22, from[1] + vy * 14];
+    const p1: Pt = horiz ? [p0[0] + hx * l1, p0[1]] : [p0[0], p0[1] + vy * l1];
+    const p2: Pt = [p1[0] + hx * l2 * 0.7, p1[1] + vy * l2 * 0.7];
+    const p3: Pt = horiz ? [p2[0] + hx * l3, p2[1]] : [p2[0], p2[1] + vy * l3];
+    return [p0, p1, p2, p3];
+  });
+  const at = (pts: Pt[], u: number): Pt => {
+    const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    let d = u * seg.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < seg.length; i++) {
+      if (d <= seg[i]) return [pts[i][0] + ((pts[i + 1][0] - pts[i][0]) * d) / seg[i], pts[i][1] + ((pts[i + 1][1] - pts[i][1]) * d) / seg[i]];
+      d -= seg[i];
+    }
+    return pts[pts.length - 1];
+  };
+  const k = easeOut(clamp01(t));
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <svg width={W} height={H} style={{ position: "absolute" }}>
+        {paths.map((pts, i) => {
+          const end = pts[pts.length - 1];
+          const u = (flow * 0.9 + i * 0.137) % 1;
+          const dot = at(pts, u);
+          return (
+            <g key={i} opacity={0.9}>
+              <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={color} strokeWidth={2.2} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} opacity={0.65} />
+              {k > 0.98 && <circle cx={end[0]} cy={end[1]} r={5} fill="none" stroke={color} strokeWidth={2} />}
+              {k > 0.98 && <circle cx={dot[0]} cy={dot[1]} r={4.5} fill="#ffffff" style={{ filter: `drop-shadow(0 0 6px ${color})` }} />}
+            </g>
+          );
+        })}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** expanding signal rings from a point; phase is a free-running time value */
+export const Ripple: React.FC<{ at: Pt; t: number; phase: number; color?: string; r?: number; n?: number }> = ({ at, t, phase, color = CYAN, r = 200, n = 3 }) => {
+  if (t <= 0.001) return null;
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", opacity: clamp01(t) }}>
+      <svg width={W} height={H} style={{ position: "absolute" }}>
+        {Array.from({ length: n }, (_, i) => {
+          const u = (phase + i / n) % 1;
+          return <circle key={i} cx={at[0]} cy={at[1]} r={12 + r * u} fill="none" stroke={color} strokeWidth={3 * (1 - u) + 0.5} opacity={(1 - u) * 0.8} />;
+        })}
+        <circle cx={at[0]} cy={at[1]} r={6} fill={color} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** precise scan line across a screen-space box, with a soft trailing band and tick ruler */
+export const Scan: React.FC<{ x: number; y: number; w: number; h: number; u: number; color?: string }> = ({ x, y, w, h, u, color = CYAN }) => {
+  if (u <= 0.001 || u >= 0.999) return null;
+  const sx = x + w * easeOut(u);
+  const fade = Math.sin(Math.PI * u);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", opacity: fade }}>
+      <div style={{ position: "absolute", left: x, top: y, width: Math.max(0, sx - x), height: h, background: `linear-gradient(90deg, transparent, ${color}22 70%, ${color}55)`, mixBlendMode: "screen" }} />
+      <div style={{ position: "absolute", left: sx - 1.5, top: y - 18, width: 3, height: h + 36, background: "#fff", boxShadow: `0 0 18px 4px ${color}` }} />
+      <div style={{ position: "absolute", left: sx + 10, top: y - 34, fontFamily: MONO, fontSize: 20, color: "#fff", letterSpacing: 2 }}>{String(Math.round(u * 100)).padStart(3, "0")}%</div>
     </AbsoluteFill>
   );
 };

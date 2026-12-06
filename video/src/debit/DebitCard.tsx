@@ -17,12 +17,13 @@ const ready = () =>
 /** push-through cut: the outgoing shot accelerates into the lens, the incoming one settles out of it */
 const CutBlur: React.FC<{ len: number; children: React.ReactNode; first: boolean; last: boolean }> = ({ len, children, first, last }) => {
   const f = useCurrentFrame();
-  const inB = first ? 0 : 1 - ramp(f, 0, 9);
-  const outB = last ? 0 : ramp(f, len - 6, len);
+  // continuous flow: a short momentum push carries one shot into the next, no flash or hard blur
+  const inB = first ? 0 : 1 - ramp(f, 0, 7);
+  const outB = last ? 0 : ramp(f, len - 5, len);
   const b = Math.max(inB, outB);
-  const scale = 1 + 0.1 * outB * outB + 0.07 * inB * inB;
+  const scale = 1 + 0.06 * outB * outB + 0.05 * inB * inB;
   return (
-    <AbsoluteFill style={{ transform: `scale(${scale})`, filter: b > 0.01 ? `blur(${b * b * 16}px) brightness(${1 + outB * 0.35})` : undefined }}>
+    <AbsoluteFill style={{ transform: `scale(${scale})`, filter: b > 0.01 ? `blur(${b * b * 9}px)` : undefined }}>
       {children}
     </AbsoluteFill>
   );
@@ -36,7 +37,7 @@ const CutLight: React.FC = () => {
   const u = (f - cut + 8) / 16;
   const o = Math.sin(Math.PI * u);
   return (
-    <AbsoluteFill style={{ mixBlendMode: "screen", pointerEvents: "none", opacity: 0.55 * o }}>
+    <AbsoluteFill style={{ mixBlendMode: "screen", pointerEvents: "none", opacity: 0.28 * o }}>
       <div style={{ position: "absolute", left: -600 + 2200 * u, top: -200, width: 520, height: 2400, transform: "rotate(14deg)", background: "linear-gradient(90deg, transparent, rgba(47,123,255,0.35) 30%, rgba(255,138,61,0.9) 50%, rgba(47,123,255,0.35) 70%, transparent)", filter: "blur(40px)" }} />
     </AbsoluteFill>
   );
