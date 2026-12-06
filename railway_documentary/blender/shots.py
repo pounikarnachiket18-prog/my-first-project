@@ -432,7 +432,7 @@ def s07():
     root, wheels = lib.train(3, x0=-3 * 24 + 0.5, y=0)
     tail_marks(0.0, d=1)
     lib.walker("Ramesh", ((9.0, 5.5, 0.75), (2.0, 2.6, 0.75)), 1, N, step_frames=5, shirt=YELLOW, pants=PANTS[0], skin=1)
-    crowd(6, (10, 30, 4, 9), seed=21, f_end=N)
+    crowd(6, (-30, -8, 4.5, 9), seed=21, f_end=N)
     sunset(sun_elev=6, sun_rot=60)
     c = cam((12, 9.5, 2.2), (-2, 0.5, 2.0), lens=28, dof=12)
     cam_keys(c, [(1, (13, 10, 2.0), (-2, 0.5, 2.0)), (N, (10.5, 8.6, 2.3), (-2, 0.5, 2.0))])
