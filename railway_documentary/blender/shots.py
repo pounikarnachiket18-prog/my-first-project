@@ -281,7 +281,7 @@ def space_world(stars=True, strength=1.0):
     sun.color = (1.0, 0.96, 0.9)
     so = bpy.data.objects.new("SpaceSun", sun)
     lib.link(so)
-    so.rotation_euler = Vector((0.9, 0.55, -0.15)).to_track_quat("Z", "Y").to_euler()
+    so.rotation_euler = Vector((-0.55, -0.8, 0.25)).to_track_quat("Z", "Y").to_euler()
     return so
 
 
@@ -416,7 +416,7 @@ def s06():
     coll, wheels = coach_proto()
     tr = instance_train(coll, 40, x0=-500, y=-2.0, axis="Z")
     tr.location.x = -3.3
-    lin_keys(tr, "location", [(1, (-3.3, 0, 0)), (N, (-3.3, 0, 140))])
+    lin_keys(tr, "location", [(1, (1.2, 0, 0)), (N, (1.2, 0, 140))])
     e, cl = earth(30.0, (-30, 150, -110))
     c = cam((0, -38, 0), (1, 0, 1), lens=35)
     cam_keys(c, [(1, (-2, -40, -3), (1, 0, 0)), (N, (1, -34, 3), (2, 0, 2))])
