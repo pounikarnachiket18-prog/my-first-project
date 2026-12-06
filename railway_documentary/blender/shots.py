@@ -16,7 +16,7 @@ SPACE = os.path.join(lib.ASSETS, "space")
 SHIRTS = [(0.55, 0.08, 0.06), (0.05, 0.25, 0.45), (0.7, 0.5, 0.1), (0.85, 0.85, 0.82), (0.1, 0.35, 0.2),
           (0.45, 0.15, 0.35), (0.75, 0.4, 0.15), (0.2, 0.5, 0.55), (0.6, 0.6, 0.15), (0.35, 0.2, 0.55)]
 PANTS = [(0.03, 0.035, 0.06), (0.12, 0.1, 0.08), (0.05, 0.05, 0.05), (0.2, 0.22, 0.28), (0.55, 0.5, 0.4)]
-YELLOW = (0.78, 0.55, 0.04)
+YELLOW = (0.85, 0.48, 0.0)
 WHITE = (0.86, 0.86, 0.84)
 GREY_HAIR = (0.32, 0.31, 0.3)
 WHITE_HAIR = (0.86, 0.86, 0.84)
@@ -592,7 +592,7 @@ def s08():
     crossing(f_lower=(8, 40))
     lib.person("Ramesh", (0.9, 6.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
     speed = 0.93
-    moving_rake(-150, speed * 1.4, N, n_coaches=10)
+    moving_rake(-95, speed * 1.4, N, n_coaches=10)
     motion_blur(True, 0.4)
     sunset(sun_elev=6, sun_rot=15)
     c = cam((1.4, 13.0, 1.7), (-0.8, 0, 2.1), lens=26, dof=7.5, fstop=5.6)
