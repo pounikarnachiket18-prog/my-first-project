@@ -19,16 +19,17 @@ RED = (192, 1, 15)
 # (start seconds, shot, frames, transition-in)
 TIMELINE = [
     (0.0, "s01", 120, "fadein"), (4.0, "s02", 60, "cut"), (6.0, "s03", 75, "cut"), (8.5, "s04", 105, "cut"),
-    (12.0, "s05", 90, "black"), (15.0, "s06", 90, "cut"), (18.0, "s07", 60, "black"), (20.0, "s08", 120, "cut"),
+    (12.0, "s05", 75, "dissolve"), (14.5, "s06", 105, "cut"), (18.0, "s07", 60, "dissolve"), (20.0, "s08", 120, "cut"),
     (24.0, "s09", 60, "cut"), (26.0, "s10", 90, "cut"), (29.0, "s11", 90, "cut"), (32.0, "s12", 180, "cut"),
-    (38.0, "s13", 45, "cut"), (39.5, "s14", 105, "cut"), (43.0, "s15", 150, "cut"), (48.0, "end", 120, "black"),
+    (38.0, "s13", 45, "cut"), (39.5, "s14", 105, "cut"), (43.0, "s15", 150, "cut"), (48.0, "end", 120, "dissolve"),
 ]
+DISSOLVE = 10  # frames
 TOTAL = 52 * FPS
 
 # (start, end, text) — headline stats
 TEXTS = [
     (0.3, 4.0, "147 करोड़ लोग"), (4.2, 6.0, "1 ट्रेन ?"), (6.1, 7.03, "39 लोग"), (7.05, 8.5, "80 लोग"),
-    (15.3, 18.0, "चाँद के पार"), (18.2, 20.0, "आख़िरी डिब्बा"), (24.1, 26.0, "100 km/h"),
+    (16.3, 18.0, "चाँद के पार"), (18.2, 20.0, "आख़िरी डिब्बा"), (24.1, 26.0, "100 km/h"),
     (26.0, 27.0, "1 महीना"), (27.0, 28.0, "5 महीने"), (28.0, 29.0, "6 महीने"),
     (32.0, 33.5, "2 साल"), (33.5, 35.0, "4 साल"), (35.0, 36.5, "7 साल"), (36.5, 38.0, "9 साल"), (38.0, 39.5, "10 साल"),
 ]
@@ -163,8 +164,6 @@ def end_card(i, n):
             b = d.textbbox((0, 0), txt, font=f)
             col = tuple(int(bg_col[c] + (255 - bg_col[c]) * ta) for c in range(3))
             d.text(((W - (b[2] - b[0])) // 2 - b[0], y), txt, font=f, fill=col)
-    if a < 1:
-        img = Image.blend(Image.new("RGB", (W, H), (0, 0, 0)), img, a)
     return img
 
 
@@ -177,13 +176,10 @@ def shot_frame(shot, f):
     return Image.new("RGB", (W, H), (0, 0, 0))
 
 
-def frame(i):
-    t = i / FPS
-    idx = max(j for j, e in enumerate(TIMELINE) if e[0] * FPS <= i)
-    start, shot, n, trans = TIMELINE[idx]
-    local = i - int(round(start * FPS))
+def graded(shot, local, i):
+    """Graded picture (float RGB array) of `shot` at local frame index `local` (0-based)."""
     if shot == "end":
-        return end_card(local, n)
+        return np.asarray(end_card(local, 120), dtype=np.float32)
     im = shot_frame(shot, local + 1).resize((W, H), Image.LANCZOS)
     if Q != "preview":
         im = im.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
@@ -196,17 +192,26 @@ def frame(i):
     a = a * 255.0 * vig_np
     g = GRAIN[i % len(GRAIN)]
     a += np.repeat(np.repeat(g, 2, 0), 2, 1)
-    # transitions
-    fade = 1.0
-    if trans in ("black", "fadein") and local < 8:
-        fade = min(fade, local / 8)
-    nxt = TIMELINE[idx + 1] if idx + 1 < len(TIMELINE) else None
-    if nxt and nxt[3] == "black":
-        rem = int(round(nxt[0] * FPS)) - i
-        if rem < 8:
-            fade = min(fade, rem / 8)
-    a *= fade
+    return a
+
+
+def frame(i):
+    t = i / FPS
+    idx = max(j for j, e in enumerate(TIMELINE) if e[0] * FPS <= i)
+    start, shot, n, trans = TIMELINE[idx]
+    local = i - int(round(start * FPS))
+    a = graded(shot, local, i)
+    # transitions: cross-dissolve from the previous shot (no dips to black)
+    if trans == "dissolve" and local < DISSOLVE and idx > 0:
+        pstart, pshot = TIMELINE[idx - 1][0], TIMELINE[idx - 1][1]
+        b = graded(pshot, i - int(round(pstart * FPS)), i)
+        k = ease((local + 1) / (DISSOLVE + 1))
+        a = b * (1 - k) + a * k
+    if trans == "fadein" and local < 6:
+        a = a * (0.45 + 0.55 * local / 6)
     img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+    if shot == "end":
+        return img.convert("RGB")
     for t0, t1, txt in TEXTS:
         if t0 <= t < t1:
             draw_headline(img, txt, t0, t1, t)
@@ -273,14 +278,14 @@ def sound_bed(path):
         bell[i0:i0 + L] += (np.sin(2 * np.pi * 1180 * tt) + 0.5 * np.sin(2 * np.pi * 2360 * tt)) * np.exp(-tt * 9) * 0.12
     # whooshes at key cuts
     wh = np.zeros(n, np.float32)
-    for c in (4.0, 6.0, 8.5, 12.0, 15.0, 18.0, 20.0, 24.0, 26.0, 29.0, 32.0, 39.5, 43.0, 48.0):
+    for c in (4.0, 6.0, 8.5, 12.0, 14.5, 18.0, 20.0, 24.0, 26.0, 29.0, 32.0, 39.5, 43.0, 48.0):
         i0 = int((c - 0.35) * sr)
         L = int(0.6 * sr)
         nz = rng.normal(0, 1, L).astype(np.float32)
         shape = np.sin(np.linspace(0, np.pi, L)) ** 2
         wh[i0:i0 + L] += lowpass(nz, 0.9) * shape * 0.5
     # space: low drone + shimmer
-    space = (np.sin(2 * np.pi * 41 * t) * 0.18 + lowpass(rng.normal(0, 1, n).astype(np.float32), 0.98) * 0.8) * env(12, 18, 0.6)
+    space = (np.sin(2 * np.pi * 41 * t) * 0.18 + lowpass(rng.normal(0, 1, n).astype(np.float32), 0.98) * 0.8) * env(12.2, 18.2, 0.6)
     # station murmur
     mur = lowpass(rng.normal(0, 1, n).astype(np.float32), 0.97) * 0.6 * (env(0, 8.5) + env(18, 20) + env(43, 48))
     # logo sting
@@ -289,7 +294,34 @@ def sound_bed(path):
     tt = np.arange(int(2.5 * sr)) / sr
     for f in (523.25, 659.25, 783.99):
         sting[i0:i0 + len(tt)] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 1.6) * 0.07
-    mono = music * 0.9 + rumble * 0.5 + bell + wh * 0.6 + space * 0.5 + mur * 0.35 + sting
+    # footsteps: soft heel thud + grit, one step every 0.4 s (12 frames) while characters walk
+    steps = np.zeros(n, np.float32)
+    for a0, a1, gain in ((18.05, 20.0, 0.9), (32.0, 38.0, 1.0), (44.0, 45.5, 0.8)):
+        for k in np.arange(a0, a1, 0.4):
+            i0 = int(k * sr)
+            L = int(0.12 * sr)
+            tt = np.arange(L) / sr
+            thud = np.sin(2 * np.pi * (90 - 300 * tt) * tt) * np.exp(-tt * 40)
+            grit = lowpass(rng.normal(0, 1, L).astype(np.float32), 0.6) * np.exp(-tt * 55) * 0.5
+            steps[i0:i0 + L] += (thud + grit) * 0.35 * gain * rng.uniform(0.8, 1.1)
+    # railway ambience: distant rail hum under the station and travelling shots, plus soft joint clacks
+    hum = lowpass(rng.normal(0, 1, n).astype(np.float32), 0.985) * 1.5
+    amb = hum * (0.35 * env(0, 12, 0.8) + 0.3 * env(18, 20) + 0.25 * env(29, 43, 0.6))
+    clk2 = np.zeros(n, np.float32)
+    for k in list(np.arange(0.5, 4.0, 0.6)) + list(np.arange(39.6, 43.0, 0.3)):
+        i0 = int(k * sr)
+        L = int(0.04 * sr)
+        clk2[i0:i0 + L] += np.exp(-np.linspace(0, 8, L)) * rng.normal(0, 1, L) * 0.3
+    # two-tone horn as the Rajdhani pulls in (1.2 s)
+    horn = np.zeros(n, np.float32)
+    i0 = int(1.2 * sr)
+    tt = np.arange(int(1.1 * sr)) / sr
+    he = np.minimum(1, tt / 0.08) * np.minimum(1, (1.1 - tt) / 0.25)
+    for f in (311.1, 370.0):
+        horn[i0:i0 + len(tt)] += (np.sign(np.sin(2 * np.pi * f * tt)) * 0.3 + np.sin(2 * np.pi * f * tt)) * he * 0.05
+    horn = lowpass(horn, 0.6)
+    mono = (music * 0.9 + rumble * 0.5 + bell + wh * 0.6 + space * 0.5 + mur * 0.35 + sting
+            + steps + amb * 0.5 + clk2 + horn)
     out[:, 0] = mono + 0.02 * np.roll(pad, 300)
     out[:, 1] = mono + 0.02 * np.roll(pad, -300)
     peak = np.max(np.abs(out)) + 1e-9
@@ -306,21 +338,32 @@ def main():
     bed = os.path.join(ROOT, "renders", "soundbed.wav")
     sound_bed(bed)
     tmp = OUT + ".video.mp4"
+    mez = OUT + ".mez.mp4"
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "%dx%d" % (W, H),
-                          "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium",
-                          "-crf", "26" if Q == "preview" else "17", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
+                          "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "fast",
+                          "-crf", "26" if Q == "preview" else "10", "-pix_fmt", "yuv420p", mez], stdin=subprocess.PIPE)
     for i in range(TOTAL):
         p.stdin.write(frame(i).tobytes())
         if i % 150 == 0:
             print("frame", i, flush=True)
     p.stdin.close()
     p.wait()
+    # two-pass, bitrate-capped encode so the delivery stays well under 30 MB (52 s x ~4.0 Mbit/s video)
+    base = ["ffmpeg", "-v", "error", "-y", "-i", mez, "-c:v", "libx264", "-preset", "slow", "-profile:v", "high",
+            "-b:v", "3900k", "-maxrate", "5500k", "-bufsize", "8000k", "-pix_fmt", "yuv420p", "-r", str(FPS),
+            "-movflags", "+faststart", "-passlogfile", OUT + ".x264"]
+    subprocess.run(base + ["-pass", "1", "-an", "-f", "mp4", os.devnull], check=True)
+    subprocess.run(base + ["-pass", "2", tmp], check=True)
+    os.remove(mez)
+    for f in os.listdir(os.path.dirname(OUT) or "."):
+        if f.startswith(os.path.basename(OUT) + ".x264"):
+            os.remove(os.path.join(os.path.dirname(OUT) or ".", f))
     if VO:
         filt = "[2:a]asplit=2[v1][v2];[1:a]volume=0.55[b];[b][v1]sidechaincompress=threshold=0.05:ratio=4[bd];[bd][v2]amix=inputs=2:normalize=0[a]"
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", bed, "-i", VO, "-filter_complex", filt, "-map", "0:v", "-map", "[a]"]
     else:
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", bed, "-map", "0:v", "-map", "1:a"]
-    subprocess.run(cmd + ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", OUT], check=True)
+    subprocess.run(cmd + ["-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", OUT], check=True)
     os.remove(tmp)
     print("WROTE", OUT)
 

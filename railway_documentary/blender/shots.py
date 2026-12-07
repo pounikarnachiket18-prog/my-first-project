@@ -17,10 +17,10 @@ SPACE = os.path.join(lib.ASSETS, "space")
 SHIRTS = [(0.55, 0.08, 0.06), (0.05, 0.25, 0.45), (0.7, 0.5, 0.1), (0.85, 0.85, 0.82), (0.1, 0.35, 0.2),
           (0.45, 0.15, 0.35), (0.75, 0.4, 0.15), (0.2, 0.5, 0.55), (0.6, 0.6, 0.15), (0.35, 0.2, 0.55)]
 PANTS = [(0.03, 0.035, 0.06), (0.12, 0.1, 0.08), (0.05, 0.05, 0.05), (0.2, 0.22, 0.28), (0.55, 0.5, 0.4)]
-YELLOW = (0.85, 0.48, 0.0)
+YELLOW = (0.02, 0.30, 0.34)  # Ramesh's shirt (deep teal: reads clearly against warm skin and sunset)
 WHITE = (0.86, 0.86, 0.84)
 GREY_HAIR = (0.32, 0.31, 0.3)
-WHITE_HAIR = (0.86, 0.86, 0.84)
+WHITE_HAIR = (0.62, 0.62, 0.6)
 
 # ---------------------------------------------------------------- helpers
 
@@ -210,14 +210,14 @@ def s03():
             lib.box("SideSeat", (0.5, 0.55, 0.45), (bx + dx, 1.15, zf + 0.22), seatm, bevel=0.04)
     seats = open_coach_people()
     rnd = random.Random(11)
-    people = []
+    folk = []
     for i, (x, y, face) in enumerate(seats):
         p = people.person("S%d" % i, (x, y, zf + 0.45 - 0.86), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),
                        skin=rnd.randrange(4), seated=True, heading=0 if face > 0 else math.pi, h=rnd.uniform(1.6, 1.78))
-        people.append(p)
+        folk.append(p)
     # 39 seated first, the rest + standing appear at frame 32
-    extra = people[39:]
-    for k in range(80 - len(people)):
+    extra = folk[39:]
+    for k in range(80 - len(folk)):
         x = 1.0 + (k % 16) * 1.3 + rnd.uniform(-0.2, 0.2)
         y = 0.45 + rnd.uniform(-0.12, 0.12)
         extra.append(people.person("St%d" % k, (x, y, zf + 0.05), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),

@@ -84,8 +84,8 @@ def _build(key):
         _cap(parts, 0.013, 0.026, V(0.085, 0, 1.594), "iris", scale=(0.6, 1.2, 0.7))
     _cap(parts, 0.112, 0.2, V(-0.016, 0, 1.712), "hair", scale=(0.96, 0.88, 0.7))     # hair cap
     if beard > 0:
-        _cap(parts, 0.085, 0.1 + 0.05 * beard, V(0.045 + 0.01 * beard, 0, 1.585 - 0.02 * beard), "hair",
-             scale=(0.75 + 0.1 * beard, 1.0, 0.75 + 0.35 * beard))
+        _cap(parts, 0.072, 0.1, V(0.03 + 0.005 * beard, 0, 1.575 - 0.012 * beard), "hair",
+             scale=(0.72 + 0.08 * beard, 0.92, 0.78 + 0.22 * beard))
         _cap(parts, 0.008, 0.05, V(0.09, 0, 1.613), "hair", axis=(0, 1, 0))         # moustache
     # legs
     for side, ph in ((-1, 1), (1, -1)):
