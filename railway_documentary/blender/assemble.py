@@ -32,14 +32,14 @@ TOTAL = int(round(DUR * FPS))
 
 # (start, end, text) — headline stats
 TEXTS = [
-    (0.3, 4.0, "147 करोड़ लोग"), (4.2, 6.0, "1 ट्रेन ?"), (6.1, 7.03, "39 लोग"), (7.05, 8.5, "80 लोग"),
+    (0.3, 4.0, "147 करोड़ लोग"), (4.2, 6.0, "1 ट्रेन ?"), (6.4, 8.4, "39 लोग"), (8.4, 9.9, "80 लोग"),
     (16.3, 18.0, "चाँद के पार"), (18.2, 20.0, "आख़िरी डिब्बा"), (24.1, 26.0, "100 km/h"),
-    (26.0, 27.0, "1 महीना"), (27.0, 28.0, "5 महीने"), (28.0, 29.0, "6 महीने"),
-    (32.0, 33.5, "2 साल"), (33.5, 35.0, "4 साल"), (35.0, 36.5, "7 साल"), (36.5, 38.0, "9 साल"), (38.0, 39.5, "10 साल"),
+    (26.3, 27.3, "1 महीना"), (27.3, 28.4, "5 महीने"), (28.4, 30.6, "6 महीने"),
+    (32.0, 33.6, "2 साल"), (33.6, 34.8, "4 साल"), (34.8, 36.0, "7 साल"), (36.0, 37.0, "9 साल"), (37.0, 39.5, "10 साल"),
 ]
-COUNTER = (8.7, 12.0, 18375000)  # 147 crore / 80 per coach
+COUNTER = (9.7, 12.6, 18375000)  # 147 crore / 80 per coach
 # (start, end, lines, bubble centre, tail tip)
-BUBBLES = [(45.6, 47.8, ["भैया,", "थोड़ा खिसकना!"], (690, 610), (900, 900)),
+BUBBLES = [(45.5, 47.8, ["भैया,", "थोड़ा खिसकना!"], (690, 610), (900, 900)),
            (49.7, 51.4, ["जीते रहो!", "भगवान भला करे"], (430, 430), (380, 640))]
 
 font = lambda size: ImageFont.truetype(os.path.join(ROOT, "fonts/Hind-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
@@ -405,7 +405,7 @@ def main():
         if f.startswith(os.path.basename(OUT) + ".x264"):
             os.remove(os.path.join(os.path.dirname(OUT) or ".", f))
     if VO:
-        filt = "[2:a]asplit=2[v1][v2];[1:a]volume=0.55[b];[b][v1]sidechaincompress=threshold=0.05:ratio=4[bd];[bd][v2]amix=inputs=2:normalize=0[a]"
+        filt = "[2:a]asplit=2[v1][v2];[1:a]volume=0.55[b];[b][v1]sidechaincompress=threshold=0.05:ratio=4[bd];[bd][v2]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", bed, "-i", VO, "-filter_complex", filt, "-map", "0:v", "-map", "[a]"]
     else:
         cmd = ["ffmpeg", "-v", "error", "-y", "-i", tmp, "-i", bed, "-map", "0:v", "-map", "1:a"]
