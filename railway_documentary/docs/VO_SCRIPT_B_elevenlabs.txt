@@ -1,5 +1,5 @@
 JUST KNOW IT — "147 करोड़ लोग, 1 ट्रेन" — Voice-over, Script B (fast hook)
-Paste the block below into ElevenLabs as one take. Target length: about 46-48 seconds.
+Paste the block below into ElevenLabs as one take. Target length: about 52-54 seconds (v2 cut, 55.5 s).
 The "..." marks give the short pauses that line up with the picture cuts.
 
 ----- PASTE FROM HERE -----
@@ -14,6 +14,7 @@ The "..." marks give the short pauses that line up with the picture cuts.
 और घर से टिफ़िन लेकर पैदल चले अंकल… 10 साल बाद पहुँचेंगे!
 सबसे लंबी ट्रेन… सबसे लंबा सफ़र।
 फिर भी सीट पर — "भैया, थोड़ा खिसकना!"
+और ऊपर से… मुफ़्त में आशीर्वाद भी!
 Follow करो — Just Know It.
 ----- TO HERE -----
 
@@ -29,6 +30,7 @@ Timing the picture is cut to (seconds):
 32-39  और घर से टिफ़िन लेकर पैदल चले अंकल… 10 साल बाद पहुँचेंगे!
 39-43  सबसे लंबी ट्रेन… सबसे लंबा सफ़र।
 43-48  फिर भी सीट पर — "भैया, थोड़ा खिसकना!"
-48-52  Follow करो — Just Know It.
+48-51.5  और ऊपर से… मुफ़्त में आशीर्वाद भी!
+51.5-55.5  Follow करो — Just Know It.
 
 Send back the MP3 and I'll fit the cut to your take.
