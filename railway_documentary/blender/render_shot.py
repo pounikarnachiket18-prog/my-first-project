@@ -2,7 +2,7 @@
 QUALITY: preview (270x480, 4 spp) | final (540x960, 16 spp; upscaled in assembly)."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy, lib, shots
+import bpy, lib, shots, people
 
 shot, q = sys.argv[1], sys.argv[2]
 step = int(sys.argv[3]) if len(sys.argv) > 3 and q != "still" else 1
@@ -10,6 +10,7 @@ root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.join(root, "renders", q, shot)
 os.makedirs(out, exist_ok=True)
 lib.clear_scene()
+people.reset()
 lib.build_materials()
 N = shots.SHOTS[shot]()
 pct, spp = {"preview": (25, 4), "still": (25, 8)}.get(q, (50, 16))

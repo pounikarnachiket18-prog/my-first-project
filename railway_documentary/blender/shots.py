@@ -8,6 +8,7 @@ import os
 import bpy
 from mathutils import Vector
 import lib
+import people
 from lib import M
 
 FPS = 30
@@ -128,7 +129,7 @@ def crowd(n, box_, seed=4, f_end=120, avoid=None, speed=(0.035, 0.05)):
         d = rnd.choice([-1, 1])
         v = rnd.uniform(*speed) * f_end
         dy = rnd.uniform(-0.15, 0.15) * v
-        lib.walker("W%d" % i, ((x, y, 0.75), (x + d * v, y + dy, 0.75)), 1, f_end, step_frames=rnd.choice([4, 5]),
+        people.walker("W%d" % i, ((x, y, 0.75), (x + d * v, y + dy, 0.75)), 1, f_end, step_frames=3,
                    shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS), skin=rnd.randrange(4), h=rnd.uniform(1.58, 1.8))
     return out
 
@@ -211,7 +212,7 @@ def s03():
     rnd = random.Random(11)
     people = []
     for i, (x, y, face) in enumerate(seats):
-        p = lib.person("S%d" % i, (x, y, zf + 0.45 - 0.86), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),
+        p = people.person("S%d" % i, (x, y, zf + 0.45 - 0.86), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),
                        skin=rnd.randrange(4), seated=True, heading=0 if face > 0 else math.pi, h=rnd.uniform(1.6, 1.78))
         people.append(p)
     # 39 seated first, the rest + standing appear at frame 32
@@ -219,7 +220,7 @@ def s03():
     for k in range(80 - len(people)):
         x = 1.0 + (k % 16) * 1.3 + rnd.uniform(-0.2, 0.2)
         y = 0.45 + rnd.uniform(-0.12, 0.12)
-        extra.append(lib.person("St%d" % k, (x, y, zf + 0.05), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),
+        extra.append(people.person("St%d" % k, (x, y, zf + 0.05), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),
                                 skin=rnd.randrange(4), heading=rnd.uniform(0, 6.28), h=rnd.uniform(1.6, 1.78)))
     for p in extra:
         lib.set_visible(p, 1, False)
@@ -253,19 +254,19 @@ def s04():
 # ---------------------------------------------------------------- space shots
 
 
-def space_world(stars=True, strength=1.0):
+def space_world(stars=True, strength=1.0, sun_dir=(-0.55, -0.8, 0.25)):
     w = bpy.data.worlds.new("Space")
     bpy.context.scene.world = w
     w.use_nodes = True
     n, l = w.node_tree.nodes, w.node_tree.links
     tc = n.new("ShaderNodeTexCoord")
     v = n.new("ShaderNodeTexVoronoi")
-    v.inputs["Scale"].default_value = 420
+    v.inputs["Scale"].default_value = 300
     l.new(tc.outputs["Generated"], v.inputs["Vector"])
     ramp = n.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.0
     ramp.color_ramp.elements[0].color = (1, 1, 1, 1)
-    ramp.color_ramp.elements[1].position = 0.035
+    ramp.color_ramp.elements[1].position = 0.05
     ramp.color_ramp.elements[1].color = (0, 0, 0, 1)
     l.new(v.outputs["Distance"], ramp.inputs["Fac"])
     neb = n.new("ShaderNodeTexNoise")
@@ -274,7 +275,7 @@ def space_world(stars=True, strength=1.0):
     mix = n.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     mix.blend_type = "ADD"
-    mix.inputs["Factor"].default_value = 0.02
+    mix.inputs["Factor"].default_value = 0.035
     l.new(ramp.outputs["Color"], mix.inputs["A"])
     l.new(neb.outputs["Color"], mix.inputs["B"])
     bg = n["Background"]
@@ -285,7 +286,7 @@ def space_world(stars=True, strength=1.0):
     sun.color = (1.0, 0.96, 0.9)
     so = bpy.data.objects.new("SpaceSun", sun)
     lib.link(so)
-    so.rotation_euler = Vector((-0.55, -0.8, 0.25)).to_track_quat("Z", "Y").to_euler()
+    so.rotation_euler = Vector(sun_dir).to_track_quat("Z", "Y").to_euler()
     return so
 
 
@@ -346,6 +347,7 @@ def earth(radius=5.0, loc=(0, 0, 0)):
     at.visible_shadow = False
     for o in (cl, at):
         o.parent = e
+        o.location = (0, 0, 0)
     return e, cl
 
 
@@ -368,62 +370,176 @@ def moon(radius=1.4, loc=(0, 0, 30)):
     return mo
 
 
-def india_up(e):
-    """Rotate the Earth so India (22N, 78E) faces the camera (-Y) and slightly up."""
-    lon, lat = math.radians(78), math.radians(22)
-    # Blender UV sphere: u=0.5 at -X? we orient empirically: z-rotation brings lon to -Y, x-tilt shows lat.
-    e.rotation_euler = (math.radians(-12), 0, -lon - math.radians(90) + math.radians(180))
+def india_up(e, target=(0.0, -0.55, 0.835)):
+    """Rotate the Earth so India (22N, 78E) points along `target` (world), with north kept roughly up."""
+    u_t, v_t = (78 + 180) / 360.0, (22 + 90) / 180.0
+    me = e.data
+    uv = me.uv_layers.active.data
+    best, q = 1e9, None
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            u, v = uv[li].uv
+            dd = (u - u_t) ** 2 + (v - v_t) ** 2
+            if dd < best:
+                best, q = dd, me.vertices[me.loops[li].vertex_index].co.normalized()
+    t = Vector(target).normalized()
+    rot = q.rotation_difference(t)
+    # twist about t so the globe's north pole leans upward (+Z)
+    n = rot @ Vector((0, 0, 1))
+    n_proj = (n - t * n.dot(t)).normalized()
+    z_proj = (Vector((0, 0, 1)) - t * t.z).normalized()
+    ang = n_proj.angle(z_proj) if n_proj.length > 0 and z_proj.length > 0 else 0.0
+    if n_proj.cross(z_proj).dot(t) < 0:
+        ang = -ang
+    from mathutils import Quaternion
+    e.rotation_mode = "QUATERNION"
+    e.rotation_quaternion = Quaternion(t, ang) @ rot
+
+
+def rake(n_coaches, proto="RakeProto"):
+    """Loco + coaches in a root's local frame: loco nose at x=0, coaches behind along -X."""
+    root = bpy.data.objects.new("Rake", None)
+    lib.link(root)
+    lo, lw = locomotive(-19.0, 0.0)
+    lo.parent = root
+    coll, cw = coach_proto(proto)
+    for i in range(n_coaches):
+        e = bpy.data.objects.new("rc%d" % i, None)
+        e.instance_type = "COLLECTION"
+        e.instance_collection = coll
+        lib.link(e)
+        e.location = (-19.5 - (i + 1) * (lib.COACH_LEN + 0.5), 0, 0)
+        e.parent = root
+    return root, lw + cw
+
+
+def space_track(length, x0=-50.0):
+    """Railway laid through space: steel rails, glowing sleepers, lit girder and guide lights. Local +X."""
+    root = bpy.data.objects.new("SpaceTrack", None)
+    lib.link(root)
+    glow = lib.principled("TrackGlow", (0.3, 0.6, 1.0), emit=(0.25, 0.55, 1.0), emit_str=12)
+    gold = lib.principled("SleeperGlow", (1.0, 0.7, 0.3), emit=(1.0, 0.62, 0.25), emit_str=5)
+    girder = lib.grunge(lib.principled("Girder", (0.08, 0.09, 0.11), rough=0.4, metal=0.9), 3, 0.2)
+    objs = []
+    objs.append(lib.box("SGirder", (length, 2.2, 0.8), (x0 + length / 2, 0, -0.45), girder))
+    sl = lib.box("SSleeper", (0.26, 2.6, 0.12), (x0, 0, 0.03), gold)
+    lib.array(sl, int(length / 1.3), (1.3, 0, 0))
+    objs.append(sl)
+    for sd in (-1, 1):
+        objs.append(lib.box("SRail", (length, 0.075, 0.12), (x0 + length / 2, sd * 0.72, 0.13), M.rail))
+        objs.append(lib.box("SEdgeLight", (length, 0.06, 0.06), (x0 + length / 2, sd * 1.15, -0.1), glow))
+    # lattice ribs under the girder every 12 m
+    rib = lib.box("SRib", (0.3, 3.2, 0.3), (x0, 0, -0.95), girder)
+    lib.array(rib, int(length / 12), (12.0, 0, 0))
+    objs.append(rib)
+    for o in objs:
+        o.parent = root
+    return root
+
+
+def orient(obj, d):
+    obj.rotation_mode = "QUATERNION"
+    obj.rotation_quaternion = Vector(d).normalized().to_track_quat("X", "Z")
 
 
 def s05():
-    """Earth at bottom, train line grows from India past the Moon (12-15 s)."""
-    N = 90
-    space_world()
-    e, cl = earth(5.0, (0, 0, 0))
+    """Earth departure: the train climbs a railway out of India; the camera pulls back to reveal the whole Earth."""
+    N = 75
+    space_world(strength=1.4)
+    R = 600.0
+    e, cl = earth(R, (0, 0, 0))
     india_up(e)
-    lin_keys(e, "rotation_euler", [(1, tuple(e.rotation_euler)), (N, (e.rotation_euler.x, 0, e.rotation_euler.z + 0.08))])
-    moon(1.5, (2.0, 6.0, 34))
-    # the train: glowing royal-blue line from India's location (front-top of the globe)
-    start = Vector((0, -4.0, 3.0))
-    end = Vector((3.2, 4.0, 46))
-    d = end - start
-    lm = lib.principled("TrainLine", (0.05, 0.15, 0.9), rough=0.3, emit=(0.15, 0.35, 1.0), emit_str=6)
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.07, depth=1.0, location=(0, 0, 0.5), vertices=12)
-    ln = bpy.context.active_object
-    ln.name = "TrainLine"
-    bpy.context.scene.cursor.location = (0, 0, 0)
-    bpy.ops.object.origin_set(type="ORIGIN_CURSOR")
-    ln.data.materials.append(lm)
-    ln.location = start
-    ln.rotation_mode = "QUATERNION"
-    ln.rotation_quaternion = d.to_track_quat("Z", "Y")
-    ln.scale = (1, 1, 0.01)
-    ln.keyframe_insert("scale", frame=1)
-    ln.scale = (1, 1, d.length)
-    ln.keyframe_insert("scale", frame=N - 10)
-    tip = lib.cyl("TrainTip", 0.12, 0.3, tuple(start), mat=lib.principled("Tip", (1, 0.8, 0.4), emit=(1, 0.75, 0.35), emit_str=40))
-    tip.location = start
-    tip.keyframe_insert("location", frame=1)
-    tip.location = end
-    tip.keyframe_insert("location", frame=N - 10)
-    c = cam((0, -78, 16), (0.5, 0, 18), lens=50)
-    cam_keys(c, [(1, (0, -80, 12), (0.5, 0, 15)), (N, (0, -74, 20), (1.0, 0, 21))])
+    p = Vector((0.0, -0.55, 0.835)).normalized()
+    d = (p + Vector((0.55, 0.0, 0.25))).normalized()
+    start = p * (R - 5)
+    tr = space_track(3600, x0=0)
+    tr.location = start
+    orient(tr, d)
+    root, wheels = rake(18)
+    orient(root, d)
+    v = 3.2
+    s0 = 120.0
+    lin_keys(root, "location", [(1, tuple(start + d * s0)), (N, tuple(start + d * (s0 + v * (N - 1))))])
+    spin_wheels(wheels, v, N)
+    motion_blur(True, 0.35)
+    side = d.cross(Vector((0, 0, 1))).normalized()
+    up = side.cross(d).normalized()
+    nose1 = start + d * s0
+    nose2 = start + d * (s0 + v * (N - 1))
+    c1 = nose1 + d * 40 + side * 45 + up * 15
+    c = cam(tuple(c1), tuple(nose1 - d * 120), lens=30, dof=None)
+    far = p * 2900 + side * 700 + up * 300
+    cam_keys(c, [(1, tuple(c1), tuple(nose1 - d * 120)),
+                 (22, tuple(nose2 - d * 40 + side * 90 + up * 40), tuple(nose1 + d * 60 - p * 40)),
+                 (N, tuple(far), tuple(p * 300 + d * 500))])
+    c.data.clip_end = 100000
     return N
 
 
 def s06():
-    """Close on the Moon; the coaches stream upward past it (15-18 s)."""
-    N = 90
-    space_world()
-    mo = moon(9.0, (7.5, 6.0, 0))
-    lin_keys(mo, "rotation_euler", [(1, (0, 0, 0)), (N, (0, 0, 0.06))])
-    coll, wheels = coach_proto()
-    tr = instance_train(coll, 40, x0=-500, y=-2.0, axis="Z")
-    tr.location.x = -3.3
-    lin_keys(tr, "location", [(1, (1.2, 0, 0)), (N, (1.2, 0, 140))])
-    e, cl = earth(30.0, (-30, 150, -110))
-    c = cam((0, -38, 0), (1, 0, 1), lens=35)
-    cam_keys(c, [(1, (-2, -40, -3), (1, 0, 0)), (N, (1, -34, 3), (2, 0, 2))])
+    """Space run: along the space railway, Earth recedes behind, the Moon grows ahead; the train reaches it."""
+    N = 105
+    sun = space_world(strength=1.4, sun_dir=(0.5, 0.8, 0.35))
+    # light flips at the cut (frame 26) so both the look-back and the chase views are front-lit
+    sun.rotation_euler = Vector((0.5, 0.8, 0.35)).to_track_quat("Z", "Y").to_euler()
+    sun.keyframe_insert("rotation_euler", frame=1)
+    sun.rotation_euler = Vector((-0.55, 0.8, 0.3)).to_track_quat("Z", "Y").to_euler()
+    sun.keyframe_insert("rotation_euler", frame=26)
+    for fc in lib._iter_fcurves(sun):
+        for k in fc.keyframe_points:
+            k.interpolation = "CONSTANT"
+    L = 4000.0
+    space_track(L + 4, x0=-200)
+    mr = 320.0
+    mo = moon(mr, (L + mr - 6, 0, -40))
+    mo.rotation_euler = (0.2, 0.0, 2.4)
+    # lunar terminal: a glowing gold arch where the line meets the Moon
+    bpy.ops.mesh.primitive_torus_add(major_radius=6.5, minor_radius=0.45, location=(L - 1.0, 0, 2.0),
+                                     rotation=(0, math.radians(90), 0))
+    arch = bpy.context.active_object
+    arch.data.materials.append(lib.principled("ArchGlow", (1.0, 0.75, 0.35), emit=(1.0, 0.65, 0.25), emit_str=18))
+    earth_loc = Vector((-2600.0, -1500.0, -300.0))
+    e, cl = earth(600.0, tuple(earth_loc))
+    x0, x1 = 0.0, L - 8.0
+    xa = lambda f: x0 + (x1 - x0) * (1 - (1 - (f - 1) / (N - 1)) ** 2)
+    cam1 = Vector((xa(1) + 40, 40, 12))
+    india_up(e, tuple((cam1 - earth_loc).normalized()))
+    root, wheels = rake(14)
+    v = (x1 - x0) / (N - 1)
+    lin_keys(root, "location", [(f, (xa(f), 0, 0)) for f in range(1, N + 1)])
+    spin_wheels(wheels, v * 0.02, N)
+    motion_blur(False)
+    c = cam(tuple(cam1), (xa(1) - 120, 0, 0), lens=24)
+    # camera follows the train frame by frame (no bezier lag): look-back until the cut, then a chase to the Moon
+    def ss(t):
+        t = max(0.0, min(1.0, t))
+        return t * t * (3 - 2 * t)
+    chase = [(26, (-120, 30, 42), (400, 0, -25)), (60, (-140, 24, 50), (330, 0, -32)),
+             (85, (-150, 40, 45), (260, 0, -30))]
+    keys = []
+    for f in range(1, N + 1):
+        x = xa(f)
+        if f <= 25:
+            keys.append((f, (x + 40, 40, 12), (x - 120, 0, 0)))
+            continue
+        if f <= chase[-1][0]:
+            for (fa, la, ta), (fb, lb, tb) in zip(chase, chase[1:]):
+                if fa <= f <= fb:
+                    t = ss((f - fa) / (fb - fa))
+                    lo = [la[i] + (lb[i] - la[i]) * t for i in range(3)]
+                    to = [ta[i] + (tb[i] - ta[i]) * t for i in range(3)]
+                    break
+            keys.append((f, (x + lo[0], lo[1], lo[2]), (x + to[0], to[1], to[2])))
+        else:
+            fa, la, ta = chase[-1]
+            p0 = Vector((xa(fa) + la[0], la[1], la[2]))
+            t0 = Vector((xa(fa) + ta[0], ta[1], ta[2]))
+            p1, t1 = Vector((L - 170, 110, 40)), Vector((L - 10, 0, -20))
+            t = ss((f - fa) / (N - fa))
+            keys.append((f, tuple(p0.lerp(p1, t)), tuple(t0.lerp(t1, t))))
+    cam_keys(c, keys)
+    lib._linear(c)
+    c.data.clip_end = 100000
     return N
 
 # ---------------------------------------------------------------- S07 last coach (18-20 s)
@@ -435,7 +551,7 @@ def s07():
     # train extends to -X; its rear end (last coach) is at x=0
     root, wheels = lib.train(3, x0=-3 * 24 + 0.5, y=0)
     tail_marks(0.0, d=1)
-    lib.walker("Ramesh", ((9.0, 5.5, 0.75), (2.0, 2.6, 0.75)), 1, N, step_frames=5, shirt=YELLOW, pants=PANTS[0], skin=1)
+    people.walker("Ramesh", ((9.0, 5.5, 0.75), (2.0, 2.6, 0.75)), 1, N, step_frames=3, shirt=YELLOW, pants=PANTS[0], skin=1)
     crowd(6, (-30, -8, 4.5, 9), seed=21, f_end=N)
     sunset(sun_elev=6, sun_rot=60)
     c = cam((12, 9.5, 2.2), (-2, 0.5, 2.0), lens=28, dof=12)
@@ -594,7 +710,7 @@ def s08():
     """Wide: Ramesh waits, boom lowers, the loco thunders in (20-24 s)."""
     N = 120
     crossing(f_lower=(8, 40))
-    lib.person("Ramesh", (0.9, 6.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
+    people.person("Ramesh", (0.9, 6.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
     speed = 0.93
     moving_rake(-95, speed * 1.4, N, n_coaches=10)
     motion_blur(True, 0.4)
@@ -608,7 +724,7 @@ def s09():
     """Close behind his shoulder: coaches streak past at 100 km/h (24-26 s)."""
     N = 60
     crossing(f_lower=None)
-    lib.person("Ramesh", (0.9, 5.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
+    people.person("Ramesh", (0.9, 5.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
     moving_rake(40, 0.93, N, n_coaches=8, loco=False)
     motion_blur(True, 0.5)
     sunset(sun_elev=6, sun_rot=15)
@@ -621,7 +737,7 @@ def s10():
     """Profile: the wait. Beard grows over 6 months, light cycles (26-29 s)."""
     N = 90
     crossing(f_lower=None)
-    vers = [lib.person("R%d" % i, (0.9, 5.2, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2, beard=b)
+    vers = [people.person("R%d" % i, (0.9, 5.2, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2, beard=b)
             for i, b in enumerate((0.0, 0.5, 1.0))]
     for i, v in enumerate(vers):
         lib.set_visible(v, 1, i == 0)
@@ -735,7 +851,7 @@ def coach_interior(seat_len=3.0, long_bench=False):
 
 
 def seated(name, x, **kw):
-    return lib.person(name, (x, -0.95, 0.52 - 0.86), seated=True, heading=math.pi / 2, **kw)
+    return people.person(name, (x, -0.95, 0.52 - 0.86), seated=True, heading=math.pi / 2, **kw)
 
 
 def s11():
@@ -763,7 +879,7 @@ def s15():
         p.keyframe_insert("location", frame=95)
         p.location.x -= 0.28
         p.keyframe_insert("location", frame=115)
-    lib.walker("Guest", ((4.6, 0.4, 0.0), (2.6, 0.15, 0.0)), 30, 75, step_frames=5, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
+    people.walker("Guest", ((4.6, 0.4, 0.0), (2.6, 0.15, 0.0)), 30, 75, step_frames=3, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
     g = bpy.data.objects["Guest"]
     # walker root scale trick to hide before entry/after sitting
     g.scale = (1, 1, 1)
@@ -796,7 +912,7 @@ def trackside(L=400, x0=-100):
 
 
 def father_stage(name, hair, beard, stoop, f_vis, path, f0, f1, N):
-    root, poses = lib.walker(name, path, f0, f1, step_frames=6, shirt=WHITE, pants=WHITE, skin=3, kurta=True,
+    root, poses = people.walker(name, path, f0, f1, step_frames=3, shirt=WHITE, pants=WHITE, skin=3, kurta=True,
                              tiffin=True, hair=hair, beard=beard, h=1.68 - stoop)
     root.scale = (0.0001,) * 3
     root.keyframe_insert("scale", frame=1)
@@ -841,9 +957,9 @@ def s13():
     trackside()
     lib.train(1, x0=-12, y=0)
     tail_marks(-12.0)
-    lib.person("DadGive", (-0.55, 3.1, -0.3), shirt=WHITE, pants=WHITE, skin=3, kurta=True, tiffin=True, reach=1.0,
+    people.person("DadGive", (-0.55, 3.1, -0.3), shirt=WHITE, pants=WHITE, skin=3, kurta=True, tiffin=True, reach=1.0,
                hair=WHITE_HAIR, beard=1.0, h=1.62, heading=0.0)
-    lib.person("RameshOld", (0.6, 3.1, -0.3), shirt=YELLOW, pants=PANTS[0], skin=1, beard=1.0, hair=WHITE_HAIR,
+    people.person("RameshOld", (0.6, 3.1, -0.3), shirt=YELLOW, pants=PANTS[0], skin=1, beard=1.0, hair=WHITE_HAIR,
                heading=math.pi, reach=0.6)
     sunset(sun_elev=6, sun_rot=40)
     c = cam((0.0, 7.0, 1.5), (0, 3.0, 1.25), lens=40, dof=4.0, fstop=2.8)
