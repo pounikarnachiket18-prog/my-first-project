@@ -763,9 +763,10 @@ def coach_interior(seat_len=3.0, long_bench=False):
     seatm = lib.grunge(lib.principled("SeatBlue2", (0.03, 0.09, 0.34), rough=0.5), 10, 0.15)
     floor = lib.grunge(lib.principled("IntFloor", (0.3, 0.29, 0.27), rough=0.5), 8, 0.2)
     W = 7.0 if long_bench else 4.0
-    lib.box("IFloor", (W + 4, 5, 0.1), (0, 0.5, -0.05), floor)
+    D = 11 if long_bench else 5   # long-bench shot's camera sits further back: keep floor/ceiling under it
+    lib.box("IFloor", (W + 4, D, 0.1), (0, D / 2 - 2, -0.05), floor)
     lib.box("IBack", (W + 4, 0.1, 3.0), (0, -1.5, 1.5), wallm)
-    lib.box("ICeil", (W + 4, 5, 0.1), (0, 0.5, 3.0), wallm)
+    lib.box("ICeil", (W + 4, D, 0.1), (0, D / 2 - 2, 3.0), wallm)
     lib.box("IFascia", (W + 4, 0.12, 0.25), (0, -1.38, 2.3), M.paint_blue)
     # window with moving landscape outside
     win_w = 1.6
