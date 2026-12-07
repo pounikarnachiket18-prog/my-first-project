@@ -4,6 +4,7 @@ import { FrameSeq, Grade, Callout, Pulse, Note, DemoTag, Logo } from "../compone
 import { SectionCount } from "../components/Counting";
 import { BigNum, CardBg, Confetti, CountGrid, EndCard, FlyWord, K, Pixel, Pop, Typed, ip, whip } from "../components/Kinetic";
 import { loadFonts, clamp01 } from "../theme";
+import { Cover } from "./Cover";
 import sh01 from "../../public/data/sh01.json";
 import sh02 from "../../public/data/sh02.json";
 import sh03 from "../../public/data/sh03.json";
@@ -224,6 +225,8 @@ export const AxleCounter: React.FC<{ frames?: string; step?: number }> = ({ fram
       </AbsoluteFill>
       <Grade />
       {f < EDL.end[0] ? <Logo /> : null}
+      {/* first frames = the Shorts cover (thumbnail) */}
+      {f < 3 ? <Cover /> : null}
       {/* end card — follow */}
       <Card id="end">
         <EndSlide />
