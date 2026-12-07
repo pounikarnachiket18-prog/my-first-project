@@ -176,7 +176,6 @@ _a = Image.new("L", (W, H), 0)
 _a.paste(_g, (0, 0))
 SCRIM = Image.new("RGBA", (W, H), (0, 0, 0, 255))
 SCRIM.putalpha(_a)
-PILL = mg.Pill(os.path.join(ROOT, "assets/justknowit-white.png"))
 
 
 def frame(i):
@@ -202,9 +201,7 @@ def frame(i):
     for bub in BUBBLES:
         if bub[0] <= t < bub[1]:
             A.draw_bubble(img, t, bub)
-    ov2 = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    PILL.draw(ov2, t)
-    img.alpha_composite(ov2)
+    img.alpha_composite(A.logo, (48, 64))       # channel logo top-left, as in v2 (no follow button)
     return img.convert("RGB")
 
 
