@@ -1,0 +1,6 @@
+# rendered image sequences are large; the MP4s in output/ are the deliverables
+blender/renders/
+blender/renders_preview/
+remotion/node_modules
+remotion/out/
+__pycache__/
