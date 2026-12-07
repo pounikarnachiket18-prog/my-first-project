@@ -4,3 +4,4 @@ blender/renders_preview/
 remotion/node_modules
 remotion/out/
 __pycache__/
+*.blend1
