@@ -9,3 +9,9 @@ renders/check/
 renders/original_v1/
 renders/final_v1/
 renders/vo_fitted.wav
+deliverables/*.mez.mp4
+deliverables/*.video.mp4
+deliverables/*.x264*
+renders/soundbed*.wav
+renders/vo45.wav
+renders/vo45.json
