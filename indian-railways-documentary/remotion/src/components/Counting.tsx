@@ -20,6 +20,15 @@ const Num: React.FC<{ v: number; color: string; size?: number; flash?: number }>
   </div>
 );
 
+/** "=" / "≠" drawn as SVG (the Hind font has no ≠ glyph). */
+const Cmp: React.FC<{ equal: boolean; color: string; size: number }> = ({ equal, color, size }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" style={{ display: "block" }}>
+    <rect x={14} y={30} width={72} height={10} rx={4} fill={color} />
+    <rect x={14} y={60} width={72} height={10} rx={4} fill={color} />
+    {equal ? null : <rect x={45} y={8} width={10} height={84} rx={4} fill={color} transform="rotate(28 50 50)" />}
+  </svg>
+);
+
 const StatusPill: React.FC<{ clear: boolean; size?: number }> = ({ clear, size = 40 }) => (
   <div
     style={{
@@ -125,8 +134,8 @@ export const SectionCount: React.FC<{
             <div style={{ fontSize: 26, fontWeight: 600, color: C.dim, letterSpacing: 2 }}>IN · POINT A</div>
             <Num v={c.in} color={C.accent} flash={flashIn} />
           </div>
-          <div style={{ fontSize: 70, fontWeight: 700, color: occupied ? C.occupied : C.clear, paddingBottom: 18 }}>
-            {occupied ? "≠" : "="}
+          <div style={{ paddingBottom: 30 }}>
+            <Cmp equal={!occupied} color={occupied ? C.occupied : C.clear} size={80} />
           </div>
           <div style={{ textAlign: "right" }}>
             <div style={{ fontSize: 26, fontWeight: 600, color: C.dim, letterSpacing: 2 }}>OUT · POINT B</div>
@@ -188,7 +197,7 @@ export const Evaluator: React.FC<{ inTarget: number; outTarget: number; dur: num
           backgroundSize: "54px 54px",
         }}
       />
-      <div style={{ position: "absolute", top: 260, left: 70, right: 70 }}>
+      <div style={{ position: "absolute", top: 380, left: 70, right: 70 }}>
         <div style={{ fontSize: 30, fontWeight: 600, letterSpacing: 4, color: C.accent }}>AXLE COUNTER EVALUATOR</div>
         <div style={{ fontSize: 26, fontWeight: 600, color: C.dim, marginTop: 6 }}>
           Compares axles counted in and out of one track section
@@ -214,8 +223,8 @@ export const Evaluator: React.FC<{ inTarget: number; outTarget: number; dur: num
         </svg>
         <div style={{ display: "flex", gap: 28, marginTop: 34, alignItems: "stretch" }}>
           {card("IN COUNT", vin, "Detection point A")}
-          <div style={{ display: "flex", alignItems: "center", fontSize: 110, fontWeight: 700, opacity: done ? 1 : 0.3, color: done ? (match ? C.clear : C.occupied) : "#fff" }}>
-            {done ? (match ? "=" : "≠") : "·"}
+          <div style={{ display: "flex", alignItems: "center", opacity: done ? 1 : 0.25 }}>
+            <Cmp equal={!done || match} color={done ? (match ? C.clear : C.occupied) : "#fff"} size={100} />
           </div>
           {card("OUT COUNT", vout, "Detection point B")}
         </div>

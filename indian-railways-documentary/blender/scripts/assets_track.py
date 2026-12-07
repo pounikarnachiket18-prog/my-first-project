@@ -267,7 +267,7 @@ def axle_cabinet(loc=(0, 0, 0), coll=None, name="cabinet", rot_z=0.0):
     # small ID plate
     parts.append(box(name + "_plate", (0.10, 0.004, 0.05), (0.07, fy - 0.004, zb + H * 0.83), M.label))
     # cable gland under the box
-    parts.append(cyl(name + "_gland", 0.028, 0.06, (0.0, -0.13, 0.32), mat=M.black_plastic, verts=16))
+    parts.append(cyl(name + "_gland", 0.028, 0.06, (0.0, 0.13, 0.6), mat=M.black_plastic, verts=16))
     body = join(parts, name + "_geo")
     for p in body.data.polygons:
         p.use_smooth = False
@@ -355,8 +355,8 @@ def colour_light_signal(loc, aspect="green", coll=None, name="signal", facing=0.
     for i, c in enumerate(("green", "yellow", "red")):
         z = zH + 0.4 - i * 0.4
         on = (c == aspect)
-        lens = principled(f"lens_{c}_{on}", tuple(v * (0.9 if on else 0.025) for v in cols[c]), 0.15,
-                          emit=cols[c] if on else None, emit_str=3.0 if on else 0.0, coat=1.0)
+        lens = principled(f"lens_{c}_{on}", tuple(v * (0.9 if on else 0.02) for v in cols[c]), 0.04 if not on else 0.2,
+                          emit=cols[c] if on else None, emit_str=1.3 if on else 0.0, coat=0.0, spec=0.15)
         l = cyl(name + "_lens_" + c, 0.11, 0.03, (-0.19, 0, z), (0, math.radians(90), 0), lens, 32)
         l.parent = root
         hood = cyl(name + "_hood_" + c, 0.135, 0.22, (-0.29, 0, z + 0.01), (0, math.radians(90), 0),
@@ -366,13 +366,4 @@ def colour_light_signal(loc, aspect="green", coll=None, name="signal", facing=0.
         # cut the lower half of the hood (visor) by scaling a bisect: approximated with a box mask
         hood.parent = root
         lamps[c] = l
-        if on:
-            ld = bpy.data.lights.new(name + "_glow", "POINT")
-            ld.energy = 25
-            ld.color = cols[c]
-            ld.shadow_soft_size = 0.1
-            lo = bpy.data.objects.new(name + "_glow", ld)
-            link(lo, coll)
-            lo.parent = root
-            lo.location = (-0.35, 0, z)
     return root

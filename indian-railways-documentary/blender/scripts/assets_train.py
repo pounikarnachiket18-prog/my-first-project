@@ -192,8 +192,14 @@ def coil(name, r, h, turns, wire, loc, mat):
     o = bpy.data.objects.new(name, cd)
     o.data.materials.append(mat)
     link(o)
-    o.location = loc
-    return o
+    # convert to a mesh so it can be joined into the bogie frame
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    bpy.data.objects.remove(o)
+    m = bpy.data.objects.new(name, me)
+    link(m)
+    m.location = loc
+    return m
 
 
 def bogie(name, wheel_driver_target=None):

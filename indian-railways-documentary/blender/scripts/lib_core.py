@@ -137,7 +137,7 @@ def build_materials():
     M.glass = principled("vb_glass", (0.01, 0.012, 0.015), 0.04, 0.0, coat=1.0, spec=0.9)
     M.under = noisy("underframe", (0.035, 0.035, 0.037), (0.09, 0.085, 0.08), 9, (0.55, 0.85), 0.3, 0.3)
     M.bogie = noisy("bogie", (0.07, 0.07, 0.075), (0.15, 0.14, 0.13), 7, (0.45, 0.8), 0.4, 0.3)
-    M.wheel = noisy("wheel", (0.18, 0.16, 0.15), (0.30, 0.25, 0.21), 12, (0.45, 0.7), 0.8, 0.2)
+    M.wheel = noisy("wheel", (0.06, 0.05, 0.045), (0.16, 0.11, 0.08), 12, (0.5, 0.75), 0.6, 0.3)
     M.wheel_tread = principled("wheel_tread", (0.62, 0.61, 0.6), 0.2, 1.0)
     M.spring = principled("spring", (0.05, 0.05, 0.05), 0.5, 0.5)
     M.yellow = principled("yellow", (0.8, 0.55, 0.02), 0.5)

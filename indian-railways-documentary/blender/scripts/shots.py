@@ -91,8 +91,8 @@ def build_sh02():
     v = 31.0 / FPS
     # continuation of SH01: frames 301..360 of the train run
     tr, _ = train_at(lambda f: (f + 300 - 120) * v + 6, 1, 60)
-    cam, tgt = camera((0.55, -4.35, 0.02), (-1.1, -1.9, 0.18), lens=22, fstop=2.0, focus=Vector((-0.15, -3.0, 0.08)))
-    anim_cam(cam, tgt, [(1, (0.55, -4.35, 0.02), (-1.1, -1.9, 0.18)), (60, (0.35, -4.15, 0.05), (-1.2, -1.9, 0.2))])
+    cam, tgt = camera((-1.9, -1.45, 0.28), (0.1, -3.4, 0.25), lens=22, fstop=2.4, focus=Vector((-0.4, -2.6, 0.0)))
+    anim_cam(cam, tgt, [(1, (-1.9, -1.45, 0.28), (0.1, -3.4, 0.25)), (60, (-1.7, -1.6, 0.3), (0.1, -3.4, 0.3))])
     return {"frames": 60, "cam": cam, "anchors": {"cable": Vector((-0.55, -2.4, 0.0)),
                                                    "cabinet": Vector((0.0, -3.35, 0.4))}}
 
@@ -242,12 +242,12 @@ def build_sh07():
                         (150, (px + 0.45, 0.42, 1.3), (px - 0.3, -1.5, 1.17))])
     # soft fill inside
     ld = bpy.data.lights.new("fill", "AREA")
-    ld.energy = 35
+    ld.energy = 8
     ld.size = 4
     lo = bpy.data.objects.new("fill", ld)
     link(lo)
     lo.location = (5, 0.3, 2.2)
-    return {"frames": 150, "cam": cam, "anchors": {}, "exposure": 0.0}
+    return {"frames": 150, "cam": cam, "anchors": {}, "exposure": 0.6}
 
 
 # ============================================================ SH08: aerial curve, golden hour (210 f)

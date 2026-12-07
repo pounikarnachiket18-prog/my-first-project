@@ -35,7 +35,7 @@ def interior(x0=-12.0, x1=12.0, coll=None):
     trim = principled("int_trim", (0.35, 0.37, 0.4), 0.35, 0.4)
     floor = noisy("int_floor", (0.20, 0.22, 0.26), (0.28, 0.30, 0.34), 25, (0.6, 0.8), 0, 0.1)
     glass = principled("int_glass", (0.85, 0.9, 0.92), 0.0, transmission=1.0, spec=0.3)
-    led = principled("int_led", (1, 1, 1), 0.2, emit=(1.0, 0.96, 0.9), emit_str=6.0)
+    led = principled("int_led", (1, 1, 1), 0.2, emit=(1.0, 0.96, 0.9), emit_str=2.0)
     L = x1 - x0
     cx = (x0 + x1) / 2
     objs = []
@@ -93,13 +93,12 @@ def passenger(name, loc, look=0.0):
         p.append(cyl(name + "_shin", 0.065, 0.45, (0.43, s * 0.1, -0.2), (0, 0, 0), trousers, 16))
     body = join(p, name + "_body")
     body.parent = root
-    head = empty(name + "_head", (0.02, 0, 0.88))
+    head = empty(name + "_head", (0.02, 0, 0.84))
     head.parent = root
     hp = []
-    sk = cyl(name + "_skull", 0.1, 0.22, (0, 0, 0), mat=skin, verts=24)
-    hp.append(sk)
     import bmesh
-    for nm, r, mat, off, sc in (("_cranium", 0.105, skin, (0, 0, 0.03), (1.05, 0.92, 1.12)),
+    for nm, r, mat, off, sc in (("_cranium", 0.105, skin, (0, 0, 0.02), (1.05, 0.9, 1.2)),
+                                ("_jaw", 0.075, skin, (0.025, 0, -0.06), (1.05, 0.95, 0.9)),
                                 ("_hair", 0.11, hair, (-0.012, 0, 0.06), (1.05, 0.95, 0.9))):
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=16, radius=r)
