@@ -320,7 +320,7 @@ def sound_bed(path):
         L = int(0.07 * sr)
         tt = np.arange(L) / sr
         nz = rng.normal(0, 1, L).astype(np.float32)
-        steps[i0:i0 + L] += (nz - lowpass(nz, 0.7)) * np.exp(-tt * 70) * 0.9
+        steps[i0:i0 + L] += (nz - lowpass(nz, 0.7)) * np.exp(-tt * 70) * 0.45
     # railway ambience: distant rail hum under the station and travelling shots, plus soft joint clacks
     hum = lowpass(rng.normal(0, 1, n).astype(np.float32), 0.985) * 1.5
     amb = hum * (0.35 * env(0, 12, 0.8) + 0.3 * env(18, 20) + 0.25 * env(29, 43, 0.6))
@@ -337,8 +337,37 @@ def sound_bed(path):
     for f in (311.1, 370.0):
         horn[i0:i0 + len(tt)] += (np.sign(np.sin(2 * np.pi * f * tt)) * 0.3 + np.sin(2 * np.pi * f * tt)) * he * 0.05
     horn = lowpass(horn, 0.6)
-    mono = (music * 0.9 + rumble * 0.5 + bell + wh * 0.6 + space * 0.5 + mur * 0.35 + sting
-            + steps + amb * 0.5 + clk2 + horn)
+    # user-supplied train recordings (audio/sfx): real horn, pass-by, wheel clacks, coach interior
+    real = np.zeros(n, np.float32)
+
+    def load(name):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(ROOT, "audio", "sfx", name),
+                              "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.float32).copy()
+
+    def place(src, s0, s1, t0, rms, fin=0.08, fout=0.6, t1=None):
+        seg = src[int(s0 * sr):int(s1 * sr)].copy()
+        if t1 is not None:
+            seg = seg[:int((t1 - t0) * sr)]
+        seg *= rms / (np.sqrt(np.mean(seg ** 2)) + 1e-9)
+        a, b = int(fin * sr), int(fout * sr)
+        seg[:a] *= np.linspace(0, 1, a)[:len(seg[:a])]
+        seg[-b:] *= np.linspace(1, 0, b)[-len(seg[-b:]):]
+        i0 = int(t0 * sr)
+        L = min(len(seg), n - i0)
+        real[i0:i0 + L] += seg[:L]
+
+    hp = load("horn_passby.mp3")      # horn 0.75-1.9 s, then a train passing 5.5-14 s
+    wc = load("wheel_clacks.mp3")     # wheel-over-joint clacks 1.4-8.0 s
+    ci = load("coach_interior.mp3")   # running coach interior, 110 s
+    place(hp, 0.55, 3.4, 0.65, 0.10, fout=0.9)                 # horn as the Rajdhani pulls into Delhi Cantt
+    place(hp, 4.8, 14.5, 20.3, 0.16, fin=0.6, fout=1.2)        # loco thunders past the crossing
+    place(wc, 1.3, 8.0, 23.7, 0.13, fin=0.3, fout=0.8)         # coaches streak past at 100 km/h
+    place(hp, 6.5, 13.8, 29.0 - 3.0, 0.05, fin=0.8, fout=1.5, t1=29.6)  # train still passing as months go by
+    place(ci, 10.0, 13.0, 6.0, 0.07, fin=0.15, fout=0.3)       # inside the crowded coach
+    place(ci, 30.0, 39.0, 43.0, 0.07, fin=0.3, fout=0.6)       # bench squeeze + kinnar
+    mono = (music * 0.9 + rumble * 0.25 + bell + wh * 0.6 + space * 0.5 + mur * 0.35 + sting
+            + steps + amb * 0.5 + clk2 * 0.5 + real)
     out[:, 0] = mono + 0.02 * np.roll(pad, 300)
     out[:, 1] = mono + 0.02 * np.roll(pad, -300)
     peak = np.max(np.abs(out)) + 1e-9
