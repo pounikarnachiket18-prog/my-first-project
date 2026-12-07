@@ -23,6 +23,7 @@ import {
 } from "remotion";
 import anchorsJson from "../../public/jcb2/anchors.json";
 import timelineJson from "../../public/jcb2/timeline.json";
+import { K, Run, Typed, HandCircle, FlyWord, Pop, Pixel, CountGrid, CardBg, Confetti, EndCardK, usePoppins } from "./KineticJcb";
 
 const FPS = 30;
 export const V2_FRAMES = 5415;
@@ -658,43 +659,246 @@ const v3Map = (tOut: number) => {
 };
 const OUTRO = V3_STARTS[V3_EDL.length - 1];
 
-const V3Disclaimer: React.FC<{ t: number; size: number }> = ({ t, size }) => {
-  const o = fade(t, OUTRO + 0.3, OUTRO + 4.6, 0.4);
-  if (o <= 0) return null;
+const outF = (ts: number) => {
+  for (let k = 0; k < V3_EDL.length; k++) {
+    const [a, b] = V3_EDL[k];
+    if (ts >= a - 1e-6 && ts <= b + 1e-6) return Math.round((V3_STARTS[k] + ts - a) * FPS);
+  }
+  return -99999;
+};
+const typeN = (t: number, t0: number, cps = 28) => Math.max(0, Math.floor((t - t0) * cps));
+
+// ------------------------------------------------------------------ v3 kinetic layer (mindset-mode style)
+const KLabel: React.FC<{ l: Label; t: number; pts: XY[]; box: [number, number, number, number] }> = ({ l, t, pts, box }) => {
+  const o = fade(t, l.t0, l.t1, 0.18);
+  if (o <= 0 || pts.length === 0) return null;
+  const [bx, by, bw, bh] = box;
+  const P = pts.map((p) => [bx + p[0] * bw, by + p[1] * bh] as XY);
+  const cx = P.reduce((s2, p) => s2 + p[0], 0) / P.length;
+  const cy = P.reduce((s2, p) => s2 + p[1], 0) / P.length;
+  const title = l.title.toLowerCase();
+  const sub = (l.sub ?? "").toLowerCase();
+  const boxW = Math.max(title.length * 20 + (l.n ? 62 : 0), sub.length * 12.5) + 44;
+  const roomR = bx + bw - cx, roomL = cx - bx;
+  const wantRight = (l.side ?? "r") === "r";
+  const right = wantRight ? roomR > boxW + 80 || roomR > roomL : !(roomL > boxW + 80 || roomL > roomR);
+  const dx = right ? 1 : -1;
+  const exRaw = cx + dx * Math.min(bw * 0.12, 120);
+  const ex = right ? Math.max(bx + 40, Math.min(bx + bw - 30 - boxW, exRaw)) : Math.min(bx + bw - 40, Math.max(bx + 30 + boxW, exRaw));
+  const ey = Math.max(by + 170, Math.min(by + bh - 190, cy - bh * 0.1));
+  const grow = interpolate(t, [l.t0, l.t0 + 0.3], [0, 1], clamp);
+  const circ = interpolate(t, [l.t0, l.t0 + 0.45], [0, 1], clamp);
+  const pop = interpolate(t, [l.t0 + 0.12, l.t0 + 0.32], [0.6, 1], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 3) * Math.cos(x * 4) });
+  const nT = typeN(t, l.t0 + 0.2, 30);
+  const nS = typeN(t, l.t0 + 0.25 + title.length / 30, 34);
+  const blink = Math.floor(t * 3.75) % 2 === 0;
   return (
-    <AbsoluteFill style={{ background: `rgba(10,11,13,${0.82 * o})`, alignItems: "center", justifyContent: "center" }}>
-      <div style={{ opacity: o, width: size * 0.8, textAlign: "center" }}>
-        <div style={{ fontFamily: "JKI", fontWeight: 700, fontSize: 24, letterSpacing: 5, color: "#FF9F1C" }}>⚠ SAFETY FIRST</div>
-        <div style={{ fontFamily: "JKI", fontWeight: 700, fontSize: 38, color: "#fff", lineHeight: 1.3, marginTop: 18 }}>
-          This video is an introduction, not training.
+    <AbsoluteFill style={{ opacity: o }}>
+      <svg width="100%" height="100%" style={{ position: "absolute", overflow: "visible" }}>
+        {P.map((p, k) => (
+          <line key={k} x1={p[0]} y1={p[1]} x2={cx + (ex - cx) * grow} y2={cy + (ey - cy) * grow} stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.95} style={{ filter: "drop-shadow(0 1px 3px rgba(0,0,0,0.7))" }} />
+        ))}
+      </svg>
+      {P.map((p, k) => (
+        <div key={k} style={{ position: "absolute", left: p[0] - 46, top: p[1] - 30, width: 92, height: 60 }}>
+          <HandCircle h={circ} style={{ left: 0, top: 0, width: "100%", height: "100%" }} width={4.5} />
         </div>
-        <div style={{ fontFamily: "JKI", fontWeight: 600, fontSize: 26, color: "#d6d9dc", lineHeight: 1.45, marginTop: 20 }}>
-          Learn with a qualified instructor and follow your machine's JCB operator's manual. Shown: ISO control pattern; the start sequence varies by model.
+      ))}
+      <div
+        style={{
+          position: "absolute",
+          top: ey - 34,
+          left: right ? ex + 6 : undefined,
+          right: right ? undefined : 1080 - ex + 6,
+          transform: `scale(${pop})`,
+          transformOrigin: right ? "left center" : "right center",
+          opacity: grow,
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", flexDirection: right ? "row" : "row-reverse", gap: 14, background: "rgba(246,246,248,0.96)", borderRadius: 16, padding: "10px 20px 8px 12px", boxShadow: "0 10px 28px rgba(0,0,0,0.35)" }}>
+          {l.n ? (
+            <div style={{ background: K.red, color: "#fff", fontFamily: K.font, fontWeight: 800, fontSize: 34, width: 50, height: 50, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 4, boxShadow: "0 4px 0 #8E0F04" }}>{l.n}</div>
+          ) : null}
+          <div style={{ textAlign: right ? "left" : "right", minWidth: title.length * 19 }}>
+            <div style={{ fontFamily: K.font, fontWeight: 800, fontSize: 34, color: K.ink, whiteSpace: "nowrap", lineHeight: 1.15 }}>
+              {title.slice(0, nT)}
+              {nT < title.length || (!sub && blink) ? <span style={{ display: "inline-block", width: 3, height: 30, background: K.ink, marginLeft: 4, verticalAlign: "-4px" }} /> : null}
+            </div>
+            {sub ? (
+              <div style={{ fontFamily: K.font, fontWeight: 600, fontSize: 22, color: "#5A5D66", whiteSpace: "nowrap", minHeight: 28 }}>{sub.slice(0, nS)}</div>
+            ) : null}
+          </div>
         </div>
       </div>
     </AbsoluteFill>
   );
 };
 
-const V3EndCard: React.FC<{ t: number; size: number }> = ({ t, size }) => {
-  const t0 = OUTRO + 4.5, t1 = OUTRO + 8.0;
-  const o = interpolate(t, [t0, t0 + 0.5], [0, 1], clamp);
-  if (o <= 0) return null;
-  const s = interpolate(t, [t0, t1], [0.95, 1.0], clamp);
-  const out = interpolate(t, [t1 - 0.5, t1], [1, 0], clamp);
+const KChip: React.FC<{ c: Chip; t: number }> = ({ c, t }) => {
+  const o = fade(t, c.t0, c.t1, 0.2);
+  if (o <= 0 || !c.result) return null;
+  const inp = (c.input ?? "").toLowerCase();
+  const res = c.result.toLowerCase();
+  const nI = typeN(t, c.t0, 34);
+  const rAt = c.t0 + (inp ? inp.length / 34 + 0.1 : 0);
+  const rp = interpolate(t, [rAt, rAt + 0.22], [0, 1], { ...clamp, easing: (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) });
   return (
-    <AbsoluteFill style={{ background: `rgba(10,11,13,${o})`, justifyContent: "center", alignItems: "center" }}>
-      <div style={{ opacity: o * out, transform: `scale(${s})`, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <Img src={staticFile("jcb/logo_white.png")} style={{ width: size * 0.42 }} />
-        <div style={{ width: 120, height: 4, background: YELLOW, margin: "26px 0 18px" }} />
-        <div style={{ fontFamily: "JKI", fontWeight: 600, fontSize: 30, letterSpacing: 4, color: STEEL }}>CURIOSITY STARTS HERE.</div>
+    <div style={{ position: "absolute", bottom: 70, width: "100%", display: "flex", justifyContent: "center", alignItems: "center", gap: 14, opacity: o }}>
+      {inp ? (
+        <div style={{ background: "rgba(20,20,24,0.9)", color: "#fff", fontFamily: K.font, fontWeight: 700, fontSize: 32, padding: "12px 24px 8px", borderRadius: 14, whiteSpace: "nowrap" }}>
+          {inp.slice(0, nI)}
+        </div>
+      ) : null}
+      <div style={{ transform: `scale(${rp})`, background: K.red, color: "#fff", fontFamily: K.font, fontWeight: 800, fontSize: 38, padding: "10px 26px 4px", borderRadius: 10, whiteSpace: "nowrap", boxShadow: "0 6px 0 #8E0F04" }}>
+        {c.warn ? "✕ " : ""}
+        {res}
+      </div>
+    </div>
+  );
+};
+
+const KSplitHeads: React.FC<{ t: number }> = ({ t }) => {
+  const s2 = SPLIT_HEAD.find((x) => t >= x.t0 && t < x.t1);
+  if (!s2) return null;
+  const o = fade(t, s2.t0, s2.t1, 0.2) * interpolate(t, [s2.t0 + 0.1, s2.t0 + 0.4], [0, 1], clamp);
+  const st: React.CSSProperties = { position: "absolute", top: 40, fontFamily: K.font, fontWeight: 800, fontSize: 28, padding: "8px 18px 3px", borderRadius: 10, boxShadow: "0 6px 18px rgba(0,0,0,0.35)" };
+  return (
+    <div style={{ opacity: o }}>
+      <div style={{ ...st, left: 520, transform: "translateX(-100%)", background: "#F4F4F6", color: K.ink }}>the control</div>
+      <div style={{ ...st, left: 560, background: K.red, color: "#fff" }}>the result</div>
+    </div>
+  );
+};
+
+const KSlowMo: React.FC<{ t: number }> = ({ t }) => {
+  const w = SLOWMO.find(([a, b]) => t >= a && t < b);
+  if (!w) return null;
+  return (
+    <div style={{ position: "absolute", left: 50, top: 50, opacity: fade(t, w[0], w[1], 0.25), display: "flex", alignItems: "center", gap: 12, background: "rgba(20,20,24,0.85)", borderRadius: 12, padding: "10px 20px 6px", fontFamily: K.font, fontWeight: 800, fontSize: 30, color: "#fff" }}>
+      <div style={{ width: 14, height: 14, borderRadius: 7, background: K.red, marginTop: -4, opacity: 0.5 + 0.5 * Math.sin(t * 6) }} />
+      slow motion
+    </div>
+  );
+};
+
+/** rounded card holding a Typed block (light or dark) */
+const KCardBox: React.FC<{ t: number; t0: number; t1: number; tone: "light" | "dark"; top?: number; bottom?: number; h: number; lines: Run[][]; size: number }> = ({ t, t0, t1, tone, top, bottom, h, lines, size }) => {
+  const o = fade(t, t0, t1, 0.2);
+  if (o <= 0) return null;
+  const p = interpolate(t, [t0, t0 + 0.25], [0.7, 1], { ...clamp, easing: (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) });
+  return (
+    <div style={{ position: "absolute", left: 70, right: 70, top, bottom, height: h, opacity: o, transform: `scale(${p})`, borderRadius: 26, overflow: "hidden", boxShadow: "0 18px 44px rgba(0,0,0,0.4)", background: tone === "light" ? "rgba(240,240,243,0.97)" : "rgba(20,20,24,0.94)" }}>
+      <Typed lines={lines} start={outF(t0) + 4} size={size} y={(h - lines.length * size * 1.16) / 2 + 4} color={tone === "light" ? K.ink : "#fff"} cps={26} />
+    </div>
+  );
+};
+
+const KHero: React.FC<{ tOut: number }> = ({ tOut }) => {
+  if (tOut > V3_STARTS[1]) return null;
+  return (
+    <AbsoluteFill style={{ opacity: interpolate(tOut, [V3_STARTS[1] - 0.25, V3_STARTS[1]], [1, 0], clamp) }}>
+      <Typed lines={[[{ t: "tonnes of steel." }], [{ t: "moved by " }, { t: "oil.", hl: "box" }]]} start={8} size={80} y={70} color="#fff" shadow cps={22} cursorUntil={Math.round(V3_STARTS[1] * FPS) - 10} />
+    </AbsoluteFill>
+  );
+};
+
+const KTitleCard: React.FC<{ tOut: number; frame: number }> = ({ tOut, frame }) => {
+  const t0 = V3_STARTS[1];
+  const local = tOut - t0;
+  if (local < 0 || local > 3.0) return null;
+  const f0 = Math.round(t0 * FPS);
+  const up = interpolate(local, [2.45, 2.85], [0, 1], { ...clamp, easing: (x) => x * x * (3 - 2 * x) });
+  return (
+    <AbsoluteFill style={{ transform: `translateY(${-up * 1080}px)` }}>
+      <CardBg tone="light" />
+      <Confetti n={20} seed={4} />
+      <Pop at={f0 + 2} ox={540} oy={200}>
+        <Pixel name="excavator" px={10} x={540} y={200} bob={5} />
+      </Pop>
+      <FlyWord text="jcb" start={f0 + 6} y={330} size={210} box boxAt={f0 + 26} />
+      <Typed lines={[[{ t: "how an excavator" }], [{ t: "actually " }, { t: "works.", hl: "circle" }]]} start={f0 + 24} size={66} y={650} cps={26} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 900, textAlign: "center", fontFamily: K.font, fontWeight: 700, fontSize: 26, letterSpacing: 6, color: "#8A8D96", opacity: interpolate(frame - f0, [30, 45], [0, 1], clamp) }}>
+        JUST KNOW IT · ENGINEERING
       </div>
     </AbsoluteFill>
   );
 };
+
+const KEight: React.FC<{ tOut: number }> = ({ tOut }) => {
+  const a = V3_STARTS[2], b = V3_STARTS[3];
+  if (tOut < a || tOut > b) return null;
+  const o = fade(tOut, a, b, 0.2);
+  const v = Math.round(interpolate(tOut, [a + 0.5, a + 1.5], [0, 8], clamp));
+  return (
+    <AbsoluteFill style={{ opacity: o }}>
+      <div style={{ position: "absolute", left: 250, right: 250, top: 40, height: 210, background: "rgba(20,20,24,0.9)", borderRadius: 24, boxShadow: "0 14px 36px rgba(0,0,0,0.45)" }}>
+        <Typed lines={[[{ t: "8", hl: "box" }, { t: " controls." }]]} start={Math.round(a * FPS) + 3} size={62} y={22} color="#fff" cps={22} />
+        <CountGrid total={8} value={v} cols={8} cell={44} x={(580 - (8 * 44 + 7 * 8)) / 2} y={130} dark pop={v - 1} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const KProgress: React.FC<{ t: number; tOut: number }> = ({ t, tOut }) => {
+  const a = V3_STARTS[4], b = V3_STARTS[5];
+  if (tOut < a || tOut > b) return null;
+  const nums = V3_LABELS.filter((l) => l.n && t >= l.t0);
+  const v = nums.length;
+  return (
+    <div style={{ position: "absolute", left: 40, top: 40, opacity: fade(tOut, a, b, 0.3), background: "rgba(20,20,24,0.86)", borderRadius: 14, padding: "12px 16px", display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ position: "relative", width: 8 * 22 + 7 * 4, height: 22 }}>
+        <CountGrid total={8} value={v} cols={8} cell={22} x={0} y={0} dark pop={v - 1} />
+      </div>
+      <div style={{ fontFamily: K.font, fontWeight: 800, fontSize: 26, color: "#fff", paddingTop: 3 }}>{v}/8</div>
+    </div>
+  );
+};
+
+const KSpeed: React.FC<{ t: number }> = ({ t }) => {
+  if (t < 153.6 || t > 159.4) return null;
+  const rabbit = t >= 155.4;
+  const t0 = rabbit ? 155.4 : 153.6;
+  const p = interpolate(t, [t0, t0 + 0.25], [0.4, 1], { ...clamp, easing: (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2) });
+  const word = rabbit ? "high speed" : "low speed";
+  const n = typeN(t, t0 + 0.15, 26);
+  return (
+    <div style={{ position: "absolute", right: 50, top: 50, opacity: fade(t, 153.6, 159.4, 0.25), width: 300, height: 250, background: "rgba(240,240,243,0.97)", borderRadius: 24, boxShadow: "0 14px 36px rgba(0,0,0,0.4)" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 300, height: 170, transform: `scale(${p})` }}>
+        <Pixel name={rabbit ? "rabbit" : "turtle"} px={rabbit ? 11 : 10} x={150} y={92} bob={4} />
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 180, textAlign: "center", fontFamily: K.font, fontWeight: 800, fontSize: 40, color: K.ink }}>
+        <span style={{ background: rabbit ? K.red : "transparent", color: rabbit ? "#fff" : K.ink, padding: "2px 12px 0", borderRadius: 6 }}>{word.slice(0, n)}</span>
+      </div>
+    </div>
+  );
+};
+
+const KDisclaimer: React.FC<{ tOut: number }> = ({ tOut }) => {
+  const a = OUTRO + 0.3, b = OUTRO + 4.6;
+  const o = fade(tOut, a, b, 0.3);
+  if (o <= 0) return null;
+  const f0 = Math.round(a * FPS);
+  return (
+    <AbsoluteFill style={{ opacity: o }}>
+      <CardBg tone="dark" />
+      <Typed lines={[[{ t: "this video is an" }], [{ t: "introduction," }], [{ t: "not " }, { t: "training.", hl: "box" }]]} start={f0 + 4} size={74} y={170} color="#fff" cps={30} />
+      <div style={{ position: "absolute", left: 110, right: 110, top: 520, textAlign: "center", fontFamily: K.font, fontWeight: 600, fontSize: 30, lineHeight: 1.45, color: "#C9CBD1", opacity: interpolate(tOut, [a + 1.5, a + 1.9], [0, 1], clamp) }}>
+        Learn with a qualified instructor and follow your machine's JCB operator's manual.
+        <div style={{ marginTop: 18, fontSize: 24, color: "#8A8D96" }}>Shown: ISO control pattern. The start sequence varies by model. Control colours are a teaching aid.</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const V3_KCARDS = [
+  { t0: 71.5, t1: 74.4, tone: "dark" as const, top: 120, h: 200, size: 52, lines: [[{ t: "nothing " }, { t: "moves.", hl: "box" as const }], [{ t: "lever still " }, { t: "up", hl: "circle" as const }]] },
+  { t0: 85.9, t1: 89.6, tone: "light" as const, bottom: 70, h: 200, size: 56, lines: [[{ t: "only the " }, { t: "top", hl: "box" as const }, { t: " turns." }], [{ t: "tracks stay " }, { t: "still", hl: "circle" as const }]] },
+  { t0: 20.8, t1: 23.5, tone: "light" as const, bottom: 60, h: 190, size: 54, lines: [[{ t: "ganpati bappa", hl: "circle" as const }], [{ t: "+ a retro " }, { t: "radio", hl: "box" as const }]] },
+];
 
 export const JcbDocV3: React.FC = () => {
   useFonts();
+  usePoppins();
   const frame = useCurrentFrame();
   const { width: size } = useVideoConfig();
   const tOut = frame / FPS;
@@ -705,12 +909,15 @@ export const JcbDocV3: React.FC = () => {
   const ext = EXTERIOR.some(([a, b]) => t >= a && t < b) ? 1 : 0;
   const half = size / 2;
   const wmO = interpolate(tOut, [V3_STARTS[2], V3_STARTS[2] + 0.5], [0, 1], clamp) * interpolate(tOut, [OUTRO + 0.3, OUTRO + 0.7], [1, 0], clamp);
-  // short dip to black at each cut between segments (each segment jumps in source time)
-  const dip = Math.max(i > 0 ? 1 - local / 0.17 : 0, i < V3_EDL.length - 1 ? 1 - (segLen - local) / 0.17 : 0, 0);
-  const fadeIn = interpolate(tOut, [0, 0.5], [1, 0], clamp);
+  const dip = Math.max(i > 0 ? 1 - local / 0.12 : 0, i < V3_EDL.length - 1 ? 1 - (segLen - local) / 0.12 : 0, 0);
+  const fadeIn = interpolate(tOut, [0, 0.4], [1, 0], clamp);
+  const fadeOut = interpolate(tOut, [V3_FRAMES / FPS - 0.35, V3_FRAMES / FPS], [0, 1], clamp);
+  const endStart = Math.round((OUTRO + 4.5) * FPS);
+  // the disclaimer and end cards are opaque: no footage needed underneath
+  const covered = (tOut >= OUTRO + 0.61 && tOut <= OUTRO + 4.29) || frame >= endStart;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      <Frame fi={fi} size={size} dir="jcb3/frames" />
+      {covered ? null : <Frame fi={fi} size={size} dir="jcb3/frames" />}
       <Dust t={t} size={size} show={ext * 0.8} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.4) 100%)" }} />
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(60,40,15,0.06), rgba(23,25,28,0.08))", mixBlendMode: "multiply" }} />
@@ -721,17 +928,22 @@ export const JcbDocV3: React.FC = () => {
         const src = rec.split ? rec[panel] : rec.a;
         const pts = keys.map((kk) => src?.[kk]).filter(Boolean) as XY[];
         const box: [number, number, number, number] = rec.split ? (panel === "a" ? [0, 0, half, size] : [half, 0, half, size]) : [0, 0, size, size];
-        return <LabelView key={k} l={l} t={t} pts={pts} box={box} />;
+        return <KLabel key={k} l={l} t={t} pts={pts} box={box} />;
       })}
-      <SplitHeads t={t} size={size} />
-      <SlowMoTag t={t} size={size} />
-      {CHIPS.map((c, k) => <ChipView key={k} c={c} t={t} size={size} />)}
-      {V3_CARDS.map((c, k) => <CardView key={k} c={c} t={t} size={size} />)}
-      {i === 1 ? <Title t={t} size={size} /> : null}
+      <KSplitHeads t={t} />
+      <KSlowMo t={t} />
+      {CHIPS.map((c, k) => <KChip key={k} c={c} t={t} />)}
+      {V3_KCARDS.map((c, k) => <KCardBox key={k} t={t} {...c} />)}
+      <KHero tOut={tOut} />
+      <KEight tOut={tOut} />
+      <KProgress t={t} tOut={tOut} />
+      <KSpeed t={t} />
       <Watermark size={size} o={wmO} />
-      <V3Disclaimer t={tOut} size={size} />
-      <V3EndCard t={tOut} size={size} />
       <AbsoluteFill style={{ background: "#000", opacity: Math.max(dip, fadeIn) }} />
+      <KTitleCard tOut={tOut} frame={frame} />
+      <KDisclaimer tOut={tOut} />
+      {frame >= endStart ? <EndCardK start={endStart} clickAt={endStart + 50} /> : null}
+      <AbsoluteFill style={{ background: "#000", opacity: fadeOut }} />
     </AbsoluteFill>
   );
 };
