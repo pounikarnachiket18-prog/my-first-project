@@ -505,7 +505,7 @@ def render_settings(w=1080, h=1920, samples=64, path="/tmp/out.png", fps=30, pct
     except TypeError:
         pass
     s.render.film_transparent = False
-    s.view_settings.exposure = -1.4
+    s.view_settings.exposure = -0.85
     s.cycles.use_adaptive_sampling = True
     s.render.threads_mode = "AUTO"
 

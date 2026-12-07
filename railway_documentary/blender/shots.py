@@ -16,6 +16,7 @@ SPACE = os.path.join(lib.ASSETS, "space")
 
 SHIRTS = [(0.55, 0.08, 0.06), (0.05, 0.25, 0.45), (0.7, 0.5, 0.1), (0.85, 0.85, 0.82), (0.1, 0.35, 0.2),
           (0.45, 0.15, 0.35), (0.75, 0.4, 0.15), (0.2, 0.5, 0.55), (0.6, 0.6, 0.15), (0.35, 0.2, 0.55)]
+BLOUSES = [(0.75, 0.1, 0.1), (0.9, 0.6, 0.1), (0.1, 0.45, 0.35), (0.5, 0.1, 0.45), (0.15, 0.25, 0.6)]
 PANTS = [(0.03, 0.035, 0.06), (0.12, 0.1, 0.08), (0.05, 0.05, 0.05), (0.2, 0.22, 0.28), (0.55, 0.5, 0.4)]
 YELLOW = (0.02, 0.30, 0.34)  # Ramesh's shirt (deep teal: reads clearly against warm skin and sunset)
 WHITE = (0.86, 0.86, 0.84)
@@ -129,8 +130,10 @@ def crowd(n, box_, seed=4, f_end=120, avoid=None, speed=(0.035, 0.05)):
         d = rnd.choice([-1, 1])
         v = rnd.uniform(*speed) * f_end
         dy = rnd.uniform(-0.15, 0.15) * v
-        people.walker("W%d" % i, ((x, y, 0.75), (x + d * v, y + dy, 0.75)), 1, f_end, step_frames=3,
-                   shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS), skin=rnd.randrange(4), h=rnd.uniform(1.58, 1.8))
+        fem = rnd.random() < 0.35
+        people.walker("W%d" % i, ((x, y, 0.75), (x + d * v, y + dy, 0.75)), 1, f_end, step_frames=3, female=fem,
+                   shirt=rnd.choice(BLOUSES if fem else SHIRTS), pants=rnd.choice(PANTS), skin=rnd.randrange(4),
+                   h=rnd.uniform(1.52, 1.66) if fem else rnd.uniform(1.62, 1.8))
     return out
 
 
@@ -212,16 +215,18 @@ def s03():
     rnd = random.Random(11)
     folk = []
     for i, (x, y, face) in enumerate(seats):
-        p = people.person("S%d" % i, (x, y, zf + 0.45 - 0.86), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),
-                       skin=rnd.randrange(4), seated=True, heading=0 if face > 0 else math.pi, h=rnd.uniform(1.6, 1.78))
+        fem = rnd.random() < 0.3
+        p = people.person("S%d" % i, (x, y, zf + 0.45 - 0.86), shirt=rnd.choice(BLOUSES if fem else SHIRTS), pants=rnd.choice(PANTS),
+                       skin=rnd.randrange(4), seated=True, female=fem, heading=0 if face > 0 else math.pi, h=rnd.uniform(1.6, 1.78))
         folk.append(p)
     # 39 seated first, the rest + standing appear at frame 32
     extra = folk[39:]
     for k in range(80 - len(folk)):
         x = 1.0 + (k % 16) * 1.3 + rnd.uniform(-0.2, 0.2)
         y = 0.45 + rnd.uniform(-0.12, 0.12)
-        extra.append(people.person("St%d" % k, (x, y, zf + 0.05), shirt=rnd.choice(SHIRTS), pants=rnd.choice(PANTS),
-                                skin=rnd.randrange(4), heading=rnd.uniform(0, 6.28), h=rnd.uniform(1.6, 1.78)))
+        fem = rnd.random() < 0.3
+        extra.append(people.person("St%d" % k, (x, y, zf + 0.05), shirt=rnd.choice(BLOUSES if fem else SHIRTS), pants=rnd.choice(PANTS),
+                                skin=rnd.randrange(4), female=fem, heading=rnd.uniform(0, 6.28), h=rnd.uniform(1.6, 1.78)))
     for p in extra:
         lib.set_visible(p, 1, False)
         lib.set_visible(p, 32, True)
@@ -551,7 +556,7 @@ def s07():
     # train extends to -X; its rear end (last coach) is at x=0
     root, wheels = lib.train(3, x0=-3 * 24 + 0.5, y=0)
     tail_marks(0.0, d=1)
-    people.walker("Ramesh", ((9.0, 5.5, 0.75), (2.0, 2.6, 0.75)), 1, N, step_frames=3, shirt=YELLOW, pants=PANTS[0], skin=1)
+    people.walker("Ramesh", ((9.0, 5.5, 0.75), (2.0, 2.6, 0.75)), 1, N, step_frames=3, shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1)
     crowd(6, (-30, -8, 4.5, 9), seed=21, f_end=N)
     sunset(sun_elev=6, sun_rot=60)
     c = cam((12, 9.5, 2.2), (-2, 0.5, 2.0), lens=28, dof=12)
@@ -710,7 +715,7 @@ def s08():
     """Wide: Ramesh waits, boom lowers, the loco thunders in (20-24 s)."""
     N = 120
     crossing(f_lower=(8, 40))
-    people.person("Ramesh", (0.9, 6.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
+    people.person("Ramesh", (0.9, 6.0, -0.25), shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, heading=-math.pi / 2)
     speed = 0.93
     moving_rake(-95, speed * 1.4, N, n_coaches=10)
     motion_blur(True, 0.4)
@@ -724,7 +729,7 @@ def s09():
     """Close behind his shoulder: coaches streak past at 100 km/h (24-26 s)."""
     N = 60
     crossing(f_lower=None)
-    people.person("Ramesh", (0.9, 5.0, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2)
+    people.person("Ramesh", (0.9, 5.0, -0.25), shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, heading=-math.pi / 2)
     moving_rake(40, 0.93, N, n_coaches=8, loco=False)
     motion_blur(True, 0.5)
     sunset(sun_elev=6, sun_rot=15)
@@ -737,7 +742,7 @@ def s10():
     """Profile: the wait. Beard grows over 6 months, light cycles (26-29 s)."""
     N = 90
     crossing(f_lower=None)
-    vers = [people.person("R%d" % i, (0.9, 5.2, -0.25), shirt=YELLOW, pants=PANTS[0], skin=1, heading=-math.pi / 2, beard=b)
+    vers = [people.person("R%d" % i, (0.9, 5.2, -0.25), shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, heading=-math.pi / 2, beard=b)
             for i, b in enumerate((0.0, 0.5, 1.0))]
     for i, v in enumerate(vers):
         lib.set_visible(v, 1, i == 0)
@@ -859,7 +864,7 @@ def s11():
     """He finally sits — beard and all (29-32 s)."""
     N = 90
     coach_interior()
-    seated("Ramesh", 0.0, shirt=YELLOW, pants=PANTS[0], skin=1, beard=1.0)
+    seated("Ramesh", 0.0, shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, beard=1.0)
     c = cam((0, 3.2, 1.25), (0, -1, 1.15), lens=35, dof=4.1, fstop=4)
     cam_keys(c, [(1, (0.0, 3.6, 1.3), (0, -1, 1.15)), (N, (0.0, 2.6, 1.2), (0, -1, 1.15))])
     return N
@@ -874,13 +879,13 @@ def s15():
     xs = [-2.2, -1.25, -0.3, 0.65, 1.6]
     ppl = []
     for i, x in enumerate(xs):
-        p = seated("B%d" % i, x, shirt=cols[i], pants=PANTS[i % len(PANTS)], skin=i, h=rnd.uniform(1.62, 1.76))
+        p = seated("B%d" % i, x, shirt=cols[i], pants=PANTS[i % len(PANTS)], skin=i, h=rnd.uniform(1.62, 1.76), female=(i == 1))
         ppl.append(p)
         # at "थोड़ा खिसकना" everyone shuffles left
         p.keyframe_insert("location", frame=95)
         p.location.x -= 0.28
         p.keyframe_insert("location", frame=115)
-    people.walker("Guest", ((4.6, 0.4, 0.0), (2.6, 0.15, 0.0)), 30, 75, step_frames=3, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
+    people.walker("Guest", ((4.6, 0.4, 0.0), (2.6, 0.15, 0.0)), 30, 75, step_frames=3, shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, bag=True)
     g = bpy.data.objects["Guest"]
     # walker root scale trick to hide before entry/after sitting
     g.scale = (1, 1, 1)
@@ -890,7 +895,7 @@ def s15():
     g.scale = (1, 1, 1)
     g.keyframe_insert("scale", frame=117)
     lib._constant_all([g])
-    sitter = seated("GuestSit", 2.3, shirt=YELLOW, pants=PANTS[0], skin=1, bag=True)
+    sitter = seated("GuestSit", 2.3, shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, bag=True)
     lib.set_visible(sitter, 1, False)
     lib.set_visible(sitter, 118, True)
     lib._constant_all([sitter])
@@ -913,7 +918,7 @@ def trackside(L=400, x0=-100):
 
 
 def father_stage(name, hair, beard, stoop, f_vis, path, f0, f1, N):
-    root, poses = people.walker(name, path, f0, f1, step_frames=3, shirt=WHITE, pants=WHITE, skin=3, kurta=True,
+    root, poses = people.walker(name, path, f0, f1, step_frames=3, shirt=WHITE, pants=WHITE, skin=3, kurta=True, style=3, glasses=False,
                              tiffin=True, hair=hair, beard=beard, h=1.68 - stoop)
     root.scale = (0.0001,) * 3
     root.keyframe_insert("scale", frame=1)
@@ -958,9 +963,9 @@ def s13():
     trackside()
     lib.train(1, x0=-12, y=0)
     tail_marks(-12.0)
-    people.person("DadGive", (-0.55, 3.1, -0.3), shirt=WHITE, pants=WHITE, skin=3, kurta=True, tiffin=True, reach=1.0,
+    people.person("DadGive", (-0.55, 3.1, -0.3), shirt=WHITE, pants=WHITE, skin=3, kurta=True, style=3, glasses=False, tiffin=True, reach=1.0,
                hair=WHITE_HAIR, beard=1.0, h=1.62, heading=0.0)
-    people.person("RameshOld", (0.6, 3.1, -0.3), shirt=YELLOW, pants=PANTS[0], skin=1, beard=1.0, hair=WHITE_HAIR,
+    people.person("RameshOld", (0.6, 3.1, -0.3), shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, beard=1.0, hair=WHITE_HAIR,
                heading=math.pi, reach=0.6)
     sunset(sun_elev=6, sun_rot=40)
     c = cam((0.0, 7.0, 1.5), (0, 3.0, 1.25), lens=40, dof=4.0, fstop=2.8)
@@ -985,7 +990,66 @@ def s14():
     return N
 
 
+
+# ---------------------------------------------------------------- kinnar blessing (48-51.5 s)
+KINNAR_SAREE = (0.62, 0.02, 0.32)
+KINNAR_BLOUSE = (0.05, 0.42, 0.22)
+
+
+def s16():
+    """After the squeeze, a kinnar walks down the coach clapping, stops, and blesses the bench; a note is offered."""
+    N = 105
+    coach_interior(long_bench=True)
+    rnd = random.Random(7)
+    cols = [(0.8, 0.35, 0.08), (0.15, 0.55, 0.45), (0.45, 0.2, 0.55), (0.5, 0.06, 0.15), (0.2, 0.55, 0.75)]
+    xs = [-2.2, -1.25, -0.3, 0.65, 1.6]
+    for i, x in enumerate(xs):   # the bench as it ends s15: shuffled left, guest squeezed in at the end
+        seated("B%d" % i, x - 0.28, shirt=cols[i], pants=PANTS[i % len(PANTS)], skin=i, h=rnd.uniform(1.62, 1.76), female=(i == 1))
+    seated("GuestSit", 2.3, shirt=YELLOW, style=0, glasses=False, pants=PANTS[0], skin=1, bag=True)
+    kw = dict(female=True, shirt=KINNAR_BLOUSE, saree=KINNAR_SAREE, skin=2, h=1.74, style=0, glasses=False)
+    root, poses = people.walker("Kinnar", ((5.4, 0.05, 0.0), (2.95, -0.3, 0.0)), 1, 48, step_frames=3, gesture=1, **kw)
+    for p in poses:
+        lib.set_visible(p, 49, False)
+    lib._constant_all(poses)
+    stand = people.person("KinnarBless", (2.9, -0.32, 0.0), heading=math.pi - 0.5, gesture=2, **kw)
+    lib.set_visible(stand, 1, False)
+    lib.set_visible(stand, 49, True)
+    lib._constant_all([stand])
+    # a ten-rupee note offered up from the guest's lap, taken at frame 88
+    note = lib.box("Note", (0.15, 0.07, 0.004), (2.4, -0.5, 0.6), lib.principled("NoteGreen", (0.35, 0.55, 0.3), rough=0.6))
+    lin_keys(note, "location", [(1, (2.4, -0.5, 0.6)), (58, (2.4, -0.5, 0.6)), (78, (2.62, -0.35, 1.02))])
+    lib.set_visible(note, 1, True)
+    lib.set_visible(note, 88, False)
+    for fc in lib._iter_fcurves(note):
+        if fc.data_path.startswith("hide"):
+            for k in fc.keyframe_points:
+                k.interpolation = "CONSTANT"
+    c = cam((2.0, 3.6, 1.3), (2.5, -0.6, 1.05), lens=30, dof=3.6, fstop=5.6)
+    cam_keys(c, [(1, (2.2, 3.9, 1.3), (2.9, -0.6, 1.05)), (N, (2.5, 3.0, 1.25), (2.6, -0.6, 1.1))])
+    return N
+
+
+def lineup():
+    """Test card: every character variant side by side (not used in the cut)."""
+    lib.box("Floor", (30, 30, 0.1), (0, 0, -0.05), lib.principled("LF", (0.4, 0.38, 0.35), rough=0.7))
+    sunset(sun_elev=30, sun_rot=40, strength=0.45)
+    specs = [dict(style=0, shirt=YELLOW, glasses=False), dict(style=1), dict(style=2, glasses=True), dict(style=3, beard=1.0, hair=WHITE_HAIR),
+             dict(female=True, shirt=BLOUSES[0]), dict(female=True, shirt=BLOUSES[2], saree=(0.12, 0.2, 0.6)),
+             dict(female=True, shirt=KINNAR_BLOUSE, saree=KINNAR_SAREE, gesture=2, h=1.74),
+             dict(kurta=True, shirt=WHITE, pants=WHITE, style=3, tiffin=True)]
+    for i, sp in enumerate(specs):
+        kw = dict(shirt=SHIRTS[i % len(SHIRTS)], pants=PANTS[i % len(PANTS)], skin=i % 4)
+        kw.update(sp)
+        people.person("L%d" % i, ((i - 3.5) * 0.75, 0, 0), heading=math.pi / 2 - 0.35, **kw)
+    import os
+    fx = float(os.environ.get("LX", "0"))
+    if os.environ.get("LZOOM"):
+        cam((fx, 2.6, 1.6), (fx, 0, 1.5), lens=50)
+    else:
+        cam((0, 9.5, 1.3), (0, 0, 1.0), lens=35)
+    return 1
+
 SHOTS = {
     "s01": s01, "s02": s02, "s03": s03, "s04": s04, "s05": s05, "s06": s06, "s07": s07, "s08": s08,
-    "s09": s09, "s10": s10, "s11": s11, "s12": s12, "s13": s13, "s14": s14, "s15": s15,
+    "s09": s09, "s10": s10, "s11": s11, "s12": s12, "s13": s13, "s14": s14, "s15": s15, "s16": s16, "lineup": lineup,
 }

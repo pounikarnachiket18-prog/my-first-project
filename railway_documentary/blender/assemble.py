@@ -21,10 +21,14 @@ TIMELINE = [
     (0.0, "s01", 120, "fadein"), (4.0, "s02", 60, "cut"), (6.0, "s03", 75, "cut"), (8.5, "s04", 105, "cut"),
     (12.0, "s05", 75, "dissolve"), (14.5, "s06", 105, "cut"), (18.0, "s07", 60, "dissolve"), (20.0, "s08", 120, "cut"),
     (24.0, "s09", 60, "cut"), (26.0, "s10", 90, "cut"), (29.0, "s11", 90, "cut"), (32.0, "s12", 180, "cut"),
-    (38.0, "s13", 45, "cut"), (39.5, "s14", 105, "cut"), (43.0, "s15", 150, "cut"), (48.0, "end", 120, "dissolve"),
+    (38.0, "s13", 45, "cut"), (39.5, "s14", 105, "cut"), (43.0, "s15", 150, "cut"), (48.0, "s16", 105, "cut"),
+    (51.5, "end", 120, "dissolve"),
 ]
+END_T = 51.5            # end card starts
+DUR = END_T + 4.0       # total running time (s)
 DISSOLVE = 10  # frames
-TOTAL = 52 * FPS
+LIFT = {"s05": 1.45, "s06": 1.45}  # shots kept from v1 (rendered at the darker exposure)
+TOTAL = int(round(DUR * FPS))
 
 # (start, end, text) — headline stats
 TEXTS = [
@@ -34,7 +38,9 @@ TEXTS = [
     (32.0, 33.5, "2 साल"), (33.5, 35.0, "4 साल"), (35.0, 36.5, "7 साल"), (36.5, 38.0, "9 साल"), (38.0, 39.5, "10 साल"),
 ]
 COUNTER = (8.7, 12.0, 18375000)  # 147 crore / 80 per coach
-BUBBLE = (45.6, 47.8, "भैया, थोड़ा खिसकना!")
+# (start, end, lines, bubble centre, tail tip)
+BUBBLES = [(45.6, 47.8, ["भैया,", "थोड़ा खिसकना!"], (690, 610), (900, 900)),
+           (49.7, 51.4, ["जीते रहो!", "भगवान भला करे"], (430, 430), (380, 640))]
 
 font = lambda size: ImageFont.truetype(os.path.join(ROOT, "fonts/Hind-Bold.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
 F_HEAD = font(124)
@@ -96,20 +102,21 @@ def draw_counter(img, t):
         draw_headline(img, "≈ 2 करोड़ डिब्बे", t0 + 2.3 - 0.27, t1, t, y=300)
 
 
-def draw_bubble(img, t):
-    t0, t1, text = BUBBLE
+def draw_bubble(img, t, bub):
+    t0, t1, lines, (cx, cy), tip = bub
     a = min(ease((t - t0) / 0.2), ease((t1 - t) / 0.2))
     if a <= 0:
         return
     sc = 0.85 + 0.15 * ease((t - t0) / 0.18)
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    lines = ["भैया,", "थोड़ा खिसकना!"]
-    bw, bh = 560, 230
-    cx, cy = 690, 610
+    bw = 60 + max(d.textbbox((0, 0), ln, font=F_BUB)[2] for ln in lines)
+    bw = max(bw, 460)
+    bh = 230
     box = (cx - bw // 2, cy - bh // 2, cx + bw // 2, cy + bh // 2)
     d.rounded_rectangle(box, 46, fill=(255, 255, 255, int(245 * a)))
-    d.polygon([(cx + 120, cy + bh // 2 - 4), (cx + 210, cy + bh // 2 + 85), (cx + 40, cy + bh // 2 - 4)], fill=(255, 255, 255, int(245 * a)))
+    bx = max(cx - bw // 2 + 60, min(cx + bw // 2 - 60, tip[0]))
+    d.polygon([(bx + 40, cy + bh // 2 - 4), tip, (bx - 40, cy + bh // 2 - 4)], fill=(255, 255, 255, int(245 * a)))
     for i, ln in enumerate(lines):
         b = d.textbbox((0, 0), ln, font=F_BUB)
         d.text((cx - (b[2] - b[0]) // 2 - b[0], cy - 82 + i * 82 - b[1] + 10), ln, font=F_BUB, fill=(20, 20, 20, int(255 * a)))
@@ -186,6 +193,8 @@ def graded(shot, local, i):
     a = np.asarray(im, dtype=np.float32)
     # grade: gentle S-curve + warm highlights, vignette, grain
     a = a / 255.0
+    if shot in LIFT:
+        a = 1 - (1 - a) ** LIFT[shot]
     a = a * a * (3 - 2 * a) * 0.35 + a * 0.65
     a[..., 0] *= 1.03
     a[..., 2] *= 0.97
@@ -216,8 +225,9 @@ def frame(i):
         if t0 <= t < t1:
             draw_headline(img, txt, t0, t1, t)
     draw_counter(img, t)
-    if BUBBLE[0] <= t < BUBBLE[1]:
-        draw_bubble(img, t)
+    for bub in BUBBLES:
+        if bub[0] <= t < bub[1]:
+            draw_bubble(img, t, bub)
     img.alpha_composite(logo, (48, 64))
     return img.convert("RGB")
 
@@ -226,7 +236,7 @@ def frame(i):
 
 def sound_bed(path):
     sr = 48000
-    n = int(52 * sr)
+    n = int(DUR * sr)
     t = np.arange(n) / sr
     out = np.zeros((n, 2), np.float32)
     rng = np.random.default_rng(1)
@@ -251,16 +261,16 @@ def sound_bed(path):
     # music: warm pad (Am - F - C - G), slow, quiet
     chords = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [261.63, 329.63, 392.0], [196.0, 246.94, 293.66]]
     pad = np.zeros(n, np.float32)
-    for k in range(13):
+    for k in range(int(DUR // 4) + 1):
         ch = chords[k % 4]
         e = env(k * 4.0, k * 4.0 + 4.4, 1.2)
         for f in ch:
             pad += e * (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2 * t + 0.3)) * 0.05
-    pad += 0.06 * np.sin(2 * np.pi * 55 * t) * env(0, 52, 2)
+    pad += 0.06 * np.sin(2 * np.pi * 55 * t) * env(0, DUR, 2)
     # pulse that builds during the stats
     pulse = (np.sin(2 * np.pi * 2.0 * t) > 0.9).astype(np.float32)
     pulse = lowpass(pulse, 0.995) * np.sin(2 * np.pi * 65 * t) * 0.5 * env(4, 12, 0.5)
-    music = (pad + pulse) * env(0, 51.5, 1.5)
+    music = (pad + pulse) * env(0, DUR - 0.5, 1.5)
     # train rumble + clacks during train shots
     brown = lowpass(rng.normal(0, 1, n).astype(np.float32), 0.995) * 6
     clk = np.zeros(n, np.float32)
@@ -278,7 +288,7 @@ def sound_bed(path):
         bell[i0:i0 + L] += (np.sin(2 * np.pi * 1180 * tt) + 0.5 * np.sin(2 * np.pi * 2360 * tt)) * np.exp(-tt * 9) * 0.12
     # whooshes at key cuts
     wh = np.zeros(n, np.float32)
-    for c in (4.0, 6.0, 8.5, 12.0, 14.5, 18.0, 20.0, 24.0, 26.0, 29.0, 32.0, 39.5, 43.0, 48.0):
+    for c in (4.0, 6.0, 8.5, 12.0, 14.5, 18.0, 20.0, 24.0, 26.0, 29.0, 32.0, 39.5, 43.0, 48.0, END_T):
         i0 = int((c - 0.35) * sr)
         L = int(0.6 * sr)
         nz = rng.normal(0, 1, L).astype(np.float32)
@@ -287,16 +297,16 @@ def sound_bed(path):
     # space: low drone + shimmer
     space = (np.sin(2 * np.pi * 41 * t) * 0.18 + lowpass(rng.normal(0, 1, n).astype(np.float32), 0.98) * 0.8) * env(12.2, 18.2, 0.6)
     # station murmur
-    mur = lowpass(rng.normal(0, 1, n).astype(np.float32), 0.97) * 0.6 * (env(0, 8.5) + env(18, 20) + env(43, 48))
+    mur = lowpass(rng.normal(0, 1, n).astype(np.float32), 0.97) * 0.6 * (env(0, 8.5) + env(18, 20) + env(43, END_T))
     # logo sting
     sting = np.zeros(n, np.float32)
-    i0 = int(48.2 * sr)
+    i0 = int((END_T + 0.2) * sr)
     tt = np.arange(int(2.5 * sr)) / sr
     for f in (523.25, 659.25, 783.99):
         sting[i0:i0 + len(tt)] += np.sin(2 * np.pi * f * tt) * np.exp(-tt * 1.6) * 0.07
     # footsteps: soft heel thud + grit, one step every 0.4 s (12 frames) while characters walk
     steps = np.zeros(n, np.float32)
-    for a0, a1, gain in ((18.05, 20.0, 0.9), (32.0, 38.0, 1.0), (44.0, 45.5, 0.8)):
+    for a0, a1, gain in ((18.05, 20.0, 0.9), (32.0, 38.0, 1.0), (44.0, 45.5, 0.8), (48.0, 49.6, 0.8)):
         for k in np.arange(a0, a1, 0.4):
             i0 = int(k * sr)
             L = int(0.12 * sr)
@@ -304,6 +314,13 @@ def sound_bed(path):
             thud = np.sin(2 * np.pi * (90 - 300 * tt) * tt) * np.exp(-tt * 40)
             grit = lowpass(rng.normal(0, 1, L).astype(np.float32), 0.6) * np.exp(-tt * 55) * 0.5
             steps[i0:i0 + L] += (thud + grit) * 0.35 * gain * rng.uniform(0.8, 1.1)
+    # claps (taali) as the kinnar walks down the coach
+    for k in np.arange(48.2, 49.6, 0.4):
+        i0 = int(k * sr)
+        L = int(0.07 * sr)
+        tt = np.arange(L) / sr
+        nz = rng.normal(0, 1, L).astype(np.float32)
+        steps[i0:i0 + L] += (nz - lowpass(nz, 0.7)) * np.exp(-tt * 70) * 0.9
     # railway ambience: distant rail hum under the station and travelling shots, plus soft joint clacks
     hum = lowpass(rng.normal(0, 1, n).astype(np.float32), 0.985) * 1.5
     amb = hum * (0.35 * env(0, 12, 0.8) + 0.3 * env(18, 20) + 0.25 * env(29, 43, 0.6))
@@ -348,9 +365,9 @@ def main():
             print("frame", i, flush=True)
     p.stdin.close()
     p.wait()
-    # two-pass, bitrate-capped encode so the delivery stays well under 30 MB (52 s x ~4.0 Mbit/s video)
+    # two-pass, bitrate-capped encode so the delivery stays well under 30 MB (55.5 s x ~3.6 Mbit/s video)
     base = ["ffmpeg", "-v", "error", "-y", "-i", mez, "-c:v", "libx264", "-preset", "slow", "-profile:v", "high",
-            "-b:v", "3900k", "-maxrate", "5500k", "-bufsize", "8000k", "-pix_fmt", "yuv420p", "-r", str(FPS),
+            "-b:v", "3600k", "-maxrate", "5500k", "-bufsize", "8000k", "-pix_fmt", "yuv420p", "-r", str(FPS),
             "-movflags", "+faststart", "-passlogfile", OUT + ".x264"]
     subprocess.run(base + ["-pass", "1", "-an", "-f", "mp4", os.devnull], check=True)
     subprocess.run(base + ["-pass", "2", tmp], check=True)
