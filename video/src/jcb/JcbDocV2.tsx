@@ -555,23 +555,23 @@ const EndCard: React.FC<{ t: number; size: number }> = ({ t, size }) => {
 const DIPS = [24.0, 57.5, 70.0, 101.0, 125.5, 153.5, 159.5, 168.5];
 const dipAt = (t: number) => Math.max(0, ...DIPS.map((d) => 1 - Math.abs(t - d) / 0.17));
 
-const Frame: React.FC<{ fi: number; size: number }> = ({ fi, size }) => {
+const Frame: React.FC<{ fi: number; size: number; dir?: string }> = ({ fi, size, dir = "jcb2/frames" }) => {
   const rec = anchors[fi];
   const pad = String(fi).padStart(5, "0");
   const grade = "contrast(1.06) saturate(1.05) brightness(1.02)";
   if (rec?.split) {
     return (
       <>
-        <Img src={staticFile(`jcb2/frames/a_${pad}.jpg`)} style={{ position: "absolute", left: 0, top: 0, width: size / 2, height: size, filter: grade }} />
-        <Img src={staticFile(`jcb2/frames/b_${pad}.jpg`)} style={{ position: "absolute", left: size / 2, top: 0, width: size / 2, height: size, filter: grade }} />
+        <Img src={staticFile(`${dir}/a_${pad}.jpg`)} style={{ position: "absolute", left: 0, top: 0, width: size / 2, height: size, filter: grade }} />
+        <Img src={staticFile(`${dir}/b_${pad}.jpg`)} style={{ position: "absolute", left: size / 2, top: 0, width: size / 2, height: size, filter: grade }} />
         <div style={{ position: "absolute", left: size / 2 - 3, top: 0, width: 6, height: size, background: YELLOW, boxShadow: "0 0 12px rgba(0,0,0,0.6)" }} />
       </>
     );
   }
   return (
     <>
-      <Img src={staticFile(`jcb2/frames/f_${pad}.jpg`)} style={{ width: size, height: size, filter: grade }} />
-      <Img src={staticFile(`jcb2/frames/f_${pad}.jpg`)} style={{ position: "absolute", width: size, height: size, filter: "blur(18px) brightness(1.4) contrast(2.2) saturate(1.3)", mixBlendMode: "screen", opacity: 0.1 }} />
+      <Img src={staticFile(`${dir}/f_${pad}.jpg`)} style={{ width: size, height: size, filter: grade }} />
+      <Img src={staticFile(`${dir}/f_${pad}.jpg`)} style={{ position: "absolute", width: size, height: size, filter: "blur(18px) brightness(1.4) contrast(2.2) saturate(1.3)", mixBlendMode: "screen", opacity: 0.1 }} />
     </>
   );
 };
@@ -614,6 +614,124 @@ export const JcbDocV2: React.FC = () => {
       <Disclaimer t={t} size={size} />
       <EndCard t={t} size={size} />
       <AbsoluteFill style={{ background: "#000", opacity: Math.max(dipAt(t), interpolate(t, [0, 0.5], [1, 0], clamp)) }} />
+    </AbsoluteFill>
+  );
+};
+
+// ================================================================== v3: simple cut (follows the reference)
+// Re-edit of the same v2 renders, in the reference's order: one control at a time, label + input → result.
+// Removed for clarity: walk-around chapter, HUD, chapter tags, most cards, footnotes, cylinder slow-mo,
+// sprocket aside, dig set-up, shutdown, recap grid. Kept: short safety/accuracy disclaimer + end card.
+// EDL: [sourceStart, sourceEnd] in v2 seconds, played back to back.
+export const V3_EDL: Array<[number, number]> = [
+  [0.4, 3.0],     // hero
+  [4.5, 8.9],     // crane + title
+  [24.2, 26.4],   // the cab (colour-coded controls)
+  [20.6, 23.6],   // dashboard: Ganpati Bappa + radio
+  [27.0, 49.5],   // cab: 8 controls, one at a time
+  [49.8, 57.4],   // boom / arm / bucket
+  [57.5, 68.8],   // start-up + throttle
+  [70.0, 79.0],   // not yet: isolation lever → controls live
+  [79.0, 85.5],   // swing
+  [85.5, 89.6],   // only the top turns
+  [90.5, 96.5],   // arm in / out
+  [101.0, 117.0], // travel: forward, reverse, turns
+  [121.0, 124.0], // pedals = levers
+  [125.5, 132.0], // boom up / down
+  [137.0, 142.0], // curl + lift
+  [145.5, 150.0], // dump (slow motion)
+  [153.5, 159.5], // turtle / rabbit
+  [168.5, 176.5], // outro: disclaimer + end card
+];
+const V3_STARTS = V3_EDL.reduce<number[]>((acc, [a, b], i) => [...acc, (acc[i] ?? 0) + (b - a)], [0]);
+export const V3_FRAMES = Math.round(V3_STARTS[V3_STARTS.length - 1] * FPS);
+const V3_DROP_LABELS = new Set(["SWING ZONE", "SEAT BELT", "ARM CYLINDER", "DRIVE SPROCKET", "IDLER", "IDLE", "LEVER UP", "ENGINE OFF"]);
+const V3_LABELS = LABELS.filter((l) => !V3_DROP_LABELS.has(l.title));
+const V3_CARDS: Card[] = [
+  { t0: 71.5, t1: 74.4, kind: "COMMON BEGINNER MISTAKE", text: "Nothing moves: the isolation lever is still UP", pos: "top" },
+  { t0: 85.9, t1: 89.6, kind: "REMEMBER THIS", text: "Only the top turns. The tracks stay still" },
+];
+const v3Map = (tOut: number) => {
+  let i = 0;
+  while (i < V3_EDL.length - 1 && tOut >= V3_STARTS[i + 1]) i++;
+  return { i, ts: V3_EDL[i][0] + (tOut - V3_STARTS[i]), local: tOut - V3_STARTS[i] };
+};
+const OUTRO = V3_STARTS[V3_EDL.length - 1];
+
+const V3Disclaimer: React.FC<{ t: number; size: number }> = ({ t, size }) => {
+  const o = fade(t, OUTRO + 0.3, OUTRO + 4.6, 0.4);
+  if (o <= 0) return null;
+  return (
+    <AbsoluteFill style={{ background: `rgba(10,11,13,${0.82 * o})`, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ opacity: o, width: size * 0.8, textAlign: "center" }}>
+        <div style={{ fontFamily: "JKI", fontWeight: 700, fontSize: 24, letterSpacing: 5, color: "#FF9F1C" }}>⚠ SAFETY FIRST</div>
+        <div style={{ fontFamily: "JKI", fontWeight: 700, fontSize: 38, color: "#fff", lineHeight: 1.3, marginTop: 18 }}>
+          This video is an introduction, not training.
+        </div>
+        <div style={{ fontFamily: "JKI", fontWeight: 600, fontSize: 26, color: "#d6d9dc", lineHeight: 1.45, marginTop: 20 }}>
+          Learn with a qualified instructor and follow your machine's JCB operator's manual. Shown: ISO control pattern; the start sequence varies by model.
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const V3EndCard: React.FC<{ t: number; size: number }> = ({ t, size }) => {
+  const t0 = OUTRO + 4.5, t1 = OUTRO + 8.0;
+  const o = interpolate(t, [t0, t0 + 0.5], [0, 1], clamp);
+  if (o <= 0) return null;
+  const s = interpolate(t, [t0, t1], [0.95, 1.0], clamp);
+  const out = interpolate(t, [t1 - 0.5, t1], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ background: `rgba(10,11,13,${o})`, justifyContent: "center", alignItems: "center" }}>
+      <div style={{ opacity: o * out, transform: `scale(${s})`, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <Img src={staticFile("jcb/logo_white.png")} style={{ width: size * 0.42 }} />
+        <div style={{ width: 120, height: 4, background: YELLOW, margin: "26px 0 18px" }} />
+        <div style={{ fontFamily: "JKI", fontWeight: 600, fontSize: 30, letterSpacing: 4, color: STEEL }}>CURIOSITY STARTS HERE.</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const JcbDocV3: React.FC = () => {
+  useFonts();
+  const frame = useCurrentFrame();
+  const { width: size } = useVideoConfig();
+  const tOut = frame / FPS;
+  const { i, ts: t, local } = v3Map(tOut);
+  const segLen = V3_EDL[i][1] - V3_EDL[i][0];
+  const fi = Math.max(0, Math.min(Math.round(t * FPS), V2_FRAMES - 1));
+  const rec = anchors[fi];
+  const ext = EXTERIOR.some(([a, b]) => t >= a && t < b) ? 1 : 0;
+  const half = size / 2;
+  const wmO = interpolate(tOut, [V3_STARTS[2], V3_STARTS[2] + 0.5], [0, 1], clamp) * interpolate(tOut, [OUTRO + 0.3, OUTRO + 0.7], [1, 0], clamp);
+  // short dip to black at each cut between segments (each segment jumps in source time)
+  const dip = Math.max(i > 0 ? 1 - local / 0.17 : 0, i < V3_EDL.length - 1 ? 1 - (segLen - local) / 0.17 : 0, 0);
+  const fadeIn = interpolate(tOut, [0, 0.5], [1, 0], clamp);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <Frame fi={fi} size={size} dir="jcb3/frames" />
+      <Dust t={t} size={size} show={ext * 0.8} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.4) 100%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(60,40,15,0.06), rgba(23,25,28,0.08))", mixBlendMode: "multiply" }} />
+      {V3_LABELS.map((l, k) => {
+        if (!rec || t < l.t0 - 0.05 || t > l.t1 + 0.05) return null;
+        const keys = Array.isArray(l.a) ? l.a : [l.a];
+        const panel = l.panel ?? "a";
+        const src = rec.split ? rec[panel] : rec.a;
+        const pts = keys.map((kk) => src?.[kk]).filter(Boolean) as XY[];
+        const box: [number, number, number, number] = rec.split ? (panel === "a" ? [0, 0, half, size] : [half, 0, half, size]) : [0, 0, size, size];
+        return <LabelView key={k} l={l} t={t} pts={pts} box={box} />;
+      })}
+      <SplitHeads t={t} size={size} />
+      <SlowMoTag t={t} size={size} />
+      {CHIPS.map((c, k) => <ChipView key={k} c={c} t={t} size={size} />)}
+      {V3_CARDS.map((c, k) => <CardView key={k} c={c} t={t} size={size} />)}
+      {i === 1 ? <Title t={t} size={size} /> : null}
+      <Watermark size={size} o={wmO} />
+      <V3Disclaimer t={tOut} size={size} />
+      <V3EndCard t={tOut} size={size} />
+      <AbsoluteFill style={{ background: "#000", opacity: Math.max(dip, fadeIn) }} />
     </AbsoluteFill>
   );
 };

@@ -4,6 +4,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import machine, cab, env
+V3 = os.environ.get('JCB_V3', '1') == '1'
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = '/usr/share/fonts/opentype/inter/InterDisplay-Black.otf'
@@ -47,7 +48,16 @@ def make_materials():
     M['white_print'] = principled('white_print', (0.8, 0.8, 0.8, 1), rough=0.5)
     M['display'] = emission_image('display', os.path.join(ROOT, 'assets', 'justknowit_white.png'), strength=1.6)
     # highlightable controls: realistic black rubber/plastic + amber glow when explained
-    for k, base, r in (('hl_ljoy', '#1a1b1e', 0.5), ('hl_rjoy', '#1a1b1e', 0.5), ('hl_lock', '#1a1c20', 0.4),
+    if V3:
+        # v3: colour-coded controls (one colour per control, like a teaching diagram); glow in the same hue
+        for k, base in (('hl_lock', '#E0262A'), ('hl_ljoy', '#2266E0'), ('hl_travel', '#22B04A'),
+                        ('hl_footrest', '#12B8D8'), ('hl_throttle', '#F27A12'), ('hl_start', '#E0359A'),
+                        ('hl_rjoy', '#8A4FE0')):
+            m = principled(k, srgb(base), rough=0.42, coat=0.35)
+            add_highlight(m, srgb(base), strength=1.4, tint=0.25)
+            M[k] = m
+    else:
+      for k, base, r in (('hl_ljoy', '#1a1b1e', 0.5), ('hl_rjoy', '#1a1b1e', 0.5), ('hl_lock', '#1a1c20', 0.4),
                        ('hl_travel', '#202226', 0.38), ('hl_footrest', '#2a2c30', 0.7),
                        ('hl_throttle', '#202226', 0.4), ('hl_start', '#3a3d42', 0.3)):
         m = principled(k, srgb(base), rough=r, metal=0.0)
@@ -131,6 +141,11 @@ def build(v2=False):
     font = bpy.data.fonts.load(FONT)
     S.m = machine.build(S.mats, font)
     S.cab = cab.build(S.m, S.mats, os.path.join(ROOT, 'assets', 'display'))
+    if V3:
+        import props_v3
+        S.mats.update(props_v3.v3_materials())
+        props_v3.build_dash(S.m, S.mats)
+        props_v3.build_badges(S.m, S.mats)
     S.ground = env.build_ground(S.mats)
     if v2:
         import jobsite, hands
