@@ -23,8 +23,10 @@ OUT = os.path.join(ROOT, "remotion", "public", "audio")
 FPS = 30
 rng = np.random.default_rng(7)
 
-EDL = {"sh01": 0, "sh02": 300, "sh03": 360, "sh04": 480, "sh05": 630, "hudA": 900, "sh06g": 1050,
-       "hudB": 1110, "sh06r": 1200, "sh07": 1260, "sh08": 1410}
+# cut to the ElevenLabs take (see AxleCounter.tsx EDL)
+EDL = {"sh01": 0, "sh02": 285, "title": 345, "sh03": 420, "axle": 540, "sh04": 600, "sh05": 750, "hudA": 995,
+       "sh06g": 1090, "hudB": 1128, "sh06r": 1260, "sh07": 1316, "sh08": 1425, "end": 1520}
+CUTS = [285, 345, 420, 540, 600, 750, 995, 1090, 1128, 1260, 1316, 1425, 1520]
 
 
 def t_of(frame):
@@ -140,7 +142,7 @@ def music():
     # finale swell + rising sparkle
     for j, m in enumerate([77, 81, 84, 89, 93]):
         x = tone(note(m), 3.0, "sine", 0.1) * env(int(3.0 * SR), 0.01, 1.0)
-        place(out, stereo(x, -0.4 + 0.2 * j), 48.0 + j * 0.35, 1.0, 0, 0.5)
+        place(out, stereo(x, -0.4 + 0.2 * j), 50.7 + j * 0.25, 1.0, 0, 0.5)
     # master envelope
     m = np.ones(N)
     m[: int(2 * SR)] = np.linspace(0.2, 1, int(2 * SR))
@@ -203,14 +205,14 @@ def crickets(n, amp=0.015):
 def sfx():
     out = np.zeros((N, 2))
     # exterior wind bed (outside shots)
-    for a, b in ((0, 30), (35, 37), (40, 42), (47, 54)):
+    for a, b in ((0, 11.5), (14, 18), (20, 33.2), (36.3, 37.6), (42, 43.9), (47.5, 51)):
         n = int((b - a) * SR)
         place(out, wind(n, 0.05), a, 1.0, 0.3, 0.3)
     # 01-02: Vande Bharat passing the cabinet  -> user's pass-by recording (telegram clip)
-    passby = load("train_telegram.mp3")
-    place(out, passby, 0.9, 0.95, 0.4, 1.2)
+    passby = load("train_telegram.mp3", 0.0, 10.8)
+    place(out, passby, 0.9, 0.95, 0.4, 1.0)
     # 03: macro detector, wheels rolling over -> user's SoundJay running clip, close & full
-    run = load("train_soundjay.mp3", 1.0, 5.0)
+    run = load("train_soundjay.mp3", 1.0, 4.1)
     place(out, run, t_of(EDL["sh03"]) - 0.15, 0.85, 0.15, 0.25)
     # 04: tracking then slow motion: normal speed, then the same recording slowed & darkened
     run2 = load("train_soundjay.mp3", 6.0, 2.2)
@@ -230,13 +232,13 @@ def sfx():
     # 06: evaluator count-up ticks + result tones; signal relay clicks + dusk ambience
     place(out, whoosh(0.8, 0.12), t_of(EDL["hudA"]) - 0.4, 1.0, 0, 0.1)
     for base in ("hudA", "hudB"):
-        for k in range(0, 45, 3):
-            place(out, tick(2200 + k * 12, 0.035), t_of(EDL[base] + 10 + k), 1.0, 0, 0.01)
+        for k in range(0, 44, 3):
+            place(out, tick(2200 + k * 12, 0.035), t_of(EDL[base] + 8 + k), 1.0, 0, 0.01)
     for j, m in enumerate((76, 83)):         # CLEAR: two rising notes
         x = tone(note(m), 0.9, "sine", 0.2) * env(int(0.9 * SR), 0.004, 0.25)
-        place(out, stereo(x), t_of(EDL["hudA"] + 64) + j * 0.12, 1.0, 0, 0.1)
+        place(out, stereo(x), t_of(EDL["hudA"] + 55) + j * 0.12, 1.0, 0, 0.1)
     x = (tone(196, 1.0, "saw", 0.12) * env(int(1.0 * SR), 0.004, 0.35))  # OCCUPIED: low buzz
-    place(out, stereo(lowpass(x[:, None], 1200)[:, 0]), t_of(EDL["hudB"] + 64), 1.0, 0, 0.1)
+    place(out, stereo(lowpass(x[:, None], 1200)[:, 0]), t_of(EDL["hudB"] + 55), 1.0, 0, 0.1)
     for sig in ("sh06g", "sh06r"):
         place(out, relay_click(), t_of(EDL[sig]) + 0.1, 1.0, 0, 0.02)
         place(out, crickets(int(2 * SR)), t_of(EDL[sig]), 1.0, 0.2, 0.3)
@@ -244,9 +246,19 @@ def sfx():
     inside = load("inside_express_train.mp3", 20.0, 5.6)
     place(out, inside, t_of(EDL["sh07"]) - 0.1, 0.8, 0.25, 0.6)
     # 08: aerial: wind + very distant train, fading out with the picture
-    place(out, whoosh(1.0, 0.1), t_of(EDL["sh08"]) - 0.5, 1.0, 0, 0.1)
-    far = load("train_soundjay.mp3", 2.0, 7.0, "lowpass=f=700")
-    place(out, far, t_of(EDL["sh08"]), 0.35, 0.8, 2.5)
+    far = load("train_soundjay.mp3", 2.0, 4.0, "lowpass=f=700")
+    place(out, far, t_of(EDL["sh08"]), 0.35, 0.8, 1.5)
+    # motion-graphics layer: whooshes on every cut, title letter pops, typing ticks, follow click
+    for c in CUTS:
+        place(out, whoosh(0.5, 0.09), t_of(c) - 0.25, 1.0, 0, 0.05)
+    for i in range(7):
+        place(out, tick(1500 + i * 140, 0.06, -0.4 + i * 0.12), t_of(EDL["title"] + 14 + i * 2), 1.0, 0, 0.01)
+    x = tone(note(52), 0.8, "sine", 0.35) * env(int(0.8 * SR), 0.003, 0.25)   # box slam on "counter"
+    place(out, stereo(x), t_of(EDL["title"] + 44), 1.0, 0, 0.1)
+    place(out, ping(1760, 0.8, 0.12), t_of(EDL["axle"] + 10), 1.0, 0, 0.1)
+    place(out, ping(1980, 0.9, 0.12), t_of(EDL["end"] + 4), 1.0, 0, 0.1)
+    place(out, relay_click(0.35), t_of(EDL["end"] + 58), 1.0, 0, 0.02)
+    place(out, ping(2640, 0.6, 0.1), t_of(EDL["end"] + 60), 1.0, 0, 0.1)
     out[-int(1.5 * SR):] *= np.linspace(1, 0, int(1.5 * SR))[:, None]
     return out
 

@@ -1,4 +1,5 @@
 import { staticFile, continueRender, delayRender } from "remotion";
+import poppins from "./poppins.json";
 
 export const W = 1080;
 export const H = 1920;
@@ -27,15 +28,19 @@ export const loadFonts = () => {
   if (fontsLoaded || typeof document === "undefined") return;
   fontsLoaded = true;
   const h = delayRender("fonts");
-  Promise.all(
-    fontFaces.map((f) => {
+  Promise.all([
+    ...fontFaces.map((f) => {
       const ff = new FontFace("Hind", `url(${staticFile(f.file)})`, { weight: f.weight });
       return ff.load().then((x) => document.fonts.add(x));
     }),
-  ).then(() => continueRender(h));
+    ...poppins.map((f) => {
+      const ff = new FontFace("Poppins", `url(${staticFile(f.file)})`, { weight: f.weight, unicodeRange: f.range });
+      return ff.load().then((x) => document.fonts.add(x));
+    }),
+  ]).then(() => continueRender(h));
 };
 
-export const FONT = "Hind, 'Noto Sans', sans-serif";
+export const FONT = "Poppins, Hind, 'Noto Sans', sans-serif";
 
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3);
