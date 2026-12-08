@@ -15,8 +15,8 @@ MIX=audio/out/v2_mix.wav
 if [ -f audio/vo_v2.wav ]; then python3 audio/mix_vo_v2.py && MIX=audio/out/v2_mix_vo.wav; fi
 ffmpeg -y -loglevel error -i "$MIX" -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 96k "$OUT/v2_audio.m4a"
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/v2_master.mp4")
-# 29.0 MB ceiling (MiB*8) minus 96k audio and ~1.5% container overhead
-VB=$(python3 -c "print(int((29.0*8388.608/$DUR - 96) * 0.985))")
+# 27.5 MiB (~28.8 MB) target, safely below 30 MB minus 96k audio and ~1.5% container overhead
+VB=$(python3 -c "print(int((27.5*8388.608/$DUR - 96) * 0.985))")
 echo "video bitrate ${VB}k for ${DUR}s"
 X="-c:v libx264 -preset slow -b:v ${VB}k -maxrate $((VB*2))k -bufsize $((VB*3))k -pix_fmt yuv420p -profile:v high -tune film -g 60"
 cd "$OUT"
