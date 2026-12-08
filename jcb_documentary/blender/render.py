@@ -4,7 +4,11 @@ import sys, os, json, time, argparse, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
-import build_scene, anim
+import build_scene
+if os.environ.get('JCB_V5', '0') == '1':
+    import anim5 as anim
+else:
+    import anim
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--out', required=True)

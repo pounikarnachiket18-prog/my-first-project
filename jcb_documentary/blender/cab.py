@@ -2,6 +2,7 @@
 import math, os
 from PIL import Image, ImageDraw, ImageFont
 from lib import *
+V5 = os.environ.get('JCB_V5', '0') == '1'
 
 FLOOR = 0.32
 LJOY = (-0.36, -1.20, 0.86)
@@ -199,7 +200,7 @@ def build(M, mats, tex_dir):
         # pedal: plate forward of pivot, ribbed
         ped = box(f'travel_pedal{k}', (0.3, 0.125, 0.025), (-0.17, 0, 0.07), m, pv, rot=(0, 0.6, 0), bevel=0.006)
         for r in range(6):
-            box(f'pedal_rib{k}{r}', (0.01, 0.1, 0.008), (-0.06 - r * 0.045, 0, 0.0 + 0.087 + r * 0.03), rub, pv,
+            box(f'pedal_rib{k}{r}', (0.01, 0.1, 0.008), (-0.06 - r * 0.045, 0, 0.0 + 0.087 + r * 0.03), m if V5 else rub, pv,
                 rot=(0, 0.6, 0), bevel=0)
         cab.travel.append(pv)
     # foot rests
@@ -208,7 +209,7 @@ def build(M, mats, tex_dir):
             bevel=0.008)
         for r in range(5):
             box(f'fr_rib{k}{r}', (0.01, 0.15, 0.006), (-0.82 - r * 0.05, y, FLOOR + 0.06 + 0.104 + r * 0.023 - 0.06),
-                rub, P, rot=(0, 0.45, 0), bevel=0)
+                mats['hl_footrest'] if V5 else rub, P, rot=(0, 0.45, 0), bevel=0)
     # front kick panel / lower dash
     box('kick_panel', (0.05, 0.9, 0.12), (-1.1, -0.84, FLOOR + 0.06), plas, P, bevel=0.01)
     # monitor on front-right pillar

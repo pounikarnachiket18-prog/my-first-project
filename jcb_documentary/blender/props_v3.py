@@ -102,6 +102,14 @@ def radio(mats, parent, loc, face=0.0):
 def build_dash(M, mats):
     """Dashboard shelf along the bottom of the windscreen, idol on the left, radio on the right."""
     P = M.cab
+    if os.environ.get('JCB_V5', '0') == '1':
+        # v5: keep the windscreen clear like the reference: small corner shelf (front-right) for the idol,
+        # radio on the right console behind the start button
+        box('dash_shelf', (0.2, 0.22, 0.035), (-1.0, -0.56, 0.96), mats['dash'], P, bevel=0.01, seg=3)
+        box('dash_lip', (0.02, 0.22, 0.04), (-0.905, -0.56, 0.985), mats['dash'], P, bevel=0.006)
+        ganpati(mats, P, (-1.0, -0.56, 0.978), face=0.0, s=1.6)
+        radio(mats, P, (0.24, -0.45, 0.865), face=math.pi)
+        return
     box('dash_shelf', (0.2, 0.86, 0.035), (-1.0, -0.86, 0.96), mats['dash'], P, bevel=0.01, seg=3)
     box('dash_lip', (0.02, 0.86, 0.04), (-0.905, -0.86, 0.985), mats['dash'], P, bevel=0.006)
     ganpati(mats, P, (-1.0, -1.06, 0.978), face=0.0, s=1.6)

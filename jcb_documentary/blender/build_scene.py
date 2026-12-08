@@ -3,8 +3,10 @@ import os, sys, math
 import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from lib import grime as _grime
 import machine, cab, env
 V3 = os.environ.get('JCB_V3', '1') == '1'
+V5 = os.environ.get('JCB_V5', '0') == '1'
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = '/usr/share/fonts/opentype/inter/InterDisplay-Black.otf'
@@ -14,8 +16,10 @@ if not os.path.exists(FONT):
 
 def make_materials():
     M = {}
+    grime = _grime if not V5 else (lambda m, *a, **k: m)
     yel = principled('yellow', JCB_YELLOW, rough=0.32, coat=0.35)
-    grime(yel, scale=1.6, amount=0.05, mud=srgb('#5e4e3c'), zgrad=(0.1, 0.55))
+    if not V5:
+        grime(yel, scale=1.6, amount=0.05, mud=srgb('#5e4e3c'), zgrad=(0.1, 0.55))
     M['yellow'] = yel
     for k in ('yellow_boom', 'yellow_arm'):
         m = yel.copy(); m.name = k
@@ -48,7 +52,21 @@ def make_materials():
     M['white_print'] = principled('white_print', (0.8, 0.8, 0.8, 1), rough=0.5)
     M['display'] = emission_image('display', os.path.join(ROOT, 'assets', 'justknowit_white.png'), strength=1.6)
     # highlightable controls: realistic black rubber/plastic + amber glow when explained
-    if V3:
+    if V5:
+        # v5 (reference look): every control starts dark grey and turns its teaching colour when it is
+        # introduced, then stays coloured.  HL (0..1) drives the dark->colour mix.
+        for k, base in (('hl_lock', '#FF2A12'), ('hl_ljoy', '#1236FF'), ('hl_travel', '#1FC41F'),
+                        ('hl_footrest', '#1AAEF2'), ('hl_throttle', '#FF4A14'), ('hl_start', '#FF55E0'),
+                        ('hl_rjoy', '#FFC80A')):
+            m = principled(k, srgb('#2a2c30'), rough=0.5, coat=0.2)
+            nt, ln = nodes(m)
+            b = nt.get('Principled BSDF')
+            hl = nt.new('ShaderNodeValue'); hl.name = 'HL'; hl.outputs[0].default_value = 0.0
+            mx = nt.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+            mx.inputs['A'].default_value = srgb('#2a2c30'); mx.inputs['B'].default_value = srgb(base)
+            ln.new(hl.outputs[0], mx.inputs['Factor']); ln.new(mx.outputs['Result'], b.inputs['Base Color'])
+            M[k] = m
+    elif V3:
         # v3: colour-coded controls (one colour per control, like a teaching diagram); glow in the same hue
         for k, base in (('hl_lock', '#E0262A'), ('hl_ljoy', '#2266E0'), ('hl_travel', '#22B04A'),
                         ('hl_footrest', '#12B8D8'), ('hl_throttle', '#F27A12'), ('hl_start', '#E0359A'),
@@ -63,7 +81,8 @@ def make_materials():
         m = principled(k, srgb(base), rough=r, metal=0.0)
         add_highlight(m, AMBER, strength=1.5, tint=0.12)
         M[k] = m
-    M['ground'] = env.ground_material()
+    if not V5:
+        M['ground'] = env.ground_material()
     return M
 
 
@@ -104,6 +123,10 @@ def setup_render(res=720, samples=16):
     except Exception:
         pass
     sc.view_settings.exposure = 0.0
+    if V5:
+        sc.view_settings.view_transform = 'Standard'
+        sc.view_settings.look = 'None'
+        sc.view_settings.exposure = -0.35
 
 
 class Scene:
@@ -146,7 +169,11 @@ def build(v2=False):
         S.mats.update(props_v3.v3_materials())
         props_v3.build_dash(S.m, S.mats)
         props_v3.build_badges(S.m, S.mats)
-    S.ground = env.build_ground(S.mats)
+    if V5:
+        import env5
+        S.ground = env5.build_ground(S.mats)
+    else:
+        S.ground = env.build_ground(S.mats)
     if v2:
         import jobsite, hands
         jobsite.build(S.mats)
@@ -154,6 +181,8 @@ def build(v2=False):
         S.mats.update(hands.glove_materials())
         S.hand = {sd: hands.build_hand(sd, S.mats) for sd in ('L', 'R')}
         S.boot = {sd: hands.build_boot(sd, S.mats) for sd in ('L', 'R')}
+    elif V5:
+        env5.build_world()
     else:
         env.build_world()
     camd = bpy.data.cameras.new('cam')
@@ -187,4 +216,9 @@ def build(v2=False):
         dm.texture = tx; dm.strength = 0.06 if not v2 else r * 0.7
         S.clumps.append(c)
     setup_render()
+    if V5:
+        # reference look: open cab (no glass), plain sRGB colours
+        for ob in bpy.data.objects:
+            if ob.type == 'MESH' and any(sl.material and sl.material.name.startswith('glass') for sl in ob.material_slots):
+                ob.hide_render = True
     return S
