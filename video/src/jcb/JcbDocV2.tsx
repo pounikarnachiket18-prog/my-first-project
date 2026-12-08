@@ -909,7 +909,8 @@ export const JcbDocV3: React.FC = () => {
   const ext = EXTERIOR.some(([a, b]) => t >= a && t < b) ? 1 : 0;
   const half = size / 2;
   const wmO = interpolate(tOut, [V3_STARTS[2], V3_STARTS[2] + 0.5], [0, 1], clamp) * interpolate(tOut, [OUTRO + 0.3, OUTRO + 0.7], [1, 0], clamp);
-  const dip = Math.max(i > 0 ? 1 - local / 0.12 : 0, i < V3_EDL.length - 1 ? 1 - (segLen - local) / 0.12 : 0, 0);
+  // hard cuts like the reference; only the cut into the outro keeps a short dip
+  const dip = i === V3_EDL.length - 1 ? Math.max(0, 1 - local / 0.12) : i === V3_EDL.length - 2 ? Math.max(0, 1 - (segLen - local) / 0.12) : 0;
   const fadeIn = interpolate(tOut, [0, 0.4], [1, 0], clamp);
   const fadeOut = interpolate(tOut, [V3_FRAMES / FPS - 0.35, V3_FRAMES / FPS], [0, 1], clamp);
   const endStart = Math.round((OUTRO + 4.5) * FPS);
