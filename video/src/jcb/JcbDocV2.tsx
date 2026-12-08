@@ -58,7 +58,7 @@ const useFonts = () => {
 };
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const fade = (t: number, t0: number, t1: number, r = 0.22) =>
+export const fade = (t: number, t0: number, t1: number, r = 0.22) =>
   Math.min(interpolate(t, [t0, t0 + r], [0, 1], clamp), interpolate(t, [t1 - r, t1], [1, 0], clamp));
 
 // ------------------------------------------------------------------ timeline data
@@ -76,7 +76,7 @@ const CHAPTERS: Array<{ t0: number; n: string; title: string }> = [
 const CHAPTER_END = 168.5;
 
 // panel: which half of a split-screen the anchor lives in ("a" left / "b" right); n = numbered callout
-type Label = { t0: number; t1: number; a: string | string[]; title: string; sub?: string; side?: "l" | "r"; n?: number; panel?: "a" | "b" };
+export type Label = { t0: number; t1: number; a: string | string[]; title: string; sub?: string; side?: "l" | "r"; n?: number; panel?: "a" | "b" };
 const LABELS: Label[] = [
   // walk-around + safety
   { t0: 17.4, t1: 20.3, a: "cab", title: "SWING ZONE", sub: "Nobody inside this circle", side: "r" },
@@ -112,7 +112,7 @@ const LABELS: Label[] = [
   { t0: 166.9, t1: 168.4, a: "start", title: "ENGINE OFF", side: "l" },
 ];
 
-type Chip = { t0: number; t1: number; input?: string; result: string; warn?: boolean };
+export type Chip = { t0: number; t1: number; input?: string; result: string; warn?: boolean };
 const CHIPS: Chip[] = [
   { t0: 63.6, t1: 65.5, result: "ENGINE RUNNING" },
   { t0: 71.1, t1: 74.3, input: "LEFT JOYSTICK ◀", result: "NO MOVEMENT", warn: true },
@@ -177,7 +177,7 @@ const EXTERIOR: Array<[number, number]> = [
 ];
 
 // ------------------------------------------------------------------ components
-const Dust: React.FC<{ t: number; size: number; show: number }> = ({ t, size, show }) => {
+export const Dust: React.FC<{ t: number; size: number; show: number }> = ({ t, size, show }) => {
   if (show <= 0) return null;
   const motes = Array.from({ length: 22 }, (_, i) => {
     const sx = (Math.sin(i * 91.7) * 0.5 + 0.5) * size;
@@ -453,7 +453,7 @@ const SplitHeads: React.FC<{ t: number; size: number }> = ({ t, size }) => {
   );
 };
 
-const Watermark: React.FC<{ size: number; o: number }> = ({ size, o }) => (
+export const Watermark: React.FC<{ size: number; o: number }> = ({ size, o }) => (
   <Img src={staticFile("jcb/logo_white.png")} style={{ position: "absolute", bottom: size * 0.035, right: size * 0.035, width: size * 0.105, opacity: 0.5 * o, filter: "drop-shadow(0 2px 6px rgba(0,0,0,0.6))" }} />
 );
 
@@ -669,7 +669,7 @@ const outF = (ts: number) => {
 const typeN = (t: number, t0: number, cps = 28) => Math.max(0, Math.floor((t - t0) * cps));
 
 // ------------------------------------------------------------------ v3 kinetic layer (mindset-mode style)
-const KLabel: React.FC<{ l: Label; t: number; pts: XY[]; box: [number, number, number, number] }> = ({ l, t, pts, box }) => {
+export const KLabel: React.FC<{ l: Label; t: number; pts: XY[]; box: [number, number, number, number] }> = ({ l, t, pts, box }) => {
   const o = fade(t, l.t0, l.t1, 0.18);
   if (o <= 0 || pts.length === 0) return null;
   const [bx, by, bw, bh] = box;
@@ -734,7 +734,7 @@ const KLabel: React.FC<{ l: Label; t: number; pts: XY[]; box: [number, number, n
   );
 };
 
-const KChip: React.FC<{ c: Chip; t: number }> = ({ c, t }) => {
+export const KChip: React.FC<{ c: Chip; t: number }> = ({ c, t }) => {
   const o = fade(t, c.t0, c.t1, 0.2);
   if (o <= 0 || !c.result) return null;
   const inp = (c.input ?? "").toLowerCase();

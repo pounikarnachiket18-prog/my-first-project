@@ -18,6 +18,10 @@ args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv els
 os.makedirs(args.out, exist_ok=True)
 S = build_scene.build()
 build_scene.setup_render(args.res, args.samples)
+# v3/v4 dashboard props: let the graphics track Ganpati Bappa and the radio
+for _k, _n in (('ganpati', 'ganpati'), ('radio', 'radio_v3')):
+    if _n in bpy.data.objects:
+        anim.ANCHORS[_k] = (lambda _o: (lambda S: _o.matrix_world @ __import__('mathutils').Vector((0.0, 0.0, 0.1))))(bpy.data.objects[_n])
 sc = bpy.context.scene
 
 if args.times:
