@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 SR = 48000
 OUTRO = 3178 / 30  # end of the reference-length picture
-DUR = (3178 + 105) / 30  # must match V5_FRAMES / 30 in video/src/jcb/JcbDocV5.tsx
+DUR = int(os.environ.get("JCB_FRAMES", 3178 + 105)) / 30  # must match the composition length (V5_FRAMES / V6_FRAMES)
 N = int(round(DUR * SR))
 
 

@@ -184,17 +184,16 @@ export const HlRun: React.FC<{ run: Run; text: string; h: number; size: number }
 };
 
 /** hand-drawn red ellipse that draws itself (h: 0..1) */
-export const HandCircle: React.FC<{ h: number; style: React.CSSProperties; width?: number }> = ({ h, style, width = 3.4 }) => (
+export const HandCircle: React.FC<{ h: number; style: React.CSSProperties; width?: number }> = ({ h, style, width = 1.8 }) => (
   <svg viewBox="0 0 100 50" preserveAspectRatio="none" style={{ position: "absolute", overflow: "visible", ...style }}>
     <path
       d="M58,6 C88,4 99,16 97,27 C95,40 72,47 48,46 C22,45 3,37 3,25 C3,12 24,4 50,5 C60,5 70,7 76,10"
       fill="none"
       stroke={K.red}
       strokeWidth={width}
-      vectorEffect="non-scaling-stroke"
       strokeLinecap="round"
       pathLength={1}
-      strokeDasharray={1}
+      strokeDasharray="1 1"
       strokeDashoffset={1 - Easing.out(Easing.cubic)(clamp01(h))}
     />
   </svg>
