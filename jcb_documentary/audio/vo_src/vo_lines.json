@@ -1,0 +1,224 @@
+[
+ {
+  "beat": 0,
+  "text": "Skills kabhi zyada nahi hoti.",
+  "vo_a": 0.05,
+  "vo_b": 1.73
+ },
+ {
+  "beat": 2,
+  "text": "Aaj ek nayi seekhte hain.",
+  "vo_a": 2.05,
+  "vo_b": 3.22
+ },
+ {
+  "beat": 3,
+  "text": "Chaliye, excavator chalana seekhte hain. Ye hai safety lock lever.",
+  "vo_a": 3.48,
+  "vo_b": 7.14
+ },
+ {
+  "beat": 5,
+  "text": "Ye hai left control lever, ise left haath se chalate hain.",
+  "vo_a": 7.39,
+  "vo_b": 10.43
+ },
+ {
+  "beat": 8,
+  "text": "Beech ke do travel controls haath se bhi chalte hain... aur pair se bhi.",
+  "vo_a": 10.66,
+  "vo_b": 14.22
+ },
+ {
+  "beat": 13,
+  "text": "Inke bagal wali do plates sirf pair rakhne ke liye hain. Inka koi mechanical kaam nahi hai.",
+  "vo_a": 14.42,
+  "vo_b": 19.0
+ },
+ {
+  "beat": 18,
+  "text": "Ye hai throttle dial, aur iske neeche push-button starter. Chaabi ki zaroorat nahi.",
+  "vo_a": 19.22,
+  "vo_b": 23.61
+ },
+ {
+  "beat": 22,
+  "text": "Ye hissa hai boom... ye hai arm... aur ye hai bucket.",
+  "vo_a": 23.82,
+  "vo_b": 27.51
+ },
+ {
+  "beat": 26,
+  "text": "Ab ise chalana seekhte hain.",
+  "vo_a": 27.73,
+  "vo_b": 28.95
+ },
+ {
+  "beat": 28,
+  "text": "Sabse pehle cab mein baithiye aur excavator start kijiye.",
+  "vo_a": 29.17,
+  "vo_b": 32.38
+ },
+ {
+  "beat": 30,
+  "text": "Start button ek baar dabaiye, power on hoga...",
+  "vo_a": 32.59,
+  "vo_b": 35.26
+ },
+ {
+  "beat": 33,
+  "text": "...phir use teen se paanch second tak daba ke rakhiye.",
+  "vo_a": 35.42,
+  "vo_b": 37.82
+ },
+ {
+  "beat": 35,
+  "text": "Engine ki awaaz sunayi di? Matlab excavator start ho gaya.",
+  "vo_a": 38.03,
+  "vo_b": 41.35
+ },
+ {
+  "beat": 39,
+  "text": "Ab throttle ko clockwise, lagbhag aadhe tak ghumaiye.",
+  "vo_a": 41.57,
+  "vo_b": 44.46
+ },
+ {
+  "beat": 42,
+  "text": "Digging ke liye ready? Abhi nahi.",
+  "vo_a": 44.67,
+  "vo_b": 46.27
+ },
+ {
+  "beat": 45,
+  "text": "Pehle safety lock lever ko nabbe degree ghumaiye. Tabhi controls kaam karenge.",
+  "vo_a": 46.48,
+  "vo_b": 50.49
+ },
+ {
+  "beat": 52,
+  "text": "Left lever ko left dabaiye, cab left ghoomega...",
+  "vo_a": 50.71,
+  "vo_b": 53.47
+ },
+ {
+  "beat": 55,
+  "text": "...right dabaiye, toh right ghoomega.",
+  "vo_a": 53.62,
+  "vo_b": 55.39
+ },
+ {
+  "beat": 56,
+  "text": "Cab ghoomta hai, par tracks apni jagah rehte hain.",
+  "vo_a": 55.58,
+  "vo_b": 58.08
+ },
+ {
+  "beat": 59,
+  "text": "Lever peeche kheenchiye, arm andar aayega...",
+  "vo_a": 58.29,
+  "vo_b": 60.53
+ },
+ {
+  "beat": 60,
+  "text": "...aage dhakeliye, arm bahar jaayega.",
+  "vo_a": 60.69,
+  "vo_b": 62.66
+ },
+ {
+  "beat": 62,
+  "text": "Ye hain left lever ke basic kaam.",
+  "vo_a": 62.85,
+  "vo_b": 64.71
+ },
+ {
+  "beat": 65,
+  "text": "Ab travel controls.",
+  "vo_a": 64.96,
+  "vo_b": 66.13
+ },
+ {
+  "beat": 66,
+  "text": "Dono aage dhakeliye, machine aage chalegi...",
+  "vo_a": 66.27,
+  "vo_b": 68.77
+ },
+ {
+  "beat": 69,
+  "text": "...dono peeche kheenchiye, machine reverse hogi.",
+  "vo_a": 68.95,
+  "vo_b": 71.27
+ },
+ {
+  "beat": 72,
+  "text": "Sirf left lever aage karenge, toh machine right mudegi...",
+  "vo_a": 71.48,
+  "vo_b": 74.4
+ },
+ {
+  "beat": 74,
+  "text": "...sirf right lever aage, toh left mudegi.",
+  "vo_a": 74.59,
+  "vo_b": 76.74
+ },
+ {
+  "beat": 77,
+  "text": "Haath busy hain? Foot pedals bilkul waise hi kaam karte hain.",
+  "vo_a": 76.96,
+  "vo_b": 80.24
+ },
+ {
+  "beat": 81,
+  "text": "Ab right control lever. Ise peeche kheenchiye...",
+  "vo_a": 80.45,
+  "vo_b": 82.96
+ },
+ {
+  "beat": 83,
+  "text": "...boom upar uthega.",
+  "vo_a": 83.09,
+  "vo_b": 84.37
+ },
+ {
+  "beat": 86,
+  "text": "Aage dhakeliye, boom neeche aayega.",
+  "vo_a": 84.53,
+  "vo_b": 86.71
+ },
+ {
+  "beat": 88,
+  "text": "Right karenge toh bucket khaali hogi... left karenge toh andar mudegi.",
+  "vo_a": 86.89,
+  "vo_b": 90.66
+ },
+ {
+  "beat": 91,
+  "text": "Machine bahut dheere chal rahi hai?",
+  "vo_a": 90.87,
+  "vo_b": 92.42
+ },
+ {
+  "beat": 94,
+  "text": "Display pe kachhue ka icon dekhiye.",
+  "vo_a": 92.57,
+  "vo_b": 94.37
+ },
+ {
+  "beat": 96,
+  "text": "Us par tap kijiye, khargosh aa jaayega.",
+  "vo_a": 94.57,
+  "vo_b": 96.61
+ },
+ {
+  "beat": 98,
+  "text": "Khargosh matlab high speed, kachhua matlab low speed.",
+  "vo_a": 96.81,
+  "vo_b": 99.71
+ },
+ {
+  "beat": 102,
+  "text": "Toh aise chalate hain excavator. Kya aapne basics seekh liye?",
+  "vo_a": 99.93,
+  "vo_b": 103.21
+ }
+]

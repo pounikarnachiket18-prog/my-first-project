@@ -1,0 +1,842 @@
+[
+{
+"a": 0.08,
+"b": 1.787,
+"runs": [
+{
+"t": "skills",
+"hl": "box"
+},
+{
+"t": " kabhi zyada nahi hoti."
+}
+]
+},
+{
+"a": 1.837,
+"b": 2.288,
+"runs": [
+{
+"t": "chaliye,"
+}
+]
+},
+{
+"a": 2.288,
+"b": 3.868,
+"runs": [
+{
+"t": "excavator",
+"hl": "red"
+},
+{
+"t": " chalana seekhte hain."
+}
+]
+},
+{
+"a": 3.868,
+"b": 5.345,
+"runs": [
+{
+"t": "ye hai "
+},
+{
+"t": "safety lock lever",
+"hl": "box"
+},
+{
+"t": "."
+}
+]
+},
+{
+"a": 5.395,
+"b": 6.626,
+"runs": [
+{
+"t": "ye hai "
+},
+{
+"t": "left control lever",
+"hl": "box"
+},
+{
+"t": ","
+}
+]
+},
+{
+"a": 6.626,
+"b": 8.338,
+"runs": [
+{
+"t": "ise "
+},
+{
+"t": "left",
+"hl": "red"
+},
+{
+"t": " haath se chalate hain."
+}
+]
+},
+{
+"a": 8.388,
+"b": 9.012,
+"runs": [
+{
+"t": "beech ke do"
+}
+]
+},
+{
+"a": 9.012,
+"b": 10.081,
+"runs": [
+{
+"t": "travel controls",
+"hl": "box"
+},
+{
+"t": " haath se"
+}
+]
+},
+{
+"a": 10.081,
+"b": 10.853,
+"runs": [
+{
+"t": "bhi chalte hain..."
+}
+]
+},
+{
+"a": 10.853,
+"b": 11.805,
+"runs": [
+{
+"t": "aur "
+},
+{
+"t": "pair",
+"hl": "red"
+},
+{
+"t": " se bhi."
+}
+]
+},
+{
+"a": 11.855,
+"b": 12.745,
+"runs": [
+{
+"t": "ye hai "
+},
+{
+"t": "throttle dial",
+"hl": "box"
+},
+{
+"t": ","
+}
+]
+},
+{
+"a": 12.745,
+"b": 13.635,
+"runs": [
+{
+"t": "aur iske "
+},
+{
+"t": "neeche",
+"hl": "red"
+}
+]
+},
+{
+"a": 13.635,
+"b": 14.525,
+"runs": [
+{
+"t": "push-button starter",
+"hl": "box"
+},
+{
+"t": "."
+}
+]
+},
+{
+"a": 14.525,
+"b": 16.025,
+"runs": [
+{
+"t": "chaabi",
+"hl": "strike"
+},
+{
+"t": " ki zaroorat nahi."
+}
+]
+},
+{
+"a": 16.075,
+"b": 17.328,
+"runs": [
+{
+"t": "ye hissa hai "
+},
+{
+"t": "boom",
+"hl": "box"
+},
+{
+"t": "..."
+}
+]
+},
+{
+"a": 17.328,
+"b": 18.177,
+"runs": [
+{
+"t": "ye hai "
+},
+{
+"t": "arm",
+"hl": "box"
+},
+{
+"t": "..."
+}
+]
+},
+{
+"a": 18.177,
+"b": 19.61,
+"runs": [
+{
+"t": "aur ye hai "
+},
+{
+"t": "bucket",
+"hl": "box"
+},
+{
+"t": "."
+}
+]
+},
+{
+"a": 19.66,
+"b": 20.705,
+"runs": [
+{
+"t": "start button",
+"hl": "box"
+},
+{
+"t": " ek baar"
+}
+]
+},
+{
+"a": 20.705,
+"b": 22.267,
+"runs": [
+{
+"t": "dabaiye, power on hoga..."
+}
+]
+},
+{
+"a": 22.317,
+"b": 22.838,
+"runs": [
+{
+"t": "phir use"
+}
+]
+},
+{
+"a": 22.838,
+"b": 23.73,
+"runs": [
+{
+"t": "teen se paanch second",
+"hl": "box"
+},
+{
+"t": " tak"
+}
+]
+},
+{
+"a": 23.73,
+"b": 24.679,
+"runs": [
+{
+"t": "daba ke rakhiye."
+}
+]
+},
+{
+"a": 24.729,
+"b": 26.238,
+"runs": [
+{
+"t": "engine",
+"hl": "red"
+},
+{
+"t": " ki awaaz sunayi di?"
+}
+]
+},
+{
+"a": 26.238,
+"b": 27.927,
+"runs": [
+{
+"t": "matlab "
+},
+{
+"t": "excavator",
+"hl": "red"
+},
+{
+"t": " start ho gaya."
+}
+]
+},
+{
+"a": 27.977,
+"b": 29.291,
+"runs": [
+{
+"t": "ab throttle ko "
+},
+{
+"t": "clockwise",
+"hl": "box"
+},
+{
+"t": ","
+}
+]
+},
+{
+"a": 29.291,
+"b": 30.785,
+"runs": [
+{
+"t": "lagbhag aadhe tak ghumaiye."
+}
+]
+},
+{
+"a": 30.835,
+"b": 32.469,
+"runs": [
+{
+"t": "digging ke liye ready? "
+},
+{
+"t": "abhi nahi.",
+"hl": "circle"
+}
+]
+},
+{
+"a": 32.519,
+"b": 33.917,
+"runs": [
+{
+"t": "pehle "
+},
+{
+"t": "safety lock lever",
+"hl": "box"
+},
+{
+"t": " ko"
+}
+]
+},
+{
+"a": 33.917,
+"b": 34.904,
+"runs": [
+{
+"t": "nabbe degree",
+"hl": "box"
+},
+{
+"t": " ghumaiye."
+}
+]
+},
+{
+"a": 34.904,
+"b": 36.345,
+"runs": [
+{
+"t": "tabhi controls kaam karenge."
+}
+]
+},
+{
+"a": 36.395,
+"b": 37.824,
+"runs": [
+{
+"t": "left",
+"hl": "red"
+},
+{
+"t": " lever ko left dabaiye,"
+}
+]
+},
+{
+"a": 37.824,
+"b": 39.084,
+"runs": [
+{
+"t": "cab",
+"hl": "red"
+},
+{
+"t": " left ghoomega..."
+}
+]
+},
+{
+"a": 39.134,
+"b": 39.784,
+"runs": [
+{
+"t": "right",
+"hl": "red"
+},
+{
+"t": " dabaiye,"
+}
+]
+},
+{
+"a": 39.784,
+"b": 40.923,
+"runs": [
+{
+"t": "toh "
+},
+{
+"t": "right",
+"hl": "red"
+},
+{
+"t": " ghoomega."
+}
+]
+},
+{
+"a": 40.973,
+"b": 42.067,
+"runs": [
+{
+"t": "lever "
+},
+{
+"t": "peeche",
+"hl": "red"
+},
+{
+"t": " kheenchiye,"
+}
+]
+},
+{
+"a": 42.067,
+"b": 43.189,
+"runs": [
+{
+"t": "arm",
+"hl": "box"
+},
+{
+"t": " andar aayega..."
+}
+]
+},
+{
+"a": 43.239,
+"b": 44.135,
+"runs": [
+{
+"t": "aage",
+"hl": "red"
+},
+{
+"t": " dhakeliye,"
+}
+]
+},
+{
+"a": 44.135,
+"b": 45.21,
+"runs": [
+{
+"t": "arm",
+"hl": "box"
+},
+{
+"t": " bahar jaayega."
+}
+]
+},
+{
+"a": 45.26,
+"b": 46.504,
+"runs": [
+{
+"t": "ab "
+},
+{
+"t": "travel controls",
+"hl": "box"
+},
+{
+"t": "."
+}
+]
+},
+{
+"a": 46.554,
+"b": 47.625,
+"runs": [
+{
+"t": "dono "
+},
+{
+"t": "aage",
+"hl": "red"
+},
+{
+"t": " dhakeliye,"
+}
+]
+},
+{
+"a": 47.625,
+"b": 49.006,
+"runs": [
+{
+"t": "machine "
+},
+{
+"t": "aage",
+"hl": "red"
+},
+{
+"t": " chalegi..."
+}
+]
+},
+{
+"a": 49.056,
+"b": 49.982,
+"runs": [
+{
+"t": "dono "
+},
+{
+"t": "peeche",
+"hl": "red"
+},
+{
+"t": " kheenchiye,"
+}
+]
+},
+{
+"a": 49.982,
+"b": 51.345,
+"runs": [
+{
+"t": "machine "
+},
+{
+"t": "reverse",
+"hl": "red"
+},
+{
+"t": " hogi."
+}
+]
+},
+{
+"a": 51.395,
+"b": 52.791,
+"runs": [
+{
+"t": "sirf left lever "
+},
+{
+"t": "aage",
+"hl": "red"
+},
+{
+"t": " karenge,"
+}
+]
+},
+{
+"a": 52.791,
+"b": 54.23,
+"runs": [
+{
+"t": "toh machine "
+},
+{
+"t": "right",
+"hl": "red"
+},
+{
+"t": " mudegi..."
+}
+]
+},
+{
+"a": 54.28,
+"b": 55.421,
+"runs": [
+{
+"t": "ab "
+},
+{
+"t": "right control lever",
+"hl": "box"
+},
+{
+"t": "."
+}
+]
+},
+{
+"a": 55.421,
+"b": 56.742,
+"runs": [
+{
+"t": "ise "
+},
+{
+"t": "peeche",
+"hl": "red"
+},
+{
+"t": " kheenchiye..."
+}
+]
+},
+{
+"a": 56.792,
+"b": 58.135,
+"runs": [
+{
+"t": "boom",
+"hl": "box"
+},
+{
+"t": " upar uthega."
+}
+]
+},
+{
+"a": 58.185,
+"b": 59.176,
+"runs": [
+{
+"t": "aage",
+"hl": "red"
+},
+{
+"t": " dhakeliye,"
+}
+]
+},
+{
+"a": 59.176,
+"b": 60.347,
+"runs": [
+{
+"t": "boom",
+"hl": "box"
+},
+{
+"t": " neeche aayega."
+}
+]
+},
+{
+"a": 60.397,
+"b": 61.54,
+"runs": [
+{
+"t": "right karenge toh "
+},
+{
+"t": "bucket",
+"hl": "box"
+}
+]
+},
+{
+"a": 61.54,
+"b": 62.264,
+"runs": [
+{
+"t": "khaali hogi..."
+}
+]
+},
+{
+"a": 62.264,
+"b": 64.005,
+"runs": [
+{
+"t": "left",
+"hl": "red"
+},
+{
+"t": " karenge toh andar mudegi."
+}
+]
+},
+{
+"a": 64.055,
+"b": 65.269,
+"runs": [
+{
+"t": "display pe "
+},
+{
+"t": "kachhue",
+"hl": "circle"
+},
+{
+"t": " ka icon"
+}
+]
+},
+{
+"a": 65.269,
+"b": 65.871,
+"runs": [
+{
+"t": "dekhiye."
+}
+]
+},
+{
+"a": 65.921,
+"b": 66.848,
+"runs": [
+{
+"t": "us par tap kijiye,"
+}
+]
+},
+{
+"a": 66.848,
+"b": 67.955,
+"runs": [
+{
+"t": "khargosh",
+"hl": "circle"
+},
+{
+"t": " aa jaayega."
+}
+]
+},
+{
+"a": 68.005,
+"b": 68.884,
+"runs": [
+{
+"t": "khargosh",
+"hl": "circle"
+},
+{
+"t": " matlab"
+}
+]
+},
+{
+"a": 68.884,
+"b": 69.425,
+"runs": [
+{
+"t": "high speed",
+"hl": "box"
+},
+{
+"t": ","
+}
+]
+},
+{
+"a": 69.425,
+"b": 70.822,
+"runs": [
+{
+"t": "kachhua matlab "
+},
+{
+"t": "low speed",
+"hl": "box"
+},
+{
+"t": "."
+}
+]
+},
+{
+"a": 70.872,
+"b": 72.655,
+"runs": [
+{
+"t": "toh aise chalate hain "
+},
+{
+"t": "excavator",
+"hl": "red"
+},
+{
+"t": "."
+}
+]
+},
+{
+"a": 72.655,
+"b": 74.034,
+"runs": [
+{
+"t": "kya aapne "
+},
+{
+"t": "basics",
+"hl": "circle"
+},
+{
+"t": " seekh liye?"
+}
+]
+}
+]

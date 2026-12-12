@@ -1,0 +1,310 @@
+{
+ "speed": 1.1,
+ "film": 74.00363636363633,
+ "edl": [
+  {
+   "src_a": 0,
+   "src_b": 1.757272727272727,
+   "out_a": 0.0,
+   "out_b": 1.757272727272727
+  },
+  {
+   "src_a": 3.45,
+   "src_b": 13.467272727272727,
+   "out_a": 1.757272727272727,
+   "out_b": 11.774545454545454
+  },
+  {
+   "src_a": 18.35,
+   "src_b": 26.15545454545455,
+   "out_a": 11.774545454545454,
+   "out_b": 19.580000000000002
+  },
+  {
+   "src_a": 30.55,
+   "src_b": 43.40909090909091,
+   "out_a": 19.580000000000002,
+   "out_b": 32.43909090909091
+  },
+  {
+   "src_a": 45,
+   "src_b": 48.87545454545455,
+   "out_a": 32.43909090909091,
+   "out_b": 36.31454545454546
+  },
+  {
+   "src_a": 52,
+   "src_b": 56.57818181818182,
+   "out_a": 36.31454545454546,
+   "out_b": 40.89272727272728
+  },
+  {
+   "src_a": 59,
+   "src_b": 63.28727272727272,
+   "out_a": 40.89272727272728,
+   "out_b": 45.18
+  },
+  {
+   "src_a": 65,
+   "src_b": 71.13545454545454,
+   "out_a": 45.18,
+   "out_b": 51.315454545454536
+  },
+  {
+   "src_a": 72,
+   "src_b": 74.88454545454546,
+   "out_a": 51.315454545454536,
+   "out_b": 54.199999999999996
+  },
+  {
+   "src_a": 81,
+   "src_b": 84.90545454545453,
+   "out_a": 54.199999999999996,
+   "out_b": 58.10545454545453
+  },
+  {
+   "src_a": 86,
+   "src_b": 91.8690909090909,
+   "out_a": 58.10545454545453,
+   "out_b": 63.97454545454543
+  },
+  {
+   "src_a": 94,
+   "src_b": 100.81727272727274,
+   "out_a": 63.97454545454543,
+   "out_b": 70.79181818181816
+  },
+  {
+   "src_a": 102,
+   "src_b": 105.21181818181817,
+   "out_a": 70.79181818181816,
+   "out_b": 74.00363636363633
+  }
+ ],
+ "lines": [
+  {
+   "i": 0,
+   "text": "Skills kabhi zyada nahi hoti.",
+   "out_a": 0.08,
+   "out_b": 1.607,
+   "vo_a": 0.05,
+   "vo_b": 1.73
+  },
+  {
+   "i": 2,
+   "text": "Chaliye, excavator chalana seekhte hain. Ye hai safety lock lever.",
+   "out_a": 1.837,
+   "out_b": 5.165,
+   "vo_a": 3.48,
+   "vo_b": 7.14
+  },
+  {
+   "i": 3,
+   "text": "Ye hai left control lever, ise left haath se chalate hain.",
+   "out_a": 5.395,
+   "out_b": 8.158,
+   "vo_a": 7.39,
+   "vo_b": 10.43
+  },
+  {
+   "i": 4,
+   "text": "Beech ke do travel controls haath se bhi chalte hain... aur pair se bhi.",
+   "out_a": 8.388,
+   "out_b": 11.625,
+   "vo_a": 10.66,
+   "vo_b": 14.22
+  },
+  {
+   "i": 6,
+   "text": "Ye hai throttle dial, aur iske neeche push-button starter. Chaabi ki zaroorat nahi.",
+   "out_a": 11.855,
+   "out_b": 15.845,
+   "vo_a": 19.22,
+   "vo_b": 23.61
+  },
+  {
+   "i": 7,
+   "text": "Ye hissa hai boom... ye hai arm... aur ye hai bucket.",
+   "out_a": 16.075,
+   "out_b": 19.43,
+   "vo_a": 23.82,
+   "vo_b": 27.51
+  },
+  {
+   "i": 10,
+   "text": "Start button ek baar dabaiye, power on hoga...",
+   "out_a": 19.66,
+   "out_b": 22.087,
+   "vo_a": 32.59,
+   "vo_b": 35.26
+  },
+  {
+   "i": 11,
+   "text": "...phir use teen se paanch second tak daba ke rakhiye.",
+   "out_a": 22.317,
+   "out_b": 24.499,
+   "vo_a": 35.42,
+   "vo_b": 37.82
+  },
+  {
+   "i": 12,
+   "text": "Engine ki awaaz sunayi di? Matlab excavator start ho gaya.",
+   "out_a": 24.729,
+   "out_b": 27.747,
+   "vo_a": 38.03,
+   "vo_b": 41.35
+  },
+  {
+   "i": 13,
+   "text": "Ab throttle ko clockwise, lagbhag aadhe tak ghumaiye.",
+   "out_a": 27.977,
+   "out_b": 30.605,
+   "vo_a": 41.57,
+   "vo_b": 44.46
+  },
+  {
+   "i": 14,
+   "text": "Digging ke liye ready? Abhi nahi.",
+   "out_a": 30.835,
+   "out_b": 32.289,
+   "vo_a": 44.67,
+   "vo_b": 46.27
+  },
+  {
+   "i": 15,
+   "text": "Pehle safety lock lever ko nabbe degree ghumaiye. Tabhi controls kaam karenge.",
+   "out_a": 32.519,
+   "out_b": 36.165,
+   "vo_a": 46.48,
+   "vo_b": 50.49
+  },
+  {
+   "i": 16,
+   "text": "Left lever ko left dabaiye, cab left ghoomega...",
+   "out_a": 36.395,
+   "out_b": 38.904,
+   "vo_a": 50.71,
+   "vo_b": 53.47
+  },
+  {
+   "i": 17,
+   "text": "...right dabaiye, toh right ghoomega.",
+   "out_a": 39.134,
+   "out_b": 40.743,
+   "vo_a": 53.62,
+   "vo_b": 55.39
+  },
+  {
+   "i": 19,
+   "text": "Lever peeche kheenchiye, arm andar aayega...",
+   "out_a": 40.973,
+   "out_b": 43.009,
+   "vo_a": 58.29,
+   "vo_b": 60.53
+  },
+  {
+   "i": 20,
+   "text": "...aage dhakeliye, arm bahar jaayega.",
+   "out_a": 43.239,
+   "out_b": 45.03,
+   "vo_a": 60.69,
+   "vo_b": 62.66
+  },
+  {
+   "i": 22,
+   "text": "Ab travel controls.",
+   "out_a": 45.26,
+   "out_b": 46.324,
+   "vo_a": 64.96,
+   "vo_b": 66.13
+  },
+  {
+   "i": 23,
+   "text": "Dono aage dhakeliye, machine aage chalegi...",
+   "out_a": 46.554,
+   "out_b": 48.826,
+   "vo_a": 66.27,
+   "vo_b": 68.77
+  },
+  {
+   "i": 24,
+   "text": "...dono peeche kheenchiye, machine reverse hogi.",
+   "out_a": 49.056,
+   "out_b": 51.165,
+   "vo_a": 68.95,
+   "vo_b": 71.27
+  },
+  {
+   "i": 25,
+   "text": "Sirf left lever aage karenge, toh machine right mudegi...",
+   "out_a": 51.395,
+   "out_b": 54.05,
+   "vo_a": 71.48,
+   "vo_b": 74.4
+  },
+  {
+   "i": 28,
+   "text": "Ab right control lever. Ise peeche kheenchiye...",
+   "out_a": 54.28,
+   "out_b": 56.562,
+   "vo_a": 80.45,
+   "vo_b": 82.96
+  },
+  {
+   "i": 29,
+   "text": "...boom upar uthega.",
+   "out_a": 56.792,
+   "out_b": 57.955,
+   "vo_a": 83.09,
+   "vo_b": 84.37
+  },
+  {
+   "i": 30,
+   "text": "Aage dhakeliye, boom neeche aayega.",
+   "out_a": 58.185,
+   "out_b": 60.167,
+   "vo_a": 84.53,
+   "vo_b": 86.71
+  },
+  {
+   "i": 31,
+   "text": "Right karenge toh bucket khaali hogi... left karenge toh andar mudegi.",
+   "out_a": 60.397,
+   "out_b": 63.825,
+   "vo_a": 86.89,
+   "vo_b": 90.66
+  },
+  {
+   "i": 33,
+   "text": "Display pe kachhue ka icon dekhiye.",
+   "out_a": 64.055,
+   "out_b": 65.691,
+   "vo_a": 92.57,
+   "vo_b": 94.37
+  },
+  {
+   "i": 34,
+   "text": "Us par tap kijiye, khargosh aa jaayega.",
+   "out_a": 65.921,
+   "out_b": 67.775,
+   "vo_a": 94.57,
+   "vo_b": 96.61
+  },
+  {
+   "i": 35,
+   "text": "Khargosh matlab high speed, kachhua matlab low speed.",
+   "out_a": 68.005,
+   "out_b": 70.642,
+   "vo_a": 96.81,
+   "vo_b": 99.71
+  },
+  {
+   "i": 36,
+   "text": "Toh aise chalate hain excavator. Kya aapne basics seekh liye?",
+   "out_a": 70.872,
+   "out_b": 73.854,
+   "vo_a": 99.93,
+   "vo_b": 103.21
+  }
+ ]
+}

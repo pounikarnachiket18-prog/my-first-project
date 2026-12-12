@@ -61,16 +61,17 @@ def runs(c):
             return [x for x in r if x['t']]
     return [{'t': c}]
 
-out = []
-for i, (a, t) in enumerate(rows):
-    b = (rows[i + 1][0] if i + 1 < len(rows) else END) - 0.08
-    cs = chunks(t)
-    w = [len(c) + 6 for c in cs]
-    s, x = sum(w), a
-    for c, wi in zip(cs, w):
-        d = (b - a) * wi / s
-        out.append({'a': round(x, 3), 'b': round(x + d, 3), 'runs': runs(c)})
-        x += d
-json.dump(out, open(os.path.join(ROOT, '../video/public/jcb6/captions_hi.json'), 'w'), ensure_ascii=False, indent=0)
-print(len(rows), 'lines ->', len(out), 'phrases')
-for o in out[:8]: print(o)
+if __name__ == '__main__':
+    out = []
+    for i, (a, t) in enumerate(rows):
+        b = (rows[i + 1][0] if i + 1 < len(rows) else END) - 0.08
+        cs = chunks(t)
+        w = [len(c) + 6 for c in cs]
+        s, x = sum(w), a
+        for c, wi in zip(cs, w):
+            d = (b - a) * wi / s
+            out.append({'a': round(x, 3), 'b': round(x + d, 3), 'runs': runs(c)})
+            x += d
+    json.dump(out, open(os.path.join(ROOT, '../video/public/jcb6/captions_hi.json'), 'w'), ensure_ascii=False, indent=0)
+    print(len(rows), 'lines ->', len(out), 'phrases')
+    for o in out[:8]: print(o)
