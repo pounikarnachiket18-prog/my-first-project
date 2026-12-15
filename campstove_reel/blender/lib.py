@@ -335,7 +335,7 @@ def mat_can(name, inner=False):
         p.inputs["Coat Roughness"].default_value = 0.05
     # heat glow (orange emission ramping with `heat`)
     p.inputs["Emission Color"].default_value = (1.0, 0.36, 0.08, 1)
-    t.link(t.math("MULTIPLY", heat, 2.5), p.inputs["Emission Strength"])
+    t.link(t.math("MULTIPLY", heat, 1.2), p.inputs["Emission Strength"])
     return m
 
 
@@ -411,9 +411,10 @@ def mat_steam(name):
     mp.name = "rise"
     t.link(tc.outputs["UV"], mp.inputs["Vector"])
     nz = t.node("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 4.0
-    nz.inputs["Detail"].default_value = 4.0
-    nz.inputs["Distortion"].default_value = 1.2
+    nz.inputs["Scale"].default_value = 2.6
+    nz.inputs["Detail"].default_value = 5.0
+    nz.inputs["Distortion"].default_value = 2.5
+    mp.inputs["Scale"].default_value = (1.0, 0.45, 1.0)
     t.link(mp.outputs["Vector"], nz.inputs["Vector"])
     sep = t.node("ShaderNodeSeparateXYZ")
     t.link(tc.outputs["UV"], sep.inputs[0])
@@ -423,7 +424,7 @@ def mat_steam(name):
     shape = t.math("MULTIPLY", t.math("POWER", t.math("MAXIMUM", hx, 0.0), 2.0), t.math("MULTIPLY", vy, 4.0))
     dens = t.math("MULTIPLY", shape, t.math("MAXIMUM", 0.0, t.math("SUBTRACT", nz.outputs["Fac"], 0.42)))
     amt = t.value("amount", 0.0)
-    a = t.math("MINIMUM", 1.0, t.math("MULTIPLY", dens, t.math("MULTIPLY", amt, 5.0)))
+    a = t.math("MINIMUM", 0.7, t.math("MULTIPLY", dens, t.math("MULTIPLY", amt, 3.0)))
     em = t.node("ShaderNodeEmission")
     em.inputs["Color"].default_value = (1, 1, 1, 1)
     em.inputs["Strength"].default_value = 0.9
@@ -437,18 +438,21 @@ def mat_steam(name):
 
 
 # ---- render / world ---------------------------------------------------------
-def setup_render(w=1080, h=1920, samples=32):
+def setup_render(w=1080, h=1920, samples=32, threads=0):
     sc = bpy.context.scene
+    if threads:
+        sc.render.threads_mode = "FIXED"
+        sc.render.threads = threads
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.cycles.use_adaptive_sampling = True
-    sc.cycles.adaptive_threshold = 0.02
+    sc.cycles.adaptive_threshold = 0.04
     sc.cycles.use_denoising = True
     sc.cycles.denoiser = "OPENIMAGEDENOISE"
     sc.cycles.max_bounces = 6
-    sc.cycles.diffuse_bounces = 2
-    sc.cycles.glossy_bounces = 3
+    sc.cycles.diffuse_bounces = 1
+    sc.cycles.glossy_bounces = 2
     sc.cycles.transmission_bounces = 6
     sc.cycles.transparent_max_bounces = 24
     sc.cycles.caustics_reflective = False
@@ -463,10 +467,10 @@ def setup_render(w=1080, h=1920, samples=32):
     sc.render.use_persistent_data = True
     sc.view_settings.view_transform = "AgX"
     try:
-        sc.view_settings.look = "AgX - Medium High Contrast"
+        sc.view_settings.look = "AgX - Punchy"
     except TypeError:
         pass
-    sc.view_settings.exposure = 0.0
+    sc.view_settings.exposure = -0.55
 
 
 def build_sky():
@@ -538,7 +542,7 @@ def mat_landscape():
     nz2.inputs["Scale"].default_value = 0.4
     nz2.inputs["Detail"].default_value = 6
     t.link(geo.outputs["Position"], nz2.inputs["Vector"])
-    grass = t.mix(nz.outputs["Fac"], (0.10, 0.26, 0.05), (0.24, 0.42, 0.09))
+    grass = t.mix(nz.outputs["Fac"], (0.05, 0.20, 0.02), (0.16, 0.36, 0.04))
     grass = t.mix(t.math("MULTIPLY", nz2.outputs["Fac"], 0.5), grass, (0.16, 0.30, 0.07))
     rock = t.mix(nz2.outputs["Fac"], (0.30, 0.29, 0.28), (0.50, 0.49, 0.47))
     steep = t.math("SUBTRACT", 1.0, sepn.outputs[2])
@@ -550,14 +554,14 @@ def mat_landscape():
     col = t.mix(snow, col, (0.92, 0.94, 0.97))
     # aerial perspective
     cam = t.node("ShaderNodeCameraData")
-    hz = t.math("SUBTRACT", 1.0, t.math("EXPONENT", t.math("MULTIPLY", cam.outputs["View Distance"], -0.00042)))
-    hz = t.math("MULTIPLY", hz, 0.78)
-    col = t.mix(hz, col, (0.58, 0.70, 0.86))
+    hz = t.math("SUBTRACT", 1.0, t.math("EXPONENT", t.math("MULTIPLY", cam.outputs["View Distance"], -0.00022)))
+    hz = t.math("MULTIPLY", hz, 0.62)
+    col = t.mix(hz, col, (0.45, 0.60, 0.82))
     t.link(col, p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = 0.9
     # haze also adds a little emission so far hills don't go dark in shadow
     t.link(col, p.inputs["Emission Color"])
-    t.link(t.math("MULTIPLY", hz, 0.55), p.inputs["Emission Strength"])
+    t.link(t.math("MULTIPLY", hz, 0.35), p.inputs["Emission Strength"])
     return m
 
 
@@ -569,10 +573,10 @@ def build_landscape():
         v = Vector((x * 0.00045, y * 0.00045, 0.3))
         h = noise.ridged_multi_fractal(v, 0.9, 2.1, 6, 1.0, 2.0, noise_basis="PERLIN_ORIGINAL")
         base = noise.fractal(Vector((x * 0.0012, y * 0.0012, 1.7)), 0.8, 2.0, 5)
-        dist = max(0.0, (y - 900) / 2600)
-        amp = 120 + 1500 * min(1.0, dist) ** 1.1
+        dist = max(0.0, (y - 700) / 1800)
+        amp = 200 + 1900 * min(1.0, dist) ** 0.9
         return h * amp * 0.85 + base * 160 + 40 * min(1.0, dist * 3)
-    _terrain("peaks", -7000, 7000, 700, 6500, 260, 150, peaks, mat)
+    _terrain("peaks", -7000, 7000, 700, 6500, 320, 180, peaks, mat)
 
     def hills(x, y):
         # green rolling slopes between the campsite rock and the big peaks
@@ -580,7 +584,7 @@ def build_landscape():
         v = Vector((x * 0.004, y * 0.004, 4.2))
         h = noise.fractal(v, 0.7, 2.0, 6) * 55 * min(1.0, d) + d * d * 140
         # a valley that dips in front of the camera so the slopes rise on both sides
-        h += (abs(x) / 900) ** 1.6 * 160 * min(1.0, d * 1.5)
+        h += (abs(x) / 1100) ** 1.6 * 70 * min(1.0, d * 1.5)
         return h - 6
     _terrain("hills", -1600, 1600, -60, 900, 220, 110, hills, mat)
 
@@ -604,10 +608,10 @@ def mat_rock(name="granite"):
     grain.inputs["Scale"].default_value = 420
     grain.inputs["Detail"].default_value = 2
     t.link(v, grain.inputs["Vector"])
-    c = t.mix(nz.outputs["Fac"], (0.42, 0.41, 0.39), (0.66, 0.64, 0.61))
+    c = t.mix(nz.outputs["Fac"], (0.22, 0.215, 0.205), (0.42, 0.40, 0.37))
     c = t.mix(t.math("MULTIPLY", t.math("GREATER_THAN", grain.outputs["Fac"], 0.62), 0.8), c, (0.12, 0.12, 0.12))
     c = t.mix(t.math("MULTIPLY", t.math("GREATER_THAN", grain.outputs["Fac"], 0.66), 0.0) , c, c)
-    c = t.mix(t.math("MULTIPLY", big.outputs["Fac"], 0.5), c, (0.55, 0.52, 0.47))
+    c = t.mix(t.math("MULTIPLY", big.outputs["Fac"], 0.6), c, (0.30, 0.27, 0.23))
     # lichen patches
     lich = t.node("ShaderNodeTexNoise")
     lich.inputs["Scale"].default_value = 9
@@ -618,8 +622,8 @@ def mat_rock(name="granite"):
     t.link(c, p.inputs["Base Color"])
     p.inputs["Roughness"].default_value = 0.82
     bump = t.node("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.35
-    bump.inputs["Distance"].default_value = 0.004
+    bump.inputs["Strength"].default_value = 0.6
+    bump.inputs["Distance"].default_value = 0.006
     hh = t.math("ADD", t.math("MULTIPLY", nz.outputs["Fac"], 0.6), t.math("MULTIPLY", vor.outputs["Distance"], 0.4))
     t.link(hh, bump.inputs["Height"])
     t.link(bump.outputs["Normal"], p.inputs["Normal"])
@@ -635,7 +639,7 @@ def build_ground():
     nz = t.node("ShaderNodeTexNoise")
     nz.inputs["Scale"].default_value = 3
     nz.inputs["Detail"].default_value = 8
-    c = t.mix(nz.outputs["Fac"], (0.10, 0.24, 0.04), (0.30, 0.45, 0.10))
+    c = t.mix(nz.outputs["Fac"], (0.05, 0.18, 0.02), (0.18, 0.36, 0.05))
     t.link(c, meadow.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
 
     def h(x, y):
@@ -671,6 +675,30 @@ def build_ground():
         dm.strength = 0.25
         smooth(ob)
         assign(ob, boulder_mat)
+    # pebbles and small stones on the slab (kept clear of the stove spot and table)
+    pm = mat_rock("pebble")
+    for k in range(3):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+        for v in bm.verts:
+            v.co *= 1 + 0.25 * noise.noise(v.co * 1.7 + Vector((k, 0, 0)))
+        me = bpy.data.meshes.new(f"pebble{k}")
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(pm)
+        for pl in me.polygons:
+            pl.use_smooth = True
+        for i in range(140):
+            x = rnd.uniform(-1.6, 2.4)
+            y = rnd.uniform(-1.2, 3.0)
+            if (Vector((x, y, 0)) - STOVE_SPOT).length < 0.22 or (abs(x) < 0.5 and abs(y) < 0.35):
+                continue
+            ob = bpy.data.objects.new(f"pb{k}_{i}", me)
+            s = rnd.uniform(0.004, 0.03) * (1 + 2 * (rnd.random() < 0.08))
+            ob.scale = (s * rnd.uniform(1, 1.6), s, s * rnd.uniform(0.4, 0.7))
+            ob.location = (x, y, h(x, y) + s * 0.15)
+            ob.rotation_euler = (0, 0, rnd.uniform(0, 6.28))
+            link(ob)
     return slab
 
 
@@ -696,7 +724,7 @@ def build_grass():
     me = bpy.data.meshes.new("tuft")
     bm.to_mesh(me)
     bm.free()
-    gm = principled("grass", (0.20, 0.42, 0.07), rough=0.6, **{"Subsurface Weight": 0.0})
+    gm = principled("grass", (0.10, 0.32, 0.03), rough=0.6, **{"Subsurface Weight": 0.0})
     me.materials.append(gm)
     coll = bpy.data.collections.new("grass")
     bpy.context.scene.collection.children.link(coll)
@@ -940,12 +968,12 @@ def build_scissors():
     """Stainless all-metal scissors, ~19 cm. Root at the pivot, blades along +X.
     Children jawA / jawB rotate about local Z to open/close."""
     steel, t, p = new_mat("steel")
-    p.inputs["Base Color"].default_value = (0.80, 0.81, 0.83, 1)
+    p.inputs["Base Color"].default_value = (0.62, 0.64, 0.67, 1)
     p.inputs["Metallic"].default_value = 1.0
-    p.inputs["Roughness"].default_value = 0.12
+    p.inputs["Roughness"].default_value = 0.22
     p.inputs["Anisotropic"].default_value = 0.6
     satin, t2, p2 = new_mat("steel_satin")
-    p2.inputs["Base Color"].default_value = (0.70, 0.71, 0.73, 1)
+    p2.inputs["Base Color"].default_value = (0.50, 0.52, 0.55, 1)
     p2.inputs["Metallic"].default_value = 1.0
     p2.inputs["Roughness"].default_value = 0.3
     root = empty("scissors")
@@ -1099,10 +1127,10 @@ def flame_mesh(name, seg=24):
 
 
 def build_flames():
-    fm = mat_flame("flame_center", strength=10.0, orange=0.45)
+    fm = mat_flame("flame_center", strength=2.6, orange=0.40)
     center = flame_mesh("flame_center")
     assign(center, fm)
-    jm = mat_flame("flame_jet", tip=(0.75, 0.5, 1.0), core=(0.10, 0.28, 1.0), strength=16.0, orange=0.25)
+    jm = mat_flame("flame_jet", tip=(0.55, 0.45, 1.0), core=(0.04, 0.18, 1.0), strength=3.2, orange=0.2)
     jet_mesh = flame_mesh("jet_proto").data
     bpy.data.objects.remove(bpy.data.objects["jet_proto"])
     jet_mesh.materials.append(jm)
@@ -1118,7 +1146,7 @@ def build_flames():
         set_parent(ob, jroot)
         ob["ang"] = ang
         jets.append(ob)
-    mf = mat_flame("flame_match", strength=8.0, orange=0.7, tip=(1.0, 0.6, 0.18), core=(0.9, 0.45, 0.12))
+    mf = mat_flame("flame_match", strength=2.4, orange=0.7, tip=(1.0, 0.55, 0.12), core=(0.35, 0.4, 1.0))
     mflame = flame_mesh("flame_match")
     assign(mflame, mf)
     # lights
@@ -1195,7 +1223,7 @@ def build_stove_extras():
 
 def build_pot_and_stand():
     cop, t, p = new_mat("copper")
-    p.inputs["Base Color"].default_value = (0.96, 0.58, 0.42, 1)
+    p.inputs["Base Color"].default_value = (0.93, 0.45, 0.26, 1)
     p.inputs["Metallic"].default_value = 1.0
     p.inputs["Roughness"].default_value = 0.17
     t.link(t.value("heat", 0.0), p.inputs["Emission Strength"])

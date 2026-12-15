@@ -1,7 +1,7 @@
 """Procedural textures for the camp-stove reel (PIL only).
 
 Outputs into ../assets/textures:
-  can_label.png      colour of the printed can wrap (original "ALPINE VOLT" design)
+  can_label.png      colour of the printed can wrap (original "ALPINE VOLT" design, blue + silver)
   can_label_ink.png  ink mask: black = bare tinted aluminium (metallic), white = opaque ink
   cutting_mat.png    green self-healing cutting mat with grid + ruler marks
 """
@@ -18,83 +18,71 @@ FONT_X = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 FONT_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 FONT_S = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 
-TEAL = (8, 118, 122)
-TEAL_D = (4, 70, 78)
+BLUE = (18, 44, 128)
+BLUE_D = (10, 26, 82)
+SILVER = (214, 218, 224)
 ORANGE = (255, 122, 26)
 WHITE = (246, 248, 248)
 
 
 def can_label(W=2400, H=1110):
-    """Wrap covers z = 0.012 .. 0.108 m on the can (v = 0 at the bottom).
-    The bottom ~22 % is a plain teal band with an orange stripe: that is the
-    part that ends up on the stove, so it must read well on its own."""
-    img = Image.new("RGB", (W, H), TEAL)
-    ink = Image.new("L", (W, H), 0)  # teal = tinted metal
+    """Deep-blue + brushed-silver wrap (original ALPINE VOLT design, horizontal layout).
+    Wrap covers z = 0.012 .. 0.108 m on the can (v = 0 at the bottom).
+    Ink mask: black = metal showing through (blue-tinted or bare silver), white = opaque ink.
+    The bottom ~22 % is blue with a silver pinstripe: that part becomes the stove."""
+    img = Image.new("RGB", (W, H), BLUE)
+    ink = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(img)
     di = ImageDraw.Draw(ink)
-
-    # vertical shading of the teal (slightly darker toward bottom/top)
     for y in range(H):
         t = y / H
-        k = 1.0 - 0.25 * abs(t - 0.45) ** 1.5
-        c = tuple(int(v * k) for v in TEAL)
-        d.line([(0, y), (W, y)], fill=c)
+        k = 1.0 - 0.22 * abs(t - 0.5) ** 1.4
+        d.line([(0, y), (W, y)], fill=tuple(int(v * k) for v in BLUE))
 
-    # stripes near the bottom (bottom of image = bottom of can)
-    def band(y0, y1, col, inkv):
+    def band(y0, y1, col, inkv=0):
         d.rectangle([0, H - y1, W, H - y0], fill=col)
         di.rectangle([0, H - y1, W, H - y0], fill=inkv)
 
-    band(int(H * 0.10), int(H * 0.135), ORANGE, 255)
-    band(int(H * 0.15), int(H * 0.16), WHITE, 255)
-    band(int(H * 0.93), int(H * 0.95), ORANGE, 255)
+    # wide brushed-silver band carrying the wordmark (bare aluminium: ink 0)
+    band(int(H * 0.30), int(H * 0.56), SILVER)
+    band(int(H * 0.285), int(H * 0.30), ORANGE, 255)
+    band(int(H * 0.11), int(H * 0.125), SILVER)     # pinstripe on the stove part
+    band(int(H * 0.965), int(H * 0.98), SILVER)
 
-    fX = ImageFont.truetype(FONT_X, 190)
-    fX2 = ImageFont.truetype(FONT_X, 230)
-    fB = ImageFont.truetype(FONT_B, 56)
+    fX = ImageFont.truetype(FONT_X, 170)
+    fB = ImageFont.truetype(FONT_B, 52)
     fS = ImageFont.truetype(FONT_S, 40)
 
     def logo(cx):
-        # mountain peak with snow cap and a lightning bolt through it
-        base = int(H * 0.60)
-        pk = [(cx - 300, base), (cx - 60, int(H * 0.25)), (cx + 40, int(H * 0.36)),
-              (cx + 120, int(H * 0.29)), (cx + 300, base)]
-        d.polygon(pk, fill=WHITE)
-        di.polygon(pk, fill=255)
-        inner = [(cx - 230, base), (cx - 60, int(H * 0.36)), (cx + 20, int(H * 0.44)),
-                 (cx + 120, int(H * 0.38)), (cx + 230, base)]
-        d.polygon(inner, fill=TEAL_D)
+        # silver mountain mark with an orange bolt, above the band
+        base = int(H * 0.40)            # image y of the band top edge
+        top = int(H * 0.06)
+        pk = [(cx - 210, base), (cx - 40, top + 40), (cx + 30, top + 120), (cx + 90, top + 70), (cx + 210, base)]
+        d.polygon(pk, fill=SILVER)
+        inner = [(cx - 150, base), (cx - 40, top + 120), (cx + 20, top + 175), (cx + 90, top + 140), (cx + 150, base)]
+        d.polygon(inner, fill=BLUE_D)
         di.polygon(inner, fill=0)
-        bolt = [(cx + 10, int(H * 0.20)), (cx - 70, int(H * 0.44)), (cx - 5, int(H * 0.44)),
-                (cx - 50, int(H * 0.66)), (cx + 90, int(H * 0.38)), (cx + 20, int(H * 0.38)),
-                (cx + 75, int(H * 0.20))]
+        bolt = [(cx + 5, top), (cx - 55, top + 170), (cx - 5, top + 170), (cx - 40, base + 10),
+                (cx + 70, top + 130), (cx + 15, top + 130), (cx + 60, top)]
         d.polygon(bolt, fill=ORANGE)
         di.polygon(bolt, fill=255)
-        # wordmark
-        t1, t2 = "ALPINE", "VOLT"
+        t1 = "ALPINE VOLT"
         w1 = d.textlength(t1, font=fX)
-        w2 = d.textlength(t2, font=fX2)
-        y1 = int(H * 0.615)
-        d.text((cx - w1 / 2, y1), t1, font=fX, fill=WHITE)
+        y1 = int(H * 0.47)
+        d.text((cx - w1 / 2, y1), t1, font=fX, fill=BLUE_D)
         di.text((cx - w1 / 2, y1), t1, font=fX, fill=255)
-        # VOLT sits on the top edge above the peak
-        y2 = int(H * 0.005)
-        d.text((cx - w2 / 2, y2), t2, font=fX2, fill=ORANGE)
-        di.text((cx - w2 / 2, y2), t2, font=fX2, fill=255)
-        s = "MOUNTAIN ENERGY DRINK"
+        s = "MOUNTAIN ENERGY"
         ws = d.textlength(s, font=fB)
-        d.text((cx - ws / 2, int(H * 0.795)), s, font=fB, fill=WHITE)
-        di.text((cx - ws / 2, int(H * 0.795)), s, font=fB, fill=255)
+        d.text((cx - ws / 2, int(H * 0.735)), s, font=fB, fill=SILVER)
+        di.text((cx - ws / 2, int(H * 0.735)), s, font=fB, fill=255)
 
-    # two logos so the brand reads from any side
     logo(W * 0.25)
     logo(W * 0.75)
-    # small side copy between the logos
     for cx in (W * 0.0, W * 0.5, W * 1.0):
-        for i, s in enumerate(["355 ml", "CAFFEINATED", "GLACIER WATER"]):
+        for i, s in enumerate(["355 ml  ·  CAFFEINATED", "GLACIER WATER"]):
             ws = d.textlength(s, font=fS)
-            y = int(H * 0.45) + i * 52
-            d.text((cx - ws / 2, y), s, font=fS, fill=WHITE)
+            y = int(H * 0.725) + i * 50
+            d.text((cx - ws / 2, y), s, font=fS, fill=SILVER)
             di.text((cx - ws / 2, y), s, font=fS, fill=255)
 
     img.save(os.path.join(OUT, "can_label.png"))
