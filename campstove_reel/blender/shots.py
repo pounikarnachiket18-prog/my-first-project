@@ -94,7 +94,7 @@ def show(names, on=True):
 def hide_all_props():
     show(["can1", "can2", "scissors", "bottle", "stream", "match", "flame_center", "jets",
           "flame_match", "fuel", "vapour", "bubbles", "pot", "stand",
-          "steam0", "steam1", "steam2", "steam3"], False)
+          "steam"], False)
     ob("flame_light").data.energy = 0.0
 
 
@@ -211,7 +211,7 @@ def s02():
         c2.rotation_euler = (0, 0, math.radians(44) + turn * 2 * math.pi)
         set_can("can2", cut_prog=clamp(turn * 1.02))
         # scissors fixed in space, horizontal, blades through the wall at cut height
-        d = V(-math.cos(math.radians(25)), -math.sin(math.radians(25)), 0)
+        d = V(-math.cos(math.radians(2)), -math.sin(math.radians(2)), 0)
         wall = CAN2_HOME + V(0, 0, CUT_B) - d * 0.0332
         snip = 0.5 + 0.5 * math.cos(f * 2 * math.pi / 9)
         active = seg(f, 2, 6) * (1 - seg(f, 50, 56))
@@ -531,7 +531,7 @@ def s10():
         heat = ease(seg(f, 0, 40))
         set_can("can1", heat=0.16 * heat)
         set_can("can2", heat=0.08 * heat)
-        set_val(bpy.data.materials["fuel_mat"], "glow", 0.5 + 1.2 * heat)
+        set_val(bpy.data.materials["fuel_mat"], "glow", 0.35 + 0.6 * heat)
         fc = ob("flame_center")
         fc.location = STOVE_CENTER_HOLE
         flame_flicker(fc, (0.028, 0.028, 0.042), f)
@@ -632,7 +632,7 @@ def s13():
     """Final: steam lifts off the pot; slow arc out to the mountain view."""
     def setup():
         s12()[1]()
-        show(["steam0", "steam1", "steam2", "steam3"])
+        show(["steam"])
 
     def frame(f):
         pot_scene(f + 60, 1.0, 1.0)
@@ -646,17 +646,18 @@ def s13():
         cam = STOVE + V(r * math.cos(a), r * math.sin(a), lerp(0.13, 0.20, t))
         tgt = STOVE + V(0, 0.05, lerp(0.10, 0.12, t))
         look(cam, tgt, lens=lerp(40, 34, t), fstop=lerp(5.6, 8, t))
-        camloc = ob("cam").location
-        lid = STOVE + V(0, 0, POT_Z + 0.142)
-        for i in range(4):
-            s = ob(f"steam{i}")
-            off = V(0.03 * math.cos(i * 1.9), 0.03 * math.sin(i * 1.9), 0)
-            s.location = lid + off + V(0, 0, 0.10 + 0.01 * i)
-            d = camloc - s.location
-            s.rotation_euler = (0, 0, math.atan2(d.y, d.x) - math.pi / 2)
-            m = s.data.materials[0]
-            m.node_tree.nodes["rise"].inputs["Location"].default_value = (i * 3.1, -0.012 * (f + 60) - i, 0)
-            set_val(m, "amount", 0.45 + 0.1 * math.sin(f * 0.1 + i))
+        lid = STOVE + V(0, 0, POT_Z + 0.125)
+        rnd = random.Random(9)
+        for i, o in enumerate(ob("steam").children):
+            ph = rnd.random()
+            ang = rnd.uniform(0, 2 * math.pi)
+            r0 = rnd.uniform(0.02, 0.07)
+            u = (ph + (f + 60) / 55.0) % 1.0
+            drift = V(0.025 * u * u, 0.01 * u, 0)
+            o.location = lid + V(r0 * math.cos(ang), r0 * math.sin(ang), 0.01 + 0.16 * u) + drift
+            sz = 0.012 + 0.04 * u
+            o.scale = (sz, sz, sz * 1.25)
+            o.color = (1, 1, 1, 0.55 * math.sin(math.pi * u) * ease(seg(f, 0, 12) + 0.6))
     return 60, setup, frame
 
 

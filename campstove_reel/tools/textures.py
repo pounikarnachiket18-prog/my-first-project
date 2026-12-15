@@ -1,7 +1,7 @@
 """Procedural textures for the camp-stove reel (PIL only).
 
 Outputs into ../assets/textures:
-  can_label.png      colour of the printed can wrap (original "ALPINE VOLT" design, blue + silver)
+  can_label.png      colour of the printed can wrap (original "ALPINE VOLT" design, red + silver)
   can_label_ink.png  ink mask: black = bare tinted aluminium (metallic), white = opaque ink
   cutting_mat.png    green self-healing cutting mat with grid + ruler marks
 """
@@ -18,10 +18,10 @@ FONT_X = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 FONT_B = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 FONT_S = "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
 
-BLUE = (18, 44, 128)
-BLUE_D = (10, 26, 82)
+BLUE = (178, 16, 26)      # can base colour (now a deep red; name kept for the layout code)
+BLUE_D = (96, 8, 14)
 SILVER = (214, 218, 224)
-ORANGE = (255, 122, 26)
+ORANGE = (255, 184, 28)   # gold accent
 WHITE = (246, 248, 248)
 
 

@@ -11,7 +11,8 @@ from scipy.signal import lfilter
 
 SR = 48000
 FPS = 30
-DUR = 25.0
+DUR = 27.5          # 25 s story + 2.5 s logo end card
+STORY_END = 25.0
 N = int(SR * DUR)
 rng = np.random.default_rng(7)
 OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "audio")
@@ -221,7 +222,7 @@ def main():
     gust = 0.55 + 0.45 * np.sin(2 * np.pi * 0.07 * t + 1) * np.sin(2 * np.pi * 0.023 * t)
     windL = lp_fast(w, 500) * gust
     windR = lp_fast(np.roll(w, 9000), 500) * gust[::-1]
-    swell = 1 + 0.8 * np.exp(-((t - t_of(S["s07"] + 15)) / 1.0) ** 2) + 0.6 * np.exp(-((t - 23.5) / 1.5) ** 2)
+    swell = (1 + 0.8 * np.exp(-((t - t_of(S["s07"] + 15)) / 1.0) ** 2) + 0.6 * np.exp(-((t - 23.5) / 1.5) ** 2)) * np.clip((26.2 - t) / 1.2, 0.0, 1.0)
     L[:] += windL * 0.22 * swell
     R[:] += windR * 0.22 * swell
     for sec in (0.8, 3.6, 6.9, 11.8, 13.2, 19.0, 22.4):
@@ -275,9 +276,9 @@ def main():
         T = tt + a
         jets = np.clip((T - t_of(S["s10"] + 62)) / 0.9, 0, 1)
         base = 0.45 + 0.25 * np.clip((T - a) / 0.5, 0, 1)
-        fade = np.clip((DUR - T) / 0.8, 0, 1)
+        fade = np.clip((STORY_END - T) / 0.8, 0, 1)
         return (base * (1 - jets) + 1.0 * jets) * fade
-    fb = flame_bed(DUR - a, lvl, roar=True)
+    fb = flame_bed(STORY_END - a, lvl, roar=True)
     put(fb, s9 + 16, 0.30, -0.05)
     put(np.roll(fb, 3000), s9 + 16, 0.30, 0.05)
     # s10: boiling fuel inside, vapour hiss
@@ -294,6 +295,21 @@ def main():
     put(clunk((420, 980, 1660, 2550, 3500), 0.5), s12 + 46, 0.55, -0.05)
     # s13: water coming to the boil
     put(boil(2.2, lambda tt: min(1, 0.4 + tt / 1.0)) * np.minimum(1, (2.2 - np.arange(int(2.2 * SR)) / SR) / 0.7), S["s13"] - 4, 0.45)
+
+    # end card sting: riser into the red streak, low boom + shimmer as the logo resolves
+    rs = int(1.0 * SR)
+    tt = np.arange(rs) / SR
+    riser = bandpass(rng.standard_normal(rs), 400, 9000) * (tt / tt[-1]) ** 3
+    put(riser, 750 - 30, 0.22)
+    put(whoosh(0.6, 500, 7000), 750, 0.35)
+    bs = int(2.2 * SR)
+    tb = np.arange(bs) / SR
+    boom = np.sin(2 * np.pi * (48 + 30 * np.exp(-tb * 6)) * tb) * np.exp(-tb * 2.2)
+    shimmer = sum(np.sin(2 * np.pi * f * tb + k) for k, f in enumerate((1318.5, 1760.0, 2637.0))) * np.exp(-tb * 1.6) * 0.12
+    shimmer *= np.minimum(1, tb / 0.25)
+    put(boom, 750 + 9, 0.65)
+    put(shimmer, 750 + 9, 0.5, -0.2)
+    put(np.roll(shimmer, 900), 750 + 9, 0.5, 0.2)
 
     mix = np.stack([L, R], 1)
     # gentle limiter + fade in/out
