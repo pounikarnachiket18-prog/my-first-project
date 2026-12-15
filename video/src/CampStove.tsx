@@ -141,16 +141,16 @@ const Grade: React.FC = () => {
   const frame = useCurrentFrame();
   return (
     <>
-      <AbsoluteFill style={{ background: "rgba(255,160,70,0.10)", mixBlendMode: "soft-light" }} />
+      <AbsoluteFill style={{ background: "rgba(255,190,110,0.06)", mixBlendMode: "soft-light" }} />
       <AbsoluteFill
         style={{
-          background: "radial-gradient(ellipse 85% 70% at 50% 48%, rgba(0,0,0,0) 55%, rgba(10,6,2,0.42) 100%)",
+          background: "radial-gradient(ellipse 85% 70% at 50% 48%, rgba(0,0,0,0) 62%, rgba(10,6,2,0.14) 100%)",
         }}
       />
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.45) 100%)",
+            "linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.22) 100%)",
         }}
       />
       <AbsoluteFill style={{ opacity: 0.08, mixBlendMode: "overlay" }}>
@@ -310,7 +310,7 @@ const CHAPTERS = [
 export const CampStove: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Sequence from={0} durationInFrames={STORY}>
-      <AbsoluteFill style={{ filter: "saturate(1.12) contrast(1.07) brightness(1.03)" }}>
+      <AbsoluteFill style={{ filter: "saturate(1.22) contrast(1.04) brightness(1.08)" }}>
         <OffthreadVideo src={staticFile("campstove/plate.mp4")} muted />
       </AbsoluteFill>
       <Grade />

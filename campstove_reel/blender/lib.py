@@ -470,7 +470,7 @@ def setup_render(w=1080, h=1920, samples=32, threads=0):
         sc.view_settings.look = "AgX - Punchy"
     except TypeError:
         pass
-    sc.view_settings.exposure = -0.40
+    sc.view_settings.exposure = 0.10
 
 
 def build_sky():
@@ -491,12 +491,12 @@ def build_sky():
     sky.aerosol_density = 0.6
     sky.altitude = 1800
     bg = t.node("ShaderNodeBackground")
-    bg.inputs["Strength"].default_value = 0.22
+    bg.inputs["Strength"].default_value = 0.32
     t.link(sky.outputs[0], bg.inputs[0])
     t.link(bg.outputs[0], out.inputs[0])
     # sun lamp
     ld = bpy.data.lights.new("sun", "SUN")
-    ld.energy = 4.8
+    ld.energy = 5.2
     ld.angle = math.radians(1.2)
     ld.color = (1.0, 0.89, 0.74)
     sun = new_obj("sun", ld)
@@ -619,7 +619,7 @@ def mat_rock(name="granite"):
     grain.inputs["Scale"].default_value = 420
     grain.inputs["Detail"].default_value = 2
     t.link(v, grain.inputs["Vector"])
-    c = t.mix(nz.outputs["Fac"], (0.30, 0.28, 0.25), (0.52, 0.49, 0.44))
+    c = t.mix(nz.outputs["Fac"], (0.36, 0.34, 0.30), (0.58, 0.55, 0.49))
     c = t.mix(t.math("MULTIPLY", t.math("GREATER_THAN", grain.outputs["Fac"], 0.62), 0.8), c, (0.12, 0.12, 0.12))
     c = t.mix(t.math("MULTIPLY", t.math("GREATER_THAN", grain.outputs["Fac"], 0.66), 0.0) , c, c)
     c = t.mix(t.math("MULTIPLY", big.outputs["Fac"], 0.6), c, (0.30, 0.27, 0.23))

@@ -33,10 +33,14 @@ and a copper pot on a three-leg wire stand as the payoff.
   light, cutaway, jets, pot, steam.
 * **Original execution.** The 3D models, shot design, camera moves, captions and sound design are all
   new. This is not a frame-for-frame copy of the reference.
-* **Cans.** These use an **original "ALPINE VOLT" blue-and-silver design**, not Red Bull (or Coca-Cola)
+* **Cans.** These use an **original "ALPINE VOLT" red, silver and gold design**, not Red Bull (or Coca-Cola)
   branding. The Red Bull logo, wordmark and can layout are trademarked artwork, so they are not
-  reproduced. The design keeps the requested deep blue and brushed silver, with its own logo
-  (a mountain and a lightning bolt) and a horizontal band layout.
+  reproduced. The red matches the warm look of the reference; the design has its own logo
+  (a mountain and a lightning bolt) and a horizontal silver band.
+* **Look.** A bright, sunny daylight grade: AgX Punchy at +0.10 exposure, a strong sun, then in Remotion
+  saturation ×1.22, brightness ×1.08, a light warm tint and only a faint vignette.
+* **Documentary layer.** The JUST KNOW IT logo appears on every frame, with a cold-open title, chapter
+  tags (01 THE BUILD, 02 THE BURN, 03 THE SCIENCE, 04 THE BOIL) and a 2.5 s logo end card (27.5 s in all).
 * **Scissors** replace the cutter everywhere: cutting, poking holes and snipping notches.
 * **Fuel bottle:** a plain white, slightly translucent HDPE squeeze bottle with a tall cone nozzle.
 * **Environment:** a daytime mountain campsite. It has a granite outcrop with lichen and pebbles,
