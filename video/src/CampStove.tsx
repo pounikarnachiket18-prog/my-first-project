@@ -19,7 +19,7 @@ import { continueRender, delayRender } from "remotion";
 
 const fontFamily = "CampInter";
 if (typeof document !== "undefined") {
-  const handle = delayRender("load fonts");
+  const handle = delayRender("load fonts", { timeoutInMilliseconds: 120000, retries: 2 });
   Promise.all(
     [
       ["Inter-ExtraBold.otf", "800"],

@@ -31,4 +31,4 @@ cp /usr/share/fonts/opentype/inter/Inter-ExtraBold.otf /usr/share/fonts/opentype
 cd "$VID"
 npx remotion render src/campstove-index.ts CampStove "$(readlink -f "$OLDPWD")/$OUT" \
   --browser-executable=/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell \
-  --codec=h264 --crf=16 --audio-codec=aac --concurrency=2
+  --codec=h264 --crf=16 --audio-codec=aac --concurrency=3 --timeout=120000
