@@ -387,26 +387,30 @@ def s08():
 
     def frame(f):
         b = ob("bottle")
-        tilt = ease2(seg(f, 0, 14)) * (1 - ease2(seg(f, 36, 44)))
-        ang = math.radians(128) * tilt
-        # nozzle tip local (0,0,0.2155); rotate about Y, put the tip above the hole
-        tip_target = STOVE_CENTER_HOLE + V(-0.018, 0.0, 0.035)
+        BS = 1.3                                   # bottle shown a bit larger so it reads clearly
+        b.scale = (BS, BS, BS)
+        tilt = ease2(seg(f, 0, 15)) * (1 - ease2(seg(f, 35, 44)))
+        ang = math.radians(118) * tilt
+        # standing beside the stove -> lifted and tipped with the nozzle over the filler hole
+        tip_target = STOVE_CENTER_HOLE + V(-0.016, 0.0, 0.032)
         R = Matrix.Rotation(ang, 4, "Y")
-        tip_local = R @ V(0, 0, 0.2155)
-        away = (1 - tilt)
+        tip_local = R @ V(0, 0, 0.2155 * BS)
+        pour_loc = tip_target - tip_local
+        stand_loc = STOVE + V(-0.115, 0.035, 0.0)
+        lift = math.sin(math.pi * clamp(tilt)) * 0.08
         b.rotation_euler = (0, ang, 0)
-        b.location = tip_target - tip_local + V(-0.10 * away, 0.02 * away, -0.02 * away)
+        b.location = lerp(stand_loc, pour_loc, tilt) + V(0, 0, lift)
         bpy.context.view_layer.update()
         nozzle = b.matrix_world @ V(0, 0, 0.2155)
-        flow = seg(f, 14, 22)
-        stop = seg(f, 32, 38)
+        flow = seg(f, 15, 22)
+        stop = seg(f, 31, 37)
         mid = (nozzle + STOVE_CENTER_HOLE) / 2 + V(0.004, 0, 0.006)
         lib.set_stream(ob("stream"), nozzle, mid, STOVE_CENTER_HOLE + V(0, 0, 0.001),
                        grow0=stop, grow1=max(stop + 0.001, flow))
         ob("stream").hide_render = flow <= 0.0 or stop >= 1.0
         t = ease(f / 44)
-        cam = STOVE + lerp(V(0.16, -0.26, 0.14), V(0.14, -0.22, 0.11), t)
-        look(cam, STOVE + V(-0.02, 0, 0.05), lens=50, fstop=7)
+        cam = STOVE + lerp(V(0.30, -0.50, 0.20), V(0.27, -0.45, 0.18), t)
+        look(cam, STOVE + V(-0.075, 0.01, 0.105), lens=36, fstop=8)
     return 45, setup, frame
 
 
