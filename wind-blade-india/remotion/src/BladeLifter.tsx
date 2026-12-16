@@ -46,13 +46,15 @@ const Footage: React.FC<{ f: number }> = ({ f }) => {
   const src = frameSrc(f);
   if (k <= 0) return <Img src={src} style={{ width: W, height: H }} />;
   const e = k * k;
-  const shift = dir * e * W * 0.22;
-  const n = 9, spread = e * W * 0.16;
+  const shift = dir * e * W * 0.14;
+  const n = 9, spread = e * W * 0.12;
+  // scale copies so the largest horizontal offset never exposes an edge
+  const sc = 1.02 + (2 * (Math.abs(shift) + spread / 2)) / W;
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       {Array.from({ length: n }).map((_, j) => (
         <Img key={j} src={src}
-          style={{ position: "absolute", width: W * 1.08, height: H * 1.08, left: -W * 0.04, top: -H * 0.04,
+          style={{ position: "absolute", width: W * sc, height: H * sc, left: -W * (sc - 1) / 2, top: -H * (sc - 1) / 2,
             transform: `translateX(${shift + (j / (n - 1) - 0.5) * spread}px)`,
             opacity: j === 0 ? 1 : 1 / (j + 1) }} />
       ))}
