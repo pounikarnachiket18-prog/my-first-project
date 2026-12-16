@@ -11,3 +11,6 @@ out/
 audio/*.wav
 *.pyc
 reference/*.png
+remotion/public/frames/
+remotion/public/labels/
+remotion/public/mix.wav

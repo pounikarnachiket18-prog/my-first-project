@@ -8,10 +8,11 @@ import labelsS19 from "../public/labels/S19.json";
 
 const fontFamily = "PoppinsXB", mono = "JBMono";
 if (typeof window !== "undefined") {
-  const h = delayRender("fonts");
+  const h = delayRender("fonts", { timeoutInMilliseconds: 120000 });
   const faces = [new FontFace(fontFamily, `url(${staticFile("fonts/poppins800.woff2")})`, { weight: "800" }),
                  new FontFace(mono, `url(${staticFile("fonts/jbmono700.woff2")})`, { weight: "700" })];
-  Promise.all(faces.map((ff) => ff.load())).then((ls) => { ls.forEach((x) => document.fonts.add(x)); continueRender(h); });
+  Promise.all(faces.map((ff) => ff.load())).then((ls) => { ls.forEach((x) => document.fonts.add(x)); continueRender(h); })
+    .catch((e) => { console.error("font load failed", e); continueRender(h); });
 }
 
 export const TOTAL = 1612;
