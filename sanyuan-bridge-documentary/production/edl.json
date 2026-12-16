@@ -1,10 +1,141 @@
 {
-  "_note": "Edit order (plate source frames, inclusive). 16 Dec re-cut: the road closure (S06R) and the bend (S08R) are new, slower shots that replace S06+S07 and S08. The Hindi voiceover the user will supply is to follow this picture.",
-  "segments": [
-    {"name": "S01-S05", "from": 0, "to": 687},
-    {"name": "S06R road closing", "from": 2200, "to": 2739},
-    {"name": "S08R lift, crack, V", "from": 2760, "to": 3149},
-    {"name": "S09-S14", "from": 1213, "to": 1913},
-    {"name": "S15 timelapse", "from": 1914, "to": 2183, "timelapse": true}
-  ]
+ "_note": "Edit order (plate source frames, inclusive). 16 Dec re-cut: the road closure (S06R) and the bend (S08R) are new, slower shots that replace S06+S07 and S08. 'warp' retimes each segment to the user's Hindi voiceover (public/audio/vo_hindi.mp3, 97.2 s): knots [source seconds into the segment, edit seconds into the segment], set at the voiceover's line starts (found from its pauses); between knots the picture is sped up or slowed down linearly.",
+ "segments": [
+  {
+   "name": "S01-S05",
+   "from": 0,
+   "to": 687,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     6.07,
+     7.87
+    ],
+    [
+     9.03,
+     11.83
+    ],
+    [
+     13.33,
+     16.74
+    ],
+    [
+     14.7,
+     18.91
+    ],
+    [
+     18.17,
+     23.7
+    ],
+    [
+     22.933,
+     29.17
+    ]
+   ]
+  },
+  {
+   "name": "S06R road closing",
+   "from": 2200,
+   "to": 2739,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3,
+     3.2
+    ],
+    [
+     8,
+     9.5
+    ],
+    [
+     12,
+     11.8
+    ],
+    [
+     17,
+     19.5
+    ],
+    [
+     18,
+     22.21
+    ]
+   ]
+  },
+  {
+   "name": "S08R lift, crack, V",
+   "from": 2760,
+   "to": 3149,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     3,
+     2.6
+    ],
+    [
+     13,
+     12.32
+    ]
+   ]
+  },
+  {
+   "name": "S09-S14",
+   "from": 1213,
+   "to": 1913,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     2.267,
+     2.72
+    ],
+    [
+     7.067,
+     7.49
+    ],
+    [
+     13.397,
+     16.14
+    ],
+    [
+     17.467,
+     21.13
+    ],
+    [
+     21.267,
+     25.25
+    ],
+    [
+     23.367,
+     27.83
+    ]
+   ]
+  },
+  {
+   "name": "S15 timelapse",
+   "from": 1914,
+   "to": 2183,
+   "timelapse": true,
+   "warp": [
+    [
+     0,
+     0
+    ],
+    [
+     9.0,
+     6.9
+    ]
+   ]
+  }
+ ]
 }

@@ -1,9 +1,10 @@
 import React from "react";
 import { interpolate, random, useCurrentFrame } from "remotion";
+import { srcFrame } from "../edl";
 
 // 8.80-9.47 s: tape-rewind texture over the reverse montage (scan lines + a tracking band).
-export const REWIND_FROM = 264;
-export const REWIND_TO = 285;
+export const REWIND_FROM = Math.round(srcFrame(264)!);
+export const REWIND_TO = Math.round(srcFrame(285)!);
 
 export const rewindAmount = (frame: number) =>
   interpolate(frame, [REWIND_FROM, REWIND_FROM + 2, REWIND_TO - 3, REWIND_TO], [0, 1, 1, 0], {

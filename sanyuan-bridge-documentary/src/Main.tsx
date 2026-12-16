@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, staticFile, useCurrentFrame, getStaticFiles } from "remotion";
+import { AbsoluteFill, Audio, Freeze, OffthreadVideo, staticFile, useCurrentFrame, getStaticFiles } from "remotion";
 import { useFonts } from "./fonts";
 import { CARDS } from "./data/cards";
 import { Card } from "./components/Card";
@@ -8,7 +8,7 @@ import { Captions } from "./components/Captions";
 import { Timeline } from "./components/Timeline";
 import { Logo } from "./components/Logo";
 import { RewindFX, rewindAmount } from "./components/RewindFX";
-import { EDIT_FRAMES, SEGMENTS, TIMELAPSE_FROM, srcSec } from "./edl";
+import { EDIT_FRAMES, TIMELAPSE_FROM, srcSec } from "./edl";
 
 export type MainProps = { plate: string; sfx: boolean; labels?: "mindset" | "classic"; captions?: boolean };
 const PLATE_FRAMES = EDIT_FRAMES;
@@ -18,9 +18,6 @@ const EDIT_CARDS = CARDS.flatMap((c) => {
   const b = srcSec(c.out);
   return a === null || b === null ? [] : [{ ...c, in: a, out: b }];
 });
-// the original audio and SFX bed belong to the original timeline: play them only under the
-// segments cut from it, each from its own source point (the re-cut shots get the new voiceover)
-const ORIGINAL_SEGS = SEGMENTS.filter((s) => s.to < 1914);
 
 // a short dip at the cut from the night pull-back into the timelapse
 const CutDip: React.FC = () => {
@@ -51,9 +48,8 @@ const Plate: React.FC<{ src: string }> = ({ src }) => {
 export const Main: React.FC<MainProps> = ({ plate, sfx, labels = "mindset", captions = false }) => {
   useFonts();
   const files = getStaticFiles();
-  const hasSfx = sfx && files.some((f) => f.name === "audio/sfx_bed.wav");
-  const hasTail = files.some((f) => f.name === "audio/timelapse_tail.wav");
-  const hasRecut = files.some((f) => f.name === "audio/recut_sfx.wav");
+  const hasSfx = sfx && files.some((f) => f.name === "audio/sfx_edit.wav");
+  const hasVo = files.some((f) => f.name === "audio/vo_hindi.mp3");
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <Plate src={plate} />
@@ -66,24 +62,10 @@ export const Main: React.FC<MainProps> = ({ plate, sfx, labels = "mindset", capt
       {/* subtitles off at the user's request (labels only); pass captions: true to bring them back */}
       {captions ? <Captions /> : null}
       <Logo />
-      {/* original narration / music / SFX mix, unchanged, under the segments taken from it */}
-      {ORIGINAL_SEGS.map((g) => (
-        <Sequence key={g.name} from={g.out} durationInFrames={g.to - g.from + 1}>
-          <Audio src={staticFile("audio/original_audio.wav")} trimBefore={g.from} />
-          {hasSfx ? <Audio src={staticFile("audio/sfx_bed.wav")} trimBefore={g.from} volume={1} /> : null}
-        </Sequence>
-      ))}
-      {hasRecut ? (
-        <Sequence from={SEGMENTS[1].out} durationInFrames={SEGMENTS[2].out + (SEGMENTS[2].to - SEGMENTS[2].from + 1) - SEGMENTS[1].out}>
-          <Audio src={staticFile("audio/recut_sfx.wav")} />
-        </Sequence>
-      ) : null}
-      {/* the timelapse plays after the narration: its own sound, built from the same SFX set */}
-      {hasTail ? (
-        <Sequence from={TIMELAPSE_FROM}>
-          <Audio src={staticFile("audio/timelapse_tail.wav")} />
-        </Sequence>
-      ) : null}
+      {/* the user's Hindi voiceover (the edit is retimed to it) over the SFX beds, retimed with the
+          picture (tools/make_edit_sfx.py). The original English mix is no longer used. */}
+      {hasVo ? <Audio src={staticFile("audio/vo_hindi.mp3")} /> : null}
+      {hasSfx ? <Audio src={staticFile("audio/sfx_edit.wav")} /> : null}
     </AbsoluteFill>
   );
 };

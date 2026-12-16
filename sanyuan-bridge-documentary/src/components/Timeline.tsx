@@ -13,10 +13,11 @@ const T_OUT = srcSec(58.9)!;
 const YEL = "#E8331F"; // mindset-mode red
 // timelapse after the narration (S15, starts at frame 1914): the same 43 hours, run as a clock
 const TL0 = TIMELAPSE_FROM / 30;
-const TL_IN = TL0 + 2.2;
-const TL_CLOSE = TL0 + 2.6;
-const TL_OPEN = TL0 + 8.2;
-const TL_OUT = TL0 + 9.0;
+const TLS = (x: number) => srcSec(1914 / 30 + x)!; // seconds into the timelapse shot -> edit time
+const TL_IN = TLS(2.2);
+const TL_CLOSE = TLS(2.6);
+const TL_OPEN = TLS(8.2);
+const TL_OUT = TLS(8.99);
 
 export const Timeline: React.FC = () => {
   const frame = useCurrentFrame();
