@@ -2,15 +2,17 @@ import React from "react";
 import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, interpolate, Sequence } from "remotion";
 import { continueRender, delayRender } from "remotion";
 import captions from "../captions.json";
+import { POPPINS800, JBMONO700 } from "./fontdata";
 import labelsS07 from "../public/labels/S07.json";
 import labelsS12 from "../public/labels/S12.json";
 import labelsS19 from "../public/labels/S19.json";
 
 const fontFamily = "PoppinsXB", mono = "JBMono";
+const b64buf = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
 if (typeof window !== "undefined") {
   const h = delayRender("fonts", { timeoutInMilliseconds: 120000 });
-  const faces = [new FontFace(fontFamily, `url(${staticFile("fonts/poppins800.woff2")})`, { weight: "800" }),
-                 new FontFace(mono, `url(${staticFile("fonts/jbmono700.woff2")})`, { weight: "700" })];
+  const faces = [new FontFace(fontFamily, b64buf(POPPINS800), { weight: "800" }),
+                 new FontFace(mono, b64buf(JBMONO700), { weight: "700" })];
   Promise.all(faces.map((ff) => ff.load())).then((ls) => { ls.forEach((x) => document.fonts.add(x)); continueRender(h); })
     .catch((e) => { console.error("font load failed", e); continueRender(h); });
 }
