@@ -24,7 +24,7 @@ Frame-difference analysis found **no hard cuts**. The whole video is one continu
 | Whip | Time | Move |
 |---|---|---|
 | W1 | 0.8 – 1.8 s | top-down aerial pushes and tilts into an oblique view of the bridge |
-| W2 | 8.8 – 9.0 s | small jump/settle on "REWIND" |
+| W2 | 8.8 – 9.5 s | "REWIND": the same view plays the operation backwards at speed (8.83–8.97 a yellow crane and the red new-deck top; 9.00–9.27 orange carriers under the deck in dust; 9.27–9.40 empty closed deck; traffic back from ~9.45) |
 | W3 | 14.5 – 16.3 s | whip right, from the bridge deck to the parking lot beside it |
 | W4 | 22.9 – 25.1 s | long fast fly-across to the far side, settling under the bridge |
 | W5 | 46.2 – 48.2 s | swing around to a big yellow mobile crane in the foreground |
@@ -44,7 +44,7 @@ Frame-difference analysis found **no hard cuts**. The whole video is one continu
 
 **Captions** (burned in): uppercase heavy geometric sans (Montserrat ExtraBold/Black class), ~44 px tall at 720 w, white with a thick black outline and soft drop shadow, centred at **y ≈ 925 px**. They show 1–3 words at a time. **Karaoke highlight**: the word being spoken turns yellow **#E5D056** (sampled 229,208,86), one word at a time.
 
-**Callout cards**: a dark translucent panel (≈ rgba(12,16,20,0.78)) with a 4 px **accent bar** on the left (blue/cyan ≈ #5FB8D6 for facts, red ≈ #C8402A for warnings). The title is white, bold, uppercase, ~26 px; the subline is ~11 px, uppercase, letter-spaced, light grey. A thin white **leader line** runs from the card to a small **ring marker** on a scene object. Cards **type on letter by letter**, numbers **scramble-count** ("BUILT 1835" → "BUILT 1984"), and they fade/glitch out.
+**Callout cards**: a dark translucent panel (≈ rgba(12,16,20,0.78)) with a 4 px **accent bar** on the left (blue/cyan ≈ #5FB8D6 for facts, red ≈ #C8402A for warnings). The title is off-white, bold, uppercase, ~30 px cap height (≈ 40–42 px font size); the subline is ~10 px cap height (≈ 14 px), uppercase, letter-spaced, light grey. Panels are up to ~510 px wide and sit at fixed positions per card (measured; see `src/data/cards.ts`). *(Corrected on re-measurement at 2×; the first pass under-read the size.)* A thin white **leader line** runs from the card to a small **ring marker** on a scene object. Cards **type on letter by letter**, numbers **scramble-count** ("BUILT 1835" → "BUILT 1984"), and they fade/glitch out.
 
 ## 5. Callout cards (approximate ±0.3 s)
 

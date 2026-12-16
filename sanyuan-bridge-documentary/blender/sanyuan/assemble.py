@@ -19,6 +19,8 @@ def build(seed=7):
     srcs = vehicles.build_sources(M, lib)
     env = city.build_master(seed, car_srcs=[srcs["sedan"], srcs["suv"], srcs["hatch"]])
     M = env.pop("M")
+    from . import branding
+    branding.build(M)
     rng = random.Random(seed + 1)
     tc = geo.collection("Traffic")
     traffic = dict(

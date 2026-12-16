@@ -271,9 +271,9 @@ def setup_compositor(scene, mist_start=80.0, mist_depth=1500.0):
 GRADE = {
     # haze amount, haze colour, bloom threshold, bloom strength
     "DAY": (0.32, (0.86, 0.84, 0.8), 1.2, 0.3),
-    "SUNSET": (0.6, (0.95, 0.62, 0.42), 0.9, 0.55),
+    "SUNSET": (0.36, (0.9, 0.62, 0.45), 0.9, 0.5),
     "NIGHT": (0.5, (0.05, 0.08, 0.17), 0.7, 0.9),
-    "SUNRISE": (0.6, (0.95, 0.72, 0.55), 0.9, 0.5),
+    "SUNRISE": (0.42, (0.92, 0.72, 0.56), 0.9, 0.45),
 }
 
 

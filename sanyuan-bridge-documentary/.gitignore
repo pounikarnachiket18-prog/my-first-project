@@ -3,3 +3,8 @@
 __pycache__/
 output/*.mp4
 public/renders/frames/
+renders/
+node_modules/
+public/plates/
+output/*.png
+public/audio/sfx_bed.wav

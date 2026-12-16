@@ -26,7 +26,7 @@ CW = 15.0               # carriageway width (4 x 3.5 + shoulder)
 MEDIAN = 1.0
 EXTENT = 760.0
 STREETS = [150.0, 300.0, 450.0, 600.0]
-NEW_DECK_SITE = Vector((95.0, 86.0, 0.0))   # centre of the parking-lot construction site
+NEW_DECK_SITE = Vector((89.0, 64.0, 0.0))   # centre of the parking-lot construction site
 
 M = None
 
@@ -71,7 +71,8 @@ def build_roads(c):
         yc = sy * (MEDIAN + 5.75)
         pts = [(-EXTENT, yc, 0.02), (EXTENT, yc, 0.02)] if sy < 0 else [(EXTENT, yc, 0.02), (-EXTENT, yc, 0.02)]
         geo.strip(f"Cross_{side}", pts, 11.5, M["road3"], c)
-    geo.box_obj("Cross_Median", (0, 0, 0.25), (2 * EXTENT, 1.6, 0.5), M["curb"], c)
+    for nm, (a, b) in (("W", (-EXTENT, -40.0)), ("E", (130.0, EXTENT))):
+        geo.box_obj(f"Cross_Median_{nm}", ((a + b) / 2, 0, 0.25), (b - a, 1.6, 0.5), M["curb"], c)
     # Frontage roads (ground level, beside the ramps)
     for side, sx in (("W", -1), ("E", 1)):
         xc = sx * 25.75
@@ -177,7 +178,7 @@ def deck_piece(name, x0, x1, y0, y1, c, top="road", z=DECK_Z):
     return ob
 
 
-def build_old_deck(c, nx=2, ny=5):
+def build_old_deck(c, nx=2, ny=6):
     """Old Sanyuan deck, 56 x 33 m, as nx*ny pieces (cut 'piece by piece' later)."""
     pieces = []
     xs = [-DECK_HALF_W, 0.0, DECK_HALF_W] if nx == 2 else [(-DECK_HALF_W + 2 * DECK_HALF_W * i / nx) for i in range(nx + 1)]
@@ -234,23 +235,23 @@ def build_streetscape(c, rng):
     k = 0
     for sx in (-1, 1):
         for y in range(-700, 701, 30):
-            if abs(y) < 20:
+            if abs(y) < 34:
                 continue
             LAMP_POSITIONS.append((sx * 32.0, y, 0.15, math.pi if sx > 0 else 0.0))
             geo.link_copy(lamp, f"Lamp_{k}", (sx * 32.0, y, 0.15), math.pi if sx > 0 else 0.0, c); k += 1
         for y in range(-700, 701, 8):
-            if abs(y) < 20:
+            if abs(y) < 34:
                 continue
             geo.link_copy(rng.choice(trees), f"Tree_F{sx}_{y}", (sx * 34.6 + rng.uniform(-0.3, 0.3), y, 0.15), rng.uniform(0, 6.28), c,
                           scale=(s := rng.uniform(0.8, 1.2), s, s))
     for sy in (-1, 1):
         for x in range(-700, 701, 30):
-            if abs(x) < 38:
+            if abs(x) < 38 or 38 <= x < 135:
                 continue
             LAMP_POSITIONS.append((x, sy * 15.0, 0.15, -sy * math.pi / 2))
             geo.link_copy(lamp, f"LampX_{k}", (x, sy * 15.0, 0.15), -sy * math.pi / 2 + math.pi, c); k += 1
         for x in range(-700, 701, 9):
-            if abs(x) < 38:
+            if abs(x) < 38 or 38 <= x < 135:
                 continue
             geo.link_copy(rng.choice(trees), f"Tree_X{sy}_{x}", (x, sy * 17.4, 0.15), rng.uniform(0, 6.28), c,
                           scale=(s := rng.uniform(0.8, 1.2), s, s))
