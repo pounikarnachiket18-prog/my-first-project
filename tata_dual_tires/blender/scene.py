@@ -21,7 +21,7 @@ ASSETS = os.path.join(HERE, "..", "assets")
 # ---------------------------------------------------------------- constants
 TRAILER_LEN = 16.15
 HALF_W = 1.295
-FLOOR_Z = 1.24          # underside of the bottom rail
+FLOOR_Z = 1.13          # underside of the bottom rail
 RAIL_H = 0.24           # bottom rail height
 BOX_TOP = 4.10
 AXLES_X = (-1.95, -3.20)  # rear axle, front axle
@@ -129,9 +129,10 @@ def node(nt, kind, loc=(0, 0), **inputs):
     return n
 
 
-def mat_paint(name="TataBluePaint", color=TATA_BLUE, rough=0.28):
+def mat_paint(name="TataBluePaint", color=TATA_BLUE, rough=0.36):
     """Automotive metallic paint with clear coat and subtle panel variation."""
-    m = principled(name, color, metallic=0.55, rough=rough, coat=0.8)
+    m = principled(name, color, metallic=0.55, rough=rough, coat=0.35)
+    m.node_tree.nodes["Principled BSDF"].inputs["Coat Roughness"].default_value = 0.18
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
     tc = node(nt, "ShaderNodeTexCoord", (-900, 0))
@@ -335,7 +336,7 @@ def mat_image(name, path, rough=0.35, metallic=0.0, alpha=True, emission=0.0):
 class Mats:
     def __init__(self):
         self.paint = mat_paint()
-        self.post = mat_paint("TataBluePost", tuple(c * 0.75 for c in TATA_BLUE), rough=0.32)
+        self.post = mat_paint("TataBluePost", tuple(c * 0.75 for c in TATA_BLUE), rough=0.40)
         self.rubber = mat_rubber()
         self.alu = principled("PolishedAlu", (0.86, 0.86, 0.87), metallic=1.0, rough=0.14)
         self.alu_rail = principled("RailAlu", (0.62, 0.63, 0.65), metallic=1.0, rough=0.38)
@@ -355,7 +356,7 @@ class Mats:
         self.patch.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.9
         self.tata_white = mat_image("TataLogoWhite", os.path.join(ASSETS, "tata_logo_white.png"), rough=0.3)
         self.plate = mat_image("PlateJKI", os.path.join(ASSETS, "plate_justknowit.png"), rough=0.35, alpha=False)
-        self.underside = principled("UndersideGrey", (0.55, 0.55, 0.56), rough=0.8)
+        self.underside = principled("UndersideGrey", (0.40, 0.40, 0.41), rough=0.85)
 
 
 # ---------------------------------------------------------------- wheel / tire
@@ -371,8 +372,52 @@ def tire_profile(width=TIRE_W, r_out=TIRE_R, r_bead=0.290, bulge=0.012):
     return pts
 
 
+def make_tread(name, mats, coll, width=TIRE_W, r_top=TIRE_R + 0.004, n=44):
+    """Geometric tread blocks (drive pattern): staggered rows of lugs around the crown."""
+    h = width / 2 - 0.012
+    nrows = 4 if width < 0.35 else 6
+    edges = [(-h + i * (2 * h) / nrows) for i in range(nrows + 1)]
+    bm = bmesh.new()
+    pitch = 2 * math.pi / n
+    for k in range(nrows):
+        y0, y1 = edges[k] + 0.006, edges[k + 1] - 0.006
+        shoulder = k in (0, nrows - 1)
+        rt = r_top - (0.006 if shoulder else 0.0)
+        rb = rt - 0.022
+        off = (pitch / 2) if k % 2 else 0.0
+        for i in range(n):
+            a0 = i * pitch + off
+            a1 = a0 + pitch * (0.62 if not shoulder else 0.74)
+            vs = []
+            for r in (rb, rt):
+                for a in (a0, a1):
+                    for y in (y0, y1):
+                        vs.append(bm.verts.new((r * math.cos(a), y, r * math.sin(a))))
+            # vs index: r(0/1)*4 + a(0/1)*2 + y(0/1)
+            q = lambda r, a, y: vs[r * 4 + a * 2 + y]
+            for f in ((q(1, 0, 0), q(1, 1, 0), q(1, 1, 1), q(1, 0, 1)),
+                      (q(0, 0, 0), q(0, 0, 1), q(0, 1, 1), q(0, 1, 0)),
+                      (q(0, 0, 0), q(1, 0, 0), q(1, 0, 1), q(0, 0, 1)),
+                      (q(0, 1, 0), q(0, 1, 1), q(1, 1, 1), q(1, 1, 0)),
+                      (q(0, 0, 0), q(0, 1, 0), q(1, 1, 0), q(1, 0, 0)),
+                      (q(0, 0, 1), q(1, 0, 1), q(1, 1, 1), q(0, 1, 1))):
+                bm.faces.new(f)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    ob.data.materials.append(mats.rubber)
+    m = ob.modifiers.new("bev", "BEVEL")
+    m.width = 0.003
+    m.segments = 1
+    return link(ob, coll)
+
+
 def make_tire(name, mats, coll, width=TIRE_W):
-    return revolve(name, tire_profile(width), 96, mats.rubber, coll)
+    t = revolve(name, tire_profile(width, r_out=TIRE_R - 0.012), 96, mats.rubber, coll)
+    tr = make_tread(name + "_tread", mats, coll, width)
+    tr.parent = t
+    return t
 
 
 def make_wheel(name, mats, coll, face_out=True, dish=0.02, width=0.21):
@@ -441,9 +486,11 @@ def make_wide_single(name, mats, coll, x, side):
     root = bpy.data.objects.new(name, None)
     root.location = (x, side * (OUTER_Y - DUAL_SPACING / 2), AXLE_Z + 0.008)
     link(root, coll)
-    t = revolve(f"{name}_tire", tire_profile(0.445, 0.535, 0.29, 0.010), 96, mats.rubber, coll)
+    t = revolve(f"{name}_tire", tire_profile(0.445, 0.523, 0.29, 0.010), 96, mats.rubber, coll)
     t.parent = root
-    w = make_wheel(f"{name}_wheel", mats, coll, face_out=True, dish=0.10, width=0.36)
+    tr = make_tread(f"{name}_tread", mats, coll, 0.445, r_top=0.539, n=46)
+    tr.parent = t
+    w = make_wheel(f"{name}_wheel", mats, coll, face_out=True, dish=0.035, width=0.36)
     w.parent = root
     if side > 0:
         w.scale = (1, -1, 1)
@@ -539,8 +586,8 @@ def build_rear(mats, coll):
                     mats.grey_steel, coll)
     box("door_seam", (0.0, 0, (zd0 + zd1) / 2), (0.03, 0.012, zd1 - zd0), mats.steel, coll)
     # TATA logo on the right-hand door (viewer's left when behind), small
-    lg = logo_decal("tata_rear", mats.tata_white, coll, height=0.55)
-    lg.location = (0.006, 0.62, zd0 + 1.35)
+    lg = logo_decal("tata_rear", mats.tata_white, coll, height=0.50)
+    lg.location = (0.006, 0.62, zd0 + 0.62)
     lg.rotation_euler = (math.pi / 2, 0, math.pi / 2)
     # tail lights and plate on the sill
     for side in (-1, 1):
@@ -584,7 +631,7 @@ def build_road(mats, coll):
     v = [(-60, -40, 0), (40, -40, 0), (40, 40, 0), (-60, 40, 0)]
     road = mesh_obj("road", v, [(0, 1, 2, 3)], mats.asphalt, coll=coll)
     lines = {}
-    lines["near"] = box("line_near", (-10, -3.35, 0.002), (100, 0.16, 0.003), mats.line, coll)
+    lines["near"] = box("line_near", (-10, -4.48, 0.002), (100, 0.16, 0.003), mats.line, coll)
     lines["far"] = box("line_far", (-10, 4.6, 0.002), (100, 0.12, 0.003), mats.line, coll)
     lines["center"] = box("line_center", (5, 0.0, 0.002), (40, 0.16, 0.003), mats.line, coll)
     return road, lines
@@ -639,13 +686,13 @@ def setup_lights():
 # ---------------------------------------------------------------- cutaway set
 def build_cutaway(mats, coll):
     """Underside view: grey floor panel, two axles, 8 tires with contact patches."""
-    panel = box("cut_panel", (-2.57, 0, FLOOR_Z - 0.05), (4.2, 2.3, 0.02), mats.underside, coll)
+    panel = box("cut_panel", (-2.57, 0, FLOOR_Z - 0.20), (4.2, 2.3, 0.02), mats.underside, coll)
     patches = []
     for x in AXLES_X:
         for side in (-1, 1):
             for k in (DUAL_SPACING / 2, -DUAL_SPACING / 2):
                 y = side * (OUTER_Y - DUAL_SPACING / 2) + side * k
-                p = box(f"patch_{x}_{side}_{k:.2f}", (x, y, 0.004), (0.22, 0.16, 0.004), mats.patch, coll)
+                p = box(f"patch_{x}_{side}_{k:.2f}", (x, y, -0.045), (0.19, 0.17, 0.004), mats.patch, coll)
                 patches.append(p)
     return panel, patches
 

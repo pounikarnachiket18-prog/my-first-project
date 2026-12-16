@@ -4,7 +4,7 @@ Same structure and beats as the reference narration (35.3 s); US rules replaced 
 
 ## Paste this into ElevenLabs (one block)
 
-ज़्यादातर बड़े ट्रकों में दो टायर एक साथ क्यों लगे होते हैं?
+ज़्यादातर बड़े ट्रकों में दो टायर एक साथ क्यों होते हैं? चलिए जानते हैं।
 क्योंकि भारी लोड उठाते समय, हर टायर की एक लिमिट होती है।
 भारत में, सरकारी नियमों के मुताबिक़, ट्रेलर का टैंडम एक्सल ग्रुप इक्कीस टन तक वज़न उठा सकता है।
 इसे बराबर बाँटें, तो हर एक्सल पर साढ़े दस टन आता है।
@@ -17,7 +17,7 @@ Same structure and beats as the reference narration (35.3 s); US rules replaced 
 
 | Shot (reference time) | Picture | Hindi line | Reference line (US) |
 |---|---|---|---|
-| A 0.0–3.7 s | 3/4 view, two tyres circled | ज़्यादातर बड़े ट्रकों में दो टायर एक साथ क्यों लगे होते हैं? | Why do so many semi-trucks have two tires side by side? |
+| A 0.0–3.7 s | 3/4 view, two tyres circled | ज़्यादातर बड़े ट्रकों में दो टायर एक साथ क्यों होते हैं? चलिए जानते हैं। | Why do so many semi-trucks have two tires side by side? |
 | B 3.7–7.2 s | close-up, outer / inner tyre | क्योंकि भारी लोड उठाते समय, हर टायर की एक लिमिट होती है। | Because carrying a heavy load means each tire has a limit. |
 | C 7.2–12.5 s | side view, bracket over both axles | भारत में, सरकारी नियमों के मुताबिक़, ट्रेलर का टैंडम एक्सल ग्रुप इक्कीस टन तक वज़न उठा सकता है। | On US interstates, a tandem axle group can normally carry up to 34,000 pounds. |
 | C 12.5–17.0 s | load split to each axle | इसे बराबर बाँटें, तो हर एक्सल पर साढ़े दस टन आता है। | Split that evenly, and each axle carries 17,000 pounds. |

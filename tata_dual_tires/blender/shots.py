@@ -26,26 +26,26 @@ TOTAL = 1060
 # start/end are global frames (inclusive). cam keys: (u in 0..1, location, target, lens)
 SHOTS = {
     "A": dict(start=0, end=109, keys=[
-        (0.0, (-0.55, -3.55, 0.50), (-3.40, -0.55, 0.78), 24.0),
-        (1.0, (-0.70, -3.25, 0.52), (-3.40, -0.55, 0.78), 24.0)]),
+        (0.0, (0.5216, -3.4002, 0.8253), (-2.5144, -0.8118, 0.5373), 39.93),
+        (1.0, (0.158, -3.090, 0.791), (-2.5144, -0.8118, 0.5373), 39.93)]),
     "B": dict(start=110, end=214, keys=[
-        (0.0, (-1.30, -2.25, 0.42), (-2.15, -0.75, 0.62), 26.0),
-        (1.0, (-1.42, -1.98, 0.44), (-2.15, -0.75, 0.60), 26.0)]),
+        (0.0, (-0.79, -1.90, 0.48), (-2.05, -1.10, 0.52), 45.0),
+        (1.0, (-0.90, -1.83, 0.48), (-2.05, -1.10, 0.52), 45.0)]),
     "C": dict(start=215, end=509, keys=[
-        (0.0, (-2.75, -6.30, 0.92), (-2.58, 0.0, 1.08), 50.0),
-        (1.0, (-2.75, -5.55, 0.80), (-2.58, 0.0, 0.98), 50.0)]),
+        (0.0, (-2.5312, -5.9769, 0.4206), (-2.5678, -1.9799, 0.5717), 57.86),
+        (1.0, (-2.536, -5.360, 0.400), (-2.5678, -1.9799, 0.5717), 57.86)]),
     "D": dict(start=510, end=660, keys=[
-        (0.0, (5.20, 0.0, 0.50), (0.0, 0.0, 1.05), 30.0),
-        (1.0, (4.60, 0.0, 0.50), (0.0, 0.0, 1.05), 30.0)]),
+        (0.0, (14.5244, 0.0, 0.502), (10.5244, 0.0, 0.5044), 201.3),
+        (1.0, (14.5244, 0.0, 0.502), (10.5244, 0.0, 0.5044), 212.0)]),
     "E": dict(start=661, end=862, cutaway=True, keys=[
-        (0.0, (-2.575, 0.0, -5.2), (-2.575, 0.0, 0.0), 40.0),
-        (1.0, (-2.575, 0.0, -5.0), (-2.575, 0.0, 0.0), 40.0)]),
+        (0.0, (-2.575, 0.0, -4.15), (-2.575, 0.0, 0.0), 40.0),
+        (1.0, (-2.575, 0.0, -4.05), (-2.575, 0.0, 0.0), 40.0)]),
     "F": dict(start=863, end=937, keys=[
-        (0.0, (-0.60, -3.45, 0.46), (-3.30, -0.45, 0.74), 25.0),
-        (1.0, (-0.66, -3.35, 0.46), (-3.30, -0.45, 0.74), 25.0)]),
+        (0.0, (-1.4529, -3.1355, 0.6054), (-3.0616, 0.5212, 0.404), 30.31),
+        (1.0, (-1.4529, -3.1355, 0.6054), (-3.0616, 0.5212, 0.404), 30.31)]),
     "G": dict(start=925, end=1059, wide=True, keys=[
-        (0.0, (-0.6264, -3.4097, 0.46), (-3.30, -0.45, 0.74), 25.0),
-        (1.0, (-0.80, -3.10, 0.47), (-3.30, -0.45, 0.74), 25.0)]),
+        (0.0, (-1.527, -3.027, 0.544), (-3.328, 0.544, 0.471), 30.31),
+        (1.0, (-1.797, -2.491, 0.533), (-3.598, 1.080, 0.460), 30.31)]),
 }
 # F and G share one continuous camera move from 863 to 1059
 _F0, _F1 = SHOTS["F"]["keys"][0], SHOTS["G"]["keys"][1]
@@ -61,9 +61,9 @@ def cam_at(shot, f):
         a, b, start, end = _F0, _F1, 863, 1059
     else:
         a, b, start, end = s["keys"][0], s["keys"][1], s["start"], s["end"]
+    # linear in time and allowed to run past the reference length, so a longer
+    # VO can extend a shot by rendering only the extra frames
     u = (f - start) / max(1, end - start)
-    u = min(1.0, max(0.0, u))
-    u = 0.5 * u + 0.5 * smooth(u)
     lerp = lambda p, q: tuple(p[i] + (q[i] - p[i]) * u for i in range(3))
     return lerp(a[1], b[1]), lerp(a[2], b[2]), a[3] + (b[3] - a[3]) * u
 
@@ -91,19 +91,20 @@ def setup_cutaway(S, on):
     if on:
         # soft overhead pool of light on the floor panel (seen from below)
         ld = bpy.data.lights.new("CutSpot", "SPOT")
-        ld.energy = 2600
-        ld.spot_size = math.radians(80)
-        ld.spot_blend = 0.9
+        ld.energy = 3600
+        ld.spot_size = math.radians(72)
+        ld.spot_blend = 1.0
         ld.shadow_soft_size = 1.2
         lo = bpy.data.objects.new("CutSpot", ld)
         lo.location = (-2.6, 0.0, -3.2)
-        lo.rotation_euler = (0, 0, 0)
+        lo.rotation_euler = (math.pi, 0, 0)   # point up at the floor panel
         sc.collection.objects.link(lo)
         kd = bpy.data.lights.new("CutKey", "AREA")
-        kd.energy = 120
+        kd.energy = 35
         kd.size = 3
         ko = bpy.data.objects.new("CutKey", kd)
         ko.location = (-2.6, 0, -2.0)
+        ko.rotation_euler = (math.pi, 0, 0)
         sc.collection.objects.link(ko)
         # hide the trailer sides/roof so only the underside reads
         for ob in S["colls"]["trailer"].objects:
@@ -116,6 +117,8 @@ def set_wide(S, on):
     for (root, parts) in S["duals"].values():
         for t, w in parts.values():
             t.hide_render = on
+            for ch in t.children:
+                ch.hide_render = on
             for ch in [w] + list(w.children_recursive):
                 ch.hide_render = on
         for ch in root.children:
@@ -211,6 +214,11 @@ def main():
     lines["center"].hide_render = shot != "D"
     lines["near"].hide_render = shot not in ("C",)
     lines["far"].hide_render = shot not in ("A", "C", "F", "G")
+    for ob in S["colls"]["trailer"].objects:
+        if ob.name.startswith(("mudflap", "flapbar")):
+            ob.hide_render = shot in ("B", "D", "E")
+        if shot == "E" and ob.name.startswith(("xm_", "slider_", "hanger_", "arm_", "airbag_", "brake_", "floor", "rail_", "tape_")):
+            ob.hide_render = True
 
     if arg("--frames"):
         f0, f1 = [int(v) for v in arg("--frames").split("-")]
@@ -221,7 +229,8 @@ def main():
     os.makedirs(out, exist_ok=True)
 
     # keyframe the camera for every frame (so the export is exact)
-    for f in range(info["start"], info["end"] + 1):
+    span = range(min(info["start"], f0), max(info["end"], f1) + 1)
+    for f in span:
         loc, tgt, lens = cam_at(shot, f)
         cam.location = loc
         look_at(cam, tgt)
@@ -231,7 +240,7 @@ def main():
         cd.keyframe_insert("lens", frame=f + 1)
 
     anchors = {}
-    for f in range(info["start"], info["end"] + 1):
+    for f in span:
         sc.frame_set(f + 1)
         anchors[f] = anchors_for(shot, cam)
     with open(os.path.join(out, "anchors.json"), "w") as fh:
