@@ -552,7 +552,7 @@ def S09(S, cam):
     cr.location = (34, 4.67, 0.1)
     cr.rotation_euler.z = math.pi
     _workers(c, [(-10 + i * 2.3, -12 + (i % 3) * 3, DECK_Z + 0.2, i) for i in range(8)])
-    path = CamPath([(1212, (-31, -20, 14.0), (4, 10, -1.3), 26), (1281, (-5, -46, 30), (0, 16, 7), 26)],
+    path = CamPath([(1212, (-43, -35, 26), (2, 7, 4), 24), (1281, (-5, -46, 30), (0, 16, 7), 26)],
                    ease={0: "smooth"})
     near = _setup_cam(cam, path, f0, f1)
     _traffic(S, f0, f1, near, "closed", radius=400)
@@ -1005,7 +1005,7 @@ BD0, BD_LEN = 2760, 13.0       # S08R lift, crack, V
 RC_CLOSE = 3.0                 # nothing new drives onto the deck after this
 RC_BAR = (3.2, 4.6)            # barriers rise across every approach, beacons start flashing
 RC_FLOOD = 7.0                 # worklights switch on, one mast after another
-RC_CARR = (9.5, 17.6)          # carriers crawl in under the deck
+RC_CARR = (8.5, 16.8)          # carriers crawl in under the deck
 V_PHI, V_SAG = math.radians(5.5), 1.8   # the old deck's V (S08R end state = S09 start state)
 
 
@@ -1045,7 +1045,10 @@ def S06R(S, cam):
             heads.append(None)
     fills = [bpy.data.objects[n] for n in ("UnderDeck", "WorkZoneFill")]
     lighting.street_lights_near((-20, 0, 0), radius=240, max_n=34)
-    path = CamPath([(f0 - 1, (-68, -17, 21), (0, 3, 5), 26), (f1 + 1, (-57, -13, 18), (2, 4, 4.5), 26)], ease={0: "smooth"})
+    # high enough to see over the deck while the carriers approach from behind it, then crane down
+    # so they are seen rolling in underneath (reference: carriers under the deck, deck across the frame)
+    path = CamPath([(f0 - 1, (-70, -18, 29), (2, 3, 4), 26), (_rc(8.0), (-66, -16.5, 27), (3, 4, 4), 26),
+                    (f1 + 1, (-57, -13, 18), (2, 4, 4.5), 26)], ease={0: "smooth", 1: "smooth"})
     near = _setup_cam(cam, path, f0, f1)
     tr = S["traffic"]
     tc = (RC0 + RC_CLOSE * 30) / 30.0
@@ -1053,10 +1056,13 @@ def S06R(S, cam):
     tr["cross"].bake(f0, f1, near=near, radius=420, zone=(-170, 170), allow=lambda te: False)
     tr["front"].bake(f0, f1, near=near, radius=420, zone=(-60, 60), allow=lambda te: False)
 
+    # start just behind the deck (hidden from this side), crawl in under it and ease to a stop
+    starts = {0: (26.0, 9.0, 16.5), 1: (44.0, 8.0, 16.0)}
+
     def carrier_x(k, s):
-        a, b = CARRIER_PLAN[k]
-        u = min(1.0, max(0.0, (s - RC_CARR[0]) / (RC_CARR[1] - RC_CARR[0])))
-        return lerp(a, b, smooth(u) * 0.6 + u * 0.4)
+        a, s0, s1 = starts[k]
+        u = min(1.0, max(0.0, (s - s0) / (s1 - s0)))
+        return lerp(a, CARRIER_PLAN[k][1], smooth(u))
 
     def pf(f):
         s = (f - RC0) / 30.0
@@ -1076,7 +1082,7 @@ def S06R(S, cam):
             ob.data.energy *= kf
         for k in (0, 1):
             x = carrier_x(k, s)
-            _place_carrier(bpy.data.objects[f"Carrier{k}"], x, 0.0, 0.0, CARRIER_PLAN[k][0] - x)
+            _place_carrier(bpy.data.objects[f"Carrier{k}"], x, 0.0, 0.0, starts[k][0] - x)
     return dict(f0=f0, f1=f1, per_frame=pf,
                 anchors={"C7": lambda f: (0, -10, 9), "C8": lambda f: (carrier_x(0, (f - RC0) / 30.0), -14, 2.4)})
 
@@ -1095,14 +1101,19 @@ def S08R(S, cam):
     lighting.floodlight("FloodDeck", (-30, -40, 24), (0, 0, 8), energy=6000.0, spot=40, shadow=False)
     lighting.street_lights_near((-20, 0, 0), radius=240, max_n=34)
     crack = geo.box_obj("CrackBand", (0, 0, DECK_Z + 0.25), (34, 1.4, 0.3), M["hl_red"], geo.collection("FX"))
-    dust = Dust(c, [(_bd(4.0), 110, (-6, 0, 8.5), 9), (_bd(4.4), 115, (6, 1, 8.5), 10), (_bd(5.0), 120, (0, -1, 6.0), 12),
-                    (_bd(6.0), 100, (-12, 0, 7.0), 8), (_bd(7.2), 90, (10, 0, 7.5), 8)], color=(0.8, 0.72, 0.6), glow=0.05)
-    path = CamPath([(f0 - 1, (-37, -28, 14.6), (-1, 5, -1.5), 26), (_bd(6.5), (-34, -24, 14.2), (2, 8, -1.5), 26),
-                    (f1 + 1, (-31, -20, 14.0), (4, 10, -1.3), 26)], ease={0: "smooth", 1: "smooth"})
+    # reference: thin dust wisps rising off the crack line, not a cloud
+    dust = Dust(c, [(_bd(3.6), 120, (-11, 0, 9.6), 5), (_bd(3.9), 125, (-4, 0.5, 9.6), 6), (_bd(4.3), 120, (3, -0.5, 9.6), 6),
+                    (_bd(4.7), 115, (10, 0, 9.6), 5), (_bd(6.5), 110, (0, 0, 9.0), 6)],
+                    color=(0.8, 0.72, 0.6), density=0.06, glow=0.03)
+    # reference framing: high above the end of the span looking down along the deck, so its top
+    # surface fills the middle of the frame and the V fold across it reads; carriers underneath
+    path = CamPath([(f0 - 1, (-47, -41, 27), (0, 5, 4), 24), (_bd(6.5), (-45, -38, 26.5), (1, 6, 4), 24),
+                    (f1 + 1, (-43, -35, 26), (2, 7, 4), 24)], ease={0: "smooth", 1: "smooth"})
     near = _setup_cam(cam, path, f0, f1)
     _traffic(S, f0, f1, near, "closed", radius=400)
     ev = S["scene"].eevee                    # finer volume grid: the dust is close to camera here
     ev.volumetric_tile_size = "4"
+    ev.volumetric_samples = 128
     ev.volumetric_end = 400.0
 
     def pf(f):

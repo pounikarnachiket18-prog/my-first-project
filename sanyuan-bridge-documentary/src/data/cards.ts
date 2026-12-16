@@ -32,7 +32,7 @@ export const CARDS: CardSpec[] = [
   { id: "C5", title: "A NORMAL REBUILD", sub: "MONTHS OF CLOSURES", accent: "red", in: 15.0, out: 17.9, x: 40, y: 320, tone: "light", hl: [{ in: "sub", word: "MONTHS", kind: "circle" }] },
   { id: "C6", title: "THE NEW DECK", sub: "BUILT BESIDE THE ROAD", accent: "blue", in: 18.9, out: 22.9, x: 270, y: 270, tone: "light", hl: [{ in: "title", word: "NEW", kind: "box" }] },
   { id: "C7", title: "FRIDAY, 11 PM", sub: "ROAD CLOSED", accent: "red", in: RC(0.8), out: RC(8.8), x: 316, y: 304, scramble: 0.4, tone: "dark", hl: [{ in: "title", word: "11 PM", kind: "box" }, { in: "sub", word: "ROAD CLOSED", kind: "red" }] },
-  { id: "C8", title: "2 CARRIERS", sub: "50 M LONG EACH", accent: "blue", in: RC(10.0), out: RC(17.5), x: 330, y: 336, scramble: 0.4, tone: "dark", hl: [{ in: "title", word: "2", kind: "box" }, { in: "sub", word: "50 M", kind: "red" }] },
+  { id: "C8", title: "2 CARRIERS", sub: "50 M LONG EACH", accent: "blue", in: RC(12.0), out: RC(17.5), x: 330, y: 336, scramble: 0.4, tone: "dark", hl: [{ in: "title", word: "2", kind: "box" }, { in: "sub", word: "50 M", kind: "red" }] },
   { id: "C9", title: "THE OLD DECK CRACKS", accent: "red", in: BD(3.0), out: BD(11.5), x: 70, y: 330, tone: "dark", hl: [{ in: "title", word: "CRACKS", kind: "box" }] },
   { id: "C10", title: "CUT UP WHERE IT STANDS", sub: "PIECES UP TO 139 TONNES", accent: "blue", in: 42.8, out: 47.4, x: 70, y: 240, tone: "light", hl: [{ in: "sub", word: "139 TONNES", kind: "circle" }] },
   { id: "C11", title: "6 METRES A MINUTE", accent: "blue", in: 49.9, out: 51.9, x: 176, y: 316, scramble: 0.4, tone: "light", hl: [{ in: "title", word: "6 METRES", kind: "box" }] },
