@@ -1,0 +1,8 @@
+{
+  "name": "wind-blade-india",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render BladeLifterIndia ../out/blade-lifter-india.mp4"
+  }
+}

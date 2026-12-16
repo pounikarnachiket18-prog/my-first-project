@@ -1,0 +1,13 @@
+renders/
+*.blend1
+reference/frames/
+reference/cap/
+reference/key/
+reference/*.wav
+__pycache__/
+reference/*.mp4
+remotion/node_modules
+out/
+audio/*.wav
+*.pyc
+reference/*.png

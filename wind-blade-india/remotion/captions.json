@@ -1,0 +1,1259 @@
+[
+{
+"start": 0.0,
+"end": 0.5,
+"words": [
+{
+"w": "If",
+"t": 0.0,
+"hl": false
+},
+{
+"w": "you",
+"t": 0.25,
+"hl": false
+},
+{
+"w": "haul",
+"t": 0.25,
+"hl": false
+}
+]
+},
+{
+"start": 0.5,
+"end": 1.25,
+"words": [
+{
+"w": "a",
+"t": 0.5,
+"hl": false
+},
+{
+"w": "giant",
+"t": 0.75,
+"hl": true
+},
+{
+"w": "wind",
+"t": 1.0,
+"hl": true
+}
+]
+},
+{
+"start": 1.25,
+"end": 2.25,
+"words": [
+{
+"w": "turbine",
+"t": 1.25,
+"hl": true
+},
+{
+"w": "blade",
+"t": 1.75,
+"hl": true
+},
+{
+"w": "up",
+"t": 2.0,
+"hl": false
+}
+]
+},
+{
+"start": 2.25,
+"end": 3.5,
+"words": [
+{
+"w": "a",
+"t": 2.25,
+"hl": false
+},
+{
+"w": "mountain",
+"t": 2.5,
+"hl": true
+},
+{
+"w": "road",
+"t": 2.75,
+"hl": false
+}
+]
+},
+{
+"start": 3.5,
+"end": 4.0,
+"words": [
+{
+"w": "you",
+"t": 3.5,
+"hl": false
+},
+{
+"w": "have",
+"t": 3.75,
+"hl": false
+},
+{
+"w": "a",
+"t": 3.75,
+"hl": false
+}
+]
+},
+{
+"start": 4.0,
+"end": 5.0,
+"words": [
+{
+"w": "blade",
+"t": 4.0,
+"hl": true
+},
+{
+"w": "lifter",
+"t": 4.25,
+"hl": true
+}
+]
+},
+{
+"start": 5.0,
+"end": 5.5,
+"words": [
+{
+"w": "But",
+"t": 5.0,
+"hl": false
+},
+{
+"w": "at",
+"t": 5.0,
+"hl": false
+},
+{
+"w": "the",
+"t": 5.25,
+"hl": false
+}
+]
+},
+{
+"start": 5.5,
+"end": 6.75,
+"words": [
+{
+"w": "first",
+"t": 5.5,
+"hl": true
+},
+{
+"w": "sharp",
+"t": 5.5,
+"hl": true
+},
+{
+"w": "turn",
+"t": 6.0,
+"hl": true
+}
+]
+},
+{
+"start": 6.75,
+"end": 7.25,
+"words": [
+{
+"w": "the",
+"t": 6.75,
+"hl": false
+},
+{
+"w": "tip",
+"t": 6.75,
+"hl": true
+},
+{
+"w": "swings",
+"t": 7.0,
+"hl": true
+}
+]
+},
+{
+"start": 7.25,
+"end": 8.25,
+"words": [
+{
+"w": "out",
+"t": 7.25,
+"hl": false
+},
+{
+"w": "and",
+"t": 7.75,
+"hl": false
+},
+{
+"w": "smashes",
+"t": 8.0,
+"hl": true
+}
+]
+},
+{
+"start": 8.25,
+"end": 9.25,
+"words": [
+{
+"w": "right",
+"t": 8.25,
+"hl": false
+},
+{
+"w": "through",
+"t": 8.75,
+"hl": false
+},
+{
+"w": "a",
+"t": 9.0,
+"hl": false
+}
+]
+},
+{
+"start": 9.25,
+"end": 9.75,
+"words": [
+{
+"w": "house",
+"t": 9.25,
+"hl": true
+}
+]
+},
+{
+"start": 9.75,
+"end": 10.75,
+"words": [
+{
+"w": "So",
+"t": 9.75,
+"hl": false
+},
+{
+"w": "you",
+"t": 10.25,
+"hl": false
+},
+{
+"w": "put",
+"t": 10.5,
+"hl": false
+}
+]
+},
+{
+"start": 10.75,
+"end": 11.75,
+"words": [
+{
+"w": "a",
+"t": 10.75,
+"hl": false
+},
+{
+"w": "hydraulic",
+"t": 10.75,
+"hl": true
+},
+{
+"w": "arm",
+"t": 11.25,
+"hl": true
+}
+]
+},
+{
+"start": 11.75,
+"end": 12.25,
+"words": [
+{
+"w": "on",
+"t": 11.75,
+"hl": false
+},
+{
+"w": "the",
+"t": 11.75,
+"hl": false
+},
+{
+"w": "back",
+"t": 11.75,
+"hl": false
+}
+]
+},
+{
+"start": 12.25,
+"end": 13.0,
+"words": [
+{
+"w": "that",
+"t": 12.25,
+"hl": false
+},
+{
+"w": "lifts",
+"t": 12.25,
+"hl": true
+},
+{
+"w": "the",
+"t": 12.75,
+"hl": false
+}
+]
+},
+{
+"start": 13.0,
+"end": 13.75,
+"words": [
+{
+"w": "blade",
+"t": 13.0,
+"hl": true
+},
+{
+"w": "up",
+"t": 13.25,
+"hl": false
+},
+{
+"w": "toward",
+"t": 13.5,
+"hl": false
+}
+]
+},
+{
+"start": 13.75,
+"end": 14.75,
+"words": [
+{
+"w": "the",
+"t": 13.75,
+"hl": false
+},
+{
+"w": "sky",
+"t": 14.0,
+"hl": true
+}
+]
+},
+{
+"start": 14.75,
+"end": 15.5,
+"words": [
+{
+"w": "This",
+"t": 14.75,
+"hl": false
+},
+{
+"w": "is",
+"t": 15.0,
+"hl": false
+},
+{
+"w": "a",
+"t": 15.25,
+"hl": false
+}
+]
+},
+{
+"start": 15.5,
+"end": 16.5,
+"words": [
+{
+"w": "blade",
+"t": 15.5,
+"hl": true
+},
+{
+"w": "lifter",
+"t": 15.75,
+"hl": true
+}
+]
+},
+{
+"start": 16.5,
+"end": 17.25,
+"words": [
+{
+"w": "Now",
+"t": 16.5,
+"hl": false
+},
+{
+"w": "the",
+"t": 16.75,
+"hl": false
+},
+{
+"w": "blade",
+"t": 16.75,
+"hl": false
+}
+]
+},
+{
+"start": 17.25,
+"end": 18.0,
+"words": [
+{
+"w": "swings",
+"t": 17.25,
+"hl": true
+},
+{
+"w": "over",
+"t": 17.5,
+"hl": true
+},
+{
+"w": "the",
+"t": 17.75,
+"hl": false
+}
+]
+},
+{
+"start": 18.0,
+"end": 18.5,
+"words": [
+{
+"w": "rooftops",
+"t": 18.0,
+"hl": true
+}
+]
+},
+{
+"start": 18.5,
+"end": 19.25,
+"words": [
+{
+"w": "and",
+"t": 18.5,
+"hl": false
+},
+{
+"w": "you",
+"t": 18.75,
+"hl": false
+},
+{
+"w": "take",
+"t": 19.0,
+"hl": false
+}
+]
+},
+{
+"start": 19.25,
+"end": 20.0,
+"words": [
+{
+"w": "the",
+"t": 19.25,
+"hl": false
+},
+{
+"w": "turn",
+"t": 19.25,
+"hl": false
+},
+{
+"w": "without",
+"t": 19.5,
+"hl": true
+}
+]
+},
+{
+"start": 20.0,
+"end": 21.25,
+"words": [
+{
+"w": "touching",
+"t": 20.0,
+"hl": true
+},
+{
+"w": "a",
+"t": 20.5,
+"hl": false
+},
+{
+"w": "thing",
+"t": 20.5,
+"hl": false
+}
+]
+},
+{
+"start": 21.25,
+"end": 22.25,
+"words": [
+{
+"w": "But",
+"t": 21.25,
+"hl": false
+},
+{
+"w": "standing",
+"t": 21.25,
+"hl": false
+},
+{
+"w": "up",
+"t": 21.75,
+"hl": false
+}
+]
+},
+{
+"start": 22.25,
+"end": 23.0,
+"words": [
+{
+"w": "the",
+"t": 22.25,
+"hl": false
+},
+{
+"w": "blade",
+"t": 22.5,
+"hl": false
+},
+{
+"w": "catches",
+"t": 22.75,
+"hl": false
+}
+]
+},
+{
+"start": 23.0,
+"end": 23.75,
+"words": [
+{
+"w": "the",
+"t": 23.0,
+"hl": false
+},
+{
+"w": "wind",
+"t": 23.25,
+"hl": true
+},
+{
+"w": "like",
+"t": 23.5,
+"hl": false
+}
+]
+},
+{
+"start": 23.75,
+"end": 24.25,
+"words": [
+{
+"w": "a",
+"t": 23.75,
+"hl": false
+},
+{
+"w": "sail",
+"t": 23.75,
+"hl": true
+}
+]
+},
+{
+"start": 24.25,
+"end": 25.0,
+"words": [
+{
+"w": "and",
+"t": 24.25,
+"hl": false
+},
+{
+"w": "your",
+"t": 24.75,
+"hl": false
+},
+{
+"w": "whole",
+"t": 24.75,
+"hl": false
+}
+]
+},
+{
+"start": 25.0,
+"end": 26.5,
+"words": [
+{
+"w": "truck",
+"t": 25.0,
+"hl": false
+},
+{
+"w": "tips",
+"t": 25.25,
+"hl": true
+},
+{
+"w": "over",
+"t": 25.75,
+"hl": true
+}
+]
+},
+{
+"start": 26.5,
+"end": 27.25,
+"words": [
+{
+"w": "So",
+"t": 26.5,
+"hl": false
+},
+{
+"w": "you",
+"t": 26.75,
+"hl": false
+}
+]
+},
+{
+"start": 27.25,
+"end": 28.0,
+"words": [
+{
+"w": "a",
+"t": 27.25,
+"hl": false
+},
+{
+"w": "ring",
+"t": 27.5,
+"hl": true
+},
+{
+"w": "to",
+"t": 27.75,
+"hl": false
+}
+]
+},
+{
+"start": 28.0,
+"end": 28.5,
+"words": [
+{
+"w": "the",
+"t": 28.0,
+"hl": false
+},
+{
+"w": "root",
+"t": 28.0,
+"hl": true
+},
+{
+"w": "that",
+"t": 28.25,
+"hl": false
+}
+]
+},
+{
+"start": 28.5,
+"end": 29.25,
+"words": [
+{
+"w": "turns",
+"t": 28.5,
+"hl": true
+},
+{
+"w": "the",
+"t": 28.75,
+"hl": false
+},
+{
+"w": "blade",
+"t": 29.0,
+"hl": false
+}
+]
+},
+{
+"start": 29.25,
+"end": 30.25,
+"words": [
+{
+"w": "so",
+"t": 29.25,
+"hl": false
+},
+{
+"w": "its",
+"t": 29.75,
+"hl": false
+},
+{
+"w": "thin",
+"t": 29.75,
+"hl": true
+}
+]
+},
+{
+"start": 30.25,
+"end": 31.25,
+"words": [
+{
+"w": "edge",
+"t": 30.25,
+"hl": true
+},
+{
+"w": "faces",
+"t": 30.5,
+"hl": false
+},
+{
+"w": "the",
+"t": 31.0,
+"hl": false
+}
+]
+},
+{
+"start": 31.25,
+"end": 31.75,
+"words": [
+{
+"w": "wind",
+"t": 31.25,
+"hl": true
+}
+]
+},
+{
+"start": 31.75,
+"end": 32.5,
+"words": [
+{
+"w": "Now",
+"t": 31.75,
+"hl": false
+},
+{
+"w": "the",
+"t": 32.0,
+"hl": false
+},
+{
+"w": "wind",
+"t": 32.25,
+"hl": false
+}
+]
+},
+{
+"start": 32.5,
+"end": 33.5,
+"words": [
+{
+"w": "slips",
+"t": 32.5,
+"hl": true
+},
+{
+"w": "right",
+"t": 32.75,
+"hl": true
+},
+{
+"w": "past",
+"t": 33.25,
+"hl": true
+}
+]
+},
+{
+"start": 33.5,
+"end": 34.0,
+"words": [
+{
+"w": "the",
+"t": 33.5,
+"hl": false
+},
+{
+"w": "blade",
+"t": 33.75,
+"hl": false
+}
+]
+},
+{
+"start": 34.0,
+"end": 34.75,
+"words": [
+{
+"w": "and",
+"t": 34.0,
+"hl": false
+},
+{
+"w": "you",
+"t": 34.25,
+"hl": false
+},
+{
+"w": "stay",
+"t": 34.5,
+"hl": true
+}
+]
+},
+{
+"start": 34.75,
+"end": 35.75,
+"words": [
+{
+"w": "on",
+"t": 34.75,
+"hl": false
+},
+{
+"w": "your",
+"t": 35.0,
+"hl": false
+},
+{
+"w": "wheels",
+"t": 35.0,
+"hl": true
+}
+]
+},
+{
+"start": 35.75,
+"end": 36.25,
+"words": [
+{
+"w": "And",
+"t": 35.75,
+"hl": false
+},
+{
+"w": "that",
+"t": 36.0,
+"hl": false
+}
+]
+},
+{
+"start": 36.25,
+"end": 37.0,
+"words": [
+{
+"w": "spinner",
+"t": 36.25,
+"hl": true
+},
+{
+"w": "on",
+"t": 36.75,
+"hl": false
+},
+{
+"w": "the",
+"t": 36.75,
+"hl": false
+}
+]
+},
+{
+"start": 37.0,
+"end": 37.75,
+"words": [
+{
+"w": "tip",
+"t": 37.0,
+"hl": true
+}
+]
+},
+{
+"start": 37.75,
+"end": 38.0,
+"words": [
+{
+"w": "It's",
+"t": 37.75,
+"hl": false
+},
+{
+"w": "not",
+"t": 37.75,
+"hl": true
+}
+]
+},
+{
+"start": 38.0,
+"end": 38.75,
+"words": [
+{
+"w": "mistake",
+"t": 38.0,
+"hl": true
+}
+]
+},
+{
+"start": 38.75,
+"end": 39.75,
+"words": [
+{
+"w": "It",
+"t": 38.75,
+"hl": false
+},
+{
+"w": "measures",
+"t": 39.0,
+"hl": true
+},
+{
+"w": "the",
+"t": 39.25,
+"hl": false
+}
+]
+},
+{
+"start": 39.75,
+"end": 40.0,
+"words": [
+{
+"w": "wind",
+"t": 39.75,
+"hl": true
+}
+]
+},
+{
+"start": 40.0,
+"end": 40.75,
+"words": [
+{
+"w": "so",
+"t": 40.0,
+"hl": false
+},
+{
+"w": "you",
+"t": 40.5,
+"hl": false
+},
+{
+"w": "know",
+"t": 40.5,
+"hl": false
+}
+]
+},
+{
+"start": 40.75,
+"end": 41.5,
+"words": [
+{
+"w": "when",
+"t": 40.75,
+"hl": false
+},
+{
+"w": "to",
+"t": 41.0,
+"hl": false
+},
+{
+"w": "roll",
+"t": 41.25,
+"hl": true
+}
+]
+},
+{
+"start": 41.5,
+"end": 42.25,
+"words": [
+{
+"w": "the",
+"t": 41.5,
+"hl": false
+},
+{
+"w": "blade",
+"t": 41.5,
+"hl": false
+}
+]
+},
+{
+"start": 42.25,
+"end": 42.75,
+"words": [
+{
+"w": "Add",
+"t": 42.25,
+"hl": false
+},
+{
+"w": "a",
+"t": 42.5,
+"hl": false
+},
+{
+"w": "big",
+"t": 42.5,
+"hl": true
+}
+]
+},
+{
+"start": 42.75,
+"end": 43.25,
+"words": [
+{
+"w": "horn",
+"t": 42.75,
+"hl": true
+}
+]
+},
+{
+"start": 43.25,
+"end": 44.0,
+"words": [
+{
+"w": "a",
+"t": 43.25,
+"hl": false
+},
+{
+"w": "sandwich",
+"t": 43.5,
+"hl": true
+}
+]
+},
+{
+"start": 44.0,
+"end": 44.75,
+"words": [
+{
+"w": "and",
+"t": 44.0,
+"hl": false
+},
+{
+"w": "an",
+"t": 44.25,
+"hl": false
+},
+{
+"w": "oversize",
+"t": 44.25,
+"hl": true
+}
+]
+},
+{
+"start": 44.75,
+"end": 45.75,
+"words": [
+{
+"w": "sign",
+"t": 44.75,
+"hl": true
+}
+]
+},
+{
+"start": 45.75,
+"end": 46.25,
+"words": [
+{
+"w": "Real",
+"t": 45.75,
+"hl": false
+},
+{
+"w": "trucks",
+"t": 45.75,
+"hl": false
+},
+{
+"w": "like",
+"t": 46.0,
+"hl": false
+}
+]
+},
+{
+"start": 46.25,
+"end": 47.25,
+"words": [
+{
+"w": "this",
+"t": 46.25,
+"hl": false
+},
+{
+"w": "carry",
+"t": 46.5,
+"hl": false
+},
+{
+"w": "blades",
+"t": 46.75,
+"hl": false
+}
+]
+},
+{
+"start": 47.25,
+"end": 48.25,
+"words": [
+{
+"w": "longer",
+"t": 47.25,
+"hl": false
+},
+{
+"w": "than",
+"t": 47.5,
+"hl": false
+},
+{
+"w": "seventy",
+"t": 48.0,
+"hl": true
+}
+]
+},
+{
+"start": 48.25,
+"end": 49.25,
+"words": [
+{
+"w": "meters",
+"t": 48.25,
+"hl": true
+},
+{
+"w": "through",
+"t": 48.75,
+"hl": false
+},
+{
+"w": "the",
+"t": 49.0,
+"hl": false
+}
+]
+},
+{
+"start": 49.25,
+"end": 50.0,
+"words": [
+{
+"w": "mountains",
+"t": 49.25,
+"hl": true
+}
+]
+},
+{
+"start": 50.0,
+"end": 51.25,
+"words": [
+{
+"w": "Congratulations",
+"t": 50.0,
+"hl": true
+}
+]
+},
+{
+"start": 51.25,
+"end": 52.0,
+"words": [
+{
+"w": "you",
+"t": 51.25,
+"hl": false
+},
+{
+"w": "have",
+"t": 51.5,
+"hl": false
+},
+{
+"w": "built",
+"t": 51.75,
+"hl": false
+}
+]
+},
+{
+"start": 52.0,
+"end": 53.73,
+"words": [
+{
+"w": "a",
+"t": 52.0,
+"hl": false
+},
+{
+"w": "blade",
+"t": 52.25,
+"hl": true
+},
+{
+"w": "lifter",
+"t": 52.75,
+"hl": true
+}
+]
+}
+]
