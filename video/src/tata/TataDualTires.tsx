@@ -7,7 +7,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { K, Typed, ip } from "./Kinetic";
 import { W, H, clamp01, loadFonts } from "./theme";
-import { SEGS, T, TOTAL, shotAt, ShotId } from "./timeline";
+import { SEGS, S, TOTAL, shotAt, ShotId } from "./timeline";
 import framesManifest from "./frames.json";
 import A from "../../public/tata/anchors/A.json";
 import B from "../../public/tata/anchors/B.json";
@@ -27,7 +27,7 @@ const WHITE = "#FFFFFF";
 /** anchor of a shot at reel frame o (nearest exported frame) */
 const anchor = (shot: ShotId, o: number, key: string) => {
   const seg = SEGS.find((s) => s.shot === shot)!;
-  const fr = seg.refStart + (o - seg.outStart);
+  const fr = seg.renderStart + (o - seg.outStart);
   const tbl = ANCH[shot];
   const keys = Object.keys(tbl).map(Number);
   const lo = Math.min(...keys);
@@ -252,71 +252,71 @@ export const TataDualTires: React.FC<{ vo?: string }> = ({ vo }) => {
 
       {/* A — why two tyres */}
       <Show {...span("A")}>
-        <Title lines={[[{ t: "why " }, { t: "two tyres", hl: "box" }, { t: "?" }]]} at={T(4)} />
-        <HandCircle shot="A" k="c_front" at={T(50)} color={K.red} seed={0.4} />
-        <HandCircle shot="A" k="c_rear" at={T(58)} color={K.red} seed={1.7} />
-        <Badge text="two tyres side by side" at={T(64)} x={W / 2} y={BADGE_Y} />
+        <Title lines={[[{ t: "why " }, { t: "two tyres", hl: "box" }, { t: "?" }]]} at={S(0.15)} />
+        <HandCircle shot="A" k="c_front" at={S(1.1)} color={K.red} seed={0.4} />
+        <HandCircle shot="A" k="c_rear" at={S(1.35)} color={K.red} seed={1.7} />
+        <Badge text="two tyres side by side" at={S(1.65)} x={W / 2} y={BADGE_Y} />
       </Show>
 
       {/* B — each tyre has a load limit */}
       <Show {...span("B")}>
-        <Title lines={[[{ t: "each tyre has a" }], [{ t: "load limit", hl: "box" }]]} at={T(113)} size={72} />
-        <Sub text="set by its size, rating & inflation" at={T(150)} y={420} />
-        <Leader text="outer tyre" at={T(160)} lx={230} ly={640} to={() => px(anchor("B", f, "outer_hub"))} />
-        <Leader text="inner tyre" at={T(176)} lx={790} ly={600} to={() => { const p = anchor("B", f, "inner_tread"); return px([Math.min(p[0], 0.95), p[1]]); }} />
+        <Title lines={[[{ t: "each tyre has a" }], [{ t: "load limit", hl: "box" }]]} at={S(5.2)} size={72} />
+        <Sub text="set by its size, rating & inflation" at={S(6.3)} y={420} />
+        <Leader text="outer tyre" at={S(6.9)} lx={230} ly={640} to={() => px(anchor("B", f, "outer_hub"))} />
+        <Leader text="inner tyre" at={S(7.5)} lx={790} ly={600} to={() => { const p = anchor("B", f, "inner_tread"); return px([Math.min(p[0], 0.95), p[1]]); }} />
       </Show>
 
       {/* C — tandem axle group, 21 t, then split evenly */}
-      <Show from={seg("C").outStart} durationInFrames={T(380) - seg("C").outStart}>
-        <Title lines={[[{ t: "tandem axle group" }]]} at={T(219)} />
-        <Sub text="india legal limit · MoRTH 2018" at={T(245)} />
+      <Show from={seg("C").outStart} durationInFrames={S(15.9) - seg("C").outStart}>
+        <Title lines={[[{ t: "tandem axle group" }]]} at={S(9.35)} />
+        <Sub text="india legal limit · MoRTH 2018" at={S(10.1)} />
       </Show>
       <Show {...span("C")}>
-        <Bracket at={T(298)} out={T(380)} />
-        <Badge text="21,000 kg" at={T(318)} x={W / 2} y={cRail("bracket_l")[1] - 98} size={58} out={T(380)} />
+        <Bracket at={S(12.45)} out={S(15.9)} />
+        <Badge text="21,000 kg" at={S(13.3)} x={W / 2} y={cRail("bracket_l")[1] - 98} size={58} out={S(15.9)} />
       </Show>
-      <Show from={T(380)} durationInFrames={seg("C").outEnd - T(380)}>
-        <Title lines={[[{ t: "split " }, { t: "evenly", hl: "box" }, { t: ": two axles" }]]} at={T(381)} />
-        <Badge text="21,000 ÷ 2" at={T(398)} x={W / 2} y={392} size={40} bg={K.ink} radius={999} border="3px solid #fff" />
-        <Badge text="10,500 kg" at={T(436)} x={cRail("axle_front_rail")[0]} y={BADGE_Y + 70} size={46} />
-        <Badge text="10,500 kg" at={T(444)} x={cRail("axle_rear_rail")[0]} y={BADGE_Y + 70} size={46} />
-        <DownArrow at={T(440)} x={cRail("axle_front_rail")[0]} y0={BADGE_Y + 108} y1={cRail("axle_front_rail")[1] - 6} />
-        <DownArrow at={T(448)} x={cRail("axle_rear_rail")[0]} y0={BADGE_Y + 108} y1={cRail("axle_rear_rail")[1] - 6} />
+      <Show from={S(15.9)} durationInFrames={seg("C").outEnd - S(15.9)}>
+        <Title lines={[[{ t: "split " }, { t: "evenly", hl: "box" }, { t: ": two axles" }]]} at={S(15.95)} />
+        <Badge text="21,000 ÷ 2" at={S(16.4)} x={W / 2} y={392} size={40} bg={K.ink} radius={999} border="3px solid #fff" />
+        <Badge text="10,500 kg" at={S(18.2)} x={cRail("axle_front_rail")[0]} y={BADGE_Y + 70} size={46} />
+        <Badge text="10,500 kg" at={S(18.4)} x={cRail("axle_rear_rail")[0]} y={BADGE_Y + 70} size={46} />
+        <DownArrow at={S(18.3)} x={cRail("axle_front_rail")[0]} y0={BADGE_Y + 108} y1={cRail("axle_front_rail")[1] - 6} />
+        <DownArrow at={S(18.5)} x={cRail("axle_rear_rail")[0]} y0={BADGE_Y + 108} y1={cRail("axle_rear_rail")[1] - 6} />
       </Show>
 
       {/* D — four tyres per axle */}
       <Show {...span("D")}>
-        <Title lines={[[{ t: "four tyres", hl: "box" }, { t: " per axle" }]]} at={T(514)} />
-        <Sub text="even share assumed" at={T(540)} />
-        <Badge text="10,500 ÷ 4 ≈ 2,625 kg each" at={T(565)} x={W / 2} y={BADGE_Y} size={42} />
+        <Title lines={[[{ t: "four tyres", hl: "box" }, { t: " per axle" }]]} at={S(20.0)} />
+        <Sub text="even share assumed" at={S(20.7)} />
+        <Badge text="10,500 ÷ 4 ≈ 2,625 kg each" at={S(22.0)} x={W / 2} y={BADGE_Y} size={42} />
         {(["-1_outer", "-1_inner", "1_inner", "1_outer"] as const).map((k, i) => {
           const [x, y] = dT(`tire_${k}`);
-          return <Badge key={k} text="2,625" at={T(600 + i * 4)} x={x} y={y - 40} size={30} bg={K.ink} border="2px solid #fff" radius={8} />;
+          return <Badge key={k} text="2,625" at={S(23.1) + i * 4} x={x} y={y - 40} size={30} bg={K.ink} border="2px solid #fff" radius={8} />;
         })}
       </Show>
 
       {/* E — own contact patch (cutaway) */}
       <Show {...span("E")}>
-        <Title lines={[[{ t: "each tyre: its own" }], [{ t: "contact patch", hl: "box" }]]} at={T(665)} size={70} y={226} />
-        <Sub text="view from under the road · cutaway" at={T(712)} y={420} size={32} />
-        <Badge text="8 tyres · 8 contact patches" at={T(730)} x={W / 2} y={H * 0.5} size={42} />
-        <Leader text="contact patch" at={T(806)} lx={W / 2} ly={H * 0.8} to={eTarget} />
+        <Title lines={[[{ t: "each tyre: its own" }], [{ t: "contact patch", hl: "box" }]]} at={S(25.05)} size={70} y={226} />
+        <Sub text="view from under the road · cutaway" at={S(25.8)} y={420} size={32} />
+        <Badge text="8 tyres · 8 contact patches" at={S(26.5)} x={W / 2} y={H * 0.5} size={42} />
+        <Leader text="contact patch" at={S(30.8)} lx={W / 2} ly={H * 0.8} to={eTarget} />
       </Show>
 
       {/* F + G — or one wide single tyre */}
       <Show {...span("F", "G")}>
-        <Title lines={[[{ t: "or " }, { t: "one wide single", hl: "box" }, { t: " tyre" }]]} at={T(867)} size={66} />
+        <Title lines={[[{ t: "or " }, { t: "one wide single", hl: "box" }, { t: " tyre" }]]} at={S(32.4)} size={66} />
       </Show>
       <Show {...span("F")}>
-        <HandCircle shot="F" k="c_front" at={T(874)} color={K.red} seed={0.9} />
-        <HandCircle shot="F" k="c_rear" at={T(880)} color={K.red} seed={2.2} />
-        <Badge text="dual tyres" at={T(884)} x={W / 2} y={BADGE_Y} />
+        <HandCircle shot="F" k="c_front" at={S(32.6)} color={K.red} seed={0.9} />
+        <HandCircle shot="F" k="c_rear" at={S(32.8)} color={K.red} seed={2.2} />
+        <Badge text="dual tyres" at={S(32.95)} x={W / 2} y={BADGE_Y} />
       </Show>
       <Show {...span("G")}>
-        <HandCircle shot="G" k="c_front" at={T(938)} color={GREEN} seed={0.3} />
-        <HandCircle shot="G" k="c_rear" at={T(943)} color={GREEN} seed={1.4} />
-        <Badge text="wide single tyres" at={T(940)} x={W / 2} y={BADGE_Y} bg={GREEN} />
-        <Sub text="same goal: support the load" at={T(957)} y={345} size={38} />
+        <HandCircle shot="G" k="c_front" at={S(34.45)} color={GREEN} seed={0.3} />
+        <HandCircle shot="G" k="c_rear" at={S(34.6)} color={GREEN} seed={1.4} />
+        <Badge text="wide single tyres" at={S(34.55)} x={W / 2} y={BADGE_Y} bg={GREEN} />
+        <Sub text="same goal: support the load" at={S(36.35)} y={345} size={38} />
       </Show>
 
       <Flash at={flashAt} />

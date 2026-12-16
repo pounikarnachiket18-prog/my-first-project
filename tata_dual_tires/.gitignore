@@ -4,3 +4,4 @@ reference/shots/
 reference/cap/*.png
 renders/
 blender/__pycache__/
+vo/*.wav

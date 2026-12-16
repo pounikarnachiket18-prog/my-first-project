@@ -47,6 +47,10 @@ SHOTS = {
         (0.0, (-1.527, -3.027, 0.544), (-3.328, 0.544, 0.471), 30.31),
         (1.0, (-1.797, -2.491, 0.533), (-3.598, 1.080, 0.460), 30.31)]),
 }
+# Frames to render per shot, timed to the user's Hindi VO (vo/vo_final.wav, 41.2 s). Camera keys above
+# keep the reference speed (u runs over start..end); a longer shot just continues the same move.
+RENDER_END = {"A": 153, "B": 233, "C": 534, "D": 661, "E": 880, "F": 921, "G": 1132}
+
 # F and G share one continuous camera move from 863 to 1059
 _F0, _F1 = SHOTS["F"]["keys"][0], SHOTS["G"]["keys"][1]
 
@@ -223,13 +227,13 @@ def main():
     if arg("--frames"):
         f0, f1 = [int(v) for v in arg("--frames").split("-")]
     else:
-        f0, f1 = info["start"], info["end"]
+        f0, f1 = info["start"], RENDER_END[shot]
     frames = [f0, f1] if "--still" in sys.argv else list(range(f0, f1 + 1))
     out = arg("--out", os.path.join(os.path.dirname(__file__), "..", "renders", shot))
     os.makedirs(out, exist_ok=True)
 
     # keyframe the camera for every frame (so the export is exact)
-    span = range(min(info["start"], f0), max(info["end"], f1) + 1)
+    span = range(min(info["start"], f0), max(RENDER_END[shot], f1) + 1)
     for f in span:
         loc, tgt, lens = cam_at(shot, f)
         cam.location = loc
