@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, staticFile, useCurrentFrame, getStaticFiles } from "remotion";
-import "./fonts";
+import { useFonts } from "./fonts";
 import { CARDS } from "./data/cards";
 import { Card } from "./components/Card";
 import { Captions } from "./components/Captions";
@@ -29,6 +29,7 @@ const Plate: React.FC<{ src: string }> = ({ src }) => {
 };
 
 export const Main: React.FC<MainProps> = ({ plate, sfx }) => {
+  useFonts();
   const hasSfx = sfx && getStaticFiles().some((f) => f.name === "audio/sfx_bed.wav");
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
