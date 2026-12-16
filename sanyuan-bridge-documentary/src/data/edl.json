@@ -1,0 +1,31 @@
+{
+ "_note": "Edit order (plate source frames, inclusive). 16 Dec re-cut: the road closure (S06R) and the bend (S08R) are new, slower shots that replace S06+S07 and S08. The Hindi voiceover the user will supply is to follow this picture.",
+ "segments": [
+  {
+   "name": "S01-S05",
+   "from": 0,
+   "to": 687
+  },
+  {
+   "name": "S06R road closing",
+   "from": 2200,
+   "to": 2739
+  },
+  {
+   "name": "S08R lift, crack, V",
+   "from": 2760,
+   "to": 3149
+  },
+  {
+   "name": "S09-S14",
+   "from": 1213,
+   "to": 1913
+  },
+  {
+   "name": "S15 timelapse",
+   "from": 1914,
+   "to": 2183,
+   "timelapse": true
+  }
+ ]
+}

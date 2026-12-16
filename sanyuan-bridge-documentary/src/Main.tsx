@@ -8,10 +8,19 @@ import { Captions } from "./components/Captions";
 import { Timeline } from "./components/Timeline";
 import { Logo } from "./components/Logo";
 import { RewindFX, rewindAmount } from "./components/RewindFX";
+import { EDIT_FRAMES, SEGMENTS, TIMELAPSE_FROM, srcSec } from "./edl";
 
 export type MainProps = { plate: string; sfx: boolean; labels?: "mindset" | "classic"; captions?: boolean };
-const PLATE_FRAMES = 2184;
-export const TIMELAPSE_FROM = 1914;
+const PLATE_FRAMES = EDIT_FRAMES;
+// labels in edit time (cards.ts holds source times)
+const EDIT_CARDS = CARDS.flatMap((c) => {
+  const a = srcSec(c.in);
+  const b = srcSec(c.out);
+  return a === null || b === null ? [] : [{ ...c, in: a, out: b }];
+});
+// the original audio and SFX bed belong to the original timeline: play them only under the
+// segments cut from it, each from its own source point (the re-cut shots get the new voiceover)
+const ORIGINAL_SEGS = SEGMENTS.filter((s) => s.to < 1914);
 
 // a short dip at the cut from the night pull-back into the timelapse
 const CutDip: React.FC = () => {
@@ -44,23 +53,29 @@ export const Main: React.FC<MainProps> = ({ plate, sfx, labels = "mindset", capt
   const files = getStaticFiles();
   const hasSfx = sfx && files.some((f) => f.name === "audio/sfx_bed.wav");
   const hasTail = files.some((f) => f.name === "audio/timelapse_tail.wav");
+  const hasRecut = files.some((f) => f.name === "audio/recut_sfx.wav");
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <Plate src={plate} />
       <RewindFX />
       <CutDip />
-      {CARDS.map((c) => (
+      {EDIT_CARDS.map((c) => (
         labels === "mindset" ? <MindsetCard key={c.id} spec={c} /> : <Card key={c.id} spec={c} />
       ))}
       <Timeline />
       {/* subtitles off at the user's request (labels only); pass captions: true to bring them back */}
       {captions ? <Captions /> : null}
       <Logo />
-      {/* original narration / music / SFX mix, unchanged */}
-      <Audio src={staticFile("audio/original_audio.wav")} />
-      {hasSfx ? (
-        <Sequence from={0}>
-          <Audio src={staticFile("audio/sfx_bed.wav")} volume={1} />
+      {/* original narration / music / SFX mix, unchanged, under the segments taken from it */}
+      {ORIGINAL_SEGS.map((g) => (
+        <Sequence key={g.name} from={g.out} durationInFrames={g.to - g.from + 1}>
+          <Audio src={staticFile("audio/original_audio.wav")} trimBefore={g.from} />
+          {hasSfx ? <Audio src={staticFile("audio/sfx_bed.wav")} trimBefore={g.from} volume={1} /> : null}
+        </Sequence>
+      ))}
+      {hasRecut ? (
+        <Sequence from={SEGMENTS[1].out} durationInFrames={SEGMENTS[2].out + (SEGMENTS[2].to - SEGMENTS[2].from + 1) - SEGMENTS[1].out}>
+          <Audio src={staticFile("audio/recut_sfx.wav")} />
         </Sequence>
       ) : null}
       {/* the timelapse plays after the narration: its own sound, built from the same SFX set */}

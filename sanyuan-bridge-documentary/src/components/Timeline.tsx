@@ -1,16 +1,18 @@
 import React from "react";
 import { interpolate, useCurrentFrame, Easing } from "remotion";
 import { KFONT } from "../fonts";
+import { srcSec, TIMELAPSE_FROM } from "../edl";
 
 // Minimal 43-hour bar built only from reference facts: FRIDAY 11 PM (road closed, C7),
 // SUNDAY EVENING (open again, C13), 43 HOURS. No intermediate times are shown: while the work
 // runs, a light sweeps the track; it fills when the road reopens.
-const T_IN = 23.9;
-const T_DONE = 55.8;
-const T_OUT = 58.9;
+// closes with the road (S06R, 3.0 s in), fills when it reopens (55.8 s on the original timeline)
+const T_IN = srcSec((2200 + 2.6 * 30) / 30)!;
+const T_DONE = srcSec(55.8)!;
+const T_OUT = srcSec(58.9)!;
 const YEL = "#E8331F"; // mindset-mode red
 // timelapse after the narration (S15, starts at frame 1914): the same 43 hours, run as a clock
-const TL0 = 1914 / 30;
+const TL0 = TIMELAPSE_FROM / 30;
 const TL_IN = TL0 + 2.2;
 const TL_CLOSE = TL0 + 2.6;
 const TL_OPEN = TL0 + 8.2;

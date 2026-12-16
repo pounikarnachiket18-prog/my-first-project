@@ -163,7 +163,7 @@ def volume_material(name, color=(0.8, 0.75, 0.65), density=0.05):
 class Dust:
     """Expanding, fading dust puffs (local volumes, which render fine here)."""
 
-    def __init__(self, coll, puffs, color=(0.75, 0.68, 0.58), density=0.12):
+    def __init__(self, coll, puffs, color=(0.75, 0.68, 0.58), density=0.12, glow=0.0):
         """puffs: list of (start_frame, duration_frames, position, max_radius)."""
         import bmesh
         from . import geo
@@ -172,6 +172,10 @@ class Dust:
             bm = bmesh.new()
             geo.add_ico(bm, (0, 0, 0), 1.0, 2)
             mat = volume_material(f"DustVol_{i}", color, density)
+            if glow > 0:            # night: the dust catches the worklights (self-lit so it reads)
+                vol = mat.node_tree.nodes["Vol"]
+                vol.inputs["Emission Strength"].default_value = glow
+                vol.inputs["Emission Color"].default_value = (*color, 1)
             ob = geo.obj_from_bm(f"Dust_{i}", bm, [mat], coll, loc=pos)
             ob.hide_render = True
             self.items.append((ob, mat, fs, dur, Vector(pos), r))

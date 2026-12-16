@@ -2,10 +2,12 @@ import React from "react";
 import { Composition } from "remotion";
 import { Main, MainProps } from "./Main";
 
-// 63.934 s of original audio at 30 fps (plate frames 0-1913), then the 9 s timelapse (S15,
-// plate frames 1914-2183) that runs after the narration has finished.
+import { EDIT_FRAMES } from "./edl";
+
+// Length follows the cut list (production/edl.json): the 16 Dec re-cut with the slower road
+// closure and bend, then the 9 s timelapse.
 export const FPS = 30;
-export const DURATION = 2184;
+export const DURATION = EDIT_FRAMES;
 
 export const Root: React.FC = () => (
   <>

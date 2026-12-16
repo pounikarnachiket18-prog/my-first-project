@@ -51,3 +51,14 @@ Legend: Cam = camera move · Light = `lighting.apply_state` state · SFX = layer
   | 8.4–9 s | NIGHT | Trails. |
 
   Overlay: logo, and the existing 43-HOURS bar (FRI 11 PM → SUN EVENING), which fills over the closure. No captions or cards. Sound: `tools/make_tail_sfx.py` (clock ticks, a whoosh at each day/night turn, sped-up job sounds). The original narration ends before it and is untouched.
+
+## 16 Dec re-cut: road closure and bend, slower, framed as in the reference
+
+The user asked for the road closure and the bend to read properly and slowly, as in the reference, and said a new Hindi voiceover will follow the picture (the edit is no longer timed to the original narration). Two new shots, rendered in their own frame ranges after the timelapse, replace S06+S07 and S08 in the cut list `production/edl.json` (used by `tools/make_plate.py`, `tools/sync_data.py` and `src/edl.ts`). Edit length 86.3 s.
+
+| Shot | Frames | Length | Beats (local seconds) |
+|---|---|---|---|
+| S06R road closing | 2200-2739 | 18.0 s | high beside the bridge, the deck crossing the frame with its traffic (reference framing); SUNSET to NIGHT 0-2.8; no new cars onto the deck from 3.0, the last ones drive off; barriers rise on every approach with flashing beacons 3.2-4.6; worklights switch on mast by mast from 7.0; both carriers crawl in under the deck 9.5-17.6 |
+| S08R lift, crack, V | 2760-3149 | 13.0 s | reference framing above the deck edge; lift 0.8-3.0; red crack line from 3.0 (pulsing, out by 12.5); dust bursts 4.0-8; the deck slowly bends into a V 4.5-10 (5.5 degrees, 1.8 m sag, which S09 now starts from); hold |
+
+Labels C7 and C8 sit on S06R, C9 on S08R; the 43-hour bar starts as the road closes. `tools/make_recut_sfx.py` makes the sound for both shots (barrier clanks, beacon ticks, worklight thuds, carrier rumble, lift hiss, crack, creak, settle).

@@ -121,14 +121,17 @@ def _place_carrier(car, x, y=0.0, z=0.0, travelled=0.0):
     machinery.spin_wheels(car, travelled, steer=math.pi / 2)
 
 
-def _barriers(c):
-    """Road-closed barriers with flashing beacons at both ends of the bridge zone."""
+def _barriers(c, split=False):
+    """Road-closed barriers with flashing beacons at both ends of the bridge zone.
+    split=True: the ring-road (deck) barriers become their own object, so they can be raised
+    on cue; returns (others, ring)."""
     bm = bmesh.new()
+    rb = bmesh.new() if split else bm
     for y in (-46.0, 46.0):
         for k in range(8):
             x = -15 + k * 4.2
-            geo.add_box(bm, (x, y, ring_z(y) + 0.5), (3.6, 0.5, 1.0), 0)
-            geo.add_box(bm, (x, y, ring_z(y) + 1.15), (0.3, 0.3, 0.3), 1)
+            geo.add_box(rb, (x, y, ring_z(y) + 0.5), (3.6, 0.5, 1.0), 0)
+            geo.add_box(rb, (x, y, ring_z(y) + 1.15), (0.3, 0.3, 0.3), 1)
     for x in (-40.0, 150.0):
         for k in range(6):
             y = -12 + k * 4.8
@@ -140,7 +143,10 @@ def _barriers(c):
                 x = xc - 6.0 + k * 4.0
                 geo.add_box(bm, (x, y, 0.5), (3.4, 0.5, 1.0), 0)
                 geo.add_box(bm, (x, y, 1.15), (0.3, 0.3, 0.3), 1)
-    return geo.obj_from_bm("Barriers", bm, [M["orange"], M["beacon"]], c)
+    others = geo.obj_from_bm("Barriers", bm, [M["orange"], M["beacon"]], c)
+    if split:
+        return others, geo.obj_from_bm("BarriersRing", rb, [M["orange"], M["beacon"]], c)
+    return others
 
 
 def _night_worklights(c, extra=()):
@@ -562,7 +568,7 @@ def S09(S, cam):
             fr = bpy.data.objects.get(f"Carrier{k}_Frames")
             if fr:
                 fr.location.z = 0.6
-        _deck_v(S, 0.6, math.radians(4.0), 1.3)
+        _deck_v(S, 0.6, V_PHI, V_SAG)
         hz = lerp(28.0, 11.0, smooth((t - 40.5) / 2.0))
         hook.location.z = hz
         L = tipz - hz - 0.7
@@ -989,5 +995,136 @@ def S15(S, cam):
     return dict(f0=f0, f1=f1, per_frame=pf, anchors={})
 
 
+# ----------------------------------------------------------------- re-cut (user, 16 Dec): slower closure and bend
+# The user asked for the road closure and the bend to read properly and slowly, framed as in the
+# reference; the new Hindi voiceover will follow the picture. Both are new shots in their own
+# frame ranges after the timelapse, with local timing; the edit (production/edl.json) uses them
+# in place of S06+S07 and S08. Each ends in the state the next shot starts from.
+RC0, RC_LEN = 2200, 18.0       # S06R road closing
+BD0, BD_LEN = 2760, 13.0       # S08R lift, crack, V
+RC_CLOSE = 3.0                 # nothing new drives onto the deck after this
+RC_BAR = (3.2, 4.6)            # barriers rise across every approach, beacons start flashing
+RC_FLOOD = 7.0                 # worklights switch on, one mast after another
+RC_CARR = (9.5, 17.6)          # carriers crawl in under the deck
+V_PHI, V_SAG = math.radians(5.5), 1.8   # the old deck's V (S08R end state = S09 start state)
+
+
+def _rc(s):
+    return RC0 + int(round(s * 30))
+
+
+def _bd(s):
+    return BD0 + int(round(s * 30))
+
+
+def _mult_node(mat):
+    for n in mat.node_tree.nodes:
+        if n.type == "MATH" and n.operation == "MULTIPLY":
+            return n
+
+
+def S06R(S, cam):
+    """Road closing, 18 s. SUNSET -> NIGHT on the open bridge seen from high beside it (reference
+    framing: the deck crosses the frame with its traffic) -> no more cars onto the deck, the last
+    ones drive off -> barriers rise, beacons flash -> worklights come on -> both carriers crawl in."""
+    f0, f1 = RC0, _rc(RC_LEN) - 1
+    c = geo.collection("Construction")
+    _carriers_s07(S, c)
+    bars = _barriers(c, split=True)
+    beacon = _mult_node(M["beacon"])
+    beacon_k = beacon.inputs[1].default_value
+    floods = _night_worklights(c)
+    heads = []
+    for i in range(len(floods)):
+        m = bpy.data.objects.get(f"Mast{i}")
+        if m and len(m.data.materials) > 1:
+            mat = m.data.materials[1].copy()
+            m.data.materials[1] = mat
+            heads.append(_mult_node(mat))
+        else:
+            heads.append(None)
+    fills = [bpy.data.objects[n] for n in ("UnderDeck", "WorkZoneFill")]
+    lighting.street_lights_near((-20, 0, 0), radius=240, max_n=34)
+    path = CamPath([(f0 - 1, (-68, -17, 21), (0, 3, 5), 26), (f1 + 1, (-57, -13, 18), (2, 4, 4.5), 26)], ease={0: "smooth"})
+    near = _setup_cam(cam, path, f0, f1)
+    tr = S["traffic"]
+    tc = (RC0 + RC_CLOSE * 30) / 30.0
+    tr["ring"].bake(f0, f1, near=near, radius=420, zone=(-60, 60), allow=lambda te: te < tc)
+    tr["cross"].bake(f0, f1, near=near, radius=420, zone=(-170, 170), allow=lambda te: False)
+    tr["front"].bake(f0, f1, near=near, radius=420, zone=(-60, 60), allow=lambda te: False)
+
+    def carrier_x(k, s):
+        a, b = CARRIER_PLAN[k]
+        u = min(1.0, max(0.0, (s - RC_CARR[0]) / (RC_CARR[1] - RC_CARR[0])))
+        return lerp(a, b, smooth(u) * 0.6 + u * 0.4)
+
+    def pf(f):
+        s = (f - RC0) / 30.0
+        lighting.apply_state(S["scene"], "SUNSET", "NIGHT", smooth(s / 2.8))
+        u = smooth((s - RC_BAR[0]) / (RC_BAR[1] - RC_BAR[0]))
+        for ob in bars:
+            ob.hide_render = u <= 0.0
+            ob.location.z = -1.7 * (1.0 - u)
+        beacon.inputs[1].default_value = beacon_k * (1.0 if (f // 8) % 2 == 0 else 0.12)
+        for i, L in enumerate(floods):
+            k = smooth((s - (RC_FLOOD + i * 0.45)) / 0.18)
+            L.data.energy *= k
+            if heads[i] is not None:
+                heads[i].inputs[1].default_value = 16.0 * k
+        kf = smooth((s - (RC_FLOOD + 1.9)) / 0.6)
+        for ob in fills:
+            ob.data.energy *= kf
+        for k in (0, 1):
+            x = carrier_x(k, s)
+            _place_carrier(bpy.data.objects[f"Carrier{k}"], x, 0.0, 0.0, CARRIER_PLAN[k][0] - x)
+    return dict(f0=f0, f1=f1, per_frame=pf,
+                anchors={"C7": lambda f: (0, -10, 9), "C8": lambda f: (carrier_x(0, (f - RC0) / 30.0), -14, 2.4)})
+
+
+def S08R(S, cam):
+    """Lift, crack, V, 13 s, same framing as the reference: deck lifts (0.8-3 s), the red crack line
+    appears across it (3 s), dust bursts (4-6 s), the deck slowly bends into a V (4.5-10 s), hold."""
+    f0, f1 = BD0, _bd(BD_LEN) - 1
+    c = geo.collection("Construction")
+    _carriers_s07(S, c)
+    _barriers(c)
+    _night_worklights(c)
+    m0 = bpy.data.objects["Mast0"]
+    for ob in [m0] + list(m0.children_recursive):
+        ob.hide_render = True
+    lighting.floodlight("FloodDeck", (-30, -40, 24), (0, 0, 8), energy=6000.0, spot=40, shadow=False)
+    lighting.street_lights_near((-20, 0, 0), radius=240, max_n=34)
+    crack = geo.box_obj("CrackBand", (0, 0, DECK_Z + 0.25), (34, 1.4, 0.3), M["hl_red"], geo.collection("FX"))
+    dust = Dust(c, [(_bd(4.0), 110, (-6, 0, 8.5), 9), (_bd(4.4), 115, (6, 1, 8.5), 10), (_bd(5.0), 120, (0, -1, 6.0), 12),
+                    (_bd(6.0), 100, (-12, 0, 7.0), 8), (_bd(7.2), 90, (10, 0, 7.5), 8)], color=(0.8, 0.72, 0.6), glow=0.05)
+    path = CamPath([(f0 - 1, (-37, -28, 14.6), (-1, 5, -1.5), 26), (_bd(6.5), (-34, -24, 14.2), (2, 8, -1.5), 26),
+                    (f1 + 1, (-31, -20, 14.0), (4, 10, -1.3), 26)], ease={0: "smooth", 1: "smooth"})
+    near = _setup_cam(cam, path, f0, f1)
+    _traffic(S, f0, f1, near, "closed", radius=400)
+    ev = S["scene"].eevee                    # finer volume grid: the dust is close to camera here
+    ev.volumetric_tile_size = "4"
+    ev.volumetric_end = 400.0
+
+    def pf(f):
+        s = (f - BD0) / 30.0
+        lighting.apply_state(S["scene"], "NIGHT")
+        lift = 0.6 * smooth((s - 0.8) / 2.2)
+        b = smooth((s - 4.5) / 5.5)
+        phi = V_PHI * b
+        sag = V_SAG * b
+        for k in (0, 1):
+            _place_carrier(bpy.data.objects[f"Carrier{k}"], CARRIER_PLAN[k][1], 0.0, 0.0, 0.0)
+            fr = bpy.data.objects.get(f"Carrier{k}_Frames")
+            if fr:
+                fr.location.z = lift
+        _deck_v(S, lift, phi, sag)
+        a = smooth((s - 3.0) / 0.5) * (0.55 + 0.45 * math.sin(s * 7.0) ** 2) * (1 - smooth((s - 11.3) / 1.2))
+        _fade_mat(M["hl_red"], a * 0.42)
+        crack.hide_render = a < 0.01
+        crack.location.z = DECK_Z + lift - sag + 0.3
+        dust.update(f)
+    return dict(f0=f0, f1=f1, per_frame=pf, anchors={"C9": lambda f: (0, 0, 9)})
+
+
 SHOTS = dict(S01=S01, S02=S02, S03=S03, S04=S04, S05=S05, S06=S06, S07=S07, S08=S08, S09=S09,
-             S10=S10, S11=S11, S12=S12, S13=S13, S14=S14, S15=S15)
+             S10=S10, S11=S11, S12=S12, S13=S13, S14=S14, S15=S15, S06R=S06R, S08R=S08R)
