@@ -1,0 +1,1365 @@
+[
+ {
+  "start": 0.0,
+  "end": 1.133,
+  "text": "IN TWENTY FIFTEEN,",
+  "words": [
+   {
+    "w": "IN",
+    "t": 0.0
+   },
+   {
+    "w": "TWENTY",
+    "t": 0.1
+   },
+   {
+    "w": "FIFTEEN,",
+    "t": 0.333
+   }
+  ]
+ },
+ {
+  "start": 1.133,
+  "end": 2.133,
+  "text": "BEIJING SWAPPED OUT",
+  "words": [
+   {
+    "w": "BEIJING",
+    "t": 1.133
+   },
+   {
+    "w": "SWAPPED",
+    "t": 1.5
+   },
+   {
+    "w": "OUT",
+    "t": 1.933
+   }
+  ]
+ },
+ {
+  "start": 2.133,
+  "end": 3.133,
+  "text": "A THIRTEEN HUNDRED",
+  "words": [
+   {
+    "w": "A",
+    "t": 2.133
+   },
+   {
+    "w": "THIRTEEN",
+    "t": 2.266
+   },
+   {
+    "w": "HUNDRED",
+    "t": 2.433
+   }
+  ]
+ },
+ {
+  "start": 3.133,
+  "end": 4.0,
+  "text": "TONNE BRIDGE IN",
+  "words": [
+   {
+    "w": "TONNE",
+    "t": 3.133
+   },
+   {
+    "w": "BRIDGE",
+    "t": 3.3
+   },
+   {
+    "w": "IN",
+    "t": 3.65
+   }
+  ]
+ },
+ {
+  "start": 4.0,
+  "end": 5.0,
+  "text": "JUST FORTY-THREE",
+  "words": [
+   {
+    "w": "JUST",
+    "t": 4.0
+   },
+   {
+    "w": "FORTY-THREE",
+    "t": 4.467
+   }
+  ]
+ },
+ {
+  "start": 5.0,
+  "end": 6.067,
+  "text": "HOURS.",
+  "words": [
+   {
+    "w": "HOURS.",
+    "t": 5.0
+   }
+  ]
+ },
+ {
+  "start": 6.067,
+  "end": 7.033,
+  "text": "THIS IS SANYUAN",
+  "words": [
+   {
+    "w": "THIS",
+    "t": 6.067
+   },
+   {
+    "w": "IS",
+    "t": 6.251
+   },
+   {
+    "w": "SANYUAN",
+    "t": 6.434
+   }
+  ]
+ },
+ {
+  "start": 7.033,
+  "end": 7.4,
+  "text": "BRIDGE.",
+  "words": [
+   {
+    "w": "BRIDGE.",
+    "t": 7.033
+   }
+  ]
+ },
+ {
+  "start": 7.4,
+  "end": 7.967,
+  "text": "ON THE THIRD",
+  "words": [
+   {
+    "w": "ON",
+    "t": 7.4
+   },
+   {
+    "w": "THE",
+    "t": 7.633
+   },
+   {
+    "w": "THIRD",
+    "t": 7.8
+   }
+  ]
+ },
+ {
+  "start": 7.967,
+  "end": 9.033,
+  "text": "RING ROAD.",
+  "words": [
+   {
+    "w": "RING",
+    "t": 7.967
+   },
+   {
+    "w": "ROAD.",
+    "t": 8.334
+   }
+  ]
+ },
+ {
+  "start": 9.033,
+  "end": 9.667,
+  "text": "BUILT IN NINETEEN",
+  "words": [
+   {
+    "w": "BUILT",
+    "t": 9.033
+   },
+   {
+    "w": "IN",
+    "t": 9.2
+   },
+   {
+    "w": "NINETEEN",
+    "t": 9.366
+   }
+  ]
+ },
+ {
+  "start": 9.667,
+  "end": 10.6,
+  "text": "EIGHTY-FOUR,",
+  "words": [
+   {
+    "w": "EIGHTY-FOUR,",
+    "t": 9.667
+   }
+  ]
+ },
+ {
+  "start": 10.6,
+  "end": 11.1,
+  "text": "IT CARRIES TWO",
+  "words": [
+   {
+    "w": "IT",
+    "t": 10.6
+   },
+   {
+    "w": "CARRIES",
+    "t": 10.767
+   },
+   {
+    "w": "TWO",
+    "t": 10.933
+   }
+  ]
+ },
+ {
+  "start": 11.1,
+  "end": 12.267,
+  "text": "HUNDRED THOUSAND",
+  "words": [
+   {
+    "w": "HUNDRED",
+    "t": 11.1
+   },
+   {
+    "w": "THOUSAND",
+    "t": 11.833
+   }
+  ]
+ },
+ {
+  "start": 12.267,
+  "end": 13.333,
+  "text": "CARS A DAY,",
+  "words": [
+   {
+    "w": "CARS",
+    "t": 12.267
+   },
+   {
+    "w": "A",
+    "t": 12.6
+   },
+   {
+    "w": "DAY,",
+    "t": 12.8
+   }
+  ]
+ },
+ {
+  "start": 13.333,
+  "end": 14.0,
+  "text": "AND IT'S WEARING",
+  "words": [
+   {
+    "w": "AND",
+    "t": 13.333
+   },
+   {
+    "w": "IT'S",
+    "t": 13.5
+   },
+   {
+    "w": "WEARING",
+    "t": 13.666
+   }
+  ]
+ },
+ {
+  "start": 14.0,
+  "end": 14.7,
+  "text": "OUT.",
+  "words": [
+   {
+    "w": "OUT.",
+    "t": 14.0
+   }
+  ]
+ },
+ {
+  "start": 14.7,
+  "end": 15.033,
+  "text": "NOW,",
+  "words": [
+   {
+    "w": "NOW,",
+    "t": 14.7
+   }
+  ]
+ },
+ {
+  "start": 15.033,
+  "end": 15.8,
+  "text": "A NORMAL REBUILD",
+  "words": [
+   {
+    "w": "A",
+    "t": 15.033
+   },
+   {
+    "w": "NORMAL",
+    "t": 15.2
+   },
+   {
+    "w": "REBUILD",
+    "t": 15.5
+   }
+  ]
+ },
+ {
+  "start": 15.8,
+  "end": 16.8,
+  "text": "WOULD SHUT THIS",
+  "words": [
+   {
+    "w": "WOULD",
+    "t": 15.8
+   },
+   {
+    "w": "SHUT",
+    "t": 16.167
+   },
+   {
+    "w": "THIS",
+    "t": 16.5
+   }
+  ]
+ },
+ {
+  "start": 16.8,
+  "end": 17.2,
+  "text": "JUNCTION FOR",
+  "words": [
+   {
+    "w": "JUNCTION",
+    "t": 16.8
+   },
+   {
+    "w": "FOR",
+    "t": 16.9
+   }
+  ]
+ },
+ {
+  "start": 17.2,
+  "end": 18.167,
+  "text": "MONTHS.",
+  "words": [
+   {
+    "w": "MONTHS.",
+    "t": 17.2
+   }
+  ]
+ },
+ {
+  "start": 18.167,
+  "end": 18.933,
+  "text": "SO INSTEAD,",
+  "words": [
+   {
+    "w": "SO",
+    "t": 18.167
+   },
+   {
+    "w": "INSTEAD,",
+    "t": 18.55
+   }
+  ]
+ },
+ {
+  "start": 18.933,
+  "end": 19.533,
+  "text": "THEY BUILD THE",
+  "words": [
+   {
+    "w": "THEY",
+    "t": 18.933
+   },
+   {
+    "w": "BUILD",
+    "t": 19.0
+   },
+   {
+    "w": "THE",
+    "t": 19.233
+   }
+  ]
+ },
+ {
+  "start": 19.533,
+  "end": 20.367,
+  "text": "WHOLE NEW DECK",
+  "words": [
+   {
+    "w": "WHOLE",
+    "t": 19.533
+   },
+   {
+    "w": "NEW",
+    "t": 19.566
+   },
+   {
+    "w": "DECK",
+    "t": 20.066
+   }
+  ]
+ },
+ {
+  "start": 20.367,
+  "end": 21.2,
+  "text": "RIGHT NEXT TO",
+  "words": [
+   {
+    "w": "RIGHT",
+    "t": 20.367
+   },
+   {
+    "w": "NEXT",
+    "t": 20.7
+   },
+   {
+    "w": "TO",
+    "t": 21.0
+   }
+  ]
+ },
+ {
+  "start": 21.2,
+  "end": 21.367,
+  "text": "IT,",
+  "words": [
+   {
+    "w": "IT,",
+    "t": 21.2
+   }
+  ]
+ },
+ {
+  "start": 21.367,
+  "end": 21.933,
+  "text": "WHILE THE TRAFFIC",
+  "words": [
+   {
+    "w": "WHILE",
+    "t": 21.367
+   },
+   {
+    "w": "THE",
+    "t": 21.4
+   },
+   {
+    "w": "TRAFFIC",
+    "t": 21.634
+   }
+  ]
+ },
+ {
+  "start": 21.933,
+  "end": 22.933,
+  "text": "KEEPS MOVING.",
+  "words": [
+   {
+    "w": "KEEPS",
+    "t": 21.933
+   },
+   {
+    "w": "MOVING.",
+    "t": 22.3
+   }
+  ]
+ },
+ {
+  "start": 22.933,
+  "end": 23.633,
+  "text": "THEN ON A",
+  "words": [
+   {
+    "w": "THEN",
+    "t": 22.933
+   },
+   {
+    "w": "ON",
+    "t": 23.4
+   },
+   {
+    "w": "A",
+    "t": 23.466
+   }
+  ]
+ },
+ {
+  "start": 23.633,
+  "end": 24.333,
+  "text": "FRIDAY NIGHT AT",
+  "words": [
+   {
+    "w": "FRIDAY",
+    "t": 23.633
+   },
+   {
+    "w": "NIGHT",
+    "t": 23.9
+   },
+   {
+    "w": "AT",
+    "t": 24.116
+   }
+  ]
+ },
+ {
+  "start": 24.333,
+  "end": 25.033,
+  "text": "ELEVEN,",
+  "words": [
+   {
+    "w": "ELEVEN,",
+    "t": 24.333
+   }
+  ]
+ },
+ {
+  "start": 25.033,
+  "end": 25.733,
+  "text": "THEY CLOSE THE",
+  "words": [
+   {
+    "w": "THEY",
+    "t": 25.033
+   },
+   {
+    "w": "CLOSE",
+    "t": 25.25
+   },
+   {
+    "w": "THE",
+    "t": 25.466
+   }
+  ]
+ },
+ {
+  "start": 25.733,
+  "end": 26.433,
+  "text": "ROAD.",
+  "words": [
+   {
+    "w": "ROAD.",
+    "t": 25.733
+   }
+  ]
+ },
+ {
+  "start": 26.433,
+  "end": 27.767,
+  "text": "TWO GIANT CARRIERS,",
+  "words": [
+   {
+    "w": "TWO",
+    "t": 26.433
+   },
+   {
+    "w": "GIANT",
+    "t": 26.6
+   },
+   {
+    "w": "CARRIERS,",
+    "t": 27.3
+   }
+  ]
+ },
+ {
+  "start": 27.767,
+  "end": 28.867,
+  "text": "EACH FIFTY METRES",
+  "words": [
+   {
+    "w": "EACH",
+    "t": 27.767
+   },
+   {
+    "w": "FIFTY",
+    "t": 28.234
+   },
+   {
+    "w": "METRES",
+    "t": 28.534
+   }
+  ]
+ },
+ {
+  "start": 28.867,
+  "end": 29.5,
+  "text": "LONG,",
+  "words": [
+   {
+    "w": "LONG,",
+    "t": 28.867
+   }
+  ]
+ },
+ {
+  "start": 29.5,
+  "end": 30.3,
+  "text": "CRAWL IN UNDER",
+  "words": [
+   {
+    "w": "CRAWL",
+    "t": 29.5
+   },
+   {
+    "w": "IN",
+    "t": 29.733
+   },
+   {
+    "w": "UNDER",
+    "t": 30.1
+   }
+  ]
+ },
+ {
+  "start": 30.3,
+  "end": 30.9,
+  "text": "THE OLD BRIDGE",
+  "words": [
+   {
+    "w": "THE",
+    "t": 30.3
+   },
+   {
+    "w": "OLD",
+    "t": 30.433
+   },
+   {
+    "w": "BRIDGE",
+    "t": 30.6
+   }
+  ]
+ },
+ {
+  "start": 30.9,
+  "end": 31.433,
+  "text": "TO LIFT IT",
+  "words": [
+   {
+    "w": "TO",
+    "t": 30.9
+   },
+   {
+    "w": "LIFT",
+    "t": 31.067
+   },
+   {
+    "w": "IT",
+    "t": 31.25
+   }
+  ]
+ },
+ {
+  "start": 31.433,
+  "end": 32.267,
+  "text": "OUT IN ONE",
+  "words": [
+   {
+    "w": "OUT",
+    "t": 31.433
+   },
+   {
+    "w": "IN",
+    "t": 31.617
+   },
+   {
+    "w": "ONE",
+    "t": 31.8
+   }
+  ]
+ },
+ {
+  "start": 32.267,
+  "end": 32.9,
+  "text": "PIECE.",
+  "words": [
+   {
+    "w": "PIECE.",
+    "t": 32.267
+   }
+  ]
+ },
+ {
+  "start": 32.9,
+  "end": 33.733,
+  "text": "AND THAT'S WHEN",
+  "words": [
+   {
+    "w": "AND",
+    "t": 32.9
+   },
+   {
+    "w": "THAT'S",
+    "t": 33.033
+   },
+   {
+    "w": "WHEN",
+    "t": 33.4
+   }
+  ]
+ },
+ {
+  "start": 33.733,
+  "end": 34.667,
+  "text": "IT GOES WRONG.",
+  "words": [
+   {
+    "w": "IT",
+    "t": 33.733
+   },
+   {
+    "w": "GOES",
+    "t": 33.799
+   },
+   {
+    "w": "WRONG.",
+    "t": 33.866
+   }
+  ]
+ },
+ {
+  "start": 34.667,
+  "end": 35.367,
+  "text": "THE OLD DECK",
+  "words": [
+   {
+    "w": "THE",
+    "t": 34.667
+   },
+   {
+    "w": "OLD",
+    "t": 34.734
+   },
+   {
+    "w": "DECK",
+    "t": 35.1
+   }
+  ]
+ },
+ {
+  "start": 35.367,
+  "end": 36.4,
+  "text": "CRACKS AND BENDS",
+  "words": [
+   {
+    "w": "CRACKS",
+    "t": 35.367
+   },
+   {
+    "w": "AND",
+    "t": 35.767
+   },
+   {
+    "w": "BENDS",
+    "t": 36.1
+   }
+  ]
+ },
+ {
+  "start": 36.4,
+  "end": 37.5,
+  "text": "INTO A V.",
+  "words": [
+   {
+    "w": "INTO",
+    "t": 36.4
+   },
+   {
+    "w": "A",
+    "t": 36.6
+   },
+   {
+    "w": "V.",
+    "t": 36.8
+   }
+  ]
+ },
+ {
+  "start": 37.5,
+  "end": 38.267,
+  "text": "KEEP LIFTING,",
+  "words": [
+   {
+    "w": "KEEP",
+    "t": 37.5
+   },
+   {
+    "w": "LIFTING,",
+    "t": 37.667
+   }
+  ]
+ },
+ {
+  "start": 38.267,
+  "end": 38.5,
+  "text": "AND IT COULD",
+  "words": [
+   {
+    "w": "AND",
+    "t": 38.267
+   },
+   {
+    "w": "IT",
+    "t": 38.334
+   },
+   {
+    "w": "COULD",
+    "t": 38.417
+   }
+  ]
+ },
+ {
+  "start": 38.5,
+  "end": 39.633,
+  "text": "SNAP AND TRAP",
+  "words": [
+   {
+    "w": "SNAP",
+    "t": 38.5
+   },
+   {
+    "w": "AND",
+    "t": 39.067
+   },
+   {
+    "w": "TRAP",
+    "t": 39.1
+   }
+  ]
+ },
+ {
+  "start": 39.633,
+  "end": 40.433,
+  "text": "THE MACHINES.",
+  "words": [
+   {
+    "w": "THE",
+    "t": 39.633
+   },
+   {
+    "w": "MACHINES.",
+    "t": 40.033
+   }
+  ]
+ },
+ {
+  "start": 40.433,
+  "end": 41.1,
+  "text": "SO THEY CHANGE",
+  "words": [
+   {
+    "w": "SO",
+    "t": 40.433
+   },
+   {
+    "w": "THEY",
+    "t": 40.5
+   },
+   {
+    "w": "CHANGE",
+    "t": 40.7
+   }
+  ]
+ },
+ {
+  "start": 41.1,
+  "end": 41.7,
+  "text": "THE PLAN ON",
+  "words": [
+   {
+    "w": "THE",
+    "t": 41.1
+   },
+   {
+    "w": "PLAN",
+    "t": 41.2
+   },
+   {
+    "w": "ON",
+    "t": 41.567
+   }
+  ]
+ },
+ {
+  "start": 41.7,
+  "end": 42.7,
+  "text": "THE SPOT.",
+  "words": [
+   {
+    "w": "THE",
+    "t": 41.7
+   },
+   {
+    "w": "SPOT.",
+    "t": 41.833
+   }
+  ]
+ },
+ {
+  "start": 42.7,
+  "end": 43.033,
+  "text": "THEY CUT THE",
+  "words": [
+   {
+    "w": "THEY",
+    "t": 42.7
+   },
+   {
+    "w": "CUT",
+    "t": 42.811
+   },
+   {
+    "w": "THE",
+    "t": 42.922
+   }
+  ]
+ },
+ {
+  "start": 43.033,
+  "end": 43.833,
+  "text": "BRIDGE UP RIGHT",
+  "words": [
+   {
+    "w": "BRIDGE",
+    "t": 43.033
+   },
+   {
+    "w": "UP",
+    "t": 43.333
+   },
+   {
+    "w": "RIGHT",
+    "t": 43.533
+   }
+  ]
+ },
+ {
+  "start": 43.833,
+  "end": 44.733,
+  "text": "WHERE IT STANDS,",
+  "words": [
+   {
+    "w": "WHERE",
+    "t": 43.833
+   },
+   {
+    "w": "IT",
+    "t": 43.95
+   },
+   {
+    "w": "STANDS,",
+    "t": 44.066
+   }
+  ]
+ },
+ {
+  "start": 44.733,
+  "end": 45.533,
+  "text": "AND CRANES HAUL",
+  "words": [
+   {
+    "w": "AND",
+    "t": 44.733
+   },
+   {
+    "w": "CRANES",
+    "t": 44.766
+   },
+   {
+    "w": "HAUL",
+    "t": 45.3
+   }
+  ]
+ },
+ {
+  "start": 45.533,
+  "end": 46.2,
+  "text": "IT AWAY,",
+  "words": [
+   {
+    "w": "IT",
+    "t": 45.533
+   },
+   {
+    "w": "AWAY,",
+    "t": 45.7
+   }
+  ]
+ },
+ {
+  "start": 46.2,
+  "end": 47.5,
+  "text": "PIECE BY PIECE.",
+  "words": [
+   {
+    "w": "PIECE",
+    "t": 46.2
+   },
+   {
+    "w": "BY",
+    "t": 46.6
+   },
+   {
+    "w": "PIECE.",
+    "t": 46.8
+   }
+  ]
+ },
+ {
+  "start": 47.5,
+  "end": 48.2,
+  "text": "THEN THE CARRIERS",
+  "words": [
+   {
+    "w": "THEN",
+    "t": 47.5
+   },
+   {
+    "w": "THE",
+    "t": 47.633
+   },
+   {
+    "w": "CARRIERS",
+    "t": 47.767
+   }
+  ]
+ },
+ {
+  "start": 48.2,
+  "end": 48.667,
+  "text": "COME BACK WITH",
+  "words": [
+   {
+    "w": "COME",
+    "t": 48.2
+   },
+   {
+    "w": "BACK",
+    "t": 48.4
+   },
+   {
+    "w": "WITH",
+    "t": 48.534
+   }
+  ]
+ },
+ {
+  "start": 48.667,
+  "end": 49.633,
+  "text": "THE NEW DECK,",
+  "words": [
+   {
+    "w": "THE",
+    "t": 48.667
+   },
+   {
+    "w": "NEW",
+    "t": 48.8
+   },
+   {
+    "w": "DECK,",
+    "t": 49.067
+   }
+  ]
+ },
+ {
+  "start": 49.633,
+  "end": 50.4,
+  "text": "CREEPING IN AT",
+  "words": [
+   {
+    "w": "CREEPING",
+    "t": 49.633
+   },
+   {
+    "w": "IN",
+    "t": 49.9
+   },
+   {
+    "w": "AT",
+    "t": 50.2
+   }
+  ]
+ },
+ {
+  "start": 50.4,
+  "end": 51.3,
+  "text": "SIX METRES A",
+  "words": [
+   {
+    "w": "SIX",
+    "t": 50.4
+   },
+   {
+    "w": "METRES",
+    "t": 50.733
+   },
+   {
+    "w": "A",
+    "t": 51.067
+   }
+  ]
+ },
+ {
+  "start": 51.3,
+  "end": 51.767,
+  "text": "MINUTE,",
+  "words": [
+   {
+    "w": "MINUTE,",
+    "t": 51.3
+   }
+  ]
+ },
+ {
+  "start": 51.767,
+  "end": 52.3,
+  "text": "AND SET IT",
+  "words": [
+   {
+    "w": "AND",
+    "t": 51.767
+   },
+   {
+    "w": "SET",
+    "t": 51.867
+   },
+   {
+    "w": "IT",
+    "t": 52.084
+   }
+  ]
+ },
+ {
+  "start": 52.3,
+  "end": 53.233,
+  "text": "DOWN WITHIN NINE",
+  "words": [
+   {
+    "w": "DOWN",
+    "t": 52.3
+   },
+   {
+    "w": "WITHIN",
+    "t": 52.5
+   },
+   {
+    "w": "NINE",
+    "t": 52.733
+   }
+  ]
+ },
+ {
+  "start": 53.233,
+  "end": 53.833,
+  "text": "MILLIMETRES.",
+  "words": [
+   {
+    "w": "MILLIMETRES.",
+    "t": 53.233
+   }
+  ]
+ },
+ {
+  "start": 53.833,
+  "end": 54.833,
+  "text": "PAVE IT,",
+  "words": [
+   {
+    "w": "PAVE",
+    "t": 53.833
+   },
+   {
+    "w": "IT,",
+    "t": 54.533
+   }
+  ]
+ },
+ {
+  "start": 54.833,
+  "end": 55.467,
+  "text": "PAINT IT,",
+  "words": [
+   {
+    "w": "PAINT",
+    "t": 54.833
+   },
+   {
+    "w": "IT,",
+    "t": 55.033
+   }
+  ]
+ },
+ {
+  "start": 55.467,
+  "end": 56.033,
+  "text": "AND BY SUNDAY",
+  "words": [
+   {
+    "w": "AND",
+    "t": 55.467
+   },
+   {
+    "w": "BY",
+    "t": 55.6
+   },
+   {
+    "w": "SUNDAY",
+    "t": 55.734
+   }
+  ]
+ },
+ {
+  "start": 56.033,
+  "end": 57.07,
+  "text": "EVENING THE TRAFFIC",
+  "words": [
+   {
+    "w": "EVENING",
+    "t": 56.033
+   },
+   {
+    "w": "THE",
+    "t": 56.349
+   },
+   {
+    "w": "TRAFFIC",
+    "t": 56.666
+   }
+  ]
+ },
+ {
+  "start": 57.07,
+  "end": 57.9,
+  "text": "IS BACK.",
+  "words": [
+   {
+    "w": "IS",
+    "t": 57.07
+   },
+   {
+    "w": "BACK.",
+    "t": 57.485
+   }
+  ]
+ },
+ {
+  "start": 57.9,
+  "end": 58.97,
+  "text": "SO IS ONE",
+  "words": [
+   {
+    "w": "SO",
+    "t": 57.9
+   },
+   {
+    "w": "IS",
+    "t": 58.257
+   },
+   {
+    "w": "ONE",
+    "t": 58.614
+   }
+  ]
+ },
+ {
+  "start": 58.97,
+  "end": 59.5,
+  "text": "BRUTAL WEEKEND",
+  "words": [
+   {
+    "w": "BRUTAL",
+    "t": 58.97
+   },
+   {
+    "w": "WEEKEND",
+    "t": 59.235
+   }
+  ]
+ },
+ {
+  "start": 59.5,
+  "end": 60.63,
+  "text": "BETTER THAN MONTHS",
+  "words": [
+   {
+    "w": "BETTER",
+    "t": 59.5
+   },
+   {
+    "w": "THAN",
+    "t": 60.033
+   },
+   {
+    "w": "MONTHS",
+    "t": 60.233
+   }
+  ]
+ },
+ {
+  "start": 60.63,
+  "end": 61.7,
+  "text": "OF ROADWORKS?",
+  "words": [
+   {
+    "w": "OF",
+    "t": 60.63
+   },
+   {
+    "w": "ROADWORKS?",
+    "t": 60.897
+   }
+  ]
+ },
+ {
+  "start": 61.7,
+  "end": 62.23,
+  "text": "TELL ME WHAT",
+  "words": [
+   {
+    "w": "TELL",
+    "t": 61.7
+   },
+   {
+    "w": "ME",
+    "t": 61.9
+   },
+   {
+    "w": "WHAT",
+    "t": 62.1
+   }
+  ]
+ },
+ {
+  "start": 62.23,
+  "end": 63.0,
+  "text": "YOU THINK,",
+  "words": [
+   {
+    "w": "YOU",
+    "t": 62.23
+   },
+   {
+    "w": "THINK,",
+    "t": 62.297
+   }
+  ]
+ },
+ {
+  "start": 63.0,
+  "end": 63.934,
+  "text": "BECAUSE",
+  "words": [
+   {
+    "w": "BECAUSE",
+    "t": 63.0
+   }
+  ]
+ }
+]

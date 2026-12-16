@@ -1,0 +1,5 @@
+*.blend
+*.blend1
+__pycache__/
+output/*.mp4
+public/renders/frames/

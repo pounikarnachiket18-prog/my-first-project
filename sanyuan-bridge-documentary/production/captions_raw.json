@@ -1,0 +1,832 @@
+[
+ {
+  "start": 0.0,
+  "end": 1.133,
+  "text": "~ IN TWENTY FIFTEEN,",
+  "yellow_px": 3197,
+  "yx": [
+   43,
+   607
+  ]
+ },
+ {
+  "start": 1.133,
+  "end": 2.133,
+  "text": "BEIJING SWAPPED OUT",
+  "yellow_px": 4293,
+  "yx": [
+   14,
+   523
+  ]
+ },
+ {
+  "start": 2.133,
+  "end": 3.133,
+  "text": "A THIRTEEN HUNDRED",
+  "yellow_px": 4207,
+  "yx": [
+   96,
+   633
+  ]
+ },
+ {
+  "start": 3.133,
+  "end": 4.0,
+  "text": "~ TONNE BRIDGE IN",
+  "yellow_px": 3288,
+  "yx": [
+   98,
+   504
+  ]
+ },
+ {
+  "start": 4.0,
+  "end": 4.933,
+  "text": "JUST FORTY-THREE",
+  "yellow_px": 1764,
+  "yx": [
+   128,
+   245
+  ]
+ },
+ {
+  "start": 5.0,
+  "end": 6.067,
+  "text": "\u201cHOURS.",
+  "yellow_px": 3032,
+  "yx": [
+   154,
+   449
+  ]
+ },
+ {
+  "start": 6.067,
+  "end": 7.033,
+  "text": "THIS IS SANYUAN",
+  "yellow_px": 4007,
+  "yx": [
+   168,
+   575
+  ]
+ },
+ {
+  "start": 7.033,
+  "end": 7.4,
+  "text": "*_- BRIDGE.",
+  "yellow_px": 3409,
+  "yx": [
+   80,
+   453
+  ]
+ },
+ {
+  "start": 7.4,
+  "end": 7.967,
+  "text": "7 ON THE THIRD",
+  "yellow_px": 1454,
+  "yx": [
+   2,
+   365
+  ]
+ },
+ {
+  "start": 7.967,
+  "end": 8.9,
+  "text": "RING ROAD.",
+  "yellow_px": 2582,
+  "yx": [
+   192,
+   505
+  ]
+ },
+ {
+  "start": 9.033,
+  "end": 9.6,
+  "text": "BUILT IN NINETEEN",
+  "yellow_px": 1001,
+  "yx": [
+   286,
+   357
+  ]
+ },
+ {
+  "start": 9.667,
+  "end": 10.6,
+  "text": "EIGHTY-FOUR,",
+  "yellow_px": 5314,
+  "yx": [
+   190,
+   528
+  ]
+ },
+ {
+  "start": 10.6,
+  "end": 11.1,
+  "text": "IT CARRIES TWO",
+  "yellow_px": 3433,
+  "yx": [
+   225,
+   425
+  ]
+ },
+ {
+  "start": 11.1,
+  "end": 12.267,
+  "text": "HUNDRED THOUSAND",
+  "yellow_px": 4286,
+  "yx": [
+   94,
+   333
+  ]
+ },
+ {
+  "start": 12.267,
+  "end": 13.333,
+  "text": "CARS A DAY,",
+  "yellow_px": 558,
+  "yx": [
+   348,
+   377
+  ]
+ },
+ {
+  "start": 13.333,
+  "end": 14.0,
+  "text": "AND IT'S WEARING",
+  "yellow_px": 1097,
+  "yx": [
+   256,
+   341
+  ]
+ },
+ {
+  "start": 14.0,
+  "end": 14.633,
+  "text": "OUT.",
+  "yellow_px": 1664,
+  "yx": [
+   302,
+   415
+  ]
+ },
+ {
+  "start": 14.7,
+  "end": 15.033,
+  "text": "NOW,",
+  "yellow_px": 2247,
+  "yx": [
+   292,
+   425
+  ]
+ },
+ {
+  "start": 15.033,
+  "end": 15.8,
+  "text": "A NORMAL REBUILD",
+  "yellow_px": 3672,
+  "yx": [
+   170,
+   382
+  ]
+ },
+ {
+  "start": 15.8,
+  "end": 16.733,
+  "text": "WOULD SHUT THIS",
+  "yellow_px": 2126,
+  "yx": [
+   329,
+   459
+  ]
+ },
+ {
+  "start": 16.8,
+  "end": 17.067,
+  "text": "JUNCTION: FOR",
+  "yellow_px": 1373,
+  "yx": [
+   434,
+   533
+  ]
+ },
+ {
+  "start": 17.2,
+  "end": 18.1,
+  "text": "MONTHS.",
+  "yellow_px": 3683,
+  "yx": [
+   245,
+   473
+  ]
+ },
+ {
+  "start": 18.167,
+  "end": 18.933,
+  "text": "SOINSTEAD, \u2014",
+  "yellow_px": 3577,
+  "yx": [
+   289,
+   509
+  ]
+ },
+ {
+  "start": 18.933,
+  "end": 19.533,
+  "text": "THEY BUILD THE ~",
+  "yellow_px": 2467,
+  "yx": [
+   304,
+   446
+  ]
+ },
+ {
+  "start": 19.533,
+  "end": 20.367,
+  "text": "WHOLE NEW DECK :",
+  "yellow_px": 1989,
+  "yx": [
+   331,
+   439
+  ]
+ },
+ {
+  "start": 20.367,
+  "end": 21.2,
+  "text": "RIGHT NEXT TO",
+  "yellow_px": 2131,
+  "yx": [
+   340,
+   465
+  ]
+ },
+ {
+  "start": 21.2,
+  "end": 21.367,
+  "text": "IT,",
+  "yellow_px": 725,
+  "yx": [
+   332,
+   386
+  ]
+ },
+ {
+  "start": 21.367,
+  "end": 21.933,
+  "text": "WHILE THE TRAFFIC",
+  "yellow_px": 2555,
+  "yx": [
+   410,
+   593
+  ]
+ },
+ {
+  "start": 21.933,
+  "end": 22.933,
+  "text": "KEEPS MOVING.",
+  "yellow_px": 3701,
+  "yx": [
+   330,
+   549
+  ]
+ },
+ {
+  "start": 22.933,
+  "end": 23.633,
+  "text": "THEN ON A",
+  "yellow_px": 2201,
+  "yx": [
+   220,
+   349
+  ]
+ },
+ {
+  "start": 23.633,
+  "end": 24.267,
+  "text": "FRIDAY NIGHT AT",
+  "yellow_px": 2391,
+  "yx": [
+   340,
+   491
+  ]
+ },
+ {
+  "start": 24.333,
+  "end": 25.033,
+  "text": "ELEVEN,",
+  "yellow_px": 3004,
+  "yx": [
+   266,
+   451
+  ]
+ },
+ {
+  "start": 25.033,
+  "end": 25.633,
+  "text": "THEY CLOSE THE",
+  "yellow_px": 2344,
+  "yx": [
+   303,
+   446
+  ]
+ },
+ {
+  "start": 25.733,
+  "end": 26.233,
+  "text": "ROAD.",
+  "yellow_px": 2482,
+  "yx": [
+   284,
+   435
+  ]
+ },
+ {
+  "start": 26.433,
+  "end": 27.767,
+  "text": "TWO GIANT CARRIERS,",
+  "yellow_px": 2457,
+  "yx": [
+   218,
+   371
+  ]
+ },
+ {
+  "start": 27.767,
+  "end": 28.867,
+  "text": "EACH FIFTY METRES",
+  "yellow_px": 1975,
+  "yx": [
+   267,
+   393
+  ]
+ },
+ {
+  "start": 28.867,
+  "end": 29.5,
+  "text": "LONG,",
+  "yellow_px": 2340,
+  "yx": [
+   287,
+   431
+  ]
+ },
+ {
+  "start": 29.5,
+  "end": 30.3,
+  "text": "CRAWL IN UNDER",
+  "yellow_px": 943,
+  "yx": [
+   338,
+   385
+  ]
+ },
+ {
+  "start": 30.3,
+  "end": 30.9,
+  "text": "THE OLD BRIDGE",
+  "yellow_px": 1556,
+  "yx": [
+   272,
+   365
+  ]
+ },
+ {
+  "start": 30.9,
+  "end": 31.433,
+  "text": "TO LIFT IT",
+  "yellow_px": 1482,
+  "yx": [
+   322,
+   417
+  ]
+ },
+ {
+  "start": 31.433,
+  "end": 32.267,
+  "text": "OUT IN ONE",
+  "yellow_px": 1762,
+  "yx": [
+   407,
+   503
+  ]
+ },
+ {
+  "start": 32.267,
+  "end": 32.9,
+  "text": "PIECE.",
+  "yellow_px": 2272,
+  "yx": [
+   289,
+   430
+  ]
+ },
+ {
+  "start": 32.9,
+  "end": 33.733,
+  "text": "AND THAT'S WHEN",
+  "yellow_px": 2476,
+  "yx": [
+   249,
+   425
+  ]
+ },
+ {
+  "start": 33.733,
+  "end": 34.6,
+  "text": "IT GOES WRONG.",
+  "yellow_px": 3436,
+  "yx": [
+   360,
+   564
+  ]
+ },
+ {
+  "start": 34.667,
+  "end": 35.367,
+  "text": "THE OLD DECK",
+  "yellow_px": 1673,
+  "yx": [
+   297,
+   391
+  ]
+ },
+ {
+  "start": 35.367,
+  "end": 36.4,
+  "text": "CRACKS AND BENDS",
+  "yellow_px": 1896,
+  "yx": [
+   320,
+   426
+  ]
+ },
+ {
+  "start": 36.4,
+  "end": 37.4,
+  "text": "INTO A V.",
+  "yellow_px": 549,
+  "yx": [
+   433,
+   477
+  ]
+ },
+ {
+  "start": 37.5,
+  "end": 38.267,
+  "text": "KEEP LIFTING,",
+  "yellow_px": 3094,
+  "yx": [
+   326,
+   525
+  ]
+ },
+ {
+  "start": 38.267,
+  "end": 38.5,
+  "text": "AND IT COULD",
+  "yellow_px": 631,
+  "yx": [
+   314,
+   355
+  ]
+ },
+ {
+  "start": 38.5,
+  "end": 39.567,
+  "text": "SNAP AND TRAP",
+  "yellow_px": 2225,
+  "yx": [
+   158,
+   719
+  ]
+ },
+ {
+  "start": 39.633,
+  "end": 40.433,
+  "text": "THE MACHINES.",
+  "yellow_px": 4552,
+  "yx": [
+   280,
+   551
+  ]
+ },
+ {
+  "start": 40.433,
+  "end": 41.1,
+  "text": "SO THEY CHANGE",
+  "yellow_px": 3177,
+  "yx": [
+   373,
+   569
+  ]
+ },
+ {
+  "start": 41.1,
+  "end": 41.7,
+  "text": "THE PLAN ON",
+  "yellow_px": 2108,
+  "yx": [
+   306,
+   431
+  ]
+ },
+ {
+  "start": 41.7,
+  "end": 42.6,
+  "text": "THE SPOT.",
+  "yellow_px": 2045,
+  "yx": [
+   347,
+   483
+  ]
+ },
+ {
+  "start": 42.7,
+  "end": 43.033,
+  "text": "THEY CUT THE",
+  "yellow_px": 1441,
+  "yx": [
+   329,
+   421
+  ]
+ },
+ {
+  "start": 43.033,
+  "end": 43.833,
+  "text": "BRIDGE UP RIGHT",
+  "yellow_px": 1118,
+  "yx": [
+   343,
+   404
+  ]
+ },
+ {
+  "start": 43.833,
+  "end": 44.733,
+  "text": "WHERE IT STANDS,",
+  "yellow_px": 3273,
+  "yx": [
+   383,
+   589
+  ]
+ },
+ {
+  "start": 44.733,
+  "end": 45.533,
+  "text": "AND CRANES HAUL",
+  "yellow_px": 3247,
+  "yx": [
+   253,
+   441
+  ]
+ },
+ {
+  "start": 45.533,
+  "end": 46.2,
+  "text": "IT AWAY,",
+  "yellow_px": 2427,
+  "yx": [
+   310,
+   471
+  ]
+ },
+ {
+  "start": 46.2,
+  "end": 47.5,
+  "text": "PIECE BY PIECE.",
+  "yellow_px": 2030,
+  "yx": [
+   406,
+   543
+  ]
+ },
+ {
+  "start": 47.5,
+  "end": 48.2,
+  "text": "THEN THE CARRIERS",
+  "yellow_px": 4138,
+  "yx": [
+   372,
+   609
+  ]
+ },
+ {
+  "start": 48.2,
+  "end": 48.667,
+  "text": "COME BACK WITH",
+  "yellow_px": 1965,
+  "yx": [
+   175,
+   423
+  ]
+ },
+ {
+  "start": 48.667,
+  "end": 49.633,
+  "text": "THE NEW DECK,",
+  "yellow_px": 2277,
+  "yx": [
+   192,
+   547
+  ]
+ },
+ {
+  "start": 49.633,
+  "end": 50.4,
+  "text": "CREEPING IN AT",
+  "yellow_px": 992,
+  "yx": [
+   306,
+   467
+  ]
+ },
+ {
+  "start": 50.4,
+  "end": 51.233,
+  "text": "SIX METRES A",
+  "yellow_px": 3490,
+  "yx": [
+   286,
+   475
+  ]
+ },
+ {
+  "start": 51.3,
+  "end": 51.767,
+  "text": "MINUTE,",
+  "yellow_px": 3319,
+  "yx": [
+   257,
+   461
+  ]
+ },
+ {
+  "start": 51.767,
+  "end": 52.3,
+  "text": "AND SET IT",
+  "yellow_px": 1361,
+  "yx": [
+   350,
+   431
+  ]
+ },
+ {
+  "start": 52.3,
+  "end": 53.2,
+  "text": "DOWN WITHIN NINE",
+  "yellow_px": 1713,
+  "yx": [
+   498,
+   605
+  ]
+ },
+ {
+  "start": 53.233,
+  "end": 53.5,
+  "text": "MILLIMETRES.",
+  "yellow_px": 5445,
+  "yx": [
+   192,
+   527
+  ]
+ },
+ {
+  "start": 53.667,
+  "end": 53.833,
+  "text": "MILLIMETRES.",
+  "yellow_px": 5474,
+  "yx": [
+   192,
+   527
+  ]
+ },
+ {
+  "start": 53.833,
+  "end": 54.833,
+  "text": "PAVE IT,",
+  "yellow_px": 2048,
+  "yx": [
+   259,
+   381
+  ]
+ },
+ {
+  "start": 54.833,
+  "end": 55.467,
+  "text": "PAINT IT,",
+  "yellow_px": 779,
+  "yx": [
+   416,
+   471
+  ]
+ },
+ {
+  "start": 55.467,
+  "end": 56.033,
+  "text": "AND BY SUNDAY",
+  "yellow_px": 2983,
+  "yx": [
+   368,
+   561
+  ]
+ },
+ {
+  "start": 56.033,
+  "end": 57.067,
+  "text": "EVENING THE TRAFFIC",
+  "yellow_px": 3635,
+  "yx": [
+   92,
+   302
+  ]
+ },
+ {
+  "start": 57.067,
+  "end": 57.4,
+  "text": "ISBACK. | \\",
+  "yellow_px": 1685,
+  "yx": [
+   259,
+   719
+  ]
+ },
+ {
+  "start": 58.967,
+  "end": 59.233,
+  "text": "BRUTA L WEE KE ND \\ \u2018SS",
+  "yellow_px": 4273,
+  "yx": [
+   0,
+   713
+  ]
+ },
+ {
+  "start": 59.233,
+  "end": 59.5,
+  "text": "* BRUTAL WEEKEND",
+  "yellow_px": 4767,
+  "yx": [
+   10,
+   581
+  ]
+ },
+ {
+  "start": 59.5,
+  "end": 60.633,
+  "text": "BETTER THAN MONTHS",
+  "yellow_px": 2320,
+  "yx": [
+   64,
+   405
+  ]
+ },
+ {
+  "start": 60.633,
+  "end": 60.967,
+  "text": "OF ROADWORKS? |",
+  "yellow_px": 1078,
+  "yx": [
+   150,
+   210
+  ]
+ },
+ {
+  "start": 60.967,
+  "end": 61.7,
+  "text": "| | OF ROADWORKS?",
+  "yellow_px": 5854,
+  "yx": [
+   18,
+   571
+  ]
+ },
+ {
+  "start": 61.7,
+  "end": 62.233,
+  "text": "_  - TELL ME WH&T",
+  "yellow_px": 1414,
+  "yx": [
+   25,
+   371
+  ]
+ },
+ {
+  "start": 62.233,
+  "end": 62.933,
+  "text": "- >\u201d vou THINK. |",
+  "yellow_px": 2697,
+  "yx": [
+   0,
+   675
+  ]
+ },
+ {
+  "start": 63.0,
+  "end": 63.8,
+  "text": "a - BECAUSE",
+  "yellow_px": 3662,
+  "yx": [
+   0,
+   465
+  ]
+ }
+]
