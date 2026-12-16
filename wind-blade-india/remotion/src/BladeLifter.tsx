@@ -22,7 +22,8 @@ const W = 1080, H = 1920;
 // shot boundaries (frames) - must match blender/motion.py SHOTS
 const CUTS = [152, 198, 243, 299, 330, 420, 516, 580, 645, 720, 798, 876, 1080, 1161, 1219, 1288, 1322, 1372, 1500];
 const SHOT_START = [0, ...CUTS];
-const HARD = new Set([516]); // 17.2 s hard cut in the reference
+// clean hard cuts throughout (no artificial whip blur), as in the reference
+const HARD = new Set(CUTS);
 const WHIP = 4; // frames either side of a cut
 
 const shotOf = (f: number) => {

@@ -38,9 +38,9 @@ def materials():
     M["alu"] = mat("Alu", (0.75, 0.76, 0.78), rough=0.3, metal=0.9)
     M["rubber"] = mat("Rubber", (0.022, 0.022, 0.024), rough=0.85)
     M["rim"] = mat("RimWhite", (0.80, 0.80, 0.78), rough=0.35, metal=0.2)
-    M["glass"] = mat("Glass", (0.05, 0.08, 0.10), rough=0.04, alpha=0.32, spec=0.9)
+    M["glass"] = mat("Glass", (0.015, 0.025, 0.035), rough=0.03, alpha=0.62, spec=1.0)
     M["glass_dark"] = mat("GlassDark", (0.02, 0.03, 0.04), rough=0.05, spec=0.9)
-    M["blade"] = mat("Blade", (0.90, 0.90, 0.88), rough=0.3, coat=0.4)
+    M["blade"] = mat("Blade", (0.88, 0.89, 0.89), rough=0.22, coat=0.6)
     M["blade_root"] = mat("BladeRoot", (0.78, 0.79, 0.80), rough=0.4)
     M["ring"] = noise_mat("RingSteel", (0.48, 0.49, 0.50), (0.70, 0.71, 0.72),
                           scale=6, rough=0.32, metal=0.95, bump=0.2, scale2=40)
@@ -77,7 +77,11 @@ def wheel_mesh(r, w, key):
     bev = tyre.modifiers.new("b", "BEVEL"); bev.width = 0.07; bev.segments = 3
     rim = cyl("rim_" + key, r * 0.62, w + 0.02, rot=(0, math.radians(90), 0), material=M["rim"], verts=24)
     hub = cyl("hub_" + key, r * 0.22, w + 0.08, rot=(0, math.radians(90), 0), material=M["steel"], verts=12)
-    parts = [tyre, rim, hub]
+    side_a = torus("sw_a" + key, r * 0.80, r * 0.06, (w / 2 + 0.005, 0, 0), (0, math.radians(90), 0),
+                   M["steel"], None, None, 28, 6)
+    side_b = torus("sw_b" + key, r * 0.80, r * 0.06, (-w / 2 - 0.005, 0, 0), (0, math.radians(90), 0),
+                   M["steel"], None, None, 28, 6)
+    parts = [tyre, rim, hub, side_a, side_b]
     for k in range(6):
         a = 2 * math.pi * k / 6
         parts.append(cyl(f"hole_{key}{k}", r * 0.08, w + 0.05,
@@ -142,7 +146,7 @@ def build_tractor(c):
     box("CabFloor", (2.48, 2.35, 0.12), (0, 4.875, cz0 + 0.06), W, c, T)
     box("CabBack", (2.48, t, 2.7), (0, cy0, 2.65), W, c, T, bevel=0.02)
     box("CabRoof", (2.48, 2.35, 0.14), (0, 4.875, cz1 - 0.07), W, c, T, bevel=0.06)
-    box("CabRoofCap", (2.30, 2.0, 0.28), (0, 4.75, cz1 + 0.12), W, c, T, bevel=0.1)
+    box("CabRoofCap", (2.40, 2.2, 0.30), (0, 4.80, cz1 + 0.12), W, c, T, bevel=0.12)
     # sides: lower door panel + pillars, window glass
     for sx, side in ((-1, "L"), (1, "R")):
         x = sx * (1.24 - t / 2)
@@ -159,14 +163,17 @@ def build_tractor(c):
         for k, z in enumerate((0.75, 1.10)):
             box(f"Step{side}{k}", (0.35, 0.55, 0.05), (sx * 1.05, 5.30, z), M["alu"], c, T)
     # front face
-    box("CabFrontLow", (2.48, t, 1.35), (0, cy1, 2.0), W, c, T, bevel=0.03)
+    box("CabFrontLow", (2.48, 0.12, 1.35), (0, cy1 - 0.03, 2.0), W, c, T, bevel=0.05)
     box("Windshield", (2.36, 0.03, 1.32), (0, cy1 - 0.02, 3.32), M["glass"], c, T)
     box("WSFrame", (2.48, 0.08, 0.10), (0, cy1, 3.98), W, c, T)
     box("Visor", (2.40, 0.45, 0.07), (0, cy1 + 0.18, 4.02), W, c, T, rot=(math.radians(-8), 0, 0))
     # grille: black with chrome slats (generic, no brand)
-    box("Grille", (1.5, 0.05, 0.95), (0, cy1 + 0.03, 2.05), M["steel"], c, T)
-    for k in range(5):
-        box(f"Slat{k}", (1.46, 0.03, 0.045), (0, cy1 + 0.065, 1.68 + k * 0.19), M["chrome"], c, T)
+    box("Grille", (1.9, 0.06, 1.05), (0, cy1 + 0.04, 2.08), M["steel"], c, T, bevel=0.03)
+    for k in range(6):
+        box(f"Slat{k}", (1.84, 0.03, 0.05), (0, cy1 + 0.08, 1.66 + k * 0.17), M["dash"], c, T)
+    box("BadgeBar", (1.92, 0.04, 0.26), (0, cy1 + 0.09, 2.70), M["chrome"], c, T, bevel=0.02)
+    text_obj("TataBadge", "TATA", 0.20, (0, cy1 + 0.115, 2.70), (math.radians(90), 0, math.radians(180)),
+             M["stripe_blue"], c, T, FONT_BOLD)
     for sx in (-1, 1):
         box(f"HeadLamp{sx}", (0.42, 0.05, 0.22), (sx * 0.95, cy1 + 0.04, 1.62), M["lamp"], c, T)
         box(f"Ind{sx}", (0.14, 0.05, 0.16), (sx * 1.12, cy1 + 0.045, 1.95), M["amber"], c, T)
@@ -201,6 +208,27 @@ def build_tractor(c):
              (math.radians(90), 0, math.radians(180)), M["black"], c, odc, FONT_BOLD)
     for sx in (-1, 1):
         box(f"ODCFlag{sx}", (0.05, 0.3, 0.25), (sx * 1.3, -0.1, 0.25), M["stripe_red"], c, odc)
+    # roof air deflector (sloped fairing) + roof marker lamps
+    box("RoofFairing", (2.30, 1.2, 0.08), (0, 4.45, cz1 + 0.42), W, c, T, bevel=0.03,
+        rot=(math.radians(-14), 0, 0))
+    for sx in (-1, 1):
+        box(f"FairingSide{sx}", (0.05, 1.1, 0.30), (sx * 1.12, 4.40, cz1 + 0.38), W, c, T)
+    for k in range(5):
+        box(f"RoofLamp{k}", (0.12, 0.06, 0.06), (-0.5 + k * 0.25, cy1 - 0.05, cz1 + 0.30), M["amber"], c, T)
+    for sx, side in ((-1, "L"), (1, "R")):
+        x = sx * 1.24
+        # front corner deflector, door seam + handle, side skirt over tanks
+        box(f"CornerDefl{side}", (0.06, 0.55, 2.1), (x + sx * 0.06, cy1 - 0.25, 2.55), W, c, T,
+            bevel=0.02, rot=(0, 0, sx * math.radians(18)))
+        box(f"DoorSeam{side}", (0.012, 0.025, 2.4), (x + sx * 0.032, 3.78 + 2.0, 2.6), M["dash"], c, T)
+        box(f"DoorSeamB{side}", (0.012, 0.025, 2.4), (x + sx * 0.032, 3.95, 2.6), M["dash"], c, T)
+        box(f"DoorHandle{side}", (0.03, 0.28, 0.05), (x + sx * 0.04, 4.25, 2.62), M["chrome"], c, T)
+        box(f"Skirt{side}", (0.05, 2.3, 0.62), (sx * 1.27, 2.45, 1.05), W, c, T, bevel=0.02)
+        text_obj(f"JKIDoor{side}", "JUST KNOW IT", 0.11, (x + sx * 0.035, 4.95, 2.05),
+                 (math.radians(90), 0, math.radians(90 if sx > 0 else -90)), M["stripe_red"], c, T, FONT_BOLD)
+    # rear cab: air lines coil + headboard behind cab
+    box("Headboard", (2.3, 0.08, 0.9), (0, 3.25, 1.85), M["steel"], c, T)
+    torus("AirCoil", 0.22, 0.02, (0.3, 3.4, 1.7), (math.radians(90), 0, 0), M["stripe_red"], c, T, 16, 6)
     # wheels
     wl = []
     for side, x in (("L", -1.08), ("R", 1.08)):
@@ -389,57 +417,60 @@ def build_turning_ring(parent, c):
 
 
 def blade_section(y):
-    """(chord, thickness, roundness 1=circle) at distance y from root."""
+    """(chord, thickness, roundness 1=circle) at distance y from root.
+    Smooth round root, widest at ~12 m, then a long, even taper to a rounded tip."""
     L = BLADE_LEN
-    u = y / L
     if y < 1.8:
         return 3.0, 3.0, 1.0
-    if y < 11.0:
-        k = (y - 1.8) / 9.2
+    if y < 12.0:
+        k = (y - 1.8) / 10.2
         k = k * k * (3 - 2 * k)
-        return 3.0 + (4.0 - 3.0) * k, 3.0 - (3.0 - 1.9) * k, 1.0 - k
-    k = (y - 11.0) / (L - 11.0)
-    chord = 4.0 * (1 - k) ** 0.9 + 2.0 * k
-    thick = 1.9 * (1 - k) ** 1.0 + 1.1 * k
-    return chord, thick, 0.0
+        return 3.0 + (3.9 - 3.0) * k, 3.0 - (3.0 - 2.1) * k, 1.0 - 0.75 * k
+    k = (y - 12.0) / (L - 12.0)
+    chord = 3.9 * (1 - k) ** 1.05 + 1.25 * k
+    thick = 2.1 * (1 - k) ** 1.05 + 0.75 * k
+    return chord, thick, 0.25 * (1 - k)
 
 
 def spinner_h(spin):
     """Height of the blade surface above the tip axis, in the world-up direction, for a blade spin."""
-    return 1.16 * math.cos(spin) ** 2 + 0.52 * math.sin(spin) ** 2
+    return 0.66 * math.cos(spin) ** 2 + 0.43 * math.sin(spin) ** 2
 
 
 def build_blade(parent, c):
-    n_len = 90
-    n_sec = 40
-    ys = np.concatenate([np.linspace(0, 12, 30), np.linspace(12.5, BLADE_LEN, n_len - 30)])
+    n_sec = 48
+    ys = np.concatenate([np.linspace(0, 12, 34), np.linspace(12.6, BLADE_LEN - 1.2, 70)])
     verts, faces = [], []
     for y in ys:
         chord, thick, rnd = blade_section(y)
-        twist = math.radians(10) * max(0.0, 1 - max(0.0, y - 11) / 40)
         for k in range(n_sec):
             a = 2 * math.pi * k / n_sec
-            # airfoil-ish: leading edge rounded (u<0), trailing edge sharp (u>0)
-            cu = math.cos(a)
-            su = math.sin(a)
-            u_air = (0.5 * cu + 0.12) * chord
-            t_shape = (1 - cu) ** 0.5 * (1 + cu) ** 1.6 / 1.65
-            w_air = su * thick * 0.5 * t_shape * (1.15 if su > 0 else 0.85)
-            u_c = cu * 1.5 * (chord / 3.0 if rnd >= 1 else 1)
-            w_c = su * 1.5
-            u = u_c * rnd + u_air * (1 - rnd)
-            w = w_c * rnd + w_air * (1 - rnd)
-            # rotate by twist in section plane; chord maps to Z at spin=0
-            uu = u * math.cos(twist) - w * math.sin(twist)
-            ww = u * math.sin(twist) + w * math.cos(twist)
-            verts.append((ww, -y, uu))
+            cu, su = math.cos(a), math.sin(a)
+            # smooth, slightly cambered ellipse (rounded leading and trailing edges)
+            u_e = cu * chord * 0.5
+            w_e = su * thick * 0.5 * (1.08 if su > 0 else 0.92) * (1 - 0.18 * max(0.0, cu) ** 3)
+            u_c, w_c = cu * 1.5, su * 1.5
+            u = u_c * rnd + u_e * (1 - rnd)
+            w = w_c * rnd + w_e * (1 - rnd)
+            verts.append((w, -y, u))      # chord maps to Z at spin=0
+    # rounded tip cap: shrinking rings over the last 1.2 m
+    ch, th, _ = blade_section(BLADE_LEN - 1.2)
+    for j in range(1, 7):
+        q = j / 7
+        sc = math.cos(q * math.pi / 2)
+        y = BLADE_LEN - 1.2 + 1.2 * math.sin(q * math.pi / 2)
+        ys = np.append(ys, y)
+        for k in range(n_sec):
+            a = 2 * math.pi * k / n_sec
+            cu, su = math.cos(a), math.sin(a)
+            verts.append((su * th * 0.5 * sc * (1.08 if su > 0 else 0.92), -y, cu * ch * 0.5 * sc))
     for i in range(len(ys) - 1):
         for k in range(n_sec):
             a = i * n_sec + k
             b = i * n_sec + (k + 1) % n_sec
             faces.append((a, b, b + n_sec, a + n_sec))
     tipc = len(verts)
-    verts.append((0, -BLADE_LEN - 0.15, 0))
+    verts.append((0, -BLADE_LEN, 0))
     last = (len(ys) - 1) * n_sec
     for k in range(n_sec):
         faces.append((last + k, last + (k + 1) % n_sec, tipc))
@@ -448,7 +479,7 @@ def build_blade(parent, c):
     # root band (darker) + bolt ring
     cyl("RootBand", 1.53, 1.0, (0, -0.6, 0), (math.radians(90), 0, 0), M["blade_root"], c, parent, 48)
     # anemometer "spinner" on the tip
-    tip = empty("TIP", (0, -BLADE_LEN + 0.4, 0.0), parent, c)
+    tip = empty("TIP", (0, -BLADE_LEN + 1.5, 0.0), parent, c)
     up = empty("TIP_UP", (0, 0, 0), tip, c)  # counter-rotates the blade spin: spinner mast stays upright
     sp = empty("SPINNER_MOUNT", (0, 0, spinner_h(0.0)), up, c)
     cyl("SpMast", 0.025, 0.9, (0, 0, 0.45), material=M["steel"], c=c, parent=sp, verts=8)

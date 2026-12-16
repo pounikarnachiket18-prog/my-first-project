@@ -130,21 +130,25 @@ def _grid(x0, x1, y0, y1, step, hole=None):
 
 
 def _terrain_colors(x, y, z, near_road):
-    rng = np.random.default_rng(3)
+    """Reference look: olive grassland with khaki dry patches and darker green hollows."""
     n1 = np.sin(x * 0.021 + 1.3) * np.sin(y * 0.017 + 0.4) + 0.5 * np.sin(x * 0.053 - y * 0.041)
     n2 = np.sin(x * 0.009 - 2.0) * np.cos(y * 0.011 + 1.0)
-    lush = np.array([0.075, 0.22, 0.025])
-    mid = np.array([0.17, 0.30, 0.04])
-    dry = np.array([0.42, 0.40, 0.12])
-    lat = np.array([0.50, 0.24, 0.11])   # laterite red soil
-    rock = np.array([0.26, 0.24, 0.22])
+    n3 = (np.sin(x * 0.11 + np.sin(y * 0.07) * 2.0) * np.sin(y * 0.13 - 0.8)
+          + 0.6 * np.sin(x * 0.27 - y * 0.19 + 1.7))
+    green = np.array([0.135, 0.175, 0.035])
+    olive = np.array([0.255, 0.250, 0.070])
+    dry = np.array([0.46, 0.39, 0.17])
+    gravel = np.array([0.34, 0.31, 0.24])
     t = np.clip(0.5 + 0.45 * n1, 0, 1)[:, None]
-    col = lush * (1 - t) + mid * t
-    dmask = np.clip((n2 - 0.35) * 2.5, 0, 1)[:, None] * 0.65
+    col = green * (1 - t) + olive * t
+    dmask = np.clip((n2 - 0.25) * 2.2, 0, 1)[:, None] * 0.55
     col = col * (1 - dmask) + dry * dmask
-    # road cut banks and shoulders -> laterite
-    lm = np.clip(1 - (near_road - 6.0) / 7.0, 0, 1)[:, None] * 0.85
-    col = col * (1 - lm) + lat * lm
+    # small blotchy dry patches everywhere (reference texture)
+    pm = np.clip((n3 - 0.55) * 1.6, 0, 1)[:, None] * 0.6
+    col = col * (1 - pm) + dry * pm
+    # road verge -> grey-tan gravel
+    lm = np.clip(1 - (near_road - 6.0) / 5.0, 0, 1)[:, None] * 0.85
+    col = col * (1 - lm) + gravel * lm
     return col
 
 
@@ -184,7 +188,7 @@ def build_terrain(c):
         me.vertices.foreach_get("normal", nrm)
         nz = nrm.reshape(-1, 3)[:, 2]
         rk = np.clip((0.86 - nz) * 5, 0, 1)[:, None] * 0.8
-        col = col * (1 - rk) + np.array([0.30, 0.27, 0.24]) * rk
+        col = col * (1 - rk) + np.array([0.33, 0.31, 0.28]) * rk
         attr = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
         rgba = np.concatenate([col, np.ones((len(col), 1))], 1)
         attr.data.foreach_set("color", rgba.ravel())
@@ -197,10 +201,65 @@ def build_terrain(c):
 
 
 # ---------------------------------------------------------------- road
+def asphalt_material():
+    """Light grey asphalt with tonal patches, fine grain and dark crack lines."""
+    m = bpy.data.materials.new("Asphalt")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes.get("Principled BSDF")
+    b.inputs["Roughness"].default_value = 0.88
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 0.25
+    nz.inputs["Detail"].default_value = 6
+    nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (0.10, 0.10, 0.105, 1)
+    ramp.color_ramp.elements[1].color = (0.20, 0.20, 0.20, 1)
+    ramp.color_ramp.elements[0].position = 0.3; ramp.color_ramp.elements[1].position = 0.7
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    # cracks: distorted voronoi edges, masked to sparse areas
+    vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.feature = "DISTANCE_TO_EDGE"
+    vo.inputs["Scale"].default_value = 0.6
+    dn = nt.nodes.new("ShaderNodeTexNoise"); dn.inputs["Scale"].default_value = 2.0
+    nt.links.new(tc.outputs["Object"], dn.inputs["Vector"])
+    vm = nt.nodes.new("ShaderNodeVectorMath"); vm.operation = "MULTIPLY_ADD"
+    vm.inputs[1].default_value = (0.35, 0.35, 0.35)
+    nt.links.new(dn.outputs["Color"], vm.inputs[0]); nt.links.new(tc.outputs["Object"], vm.inputs[2])
+    nt.links.new(vm.outputs[0], vo.inputs["Vector"])
+    cr = nt.nodes.new("ShaderNodeMapRange")
+    cr.inputs["From Min"].default_value = 0.0; cr.inputs["From Max"].default_value = 0.025
+    cr.inputs["To Min"].default_value = 1.0; cr.inputs["To Max"].default_value = 0.0
+    nt.links.new(vo.outputs["Distance"], cr.inputs["Value"])
+    mk = nt.nodes.new("ShaderNodeTexNoise"); mk.inputs["Scale"].default_value = 0.08
+    nt.links.new(tc.outputs["Object"], mk.inputs["Vector"])
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.52; mr.inputs["From Max"].default_value = 0.62
+    nt.links.new(mk.outputs["Fac"], mr.inputs["Value"])
+    mm = nt.nodes.new("ShaderNodeMath"); mm.operation = "MULTIPLY"
+    nt.links.new(cr.outputs["Result"], mm.inputs[0]); nt.links.new(mr.outputs["Result"], mm.inputs[1])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    mx.inputs["B"].default_value = (0.035, 0.035, 0.035, 1)
+    nt.links.new(mm.outputs[0], mx.inputs["Factor"])
+    nt.links.new(ramp.outputs["Color"], mx.inputs["A"])
+    # fine grain
+    gn = nt.nodes.new("ShaderNodeTexNoise"); gn.inputs["Scale"].default_value = 60
+    nt.links.new(tc.outputs["Object"], gn.inputs["Vector"])
+    gr = nt.nodes.new("ShaderNodeMapRange")
+    gr.inputs["To Min"].default_value = 0.85; gr.inputs["To Max"].default_value = 1.12
+    nt.links.new(gn.outputs["Fac"], gr.inputs["Value"])
+    mul = nt.nodes.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = 1.0
+    nt.links.new(mx.outputs["Result"], mul.inputs["A"]); nt.links.new(gr.outputs["Result"], mul.inputs["B"])
+    nt.links.new(mul.outputs["Result"], b.inputs["Base Color"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.2
+    nt.links.new(gn.outputs["Fac"], bp.inputs["Height"])
+    nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
 def build_road(c):
-    asphalt = noise_mat("Asphalt", (0.075, 0.075, 0.08), (0.15, 0.15, 0.155),
-                        scale=0.9, rough=0.85, detail=8, bump=0.25, scale2=40)
-    shoulder = noise_mat("Shoulder", (0.52, 0.30, 0.16), (0.66, 0.46, 0.30),
+    asphalt = asphalt_material()
+    shoulder = noise_mat("Shoulder", (0.30, 0.28, 0.23), (0.44, 0.41, 0.34),
                          scale=0.6, rough=0.95, bump=0.4, scale2=30)
     paint = mat("RoadPaint", (0.92, 0.92, 0.88), rough=0.6)
     yellow_paint = mat("RoadPaintY", (0.95, 0.72, 0.05), rough=0.6)
@@ -273,10 +332,10 @@ def build_sky():
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     cr = ramp.color_ramp
     cr.elements[0].position = 0.0
-    cr.elements[0].color = (0.62, 0.78, 0.97, 1)
+    cr.elements[0].color = (0.72, 0.85, 0.98, 1)
     cr.elements[1].position = 0.6
-    cr.elements[1].color = (0.06, 0.24, 0.80, 1)
-    e = cr.elements.new(0.15); e.color = (0.28, 0.52, 0.93, 1)
+    cr.elements[1].color = (0.10, 0.34, 0.86, 1)
+    e = cr.elements.new(0.15); e.color = (0.36, 0.60, 0.95, 1)
     clampz = nt.nodes.new("ShaderNodeMath"); clampz.operation = "MAXIMUM"
     clampz.inputs[1].default_value = 0.0
     nt.links.new(sep.outputs["Z"], clampz.inputs[0])
@@ -299,9 +358,9 @@ def build_sky():
     nz.inputs["Roughness"].default_value = 0.58
     nt.links.new(comb.outputs[0], nz.inputs["Vector"])
     cl = nt.nodes.new("ShaderNodeValToRGB")
-    cl.color_ramp.elements[0].position = 0.47
+    cl.color_ramp.elements[0].position = 0.45
     cl.color_ramp.elements[0].color = (0, 0, 0, 1)
-    cl.color_ramp.elements[1].position = 0.56
+    cl.color_ramp.elements[1].position = 0.53
     cl.color_ramp.elements[1].color = (1, 1, 1, 1)
     nt.links.new(nz.outputs["Fac"], cl.inputs["Fac"])
     # fade clouds near horizon and at zenith
@@ -362,41 +421,52 @@ def _blob_canopy(bm, centre, r, rng, squash=0.8, sub=1):
         v.co.x += centre[0]; v.co.y += centre[1]; v.co.z += centre[2]
 
 
+def _pine(bm, h, r, tiers, rng, segs=7):
+    """Stacked drooping cones: a low-poly conifer (about 15 tris per tier)."""
+    base = h * 0.18
+    for t in range(tiers):
+        u = t / max(1, tiers - 1)
+        tr = r * (1.0 - 0.62 * u) * rng.uniform(0.92, 1.08)
+        z0 = base + (h - base) * 0.72 * u
+        th = (h - base) * (0.42 - 0.12 * u)
+        tip = bm.verts.new((rng.uniform(-0.1, 0.1), rng.uniform(-0.1, 0.1), z0 + th))
+        ring = []
+        for k in range(segs):
+            a = 2 * math.pi * (k + rng.uniform(-0.15, 0.15)) / segs + t * 0.4
+            rr = tr * rng.uniform(0.85, 1.12)
+            ring.append(bm.verts.new((math.cos(a) * rr, math.sin(a) * rr, z0 - 0.15 * tr * rng.uniform(0.5, 1.0))))
+        for k in range(segs):
+            bm.faces.new([ring[k], ring[(k + 1) % segs], tip])
+        inner = bm.verts.new((0, 0, z0 + 0.25 * th))
+        for k in range(segs):
+            bm.faces.new([ring[(k + 1) % segs], ring[k], inner])
+
+
 def tree_prototypes(c, sub=1, tag=""):
     rng = np.random.default_rng(11)
-    bark = mat("Bark", (0.20, 0.14, 0.10), rough=0.9)
-    leaf_cols = [(0.035, 0.12, 0.02), (0.06, 0.17, 0.025), (0.10, 0.20, 0.03),
-                 (0.05, 0.11, 0.03)]
+    bark = mat("Bark", (0.16, 0.10, 0.07), rough=0.9)
+    leaf_cols = [(0.020, 0.045, 0.018), (0.028, 0.058, 0.020), (0.036, 0.066, 0.018),
+                 (0.022, 0.050, 0.026)]
     protos = []
     for k in range(6):
-        leaf = noise_mat(f"Leaf{k%4}", leaf_cols[k % 4],
-                         tuple(min(1, v * 1.55) for v in leaf_cols[k % 4]),
-                         scale=1.6, rough=0.75, bump=0.6, scale2=6)
+        lc = leaf_cols[k % 4]
+        leaf = noise_mat(f"Pine{k%4}", lc, tuple(min(1, v * 1.55) for v in lc),
+                         scale=1.4, rough=0.8, bump=0.5, scale2=9)
         if not leaf.get("hazed"):
             add_haze(leaf); leaf["hazed"] = True
         bm = bmesh.new()
-        kind = k % 3
-        if kind == 0:     # broad mango / ain canopy
-            h = rng.uniform(4.5, 6.0)
-            for j in range(3):
-                ang = j * 2.1
-                _blob_canopy(bm, (math.cos(ang) * 1.6, math.sin(ang) * 1.6,
-                                  h + rng.uniform(-0.5, 0.7)), rng.uniform(2.0, 2.8), rng, 0.72, sub=sub)
-            _blob_canopy(bm, (0, 0, h + 1.2), 2.6, rng, 0.75, sub=sub)
-        elif kind == 1:   # tall teak-like
-            h = rng.uniform(7.0, 9.0)
-            for j in range(3):
-                _blob_canopy(bm, (rng.uniform(-1, 1), rng.uniform(-1, 1),
-                                  h - j * 1.6), rng.uniform(1.4, 2.0), rng, 0.85, sub=sub)
-        else:             # bushy karvi shrub clump
-            h = rng.uniform(1.2, 1.8)
-            for j in range(3):
-                _blob_canopy(bm, (rng.uniform(-1.2, 1.2), rng.uniform(-1.2, 1.2),
-                                  h * 0.7), rng.uniform(1.0, 1.5), rng, 0.7, sub=1)
-        canopy = bm_obj(f"TreeCanopy{tag}{k}", bm, leaf, c, smooth=True)
-        trunk_h = h if kind != 2 else 0.5
-        tr = cyl(f"TreeTrunk{tag}{k}", 0.22 if kind != 2 else 0.1, trunk_h,
-                 (0, 0, trunk_h / 2), material=bark, c=c, verts=8, r2=0.14)
+        if k < 5:      # pines of different heights / spreads
+            h = [13.0, 10.5, 8.0, 15.5, 6.0][k] * rng.uniform(0.9, 1.1)
+            r = h * rng.uniform(0.20, 0.25)
+            _pine(bm, h, r, [5, 4, 4, 6, 3][k], rng)
+            trunk_h = h * 0.35
+        else:          # low shrub clump
+            h = 1.4
+            _pine(bm, 1.6, 1.3, 2, rng, segs=6)
+            trunk_h = 0.3
+        canopy = bm_obj(f"TreeCanopy{tag}{k}", bm, leaf, c, smooth=False)
+        tr = cyl(f"TreeTrunk{tag}{k}", 0.25 if k < 5 else 0.08, trunk_h,
+                 (0, 0, trunk_h / 2), material=bark, c=c, verts=5, r2=0.12)
         canopy.parent = None
         protos.append((canopy, tr))
     return protos
@@ -425,15 +495,15 @@ def build_vegetation(c, proto_c):
         b = 0.5 + 0.5 * np.sin(X * 0.031 - Y * 0.024)
         return np.clip(0.15 + 0.9 * a * b + 0.25 * _sm(80, 300, Y), 0, 1)
 
-    Xa, Ya = scatter_points(9000, rng, (-440, 610, -650, 650), density=dens)
-    Xb, Yb = scatter_points(9000, rng, (-2000, 2300, -1800, 2300), min_road=0,
+    Xa, Ya = scatter_points(16000, rng, (-440, 610, -650, 650), density=dens)
+    Xb, Yb = scatter_points(16000, rng, (-2000, 2300, -1800, 2300), min_road=0,
                             density=lambda X, Y: dens(X, Y) * (1 - ((np.abs(X - 80) < 520) & (np.abs(Y) < 650))))
     Za = terrain_z(Xa, Ya)
     Zb = R.natural_height(Xb, Yb) - 0.4
     _instance_points("Trees", Xa, Ya, Za - 0.15, rng.integers(0, 6, len(Xa)),
-                     rng.uniform(0.75, 1.35, len(Xa)), rng.uniform(0, 6.283, len(Xa)), protos_near, c, proto_c)
+                     rng.uniform(0.8, 1.3, len(Xa)), rng.uniform(0, 6.283, len(Xa)), protos_near, c, proto_c)
     _instance_points("TreesFar", Xb, Yb, Zb - 0.15, rng.integers(0, 6, len(Xb)),
-                     rng.uniform(1.2, 2.1, len(Xb)), rng.uniform(0, 6.283, len(Xb)), protos_far, c, proto_c)
+                     rng.uniform(1.1, 1.8, len(Xb)), rng.uniform(0, 6.283, len(Xb)), protos_far, c, proto_c)
     return len(Xa) + len(Xb)
 
 
@@ -519,9 +589,9 @@ def _instance_points(name, X, Y, Zt, var, sc, rot, protos, c, proto_c):
 # -------------------------------------------------------- distant plateaus
 def build_plateaus(c):
     rng = np.random.default_rng(21)
-    basalt = noise_mat("Basalt", (0.12, 0.11, 0.10), (0.22, 0.20, 0.17),
+    basalt = noise_mat("Basalt", (0.15, 0.14, 0.12), (0.30, 0.28, 0.25),
                        scale=0.02, rough=0.9, bump=0.3, scale2=0.08)
-    top = mat("PlateauTop", (0.12, 0.24, 0.05), rough=0.95)
+    top = mat("PlateauTop", (0.22, 0.23, 0.07), rough=0.95)
     add_haze(basalt, dist=4200, amount=0.75); add_haze(top, dist=4200, amount=0.75)
     objs = []
     specs = []

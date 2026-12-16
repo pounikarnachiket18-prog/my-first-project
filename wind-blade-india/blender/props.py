@@ -8,14 +8,13 @@ import world as W
 from common import (mat, noise_mat, stripe_mat, box, cyl, sphere, empty,
                     mesh_obj, bm_obj, join, text_obj, FONT_BOLD)
 
-WALLS = [(0.93, 0.90, 0.82), (0.62, 0.78, 0.86), (0.90, 0.72, 0.42),
-         (0.90, 0.70, 0.66), (0.82, 0.86, 0.66)]
+WALLS = [(0.30, 0.16, 0.08), (0.40, 0.25, 0.13), (0.26, 0.15, 0.09),
+         (0.48, 0.34, 0.21), (0.36, 0.21, 0.11)]   # timber cabins, as in the reference
 
 
 def _m():
     return dict(
-        tile=noise_mat("RoofTile", (0.50, 0.14, 0.06), (0.70, 0.26, 0.10), scale=3, rough=0.8,
-                       bump=0.5, scale2=12),
+        tile=stripe_mat("RoofTile", (0.10, 0.085, 0.075), (0.16, 0.135, 0.11), freq=3.5, axis="Z", rough=0.85),
         plinth=mat("Plinth", (0.42, 0.40, 0.38), rough=0.9),
         door=mat("DoorWood", (0.30, 0.16, 0.08), rough=0.7),
         win=mat("WinBlue", (0.08, 0.30, 0.55), rough=0.5),
@@ -94,7 +93,7 @@ def village_house(name, c, w=7.0, d=6.0, h=3.2, wall=0, roof_h=2.0, verandah=Tru
 def smash_house(name, c, w=7.2, d=6.2, h=4.0, roof_h=2.0, block=0.9):
     """House built from loose chunks so the blade tip can break it apart."""
     wm = mat("Wall0", WALLS[0], rough=0.85)
-    wm2 = mat("WallSmash", (0.95, 0.83, 0.55), rough=0.85)
+    wm2 = stripe_mat("WallSmash", (0.22, 0.11, 0.05), (0.33, 0.18, 0.09), freq=3.2, axis="Z", rough=0.8)
     root = empty(name, c=c)
     chunks = []
     nx, ny, nz = int(round(w / block)), int(round(d / block)), int(round(h / block))

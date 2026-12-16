@@ -67,6 +67,8 @@ class Ctx:
 
     def key_cam(self, f, loc, tgt, lens=24.0, roll=0.0, shake=0.0):
         loc = Vector(loc); tgt = Vector(tgt)
+        if shake and shake < 0.2:
+            shake *= 0.3
         if shake:
             t = f / FPS
             loc = loc + Vector((math.sin(t * 7.1) * 0.6 + math.sin(t * 13.3) * 0.3,
@@ -322,11 +324,11 @@ def S01(ctx):
         tip = ctx.blade(f, 61)
         fwd = (ctx.blade(f, 0) - tip); fwd.z = 0; fwd.normalize()
         left = Vector((-fwd.y, fwd.x, 0))
-        loc = tip - fwd * (5.0 - 0.8 * u) + left * 1.3
-        loc.z = tip.z - 1.3
-        tgt = ctx.blade(f, 30)
-        tgt.z -= 4.5
-        ctx.key_cam(f, loc, tgt, lens=19, roll=math.radians(2), shake=0.03)
+        loc = tip - fwd * (4.8 - 0.6 * u) + left * 1.9
+        loc.z = W.tz(loc.x, loc.y) + 2.3
+        tgt = ctx.blade(f, 22) + left * 4.5
+        tgt.z = loc.z + 0.9
+        ctx.key_cam(f, loc, tgt, lens=19, roll=math.radians(1), shake=0.03)
     # oncoming bike in the right lane
     drive_prop(ctx, "Bike0", lambda f: Mo.state(f)["s"] - 30 - (f / FPS) * 9.0, -2.0, reverse=True)
 
@@ -348,7 +350,7 @@ def S02(ctx):
         ctx.key_cam(f, loc, tgt, lens=20, shake=shake)
     ctx.smash_hit = smash_sim(ctx, lay["smash_chunks"], 120, ctx.f1)
     centres = [tuple(hc + Vector((0, 0, -2))), tuple(hc + b * 3 + Vector((0, 0, -2)))]
-    dust_burst(ctx, centres, f_imp + 1, n=18, colour=(0.85, 0.78, 0.62), size=1.6, rise=2.5, spread=5)
+    dust_burst(ctx, centres, f_imp + 1, n=10, colour=(0.40, 0.32, 0.22), size=1.0, rise=2.0, spread=5)
 
 
 def S03(ctx):
@@ -380,9 +382,10 @@ def S04(ctx):
 def S05(ctx):
     for f in ctx.frames():
         u = ctx.u(f)
-        loc = ctx.TR(f, (-15, 2 - 8 * u, 12.5))
-        tgt = ctx.TR(f, (0, -8 - 6 * u, 1.5))
-        ctx.key_cam(f, loc, tgt, lens=20, shake=0.03)
+        loc = ctx.TR(f, (-15, -3 - 4 * u, 0.0))
+        loc.z = max(loc.z, W.tz(loc.x, loc.y)) + 2.6
+        tgt = ctx.TR(f, (0, -7 - 3 * u, 2.4))
+        ctx.key_cam(f, loc, tgt, lens=21, shake=0.02)
 
 
 def S06(ctx):
@@ -439,12 +442,10 @@ def _wind_dir(ctx, f):
 def S10(ctx):
     for f in ctx.frames():
         u = ctx.u(f)
-        loc = ctx.TR(f, (-11 + 2 * u, -31 + 2 * u, 2.4))
-        tgt = ctx.blade(f, 22)
-        ctx.key_cam(f, loc, tgt, lens=16, roll=math.radians(3), shake=0.03)
-    wd = _wind_dir(ctx, ctx.f0)
-    wind_streaks(ctx, lambda f: ctx.blade(f, 25) - wd * 10, wd, n=60, box_size=(70, 30, 60),
-                 f_start=int(22.3 * FPS), length=8)
+        e = sm(u)
+        loc = ctx.TR(f, (15 + 2 * e, -36 + 30 * e, 15 - 5 * e))
+        tgt = ctx.blade(f, 14) * 0.7 + ctx.TR(f, (0, -10 + 8 * e, 2)) * 0.3
+        ctx.key_cam(f, loc, tgt, lens=20, shake=0.03)
 
 
 def S11(ctx):
@@ -525,10 +526,10 @@ def S13(ctx):
         if wd is None:
             r = Mtr.to_3x3() @ Vector((1, 0, 0)); r.z = 0; wd = r.normalized()
             fwd = Mtr.to_3x3() @ Vector((0, 1, 0)); fwd.z = 0; fwd.normalize()
-        p_hi = ctx.blade(f, 46 - 6 * u)
-        loc = p_hi - wd * 11 + fwd * (7 - 3 * u) + Vector((0, 0, 5))
-        tgt = ctx.blade(f, 8) * 0.55 + ctx.TR(f, (0, 30, -10)) * 0.45
-        ctx.key_cam(f, loc, tgt, lens=17, roll=math.radians(-6), shake=0.05)
+        base = ctx.TR(f, (0, -19, 0))
+        loc = base - fwd * (26 - 4 * u) - wd * (24 - 2 * u) + Vector((0, 0, 30 + 4 * sm(u)))
+        tgt = ctx.blade(f, 26) * 0.6 + ctx.TR(f, (0, 30, 0)) * 0.4
+        ctx.key_cam(f, loc, tgt, lens=17, roll=math.radians(-4), shake=0.03)
     wind_streaks(ctx, lambda f: ctx.blade(f, 38) - wd * 4, wd, n=60, box_size=(70, 30, 50), length=4)
 
 
@@ -571,9 +572,9 @@ def S16(ctx):
     for f in ctx.frames():
         u = ctx.u(f)
         e = sm(u)
-        loc = ctx.T(f, (0.5 + 7 * e, 11 + 3 * e, 15 - 7 * e))
+        loc = ctx.T(f, (0.5 + 4 * e, 12 + 2 * e, 13 - 5 * e))
         tgt = ctx.T(f, (0, 1.5 - 2 * e, 2.5))
-        ctx.key_cam(f, loc, tgt, lens=17, shake=0.03)
+        ctx.key_cam(f, loc, tgt, lens=22, shake=0.03)
     pop_scale("HORNS", int(42.35 * FPS), ctx.frames())
 
 
@@ -592,9 +593,9 @@ def S18(ctx):
     _escort(ctx, 46.0)
     for f in ctx.frames():
         u = ctx.u(f)
-        loc = ctx.T(f, (0.6, 13.5 + 2 * u, 2.3 + 0.6 * u))
-        tgt = ctx.T(f, (0, 5, 2.8 + 0.6 * u))
-        ctx.key_cam(f, loc, tgt, lens=19, shake=0.02)
+        loc = ctx.T(f, (0.8, 8.6 + 1.2 * u, 2.2 + 0.4 * u))
+        tgt = ctx.T(f, (0, 4.5, 2.6 + 0.3 * u))
+        ctx.key_cam(f, loc, tgt, lens=24, shake=0.02)
     pop_scale("ODC_SIGN", int(44.35 * FPS), ctx.frames())
 
 
@@ -604,10 +605,9 @@ def S19(ctx):
     for f in ctx.frames():
         u = ctx.u(f)
         st, Mt, Mtr = ctx.state(f)
-        p, h, n = R.at(st["s"] + 62 + 6 * u)
-        loc = Vector((p[0] + n[0] * 14, p[1] + n[1] * 14, p[2] + 34 + 26 * sm(u)))
-        tgt = ctx.T(f, (0, -6, 0)) * 0.7 + ctx.blade(f, 30) * 0.3
-        ctx.key_cam(f, loc, tgt, lens=19, shake=0.03)
+        loc = ctx.T(f, (5 + 2 * u, 21 + 3 * u, 12 + 6 * sm(u)))
+        tgt = ctx.T(f, (0, -6, 0)) * 0.6 + ctx.blade(f, 30) * 0.4
+        ctx.key_cam(f, loc, tgt, lens=22, shake=0.03)
     ctx.label("70+ METERS", int(48.0 * FPS), ctx.f1, lambda f: ctx.blade(f, 40))
 
 
@@ -617,10 +617,9 @@ def S20(ctx):
     for f in ctx.frames():
         u = ctx.u(f)
         st, Mt, Mtr = ctx.state(f)
-        p, h, n = R.at(st["s"] + 30)
-        loc = Vector((p[0] - n[0] * 13 + 0, p[1] - n[1] * 13, p[2] + 21 - 2 * u))
-        tgt = ctx.T(f, (0, -3, 3.0)) * 0.8 + ctx.blade(f, 20) * 0.2
-        ctx.key_cam(f, loc, tgt, lens=18, shake=0.02)
+        loc = ctx.T(f, (-6.5 + 1.5 * u, 15.5 - 1.5 * u, 6.5 - 1.0 * u))
+        tgt = ctx.T(f, (0, -4, 3.0)) * 0.8 + ctx.blade(f, 20) * 0.2
+        ctx.key_cam(f, loc, tgt, lens=22, shake=0.02)
 
 
 SHOT_FN = {k: globals()[k] for k, _, _ in Mo.SHOTS}

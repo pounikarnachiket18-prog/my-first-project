@@ -116,8 +116,12 @@ def stripe_mat(name, c1, c2, freq=2.0, axis="X", rough=0.5):
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(tc.outputs["Object"], sep.inputs[0])
     add = nt.nodes.new("ShaderNodeMath"); add.operation = "ADD"
-    nt.links.new(sep.outputs[0 if axis == "X" else 1], add.inputs[0])
-    nt.links.new(sep.outputs[2], add.inputs[1])
+    if axis == "Z":            # horizontal bands (planks / shingles)
+        nt.links.new(sep.outputs[2], add.inputs[0])
+        add.inputs[1].default_value = 0.0
+    else:
+        nt.links.new(sep.outputs[0 if axis == "X" else 1], add.inputs[0])
+        nt.links.new(sep.outputs[2], add.inputs[1])
     mul = nt.nodes.new("ShaderNodeMath"); mul.operation = "MULTIPLY"
     mul.inputs[1].default_value = freq
     nt.links.new(add.outputs[0], mul.inputs[0])
