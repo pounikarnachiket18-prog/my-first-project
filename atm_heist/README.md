@@ -11,7 +11,7 @@ and starts from the previous phase's final frame.
 
 ## Shared look (do not redesign between phases)
 - ATM: charcoal grey with subtle mustard-yellow trim (`assets.build_atm_interior`).
-- Cash box: dark charcoal brushed steel, 0.48 × 0.30 × 0.25 m, lid hinged at the back (`assets.build_cash_box`).
+- Cash box: orange painted steel (changed from charcoal at the user's request, 2026-12-16), 0.48 × 0.30 × 0.25 m, lid hinged at the back (`assets.build_cash_box`).
 - Currency: procedural ₹500 (stone grey, Red Fort back) and ₹200 (bright yellow, Sanchi Stupa back), `blender/textures.py`.
 - Purple security ink: glossy metaball goo, `assets.ink_material`.
 - Lighting, AgX Medium High Contrast, Cycles: `assets.build_lighting`, `assets.render_settings`.

@@ -19,7 +19,7 @@ TEX = os.path.join(HERE, "textures")
 CHARCOAL = (0.045, 0.047, 0.05, 1)       # ATM interior walls
 CHARCOAL_DARK = (0.018, 0.019, 0.021, 1)
 MUSTARD = (0.62, 0.40, 0.035, 1)          # #D4A72C-ish in linear
-BOX_STEEL = (0.055, 0.058, 0.062, 1)      # cash box
+BOX_STEEL = (0.68, 0.16, 0.015, 1)        # cash box: orange painted steel
 INK_PURPLE = (0.26, 0.004, 0.50, 1)
 GROUND_TAN = (0.33, 0.165, 0.06, 1)
 
@@ -83,7 +83,7 @@ def principled(name, color, metallic=0.0, rough=0.5, coat=0.0, noise_rough=0.0, 
 
 
 def steel_material(name="BoxSteel"):
-    """Dark charcoal brushed steel with an X-ray wipe input.
+    """Orange painted steel (cash box) with an X-ray wipe input.
 
     Node 'XRAY' (Value) = world-X threshold: x < XRAY -> see-through glass
     with glowing edges; x >= XRAY -> solid steel. -1 = fully solid.
@@ -93,9 +93,11 @@ def steel_material(name="BoxSteel"):
     L = nt.links
     b = nt.nodes.new("ShaderNodeBsdfPrincipled")
     b.inputs["Base Color"].default_value = BOX_STEEL
-    b.inputs["Metallic"].default_value = 0.9
+    b.inputs["Metallic"].default_value = 0.3
     b.inputs["Roughness"].default_value = 0.36
-    b.inputs["Anisotropic"].default_value = 0.5
+    b.inputs["Anisotropic"].default_value = 0.2
+    b.inputs["Coat Weight"].default_value = 0.3
+    b.inputs["Coat Roughness"].default_value = 0.2
     tc = nt.nodes.new("ShaderNodeTexCoord")
     # brushed streaks
     mp = nt.nodes.new("ShaderNodeMapping")
@@ -115,8 +117,8 @@ def steel_material(name="BoxSteel"):
     nz2.inputs["Scale"].default_value = 9.0
     L.new(tc.outputs["Object"], nz2.inputs["Vector"])
     cr = nt.nodes.new("ShaderNodeValToRGB")
-    cr.color_ramp.elements[0].color = (0.035, 0.037, 0.04, 1)
-    cr.color_ramp.elements[1].color = (0.085, 0.088, 0.094, 1)
+    cr.color_ramp.elements[0].color = (0.58, 0.13, 0.012, 1)
+    cr.color_ramp.elements[1].color = (0.74, 0.19, 0.02, 1)
     L.new(nz2.outputs["Fac"], cr.inputs["Fac"])
     L.new(cr.outputs["Color"], b.inputs["Base Color"])
     bump = nt.nodes.new("ShaderNodeBump")
