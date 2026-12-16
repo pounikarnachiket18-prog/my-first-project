@@ -15,7 +15,12 @@ export const loadFonts = () => {
       const ff = new FontFace("Poppins", `url(${staticFile(f.file)})`, { weight: f.weight, unicodeRange: f.range });
       return ff.load().then((x) => document.fonts.add(x));
     }),
-  ).then(() => continueRender(h));
+  )
+    .then(() => continueRender(h))
+    .catch((e) => {
+      console.error("font load failed", e);
+      continueRender(h);
+    });
 };
 
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
