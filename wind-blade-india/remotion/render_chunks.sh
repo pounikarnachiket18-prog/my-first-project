@@ -2,7 +2,7 @@
 # usage: chunks.sh OUT LAST_FRAME  -> renders 0..LAST in 400-frame muted chunks, concats, muxes mix.wav
 set -e
 cd /home/user/my-first-project/wind-blade-india/remotion
-OUT=$1; LAST=$2; S=/tmp/claude-0/s/487507000360/scratchpad; D=$S/chunks; mkdir -p $D; : > $D/list.txt
+OUT=$1; LAST=$2; D=${CHUNK_DIR:-/tmp/blade_chunks}; mkdir -p $D; : > $D/list.txt
 for ((a=0; a<=LAST; a+=400)); do
   b=$((a+399)); [ $b -gt $LAST ] && b=$LAST
   f=$D/c_$a.mp4
