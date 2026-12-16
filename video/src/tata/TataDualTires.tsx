@@ -73,26 +73,6 @@ const TopShade: React.FC = () => (
 );
 
 // ------------------------------------------------------------------ label pieces
-const Disclaimer: React.FC = () => (
-  <div
-    style={{
-      position: "absolute",
-      top: 96,
-      left: 0,
-      right: 0,
-      textAlign: "center",
-      fontFamily: K.font,
-      fontWeight: 600,
-      fontSize: 23,
-      color: "rgba(255,255,255,0.88)",
-      letterSpacing: 0.2,
-      textShadow: "0 2px 8px rgba(0,0,0,0.6)",
-    }}
-  >
-    illustrative even load distribution · tyre ratings and inflation matter
-  </div>
-);
-
 type Run = { t: string; hl?: "box" | "red" | "circle" | "strike" | "green" | "greenbox" };
 
 const Title: React.FC<{ lines: Run[][]; at: number; y?: number; size?: number }> = ({ lines, at, y = 236, size = 76 }) => (
@@ -269,7 +249,6 @@ export const TataDualTires: React.FC<{ vo?: string }> = ({ vo }) => {
       <Plate />
       {shot === "E" ? <Vignette /> : null}
       {shot !== "E" ? <TopShade /> : null}
-      <Disclaimer />
 
       {/* A — why two tyres */}
       <Show {...span("A")}>
@@ -338,7 +317,6 @@ export const TataDualTires: React.FC<{ vo?: string }> = ({ vo }) => {
         <HandCircle shot="G" k="c_rear" at={T(943)} color={GREEN} seed={1.4} />
         <Badge text="wide single tyres" at={T(940)} x={W / 2} y={BADGE_Y} bg={GREEN} />
         <Sub text="same goal: support the load" at={T(957)} y={345} size={38} />
-        <Sub text="illustrative alternative · load-rated wide single tyres" at={T(975)} y={548} size={23} />
       </Show>
 
       <Flash at={flashAt} />
