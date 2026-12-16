@@ -6,7 +6,7 @@ Missing frames (step renders, unfinished shots) hold the previous frame; before 
 import os, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tag = sys.argv[1]
-N = 1914
+N = 2184          # 1914 narrated frames + 270 timelapse frames (S15)
 src = os.path.join(ROOT, "renders", f"frames_{tag}")
 out = os.path.join(ROOT, "public", "plates", f"plate_{tag}.mp4")
 os.makedirs(os.path.dirname(out), exist_ok=True)

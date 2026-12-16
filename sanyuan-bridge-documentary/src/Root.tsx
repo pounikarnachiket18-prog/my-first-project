@@ -2,9 +2,10 @@ import React from "react";
 import { Composition } from "remotion";
 import { Main, MainProps } from "./Main";
 
-// 63.934 s of original audio at 30 fps; the plate has 1914 frames and holds its last frame.
+// 63.934 s of original audio at 30 fps (plate frames 0-1913), then the 9 s timelapse (S15,
+// plate frames 1914-2183) that runs after the narration has finished.
 export const FPS = 30;
-export const DURATION = 1918;
+export const DURATION = 2184;
 
 export const Root: React.FC = () => (
   <>

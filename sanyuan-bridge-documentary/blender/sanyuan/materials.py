@@ -391,7 +391,7 @@ def palette():
         headlight=emissive("Headlight", (1.0, 0.95, 0.85), 40.0, "Vehicle", base=0.02),
         taillight=emissive("Taillight", (1.0, 0.02, 0.01), 25.0, "Vehicle", base=0.05, surface=(0.5, 0.02, 0.02)),
         lamp=emissive("StreetLamp", (1.0, 0.68, 0.32), 30.0, "Lamps", surface=(0.9, 0.85, 0.7)),
-        flood=emissive("Floodlight", (1.0, 0.82, 0.55), 60.0, "Night", surface=(0.95, 0.95, 0.9)),
+        flood=emissive("Floodlight", (1.0, 0.82, 0.55), 16.0, "Night", surface=(0.95, 0.95, 0.9)),
         beacon=emissive("Beacon", (1.0, 0.35, 0.02), 30.0, "Night", base=0.1, surface=(1, 0.4, 0.05)),
         hl_yellow=highlight("HL_Yellow", (1.0, 0.82, 0.15), 0.42, 2.0),
         hl_red=highlight("HL_Red", (1.0, 0.08, 0.04), 0.5, 3.0),

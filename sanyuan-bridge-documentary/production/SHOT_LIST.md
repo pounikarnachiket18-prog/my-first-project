@@ -34,3 +34,20 @@ Legend: Cam = camera move · Light = `lighting.apply_state` state · SFX = layer
 
 - **Branded buildings (user request).** The channel's own JUST KNOW IT brand only, no third-party brands: a roof logo on the tower SE of the bridge (seen in the S01 top-down opening and the S14 night ending), rooftop wordmark signs facing the junction on the east and north-east towers (S02/S03/S05/S07), red LED facade screens on the north (S12/S13) and east (S07) towers. Signs glow at night through the shared LightState. Code: `blender/sanyuan/branding.py`.
 - **Chinese national flags (user request).** Flag drawn from the official construction sheet (`tools/make_flag.py`); a trio of waving flags in the south-west park in the S02/S03 eye-line (two trees moved out for them), and flags on two tower roofs. Wave modifier, deterministic per frame.
+- **Bend shot rebuilt like the reference (user request, after the preview).** S08 is now framed as in the reference 33.0–40.4 s: raised camera beside the bridge, about 10 m above the deck, looking down across it. The deck's side face, the carriers underneath, the thin red crack line with dust, and the V-sag all read. S09 starts from S08's last frame.
+- **S13 lane sweep (fix).** As in the reference: a light yellow wash over the carriageways plus yellow lane lines, running forward in 10 m steps. The earlier full-strength wash turned the road beige.
+- **S15 TIMELAPSE (user request: "at the last add a timelapse of making of bridge").** 63.80–72.80 s, 270 frames, after the narration ends. One fixed high south-west corner looks along the bridge → parking-lot site line, with a slow push. Day and night cycle about every 2 s. Traffic runs at 10× (streaks by day, light trails at night). It contains only steps the film already shows:
+
+  | Local time | Light | What happens |
+  |---|---|---|
+  | 0–2 s | DAY | New deck built in the lot (scaffold towers, then the deck segment by segment). |
+  | 2.6 s | Friday 11 PM | Road closed: barriers and work lights appear, the closed zone empties. |
+  | 2.8–4.2 s | NIGHT | Carriers crab in, lift, crack, V. |
+  | 4.2–5.4 s | Saturday dawn | Two crawler cranes lift the old deck out piece by piece. |
+  | 5.4–6.6 s | DAY | New deck carried out of the lot along the cross road and set down. |
+  | 6.7–7.1 s | Saturday night | Paved. |
+  | 7.4–7.8 s | Sunday | Lane paint. |
+  | 8.2 s | Sunday evening | Barriers gone, traffic back. |
+  | 8.4–9 s | NIGHT | Trails. |
+
+  Overlay: logo, and the existing 43-HOURS bar (FRI 11 PM → SUN EVENING), which fills over the closure. No captions or cards. Sound: `tools/make_tail_sfx.py` (clock ticks, a whoosh at each day/night turn, sped-up job sounds). The original narration ends before it and is untouched.

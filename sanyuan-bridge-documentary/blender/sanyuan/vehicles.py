@@ -138,19 +138,23 @@ class Traffic:
                 self.cars.append((ob, lane, s, rng.uniform(0.92, 1.08)))
                 s += rng.uniform(*gap) + (10 if kind in ("bus", "truck") else 0)
 
-    def pose(self, t, cull=None, zone=None, allow=None):
+    def pose(self, t, cull=None, zone=None, allow=None, window=None):
         """zone=(lo, hi) on the lane axis; ``allow(t_enter)`` decides whether a car that
-        entered the zone at t_enter is present (road closure / reopening)."""
+        entered the zone at t_enter is present (road closure / reopening). ``window=(t0, t1)``
+        additionally empties the zone outright while t0 <= t < t1 (timelapse: cars that were
+        already inside at the closure are gone a frame later)."""
         for ob, lane, s0, v in self.cars:
             (x, y, z), h = lane.at(s0 + lane.speed * v * t)
             hidden = False
-            if zone and allow:
+            if zone and (allow or window):
                 p = y if lane.axis == "y" else x
                 lo, hi = zone
                 if lo <= p <= hi:
                     d = (p - lo) if lane.dir > 0 else (hi - p)
                     te = t - d / (lane.speed * v)
-                    hidden = not allow(te)
+                    hidden = bool(allow) and not allow(te)
+                    if window and window[0] <= t < window[1]:
+                        hidden = True
             ob.location = (x, y, z)
             ob.rotation_euler = (0, 0, h)
             if lane.profile:
@@ -159,7 +163,7 @@ class Traffic:
                 ob.rotation_euler.x = math.atan2(dz, 2.0) * (1 if lane.dir > 0 else -1)
             ob.hide_render = hidden or bool(cull and cull(ob.location))
 
-    def bake(self, f0, f1, fps=30, cull=None, zone=None, allow=None, near=None, radius=500.0):
+    def bake(self, f0, f1, fps=30, cull=None, zone=None, allow=None, near=None, radius=500.0, window=None):
         """Keyframe every frame in [f0-1, f1+1] so EEVEE motion blur sees motion.
         Time is global: t = frame / fps. Cars never within ``radius`` of any point in
         ``near`` (camera eye samples) are hidden and not keyed."""
@@ -184,7 +188,7 @@ class Traffic:
         self.cars = active
         try:
             for f in range(f0 - 1, f1 + 2):
-                self.pose(f / fps, cull, zone, allow)
+                self.pose(f / fps, cull, zone, allow, window)
                 for ob, *_ in self.cars:
                     ob.keyframe_insert("location", frame=f)
                     ob.keyframe_insert("rotation_euler", frame=f)

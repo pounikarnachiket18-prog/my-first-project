@@ -499,12 +499,18 @@ def S08(S, cam):
     _carriers_s07(S, c)
     _barriers(c)
     lights = _night_worklights(c)
+    m0 = bpy.data.objects["Mast0"]                    # right under the camera here: keep its light, hide the glaring head
+    for ob in [m0] + list(m0.children_recursive):
+        ob.hide_render = True
     lighting.floodlight("FloodDeck", (-30, -40, 24), (0, 0, 8), energy=6000.0, spot=40, shadow=False)
     lighting.street_lights_near((-20, 0, 0), radius=240, max_n=34)
-    crack = geo.box_obj("CrackBand", (0, 0, DECK_Z + 0.25), (34, 3.0, 0.4), M["hl_red"], geo.collection("FX"))
-    dust = Dust(c, [(f_of(35.6), 50, (-6, 0, 8.5), 9), (f_of(35.9), 55, (6, 1, 8.5), 10), (f_of(36.3), 60, (0, -1, 6.0), 12),
-                    (f_of(37.0), 50, (-12, 0, 7.0), 8)], color=(0.8, 0.72, 0.6))
-    path = CamPath([(991, (-40, -26, 13), (2, 0, 6.5), 26), (1212, (-30, -35, 15.5), (2, 2, 6.5), 26)])
+    crack = geo.box_obj("CrackBand", (0, 0, DECK_Z + 0.25), (34, 1.4, 0.3), M["hl_red"], geo.collection("FX"))
+    dust = Dust(c, [(f_of(35.6), 85, (-6, 0, 8.5), 9), (f_of(35.9), 90, (6, 1, 8.5), 10), (f_of(36.3), 95, (0, -1, 6.0), 12),
+                    (f_of(37.0), 80, (-12, 0, 7.0), 8)], color=(0.8, 0.72, 0.6))
+    # reference framing: elevated beside the bridge, looking down onto the deck so the V reads,
+    # carriers visible underneath; slow drift right and down as in the reference
+    path = CamPath([(991, (-36, -27, 14.5), (0, 6, -1.5), 26), (1100, (-34, -24, 14.2), (2, 8, -1.5), 26),
+                    (1212, (-31, -20, 14.0), (4, 10, -1.3), 26)], ease={0: "smooth", 1: "smooth"})
     near = _setup_cam(cam, path, f0, f1)
     _traffic(S, f0, f1, near, "closed", radius=400)
 
@@ -512,8 +518,8 @@ def S08(S, cam):
         t = f / 30.0
         lighting.apply_state(S["scene"], "NIGHT")
         lift = 0.6 * smooth((t - 33.0) / 1.5)
-        phi = math.radians(3.2) * ease_in((t - 36.3) / 3.0)
-        sag = 1.0 * ease_in((t - 36.3) / 3.0)
+        phi = math.radians(4.0) * ease_in((t - 36.3) / 3.0)
+        sag = 1.3 * ease_in((t - 36.3) / 3.0)
         for k in (0, 1):
             _place_carrier(bpy.data.objects[f"Carrier{k}"], CARRIER_PLAN[k][1], 0.0, 0.0, 0.0)
             fr = bpy.data.objects.get(f"Carrier{k}_Frames")
@@ -521,7 +527,7 @@ def S08(S, cam):
                 fr.location.z = lift
         _deck_v(S, lift, phi, sag)
         a = smooth((t - 34.8) / 0.4) * (0.55 + 0.45 * math.sin(t * 9.0) ** 2) * (1 - smooth((t - 39.8) / 0.6))
-        _fade_mat(M["hl_red"], a * 0.6)
+        _fade_mat(M["hl_red"], a * 0.42)
         crack.hide_render = a < 0.01
         crack.location.z = DECK_Z + lift - sag + 0.3
         dust.update(f)
@@ -540,7 +546,8 @@ def S09(S, cam):
     cr.location = (34, 4.67, 0.1)
     cr.rotation_euler.z = math.pi
     _workers(c, [(-10 + i * 2.3, -12 + (i % 3) * 3, DECK_Z + 0.2, i) for i in range(8)])
-    path = CamPath([(1212, (-14, -52, 16), (0, 0, 8), 26), (1281, (-5, -46, 30), (0, 16, 7), 26)])
+    path = CamPath([(1212, (-31, -20, 14.0), (4, 10, -1.3), 26), (1281, (-5, -46, 30), (0, 16, 7), 26)],
+                   ease={0: "smooth"})
     near = _setup_cam(cam, path, f0, f1)
     _traffic(S, f0, f1, near, "closed", radius=400)
     hook = bpy.data.objects["CutCrane_Hook"]
@@ -555,7 +562,7 @@ def S09(S, cam):
             fr = bpy.data.objects.get(f"Carrier{k}_Frames")
             if fr:
                 fr.location.z = 0.6
-        _deck_v(S, 0.6, math.radians(3.2), 1.0)
+        _deck_v(S, 0.6, math.radians(4.0), 1.3)
         hz = lerp(28.0, 11.0, smooth((t - 40.5) / 2.0))
         hook.location.z = hz
         L = tipz - hz - 0.7
@@ -727,13 +734,40 @@ def S12(S, cam):
 
 
 # ----------------------------------------------------------------- S13 + S14
+LANE_LINES = (1.5, 5.0, 8.5, 12.0, 15.5)          # lane boundaries either side of the median (ring lanes 3.5 m)
+
+
+def _lane_lines(name, y0, y1, mat, width=0.32, z_off=0.1):
+    """Thin glowing lane-line dashes for one 10 m slice of the ring road (both carriageways)."""
+    bm = bmesh.new()
+    n = 4
+    for sx in (-1, 1):
+        for xl in LANE_LINES:
+            x = sx * xl
+            row = []
+            for i in range(n):
+                y = y0 + (y1 - y0) * i / (n - 1)
+                z = ring_z(y) + z_off
+                row.append((bm.verts.new((x - width / 2, y, z)), bm.verts.new((x + width / 2, y, z))))
+            for (a0, b0), (a1, b1) in zip(row, row[1:]):
+                bm.faces.new((a0, b0, b1, a1))
+    return geo.obj_from_bm(name, bm, [mat], geo.collection("FX"))
+
+
 def S13(S, cam):
-    """55.90-58.90 SUNSET Sunday evening: traffic is back; yellow lane sweep."""
+    """55.90-58.90 SUNSET Sunday evening: traffic is back; yellow light runs forward along the lane lines."""
     f0, f1 = 1678, 1767
     path = CamPath([(1677, (8.5, -30, 12.2), (8.5, 150, 9), 24), (1767, (6, 25, 21), (4, 420, 26), 24)])
     near = _setup_cam(cam, path, f0, f1)
     _traffic(S, f0, f1, near, ("reopen", 52.6), radius=450)
-    sweep = [_hl_strip(f"HL_Sweep{k}", -20 + k * 10, -10 + k * 10, mat=M["hl_yellow"]) for k in range(42)]
+    # as in the reference: a light yellow wash over the carriageways + yellow lane lines, running forward
+    lane_mat = materials.highlight("HL_Lane", (1.0, 0.7, 0.0), 0.95, 2.0)
+    wash_mat = materials.highlight("HL_Wash", (1.0, 0.72, 0.0), 0.26, 1.1)
+    sweep = []
+    for k in range(42):
+        y0, y1 = -20 + k * 10, -10 + k * 10
+        sweep.append(_lane_lines(f"HL_Sweep{k}", y0, y1, lane_mat))
+        sweep.append(_hl_strip(f"HL_Wash{k}", y0, y1, width=31.0, mat=wash_mat, z_off=0.08))
     lighting.street_lights_near((0, 60, 0), radius=260, max_n=30)
 
     def pf(f):
@@ -741,8 +775,7 @@ def S13(S, cam):
         lighting.apply_state(S["scene"], "DAY", "SUNSET", 0.55)   # Sunday evening: late gold, not full dusk
         u = smooth((t - 56.4) / 1.6)
         for k, sg in enumerate(sweep):
-            sg.hide_render = (k / 42.0) >= u
-        _fade_mat(M["hl_yellow"], 0.38)
+            sg.hide_render = ((k // 2) / 42.0) >= u
     return dict(f0=f0, f1=f1, per_frame=pf, anchors={"C13": lambda f: (8, 80, 9)})
 
 
@@ -764,5 +797,197 @@ def S14(S, cam):
     return dict(f0=f0, f1=f1, per_frame=pf, anchors={"C14": lambda f: (0, -6, 9)})
 
 
+# ----------------------------------------------------------------- S15 timelapse (after the narration)
+TL0 = 1914                 # first frame of the timelapse (right after the S14 pull-back)
+TL_LEN = 9.0               # seconds
+TL_FPS = 3                 # traffic clock: 10x real time, so cars streak
+TL_LIGHT = [(0.0, 2.0, "DAY", None), (2.0, 2.4, "DAY", "SUNSET"), (2.4, 2.8, "SUNSET", "NIGHT"),
+            (2.8, 4.2, "NIGHT", None), (4.2, 4.5, "NIGHT", "SUNRISE"), (4.5, 4.8, "SUNRISE", "DAY"),
+            (4.8, 6.2, "DAY", None), (6.2, 6.45, "DAY", "SUNSET"), (6.45, 6.7, "SUNSET", "NIGHT"),
+            (6.7, 7.1, "NIGHT", None), (7.1, 7.3, "NIGHT", "SUNRISE"), (7.3, 7.5, "SUNRISE", "DAY"),
+            (7.5, 7.8, "DAY", None), (7.8, 8.1, "DAY", "SUNSET"), (8.1, 8.4, "SUNSET", "NIGHT"),
+            (8.4, 99.0, "NIGHT", None)]
+TL_CLOSE, TL_OPEN = 2.6, 8.2   # Friday 11 PM .. Sunday evening (same beats as the story)
+
+
+def _tl(s):
+    """local timelapse seconds -> global frame"""
+    return TL0 + int(round(s * 30))
+
+
+def _tl_light(scene, s):
+    for a, b, sa, sb in TL_LIGHT:
+        if a <= s < b:
+            return lighting.apply_state(scene, sa, sb, smooth((s - a) / (b - a)) if sb else 0.0)
+
+
+def S15(S, cam):
+    """63.80-72.80 TIMELAPSE of the whole job from one fixed high corner, sped up:
+    new deck built in the lot (day) -> road closed (Fri night) -> carriers in, lift, crack, V ->
+    (Sat dawn) old deck lifted out piece by piece -> new deck driven in and set down (day) ->
+    paved (night) -> painted (Sun) -> barriers away, traffic back (Sun evening, night trails)."""
+    f0, f1 = TL0, _tl(TL_LEN) - 1
+    c = geo.collection("Construction")
+    sc = S["scene"]
+    st = _site(S, c)
+    st["grid"].hide_render = True
+    st["wire"].hide_render = True
+    deck, crane = st["deck"], st["crane"]
+    top_z = deck.location.z
+    hoard = [bpy.data.objects[f"Hoarding{k}"] for k in range(4)]
+    _clear_corridor(S)
+    cars = _carriers(S, 2)
+    bar = _barriers(c)
+    _night_worklights(c)
+    lighting.street_lights_near((10, 10, 0), radius=260, max_n=40)
+    masts = [o for o in bpy.data.objects if o.name.startswith("Mast")]
+    crack = geo.box_obj("CrackBand", (0, 0, DECK_Z + 0.25), (34, 3.0, 0.4), M["hl_red"], geo.collection("FX"))
+    cut_cranes = []
+    for k, y in enumerate((-15.0, 15.0)):                 # both on the far (east) side, clear of the view
+        cr = machinery.crawler_crane(f"TLCrane{k}", M, c, boom_len=40, boom_angle=53.6)
+        cr.location = (36.0, y, 0.1)
+        cut_cranes.append(cr)
+    membrane = geo.box_obj("Membrane", (0, 0, DECK_Z + 0.03), (2 * DECK_HALF_W - 0.6, 2 * DECK_HALF_L, 0.06), M["deck_top"], c)
+    asph = geo.box_obj("FreshAsphalt", (0, 0, 0), (2 * DECK_HALF_W - 0.6, 1.0, 0.06), M["lot"], c)
+    paver = geo.box_obj("Paver", (0, 0, 0), (6.0, 3.0, 2.2), M["crane_yellow"], c)
+    roads = [o for o in bpy.data.objects if o.name.startswith("OldDeck_") and o.name.endswith("_Road")]
+    dust = Dust(c, [(_tl(3.75), 20, (-6, 0, 8.5), 9), (_tl(3.8), 20, (6, 1, 8.5), 10), (_tl(3.9), 24, (0, -1, 6.0), 12)],
+                color=(0.8, 0.72, 0.6))
+    # one fixed, high corner (south-west), slow push in: bridge at the bottom, the lot site above it
+    # camera on the line site -> bridge, behind the bridge: bridge low in frame, the lot site above it
+    path = CamPath([(f0 - 1, (-93, -67, 95), (35, 25, 0), 30), (f1 + 1, (-84, -60, 86), (33, 24, 0), 30)])
+    near = _setup_cam(cam, path, f0, f1)
+    tr = S["traffic"]
+    T = lambda s: (TL0 + 30 * s) / TL_FPS                       # noqa: E731  bake clock at local s
+    win = (T(TL_CLOSE + 0.1), T(TL_OPEN))      # closed zone empty from a few frames after 11 PM to Sunday evening
+    tr["ring"].bake(f0, f1, fps=TL_FPS, near=near, radius=700, zone=(-320, 320), window=win)
+    tr["cross"].bake(f0, f1, fps=TL_FPS, near=near, radius=700, zone=(-170, 170), window=win)
+    tr["front"].bake(f0, f1, fps=TL_FPS, near=near, radius=700, zone=(-45, 45), window=win)
+    order = [(i, j) for j in (0, 5, 1, 4, 2, 3) for i in range(2)]   # one piece per crane at a time
+    def pf(f):
+        s = (f - TL0) / 30.0
+        v = _tl_light(sc, s)
+        night = v["night"] if v else 0.0
+        sc.render.motion_blur_shutter = lerp(0.6, 1.6, night)
+        closed = TL_CLOSE <= s < TL_OPEN
+        bar.hide_render = not closed
+        for m in masts:
+            m.hide_render = not closed
+            for ch in m.children:
+                ch.hide_render = not closed
+        # --- 0.0-2.0 the new deck is built in the parking lot
+        for tw, d in st["towers"]:
+            u = ease_out((s - 0.1 - d * 2.0) / 0.3)
+            tw.scale = (1, 1, max(0.001, u))
+            tw.hide_render = u <= 0.001 or s >= 5.3
+        built = max(0.0, min(1.0, (s - 0.55) / 1.4))
+        nseg = int(built * ROWS + 1e-6)
+        # --- deck pose (site -> carried -> set down)
+        on_site = s < 5.35
+        for h in hoard:
+            h.hide_render = s >= 5.3
+        if on_site:
+            deck.hide_render = nseg == 0
+            deck.scale = (1, max(0.001, nseg / ROWS), 1)
+            deck.location = (SITE.x, SITE.y - DECK_HALF_L * (1 - deck.scale.y), top_z)
+        else:
+            deck.scale = (1, 1, 1)
+            ua = smooth((s - 5.4) / 0.4)                   # out of the lot, along y to the cross road
+            ub = smooth((s - 5.85) / 0.5)                  # along the cross road to the bridge
+            x = lerp(SITE.x, 0.0, ub)
+            y = lerp(SITE.y, 0.0, ua)
+            lift = 0.6 * (1 - smooth((s - 6.4) / 0.2))
+            deck.location = (x, y, DECK_Z + lift)
+            deck.hide_render = s >= 7.4                    # swapped for the finished (painted) deck
+        for ch in deck.children:
+            ch.hide_render = deck.hide_render
+        crane.rotation_euler.z = math.pi + 0.35 * math.sin(s * 5.0) * (s < 2.0)
+        # --- carriers: in at night (2.8-3.4), lift (3.4), away at dawn; back under the new deck (5.35-6.6)
+        for k, car in enumerate(cars):
+            fr = bpy.data.objects.get(f"Carrier{k}_Frames")
+            if 2.75 <= s < 4.3:
+                a, b = CARRIER_PLAN[k]
+                x = lerp(a, b, smooth((s - 2.8) / 0.6))
+                _place_carrier(car, x, 0.0, 0.0, a - x)
+                if fr:
+                    fr.location.z = 0.6 * smooth((s - 3.45) / 0.2)
+                vis = True
+            elif 5.35 <= s < 6.65:
+                off = -8.2 if k == 0 else 8.2
+                x, y, _ = deck.location
+                _place_carrier(car, x + off, y, 0.0, (SITE.x - x) + (SITE.y - y))
+                machinery.spin_wheels(car, (SITE.x - x) + (SITE.y - y), steer=0.0 if s < 5.85 else math.pi / 2)
+                if fr:
+                    fr.location.z = deck.location.z - DECK_Z
+                vis = True
+            else:
+                vis = False
+            car.hide_render = not vis
+            for ch in car.children_recursive:
+                ch.hide_render = not vis
+        # --- old deck: home -> lifted + V (night) -> lifted out piece by piece at dawn
+        lift = 0.6 * smooth((s - 3.45) / 0.2)
+        ev = ease_in((s - 3.7) / 0.45)
+        _deck_v(S, lift, math.radians(4.0) * ev, 1.3 * ev)
+        cr_aim = {-1: None, 1: None}
+        for n, (i, j) in enumerate(order):
+            ob = _piece(S, i, j)
+            ts = 4.35 + n * 0.085
+            gone = s >= ts + 0.16
+            if s >= 4.3:
+                hpos = _piece_home(i, j)
+                side = -1 if hpos.y < 0 else 1
+                cr = cut_cranes[0 if side < 0 else 1]
+                up = smooth((s - ts) / 0.16)
+                ob.rotation_euler = (0, 0, 0)
+                dv = (hpos - cr.location).to_2d().normalized() * 25.7      # boom tip when aimed at the piece
+                ob.location = lerp(hpos, Vector((cr.location.x + dv.x, cr.location.y + dv.y, 22.0)), up)
+                if ts - 0.1 <= s < ts + 0.16:
+                    cr_aim[side] = hpos
+            hide = s >= 4.3 and gone and s < 7.4
+            ob.hide_render = hide
+            for ch in ob.children:
+                ch.hide_render = hide
+        for side, cr in ((-1, cut_cranes[0]), (1, cut_cranes[1])):
+            vis = 4.25 <= s < 5.4
+            cr.hide_render = not vis
+            for ch in cr.children_recursive:
+                ch.hide_render = not vis
+            base = math.pi
+            if cr_aim[side] is not None:
+                d = cr_aim[side] - cr.location
+                cr.rotation_euler.z = math.atan2(d.y, d.x)
+            else:
+                cr.rotation_euler.z = base
+        a = smooth((s - 3.55) / 0.08) * (1 - smooth((s - 4.15) / 0.1))
+        _fade_mat(M["hl_red"], a * 0.6)
+        crack.hide_render = a < 0.01
+        crack.location.z = DECK_Z + lift - 1.3 * ev + 0.3
+        # --- paving (Sat night) and painting (Sun): same build-up as S12, on the finished deck
+        pave = smooth((s - 6.75) / 0.4)
+        yb = -DECK_HALF_L + 2 * DECK_HALF_L * pave
+        asph.hide_render = pave <= 0.0
+        asph.scale.y = max(0.01, yb + DECK_HALF_L)
+        asph.location = (0, (yb - DECK_HALF_L) / 2, DECK_Z + 0.09)
+        paver.location = (0, yb + 3.0, DECK_Z + 1.2)
+        paver.hide_render = not (0.0 < pave < 0.999)
+        membrane.hide_render = not (6.6 <= s < 7.4)
+        paint = smooth((s - 7.4) / 0.35)
+        edge = -DECK_HALF_L + 2 * DECK_HALF_L * paint
+        for r in roads:
+            p = r.parent
+            ii, jj = int(p.name[8]), int(p.name[9])
+            if s >= 7.4:
+                p.location = _piece_home(ii, jj)
+                p.rotation_euler = (0, 0, 0)
+                p.hide_render = False
+                r.location.z = 0.14
+                r.hide_render = (_piece_home(ii, jj).y + ROW_L / 2) > edge + 0.01
+            elif s < 4.3:
+                r.hide_render = False
+        dust.update(f)
+    return dict(f0=f0, f1=f1, per_frame=pf, anchors={})
+
+
 SHOTS = dict(S01=S01, S02=S02, S03=S03, S04=S04, S05=S05, S06=S06, S07=S07, S08=S08, S09=S09,
-             S10=S10, S11=S11, S12=S12, S13=S13, S14=S14)
+             S10=S10, S11=S11, S12=S12, S13=S13, S14=S14, S15=S15)

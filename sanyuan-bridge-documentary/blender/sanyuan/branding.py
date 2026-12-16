@@ -26,7 +26,8 @@ ROOF_SIGNS = [(193, 49), (191, 259)]   # east (night carrier shot), north-east (
 SCREENS = [(-61, 256), (192, -52)]     # north along the ring road (S12/S13), east (S07)
 ROOF_FLAGS = [(66, -49), (193, 49)]
 PARK_FLAGS = [(-56.0, -28.0), (-56.0, -32.5), (-56.0, -37.0)]
-PARK_CLEAR = ("Blk_4_4_Park_T37", "Blk_4_4_Park_T72")   # trees standing where the flag plaza goes
+PARK_CLEAR = ("Blk_4_4_Park_T37", "Blk_4_4_Park_T72",   # trees standing where the flag plaza goes
+              "Blk_4_4_Park_T13", "Blk_4_4_Park_T3")    # and in front of the S03 descent
 
 
 def _towers():
@@ -150,7 +151,7 @@ def facade_screen(t, coll, M, z_frac=None, tag="Screen"):
     mat = image_material("FacadeScreen", LOGO_RED, 1.1, 3.2, rough=0.25)
     z = hi.z - s / 2 - 0.08 * hi.z if z_frac is None else z_frac * hi.z
     p = Vector((fc.x, fc.y, z)) + n * 0.45
-    geo.box_obj(f"{ob.name}_{tag}Bezel", (p.x - n.x * 0.2, p.y - n.y * 0.2, z),
+    geo.box_obj(f"{ob.name}_{tag}Bezel", (p.x - n.x * 0.45, p.y - n.y * 0.45, z),   # front face 0.25 m behind the screen
                 (abs(n.y) * (s + 1.0) + abs(n.x) * 0.4, abs(n.x) * (s + 1.0) + abs(n.y) * 0.4, s + 1.0), M["steel_dark"], coll)
     return _plane(f"{ob.name}_{tag}", s, s, mat, coll, (p.x, p.y, z), n)
 

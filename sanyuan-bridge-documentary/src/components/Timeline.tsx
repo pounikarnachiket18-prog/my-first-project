@@ -9,20 +9,32 @@ const T_IN = 23.9;
 const T_DONE = 55.8;
 const T_OUT = 58.9;
 const YEL = "#E5D056";
+// timelapse after the narration (S15, starts at frame 1914): the same 43 hours, run as a clock
+const TL0 = 1914 / 30;
+const TL_IN = TL0 + 2.2;
+const TL_CLOSE = TL0 + 2.6;
+const TL_OPEN = TL0 + 8.2;
+const TL_OUT = TL0 + 9.0;
 
 export const Timeline: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / 30;
-  if (t < T_IN - 0.1 || t > T_OUT + 0.4) return null;
-  const a = interpolate(t, [T_IN, T_IN + 0.5, T_OUT, T_OUT + 0.4], [0, 1, 1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const fill = interpolate(t, [T_DONE, T_DONE + 0.7], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.cubic),
-  });
+  const lapse = t >= TL0;
+  if (!lapse && (t < T_IN - 0.1 || t > T_OUT + 0.4)) return null;
+  if (lapse && t < TL_IN) return null;
+  const a = lapse
+    ? interpolate(t, [TL_IN, TL_IN + 0.3, TL_OUT - 0.5, TL_OUT], [0, 1, 1, 0.0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    : interpolate(t, [T_IN, T_IN + 0.5, T_OUT, T_OUT + 0.4], [0, 1, 1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+  const fill = lapse
+    ? interpolate(t, [TL_CLOSE, TL_OPEN], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    : interpolate(t, [T_DONE, T_DONE + 0.7], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
+      });
   const L = 70;
   const R = 650;
   const y = 1150;
@@ -46,7 +58,7 @@ export const Timeline: React.FC = () => {
       <svg width={720} height={1280} style={{ position: "absolute", left: 0, top: 0 }}>
         <line x1={L} y1={y} x2={R} y2={y} stroke="rgba(255,255,255,0.35)" strokeWidth={2} />
         <line x1={L} y1={y} x2={L + (R - L) * fill} y2={y} stroke={YEL} strokeWidth={3} />
-        {fill < 1 ? (
+        {fill < 1 && !lapse ? (
           <line x1={Math.max(L, sx - 60)} y1={y} x2={sx} y2={y} stroke="rgba(229,208,86,0.8)" strokeWidth={2.5} strokeLinecap="round" />
         ) : null}
         <circle cx={L} cy={y} r={5} fill={YEL} />

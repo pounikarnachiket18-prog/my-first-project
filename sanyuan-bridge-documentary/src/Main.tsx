@@ -9,7 +9,17 @@ import { Logo } from "./components/Logo";
 import { RewindFX, rewindAmount } from "./components/RewindFX";
 
 export type MainProps = { plate: string; sfx: boolean };
-const PLATE_FRAMES = 1914;
+const PLATE_FRAMES = 2184;
+export const TIMELAPSE_FROM = 1914;
+
+// a short dip at the cut from the night pull-back into the timelapse
+const CutDip: React.FC = () => {
+  const frame = useCurrentFrame();
+  const d = frame - TIMELAPSE_FROM;
+  const a = d < 0 ? Math.max(0, 1 + d / 5) : Math.max(0, 1 - d / 9);
+  if (a <= 0) return null;
+  return <AbsoluteFill style={{ backgroundColor: "black", opacity: 0.9 * a }} />;
+};
 
 const Plate: React.FC<{ src: string }> = ({ src }) => {
   const frame = useCurrentFrame();
@@ -30,11 +40,14 @@ const Plate: React.FC<{ src: string }> = ({ src }) => {
 
 export const Main: React.FC<MainProps> = ({ plate, sfx }) => {
   useFonts();
-  const hasSfx = sfx && getStaticFiles().some((f) => f.name === "audio/sfx_bed.wav");
+  const files = getStaticFiles();
+  const hasSfx = sfx && files.some((f) => f.name === "audio/sfx_bed.wav");
+  const hasTail = files.some((f) => f.name === "audio/timelapse_tail.wav");
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <Plate src={plate} />
       <RewindFX />
+      <CutDip />
       {CARDS.map((c) => (
         <Card key={c.id} spec={c} />
       ))}
@@ -46,6 +59,12 @@ export const Main: React.FC<MainProps> = ({ plate, sfx }) => {
       {hasSfx ? (
         <Sequence from={0}>
           <Audio src={staticFile("audio/sfx_bed.wav")} volume={1} />
+        </Sequence>
+      ) : null}
+      {/* the timelapse plays after the narration: its own sound, built from the same SFX set */}
+      {hasTail ? (
+        <Sequence from={TIMELAPSE_FROM}>
+          <Audio src={staticFile("audio/timelapse_tail.wav")} />
         </Sequence>
       ) : null}
     </AbsoluteFill>
