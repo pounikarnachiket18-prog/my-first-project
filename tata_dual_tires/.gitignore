@@ -1,0 +1,6 @@
+reference/*.mp4
+reference/*.m4a
+reference/shots/
+reference/cap/*.png
+renders/
+blender/__pycache__/
