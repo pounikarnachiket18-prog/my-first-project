@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, useCurrentFrame, Easing } from "remotion";
-import { FONT } from "../fonts";
+import { KFONT } from "../fonts";
 
 // Minimal 43-hour bar built only from reference facts: FRIDAY 11 PM (road closed, C7),
 // SUNDAY EVENING (open again, C13), 43 HOURS. No intermediate times are shown: while the work
@@ -8,7 +8,7 @@ import { FONT } from "../fonts";
 const T_IN = 23.9;
 const T_DONE = 55.8;
 const T_OUT = 58.9;
-const YEL = "#E5D056";
+const YEL = "#E8331F"; // mindset-mode red
 // timelapse after the narration (S15, starts at frame 1914): the same 43 hours, run as a clock
 const TL0 = 1914 / 30;
 const TL_IN = TL0 + 2.2;
@@ -43,23 +43,23 @@ export const Timeline: React.FC = () => {
   const label: React.CSSProperties = {
     position: "absolute",
     top: y - 30,
-    fontFamily: FONT,
-    fontWeight: 700,
-    fontSize: 13,
-    letterSpacing: 2,
+    fontFamily: KFONT,
+    fontWeight: 800,
+    fontSize: 17,
+    letterSpacing: 0,
     color: "rgba(255,255,255,0.9)",
     textShadow: "0 1px 4px rgba(0,0,0,0.9)",
   };
   return (
     <div style={{ position: "absolute", inset: 0, opacity: a }}>
-      <div style={{ ...label, left: L - 6 }}>FRI 11 PM</div>
-      <div style={{ ...label, right: 720 - R - 6, color: fill > 0.98 ? YEL : "rgba(255,255,255,0.9)" }}>SUN EVENING</div>
-      <div style={{ ...label, left: 0, right: 0, textAlign: "center", opacity: 0.75 + 0.25 * fill }}>43 HOURS</div>
+      <div style={{ ...label, left: L - 6 }}>fri 11 pm</div>
+      <div style={{ ...label, right: 720 - R - 6, color: fill > 0.98 ? YEL : "rgba(255,255,255,0.9)" }}>sun evening</div>
+      <div style={{ ...label, left: 0, right: 0, textAlign: "center", opacity: 0.75 + 0.25 * fill }}>43 hours</div>
       <svg width={720} height={1280} style={{ position: "absolute", left: 0, top: 0 }}>
-        <line x1={L} y1={y} x2={R} y2={y} stroke="rgba(255,255,255,0.35)" strokeWidth={2} />
-        <line x1={L} y1={y} x2={L + (R - L) * fill} y2={y} stroke={YEL} strokeWidth={3} />
+        <line x1={L} y1={y} x2={R} y2={y} stroke="rgba(230,231,235,0.55)" strokeWidth={6} strokeLinecap="round" />
+        <line x1={L} y1={y} x2={L + (R - L) * fill} y2={y} stroke={YEL} strokeWidth={6} strokeLinecap="round" />
         {fill < 1 && !lapse ? (
-          <line x1={Math.max(L, sx - 60)} y1={y} x2={sx} y2={y} stroke="rgba(229,208,86,0.8)" strokeWidth={2.5} strokeLinecap="round" />
+          <line x1={Math.max(L, sx - 60)} y1={y} x2={sx} y2={y} stroke="rgba(232,51,31,0.85)" strokeWidth={6} strokeLinecap="round" />
         ) : null}
         <circle cx={L} cy={y} r={5} fill={YEL} />
         <circle cx={R} cy={y} r={5} fill={fill > 0.98 ? YEL : "rgba(255,255,255,0.5)"} />

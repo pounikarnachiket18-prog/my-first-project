@@ -3,12 +3,13 @@ import { AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, staticFile, useC
 import { useFonts } from "./fonts";
 import { CARDS } from "./data/cards";
 import { Card } from "./components/Card";
+import { MindsetCard } from "./components/MindsetCard";
 import { Captions } from "./components/Captions";
 import { Timeline } from "./components/Timeline";
 import { Logo } from "./components/Logo";
 import { RewindFX, rewindAmount } from "./components/RewindFX";
 
-export type MainProps = { plate: string; sfx: boolean };
+export type MainProps = { plate: string; sfx: boolean; labels?: "mindset" | "classic"; captions?: boolean };
 const PLATE_FRAMES = 2184;
 export const TIMELAPSE_FROM = 1914;
 
@@ -38,7 +39,7 @@ const Plate: React.FC<{ src: string }> = ({ src }) => {
   );
 };
 
-export const Main: React.FC<MainProps> = ({ plate, sfx }) => {
+export const Main: React.FC<MainProps> = ({ plate, sfx, labels = "mindset", captions = false }) => {
   useFonts();
   const files = getStaticFiles();
   const hasSfx = sfx && files.some((f) => f.name === "audio/sfx_bed.wav");
@@ -49,10 +50,11 @@ export const Main: React.FC<MainProps> = ({ plate, sfx }) => {
       <RewindFX />
       <CutDip />
       {CARDS.map((c) => (
-        <Card key={c.id} spec={c} />
+        labels === "mindset" ? <MindsetCard key={c.id} spec={c} /> : <Card key={c.id} spec={c} />
       ))}
       <Timeline />
-      <Captions />
+      {/* subtitles off at the user's request (labels only); pass captions: true to bring them back */}
+      {captions ? <Captions /> : null}
       <Logo />
       {/* original narration / music / SFX mix, unchanged */}
       <Audio src={staticFile("audio/original_audio.wav")} />
