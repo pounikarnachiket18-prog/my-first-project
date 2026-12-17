@@ -129,12 +129,19 @@ const Labels: React.FC<{ f: number }> = ({ f }) => (
   </>
 );
 
+// JUST KNOW IT channel badge, top-left on every frame (Hindi version)
+const Brand: React.FC = () => (
+  <Img src={staticFile("brand/justknowit-white.png")} style={{ position: "absolute", left: 48, top: 72, width: 230,
+    opacity: 0.92, filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.55)) drop-shadow(0 0 10px rgba(0,0,0,0.25))" }} />
+);
+
 const Frame: React.FC<{ offset: number; lang: Lang }> = ({ offset, lang }) => {
   const f = useCurrentFrame() + offset;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <Footage f={f} />
       <Labels f={f} />
+      {lang === "hi" && <Brand />}
       <Captions f={f} lang={lang} />
     </AbsoluteFill>
   );
