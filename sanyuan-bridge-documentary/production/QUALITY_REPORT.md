@@ -1,14 +1,21 @@
 # Quality Report
 
-## Status: Phase 1 complete · Phase 2 (look development) awaiting approval
+## Status: final rendered (`output/final.mp4`, kept out of git)
 
 | Phase | State |
 |---|---|
-| 1 Reference analysis | ✅ done: `REFERENCE_ANALYSIS.md`, `captions.json` (69 caption groups, per-word highlight times), card timings, audio extracted |
-| 2 Visual development | 🟡 master environment built; one DAY and one NIGHT test frame rendered (`TEST_FRAMES_vs_REFERENCE.png`) |
-| 3 Shot production | ⏳ not started (waiting for look approval, per the brief) |
-| 4 Remotion assembly | ⏳ not started |
-| 5–7 Preview / refine / final | ⏳ not started |
+| 1 Reference analysis | ✅ done: `REFERENCE_ANALYSIS.md`, `captions.json`, card timings |
+| 2 Visual development | ✅ day/night look approved |
+| 3 Shot production | ✅ every shot rendered at final quality (scale 1.0, 12 samples): S01–S05, S06R road closing, S08R bend, S09–S14, S15 timelapse; 2,600 source frames |
+| 4 Remotion assembly | ✅ mindset-style labels (no subtitles), JUST KNOW IT logo, timeline bar |
+| 5–7 Preview / refine / final | ✅ re-cut retimed to the user's Hindi voiceover; final checked |
+
+### Final check
+- Output: 720 × 1280, 30 fps, H.264 + AAC, 2,953 frames, 98.5 s.
+- Audio: the user's ElevenLabs Hindi voiceover (97.2 s) plus retimed SFX beds, no music. Mix: mean −25.9 dB, peak −6.7 dB.
+- Picture: the edit is time-warped per segment to the voiceover's line starts (`production/edl.json`); fractional source frames are cross-blended in `tools/make_plate.py`.
+- Contact sheet reviewed at 21 points across the film. Every label shows its full text once typed; the empty box seen on the first frame of a label is its designed entry before the text types in.
+- The voiceover's line starts come from its pauses, not speech recognition, so a line may still land a little early or late. The warp knots can be adjusted if the user reports one.
 
 ## Test frame check (vs reference)
 
