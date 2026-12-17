@@ -224,7 +224,8 @@ def S05():
         n.set(min(f1, f + 34), shR=(-60, 55, 0), elR=(-20, 0, 0))
     chars.idle(n, f0, f1, seed=2)
     V = VH.fleet_truck(2, "cross_fg", lights_on=True)
-    VH.drive(V, f0 + 66, f1, [(66, 29.0), (45, 29.5)], ease_in=True)  # waits off-frame, then crosses
+    # as in the reference: enters close on the left, swings behind Neeraj and heads off into the yard
+    VH.drive(V, f0 + 70, f1 + 8, [(39.5, 29.0), (47.5, 34.8), (54, 36.2), (68, 37.6)])
     headlights(V)
     cam_static((51.2, 26.8, 1.4), (54.5, 38, 1.9), 28, f0, f1)
     char_lights((51.2, 26.8, 1.4), (54, 33.2, 1.3), key=260, rim=200)
