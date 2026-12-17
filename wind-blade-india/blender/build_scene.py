@@ -95,6 +95,15 @@ for i, (s_b, side_, yaw) in enumerate(((1550.0, 1, -0.75), (1598.0, -1, 0.75))):
     p, h, n = R.at(s_b)
     q = p[:2] + n * side_ * (R.LANE_HALF + R.SHOULDER + 4.0)
     P.place(P.logo_billboard(f"JKIBoard{i}", PROPS), q[0], q[1], h - math.pi / 2 + yaw)
+# NH-48 green destination boards (left verge facing the truck; opposite-lane boards on the right)
+for i, (s_b, side_, png, px, facing) in enumerate((
+        (440.0, 1, "sign_pune.png", (1600, 950), -1),
+        (1536.0, -1, "sign_mumbai.png", (1600, 720), 1),
+        (1574.0, -1, "sign_mumbai2.png", (1600, 720), 1))):
+    p, h, n = R.at(s_b)
+    q = p[:2] + n * side_ * (R.LANE_HALF + R.SHOULDER + 1.4)
+    rot = h - math.pi / 2 if facing < 0 else h + math.pi / 2
+    P.place(P.direction_sign(f"NHSign{i}", PROPS, png, px, width=7.5, clear=2.4), q[0], q[1], rot + side_ * 0.12 * facing)
 # hairpin warning signs + chevrons + parapets
 for ci, left in ((1, False), (3, True), (5, False), (7, True), (9, False)):
     s0, centre, r = R.arc_s(ci)

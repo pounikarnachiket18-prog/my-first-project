@@ -452,7 +452,7 @@ def _logo_mat():
     return m
 
 
-def _logo_face(name, c, w, h, z0, y, flip):
+def _logo_face(name, c, w, h, z0, y, flip, material=None):
     """UV-mapped quad, front facing -Y (flip=False) or +Y (flip=True), reading left-to-right."""
     x0, x1 = -w / 2, w / 2
     if flip:
@@ -464,7 +464,7 @@ def _logo_face(name, c, w, h, z0, y, flip):
     uv = me.uv_layers.new()
     for i, co in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
         uv.data[i].uv = co
-    me.materials.append(_logo_mat())
+    me.materials.append(material or _logo_mat())
     ob = bpy.data.objects.new(name, me); c.objects.link(ob)
     return ob
 
@@ -483,4 +483,36 @@ def logo_billboard(name, c, size=8.0, clear=3.0, aspect=0.5):
     for flip, y in ((False, -0.1), (True, 0.1)):
         f = _logo_face(name + ("FaceB" if flip else "FaceA"), c, size, hh, clear, y, flip)
         f.parent = root
+    return root
+
+
+# ------------------------------------------------- NH green direction boards
+def _sign_mat(png):
+    key = "Sign_" + png
+    m = bpy.data.materials.get(key)
+    if m:
+        return m
+    m = bpy.data.materials.new(key); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(__import__("os").path.join(__import__("os").path.dirname(__file__), "textures", "signs", png))
+    tex.image.pack(); tex.interpolation = "Cubic"
+    nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.35          # retro-reflective sheeting
+    b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
+    nt.links.new(tex.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 0.10
+    return m
+
+
+def direction_sign(name, c, png, px=(1600, 950), width=5.2, clear=2.6):
+    """Indian NH-style green destination board on two galvanised posts; face toward local -Y."""
+    root = empty(name, c=c)
+    hh = width * px[1] / px[0]
+    p = []
+    for sx in (-width * 0.3, width * 0.3):
+        p.append(cyl(name + f"Post{sx:.0f}", 0.08, clear + hh, (sx, 0.06, (clear + hh) / 2), material=M["steel"], c=c, verts=10))
+    p.append(box(name + "Back", (width, 0.05, hh), (0, 0.03, clear + hh / 2), M["steel"], c))
+    j = join(p, name + "Frame"); j.parent = root
+    f = _logo_face(name + "Face", c, width, hh, clear, -0.005, False, material=_sign_mat(png)); f.parent = root
     return root
