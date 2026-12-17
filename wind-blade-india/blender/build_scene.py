@@ -90,6 +90,11 @@ for i, s in enumerate((120, 320, 700, 980, 1250, 1500, 1700)):
     p, h, n = R.at(s)
     q = p[:2] + n * (R.LANE_HALF + R.SHOULDER + 0.6)
     P.place(P.milestone(f"Milestone{i}", PROPS), q[0], q[1], h - math.pi / 2)
+# JUST KNOW IT roadside hoardings along the closing stretch (seen in the last shots)
+for i, (s_b, side_, yaw) in enumerate(((1550.0, 1, -0.75), (1598.0, -1, 0.75))):
+    p, h, n = R.at(s_b)
+    q = p[:2] + n * side_ * (R.LANE_HALF + R.SHOULDER + 4.0)
+    P.place(P.logo_billboard(f"JKIBoard{i}", PROPS), q[0], q[1], h - math.pi / 2 + yaw)
 # hairpin warning signs + chevrons + parapets
 for ci, left in ((1, False), (3, True), (5, False), (7, True), (9, False)):
     s0, centre, r = R.arc_s(ci)

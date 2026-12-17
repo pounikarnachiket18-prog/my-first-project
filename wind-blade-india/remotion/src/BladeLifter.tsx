@@ -1,18 +1,20 @@
 import React from "react";
 import { AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, interpolate, Sequence } from "remotion";
 import { continueRender, delayRender } from "remotion";
-import captions from "../captions.json";
-import { POPPINS800, JBMONO700 } from "./fontdata";
+import captionsEn from "../captions.json";
+import captionsHi from "../captions_hi.json";
+import { POPPINS800, JBMONO700, MUKTA800 } from "./fontdata";
 import labelsS07 from "../public/labels/S07.json";
 import labelsS12 from "../public/labels/S12.json";
 import labelsS19 from "../public/labels/S19.json";
 
-const fontFamily = "PoppinsXB", mono = "JBMono";
+const fontFamily = "PoppinsXB", mono = "JBMono", hindiFamily = "MuktaXB";
 const b64buf = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
 if (typeof window !== "undefined") {
   const h = delayRender("fonts", { timeoutInMilliseconds: 120000 });
   const faces = [new FontFace(fontFamily, b64buf(POPPINS800), { weight: "800" }),
-                 new FontFace(mono, b64buf(JBMONO700), { weight: "700" })];
+                 new FontFace(mono, b64buf(JBMONO700), { weight: "700" }),
+                 new FontFace(hindiFamily, b64buf(MUKTA800), { weight: "800" })];
   Promise.all(faces.map((ff) => ff.load())).then((ls) => { ls.forEach((x) => document.fonts.add(x)); continueRender(h); })
     .catch((e) => { console.error("font load failed", e); continueRender(h); });
 }
@@ -68,9 +70,11 @@ const Footage: React.FC<{ f: number }> = ({ f }) => {
 // ---------- captions ----------
 type Word = { w: string; t: number; hl: boolean };
 type Phrase = { start: number; end: number; words: Word[] };
-const Captions: React.FC<{ f: number }> = ({ f }) => {
+type Lang = "en" | "hi";
+const Captions: React.FC<{ f: number; lang: Lang }> = ({ f, lang }) => {
   const t = f / 30;
-  const ph = (captions as Phrase[]).find((p) => t >= p.start && t < p.end);
+  const hi = lang === "hi";
+  const ph = ((hi ? captionsHi : captionsEn) as Phrase[]).find((p) => t >= p.start && t < p.end);
   if (!ph) return null;
   return (
     <div style={{ position: "absolute", top: H * 0.735, width: W, display: "flex", justifyContent: "center",
@@ -79,7 +83,7 @@ const Captions: React.FC<{ f: number }> = ({ f }) => {
         const age = f - Math.round(w.t * 30);
         const s = interpolate(age, [0, 3], [0.82, 1], { extrapolateRight: "clamp" });
         return (
-          <span key={i} style={{ fontFamily, fontWeight: 800, fontSize: 76, lineHeight: 1.15,
+          <span key={i} style={{ fontFamily: hi ? hindiFamily : fontFamily, fontWeight: 800, fontSize: hi ? 84 : 76, lineHeight: hi ? 1.3 : 1.15,
             color: w.hl ? "#FFD60A" : "#FFFFFF", WebkitTextStroke: "11px #000", paintOrder: "stroke fill",
             textShadow: "0 5px 10px rgba(0,0,0,0.45)", transform: `scale(${s})`, display: "inline-block",
             letterSpacing: -0.5 }}>{w.w}</span>
@@ -125,22 +129,22 @@ const Labels: React.FC<{ f: number }> = ({ f }) => (
   </>
 );
 
-const Frame: React.FC<{ offset: number }> = ({ offset }) => {
+const Frame: React.FC<{ offset: number; lang: Lang }> = ({ offset, lang }) => {
   const f = useCurrentFrame() + offset;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <Footage f={f} />
       <Labels f={f} />
-      <Captions f={f} />
+      <Captions f={f} lang={lang} />
     </AbsoluteFill>
   );
 };
 
-export const BladeLifter: React.FC<{ from: number; to: number }> = ({ from, to }) => (
+export const BladeLifter: React.FC<{ from: number; to: number; lang?: Lang }> = ({ from, to, lang = "en" }) => (
   <AbsoluteFill>
     <Sequence from={0} durationInFrames={to - from}>
-      <Frame offset={from} />
+      <Frame offset={from} lang={lang} />
     </Sequence>
-    <Audio src={staticFile("mix.wav")} startFrom={from} />
+    <Audio src={staticFile(lang === "hi" ? "mix_hindi.wav" : "mix.wav")} startFrom={from} />
   </AbsoluteFill>
 );

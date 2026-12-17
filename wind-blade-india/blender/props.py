@@ -427,3 +427,60 @@ def mobile_crane(name, c, yellow):
     box(name + "HookBlock", (0.6, 0.4, 0.9), (0, 0, 0.6), yellow, c, hook)
     box(name + "HookTip", (0.15, 0.15, 0.4), (0, 0, 0.0), M["black"], c, hook)
     return root, piv, tip, hook
+
+
+# ------------------------------------------------------- channel billboard
+LOGO_PNG = __import__("os").path.join(__import__("os").path.dirname(__file__), "textures", "justknowit_logo.png")
+
+
+def _logo_mat():
+    m = bpy.data.materials.get("JKILogo")
+    if m:
+        return m
+    m = bpy.data.materials.new("JKILogo"); m.use_nodes = True
+    nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(LOGO_PNG, check_existing=True)
+    tex.image.pack()
+    tex.interpolation = "Cubic"
+    nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.55
+    # a touch of self-light so the hoarding reads like a printed flex board in sun and shade
+    b.inputs["Emission Color"].default_value = (1, 1, 1, 1)
+    nt.links.new(tex.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 0.12
+    return m
+
+
+def _logo_face(name, c, w, h, z0, y, flip):
+    """UV-mapped quad, front facing -Y (flip=False) or +Y (flip=True), reading left-to-right."""
+    x0, x1 = -w / 2, w / 2
+    if flip:
+        verts = [(x1, y, z0), (x0, y, z0), (x0, y, z0 + h), (x1, y, z0 + h)]
+    else:
+        verts = [(x0, y, z0), (x1, y, z0), (x1, y, z0 + h), (x0, y, z0 + h)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new()
+    for i, co in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
+        uv.data[i].uv = co
+    me.materials.append(_logo_mat())
+    ob = bpy.data.objects.new(name, me); c.objects.link(ob)
+    return ob
+
+
+def logo_billboard(name, c, size=8.0, clear=3.0, aspect=0.5):
+    """Roadside hoarding with the JUST KNOW IT logo printed on both faces."""
+    root = empty(name, c=c)
+    frame = M["steel"]
+    p = []
+    hh = size * aspect
+    for sx in (-size * 0.32, size * 0.32):
+        p.append(cyl(name + f"Leg{sx:.0f}", 0.14, clear + hh, (sx, 0, (clear + hh) / 2), material=frame, c=c, verts=10))
+    p.append(box(name + "Back", (size + 0.3, 0.18, hh + 0.3), (0, 0, clear + hh / 2), M["black"], c))
+    p.append(box(name + "Walk", (size + 0.4, 0.9, 0.08), (0, -0.5, clear - 0.15), frame, c))
+    j = join(p, name + "Frame"); j.parent = root
+    for flip, y in ((False, -0.1), (True, 0.1)):
+        f = _logo_face(name + ("FaceB" if flip else "FaceA"), c, size, hh, clear, y, flip)
+        f.parent = root
+    return root
