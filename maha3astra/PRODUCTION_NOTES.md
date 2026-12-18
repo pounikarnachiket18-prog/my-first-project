@@ -68,4 +68,25 @@ Preview stills: `python render_shot.py S14 --frames ends --pct 50 --samples 1 --
 
 ## 4. QC record
 
-See section 5 (filled in after the final render).
+Final file: `output/MAHA3ASTRA_final.mp4` (73 MB), assembled 2026-12-18 with `tools/assemble.sh`.
+
+| Check | Result |
+|---|---|
+| Video | H.264 High, 1920×1080, 30 fps, **4,017 frames, 133.900 s**, the same frame count as the reference |
+| Audio | AAC, **stream-copied** from the reference, 133.908 s. The MD5 of the audio stream is identical in the original and the final (`d614a230…a350`), so the sound is bit-for-bit unchanged |
+| Missing frames | 0. Every shot is verified frame by frame before encoding |
+| Black frames | 0 (`blackdetect`, d=0.03 s, pixel threshold 0.08) |
+| Captions, subtitles, floating text | None. Checked on every contact sheet |
+| Watermarks | None |
+| Cuts | All 44 cuts land on the reference's cut frames (table in `REFERENCE_ANALYSIS.md`) |
+| Shot-by-shot match | `output/qc/S01.jpg` … `S44.jpg`: the reference frame next to the render at the start, middle and end of every shot. Composition, character placement, action and timing were compared for all 44 shots |
+
+Fixes made during QC:
+* **S05:** the crossing truck passed right past the lens and filled the frame with a blank panel for about half a second. It now enters close on the left, swings behind the boy and heads into the yard, as in the reference, and the shot was re-rendered.
+* **Earlier preview rounds** (before the final render): camera positions for S04, S05, S07, S13 and S32; Neeraj's mark in S02; fill lights for S21, S23 and S24; the tarp direction in S13; Rathod's glasses changed from black boxes to thin rims; aerial targets moved so the skyline shows; the arch's Marathi line re-laid out after it was cut off; the waterfall rebuilt as a basalt cliff with water strands.
+
+Known small differences:
+* `freezedetect` flags four stretches of 1.7–2.4 s with very little motion: S05 start, S16, S24 and S28. In these shots the camera is locked and the characters make small gestures. The reference shots have the same static framing; they only *look* busier because of the animated caption cards that were removed.
+* The reference's last shot carries a small "काल्पनिक कहानी" (fictional story) disclaimer line under its subtitles. It was removed with the other floating text, so the final shot ends clean on the aerial of the yard.
+* The QC sheet's reference thumbnail for S44 at frame 4013 is blank because the 1 fps reference stills stop before the last frame. Checked directly: the reference holds the aerial to the end, as ours does.
+* S23 (the barren 3-acre plot) is framed slightly tighter than the reference; the 16:9 frame shows the same plot and roadside.
