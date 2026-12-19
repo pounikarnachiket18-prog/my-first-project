@@ -5,3 +5,6 @@ blender/car_raw.blend
 blender/*.blend1
 renders/frames/
 __pycache__/
+assets/traffic_src/
+renders/preview_traffic/
+renders/preview_traffic_test/

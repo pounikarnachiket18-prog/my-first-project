@@ -60,6 +60,11 @@ def panel(key, centre, facing_deg, col, scale=1.0, name=None):
     # plane normal is -Y; rotate so it faces facing_deg
     ob.rotation_euler.z = math.radians(facing_deg + 90)
     col.objects.link(ob)
+    back = bpy.data.materials.get("sign_back")
+    if back:                                   # plain grey back so the face never shows mirrored
+        f = math.radians(facing_deg)
+        c = (centre[0] - math.cos(f) * 0.04, centre[1] - math.sin(f) * 0.04, centre[2])
+        _box((name or key) + "_back", c, (w, 0.05, h), back, col, rot_z=f + math.pi / 2)
     return ob, w, h
 
 

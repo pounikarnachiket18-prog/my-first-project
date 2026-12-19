@@ -1,4 +1,8 @@
-"""Hero car linking + simple original low-poly Indian traffic (trucks, cars, buses)."""
+"""Hero car linking + traffic: the user's low-poly traffic pack (blender/traffic.blend, built by
+build_traffic.py) mixed with original procedural Indian goods trucks.
+
+Traffic vehicles are root objects in the "Traffic" collection, named truck_* (heavy, slow lane) or car_*.
+Pack vehicles are empties with body + wheel children; procedural trucks are single meshes."""
 import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix
 
@@ -11,6 +15,71 @@ def link_hero(scene):
             dst.collections = ["HeroCar"]
         scene.collection.children.link(dst.collections[0])
     return bpy.data.objects["CAR_ROOT"]
+
+
+PACK = {"ambulance": "heavy", "schoolbus": "heavy", "citybus": "heavy", "garbage": "heavy",
+        "cubara": "car", "liga": "car", "police": "car", "postvan": "car", "servicetruck": "car",
+        "sedan": "car", "terra": "car"}
+
+
+def load_traffic_library():
+    """append the pack's TV_* collections once, into a hidden TrafficTemplates collection"""
+    tl = bpy.data.collections.get("TrafficTemplates")
+    if tl:
+        return tl
+    tl = bpy.data.collections.new("TrafficTemplates")
+    bpy.context.scene.collection.children.link(tl)
+    names = ["TV_" + k for k in PACK]
+    with bpy.data.libraries.load(os.path.join(HERE, "traffic.blend"), link=False) as (src, dst):
+        dst.collections = [n for n in src.collections if n in names]
+    for c in dst.collections:
+        tl.children.link(c)
+    # share one veh_head / veh_tail with the procedural traffic so time-of-day drives them all
+    for m in list(bpy.data.materials):
+        for base in ("veh_head", "veh_tail"):
+            if m.name.startswith(base + ".") and bpy.data.materials.get(base):
+                m.user_remap(bpy.data.materials[base])
+    tl.hide_render = True
+    tl.hide_viewport = True
+    return tl
+
+
+def spawn(key, name, col):
+    """copy pack vehicle `key` (mesh data shared). Root goes into `col`, parts into col's _parts child."""
+    load_traffic_library()
+    parts = bpy.data.collections.get(col.name + "_parts")
+    if not parts:
+        parts = bpy.data.collections.new(col.name + "_parts")
+        col.children.link(parts)
+    src_root = bpy.data.objects["TV_" + key]
+    root = src_root.copy()
+    root.name = name
+    col.objects.link(root)
+    for ch in src_root.children:
+        c = ch.copy()
+        c.name = f"{name}_{ch.name.split('_', 2)[-1]}"
+        parts.objects.link(c)
+        c.parent = root
+        c.matrix_parent_inverse = ch.matrix_parent_inverse.copy()
+    return root
+
+
+def set_visible(obj, on):
+    obj.hide_render = not on
+    for c in obj.children:
+        c.hide_render = not on
+
+
+def spin_wheels(obj, odo):
+    """roll a pack vehicle's wheels for odometer distance odo (metres)"""
+    for c in obj.children:
+        r = c.get("wheel_r")
+        if r:
+            c.rotation_euler.x = -odo / r
+
+
+def is_heavy(obj):
+    return obj.name.startswith("truck")
 
 
 def place_on_path(obj, path, s, lateral=0.0, z_extra=0.0):
@@ -113,7 +182,8 @@ TRUCK_COLOURS = [((0.85, 0.35, 0.05), (0.9, 0.75, 0.1)), ((0.1, 0.35, 0.7), (0.8
 CAR_COLOURS = [(0.85, 0.85, 0.85), (0.6, 0.62, 0.65), (0.05, 0.05, 0.06), (0.55, 0.05, 0.05), (0.75, 0.72, 0.65)]
 
 
-def traffic_fleet(col, seed=11, n_trucks=6, n_cars=12):
+def traffic_fleet(col, seed=11, n_trucks=4, n_cars=0, pack=True):
+    """one of every pack vehicle + n_trucks procedural goods trucks (+ n_cars procedural cars)"""
     rnd = random.Random(seed)
     tc = bpy.data.collections.get("Traffic") or bpy.data.collections.new("Traffic")
     if tc.name not in col.children:
@@ -122,6 +192,10 @@ def traffic_fleet(col, seed=11, n_trucks=6, n_cars=12):
     for i in range(n_trucks):
         cg, cb = TRUCK_COLOURS[i % len(TRUCK_COLOURS)]
         out.append(("truck", make_truck(f"truck{i}", cg, cb, tc)))
+    if pack:
+        for key, kind in PACK.items():
+            pre = "truck" if kind == "heavy" else "car"
+            out.append((pre, spawn(key, f"{pre}_{key}", tc)))
     for i in range(n_cars):
         out.append(("car", make_car(f"car{i}", CAR_COLOURS[i % len(CAR_COLOURS)], tc, rnd.choice(["hatch", "suv"]))))
     return out

@@ -116,6 +116,8 @@ def add_vehicle_lights():
     import bmesh
     tc = bpy.data.collections.get("Traffic")
     for o in tc.objects:
+        if o.type != "MESH" or "veh_head" in o.data.materials:
+            continue                       # pack vehicles carry their own light patches
         me = o.data
         bm = bmesh.new()
         bm.from_mesh(me)
@@ -137,50 +139,68 @@ def add_vehicle_lights():
 
 
 class Mover:
+    """a traffic vehicle driving along a lane at constant speed (m/s); wheels roll with distance"""
+
     def __init__(self, obj, path, s0, speed, lateral=0.0, wrap=True, s_max=None):
         self.obj, self.path, self.s0, self.v, self.lat, self.wrap = obj, path, s0, speed, lateral, wrap
         self.s_max = s_max
 
     def update(self, t):
-        s = self.s0 + self.v * t
+        odo = self.s0 + self.v * t
+        s = odo
         L = self.path.length if self.s_max is None else self.s_max
         if self.wrap:
             s = s % L
         if s < 0 or s > self.path.length:
-            self.obj.hide_render = True
+            vehicles.set_visible(self.obj, False)
             return
-        self.obj.hide_render = False
+        vehicles.set_visible(self.obj, True)
         vehicles.place_on_path(self.obj, self.path, s, self.lat)
+        vehicles.spin_wheels(self.obj, odo)
 
 
-def make_fleet(scene, n_trucks=10, n_cars=26, seed=5):
-    vehicles.traffic_fleet(scene.collection, seed=seed, n_trucks=4, n_cars=5)
+HEAVY_MIX = ["goods", "goods", "goods", "ambulance", "schoolbus", "citybus", "garbage", "goods"]
+CAR_MIX = ["cubara", "liga", "police", "postvan", "servicetruck", "sedan", "terra"]
+
+
+def make_fleet(scene, n_trucks=12, n_cars=26, seed=5):
+    """moving-traffic pool: heavy = Indian goods trucks + pack buses / ambulance / garbage truck,
+    cars = every pack car type. Returns (trucks, cars) lists of root objects."""
+    base = vehicles.traffic_fleet(scene.collection, seed=seed, n_trucks=4, n_cars=0)
     add_vehicle_lights()
     tc = bpy.data.collections["Traffic"]
-    base_t = [o for o in tc.objects if o.name.startswith("truck")]
-    base_c = [o for o in tc.objects if o.name.startswith("car")]
+    goods = [o for k, o in base if o.type == "MESH"]
+    trucks = [o for k, o in base if k == "truck"]
+    cars = [o for k, o in base if k == "car"]
     rnd = random.Random(seed)
-    trucks, cars = list(base_t), list(base_c)
+    i = 0
     while len(trucks) < n_trucks:
-        o = rnd.choice(base_t).copy()
-        tc.objects.link(o)
+        kind = HEAVY_MIX[i % len(HEAVY_MIX)]
+        if kind == "goods":
+            o = rnd.choice(goods).copy()
+            tc.objects.link(o)
+        else:
+            o = vehicles.spawn(kind, f"truck_{kind}_{i}", tc)
         trucks.append(o)
+        i += 1
     while len(cars) < n_cars:
-        o = rnd.choice(base_c).copy()
-        tc.objects.link(o)
-        cars.append(o)
+        kind = CAR_MIX[i % len(CAR_MIX)]
+        cars.append(vehicles.spawn(kind, f"car_{kind}_{i}", tc))
+        i += 1
+    rnd.shuffle(cars)
     return trucks, cars
 
 
 def populate(paths_lanes, trucks, cars, seed=3, density=1.0):
-    """paths_lanes: list of (path, lateral, speed, count). Returns movers spread along each lane."""
+    """paths_lanes: list of (path, lateral, speed, count). Returns movers spread along each lane.
+    Heavy vehicles mostly take the left (slow) lane, lateral > 1."""
     rnd = random.Random(seed)
     pool_t, pool_c = list(trucks), list(cars)
     movers = []
     for path, lat, speed, count in paths_lanes:
         n = max(0, int(round(count * density)))
         for i in range(n):
-            use_truck = (lat > 1.0 and rnd.random() < 0.55) or rnd.random() < 0.15
+            use_truck = (lat > 1.0 and rnd.random() < 0.5) or (lat > -1.0 and rnd.random() < 0.12)
             pool = pool_t if (use_truck and pool_t) else pool_c
             if not pool:
                 pool = pool_t or pool_c
@@ -190,7 +210,7 @@ def populate(paths_lanes, trucks, cars, seed=3, density=1.0):
             s0 = path.length * (i + rnd.uniform(0.1, 0.6)) / max(n, 1)
             movers.append(Mover(o, path, s0, speed * rnd.uniform(0.97, 1.0), lat))
     for o in pool_t + pool_c:
-        o.hide_render = True
+        vehicles.set_visible(o, False)
         o.location = (0, 0, -100)
     return movers
 
