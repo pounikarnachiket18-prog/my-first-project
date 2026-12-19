@@ -34,6 +34,7 @@ HIDDEN = {
     "S14": ["cd0", "cd2"],
     "S18": ["exitc0", "exitc2"],
 }
+ANCHOR_SHOTS = {"S02a", "S02b", "S03", "S07", "S09a", "S09b", "S12", "S13", "S14", "S17", "S18"}
 GROW_EXTRA = {"S11b": OUTERS}          # also grow these (outer ramps appear with the last loops)
 
 
@@ -120,7 +121,8 @@ def main():
             continue
         frames = [f for f in range(f0, f1) if (f - f0) % STEP == 0 or (STEP > 1 and f == f1 - 1)]
         todo_f = [f for f in frames if not os.path.exists(os.path.join(OUT, f"f{f:04d}.png"))]
-        if not todo_f:
+        anchored = name in ANCHOR_SHOTS and not os.path.exists(os.path.join(ANCH, f"anchors_{name}.json"))
+        if not todo_f and not anchored:
             print(name, "done already", flush=True)
             continue
         t0 = time.time()
