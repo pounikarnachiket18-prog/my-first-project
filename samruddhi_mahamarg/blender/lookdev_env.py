@@ -1,4 +1,5 @@
-"""Environment look-dev: chase frame (S03/S07 type) + aerial cloverleaf (S16 type)."""
+"""Environment look-dev: chase frame (S03/S07 type), aerial cloverleaf (S16 type), curvy alignment,
+wayside amenities."""
 import bpy, os, sys, time, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,7 +25,7 @@ nb, sb = paths["NB"], paths["SB"]
 fleet = [o for o in bpy.data.collections["Traffic"].objects]
 trucks = [o for o in fleet if o.name.startswith("truck")]
 cars = [o for o in fleet if o.name.startswith("car")]
-S = master.X.EXTENT
+S = nb.sc
 vehicles.place_on_path(trucks[0], nb, S - 170, lateral=3.5)
 vehicles.place_on_path(trucks[1], nb, S - 95, lateral=3.5)
 vehicles.place_on_path(cars[0], nb, S - 140, lateral=-3.5)
@@ -33,8 +34,8 @@ vehicles.place_on_path(trucks[2], sb, S - 30, lateral=3.5)
 vehicles.place_on_path(cars[2], sb, S + 20, lateral=0)
 vehicles.place_on_path(cars[3], sb, S - 120, lateral=-3.5)
 eb, wb = paths["EB"], paths["WB"]
-vehicles.place_on_path(trucks[3], eb, S + 40, lateral=3.5)
-vehicles.place_on_path(cars[4], wb, S - 60, lateral=0)
+vehicles.place_on_path(trucks[3], eb, eb.sc + 40, lateral=3.5)
+vehicles.place_on_path(cars[4], wb, wb.sc - 60, lateral=0)
 vehicles.place_on_path(cars[5], paths["loop0"], 150, lateral=0)
 vehicles.place_on_path(trucks[4], paths["loop1"], 120, lateral=0)
 vehicles.place_on_path(cars[6], paths["outer0"], 300, lateral=0)
@@ -62,3 +63,19 @@ shoot("env_aerial", (230, -330, 260), (-25, 15, 0), 22)
 # S25-type oblique closer aerial (loop + bridge)
 vehicles.place_on_path(car, paths["loop0"], 140, lateral=0.0)
 shoot("env_oblique", (40, -60, 70), (-60, 60, 0), 24)
+# whole curvy alignment from high up
+shoot("env_layout", (900, -2300, 1700), (0, -150, 0), 20)
+# wayside amenities on the NB carriageway (fuel station + hotel)
+sp = nb.sc - master.PLAZA_S
+pc, tc = nb.at(sp)
+lc = Vector((-tc.y, tc.x, 0))
+tgt = pc + lc * 70
+cam_loc = pc - lc * 110 - tc * 150 + Vector((0, 0, 75))
+vehicles.place_on_path(trucks[5], nb, sp - 60, lateral=0.0)
+shoot("env_plaza", tuple(cam_loc), tuple(tgt), 30)
+# chase through the S-curve approaching the interchange
+s_car = nb.sc - 1250
+p = vehicles.place_on_path(car, nb, s_car, lateral=0.0)
+q, tq = nb.at(s_car - 14)
+r, _ = nb.at(s_car + 40)
+shoot("env_curve", (q.x, q.y, 3.2), (r.x, r.y, 0.5), 26)

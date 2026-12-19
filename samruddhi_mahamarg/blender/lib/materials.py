@@ -137,6 +137,44 @@ def grass_mown():
     return m
 
 
+def knoll():
+    """hillock: monsoon green with dry-grass patches, basalt showing on the steep flanks"""
+    m = bpy.data.materials.get("knoll")
+    if m:
+        return m
+    m = bpy.data.materials.new("knoll")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.95
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 0.012
+    noise.inputs["Detail"].default_value = 3
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    ramp.color_ramp.elements[0].color = (0.06, 0.17, 0.025, 1)
+    ramp.color_ramp.elements[1].position = 0.58
+    ramp.color_ramp.elements[1].color = (0.20, 0.20, 0.05, 1)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Normal"], sep.inputs["Vector"])
+    steep = nt.nodes.new("ShaderNodeMapRange")
+    steep.inputs["From Min"].default_value = 0.80
+    steep.inputs["From Max"].default_value = 0.74
+    nt.links.new(sep.outputs["Z"], steep.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs["B"].default_value = (0.22, 0.17, 0.12, 1)
+    nt.links.new(steep.outputs["Result"], mix.inputs["Factor"])
+    nt.links.new(ramp.outputs["Color"], mix.inputs["A"])
+    nt.links.new(mix.outputs["Result"], b.inputs["Base Color"])
+    m.diffuse_color = (0.08, 0.18, 0.04, 1)
+    return m
+
+
 def palette():
     return {
         "asphalt": asphalt(),
@@ -155,6 +193,7 @@ def palette():
         "leaf_b": _p("leaf_b", (0.08, 0.25, 0.04), 0.85),
         "leaf_c": _p("leaf_c", (0.12, 0.24, 0.04), 0.85),
         "hill": _p("hill", (0.16, 0.24, 0.14), 0.95),
+        "knoll": knoll(),
         "hill_far": _p("hill_far", (0.22, 0.30, 0.34), 0.95),
         "rock": _p("rock", (0.36, 0.30, 0.26), 0.9),
         "sign_back": _p("sign_back", (0.6, 0.62, 0.64), 0.4, 0.7),

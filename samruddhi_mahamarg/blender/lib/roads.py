@@ -380,3 +380,21 @@ def abutment_walls(path, s, wl, wr, M, col, name, depth=4.0):
         return None
     c = p + L * ((wl + wr) / 2)
     return box_oriented(name, Vector((c.x, c.y, p.z / 2 - 0.3)), t, L, 1.2, (wl - wr) + 2.0, p.z - 0.6, M["concrete"], col)
+
+
+def slice_path(path, s0, s1):
+    """sub-path between distances s0..s1 (keeps heights), with interpolated end points"""
+    s0 = max(0.0, s0)
+    s1 = min(path.length, s1)
+    pts = []
+    p0, _ = path.at(s0)
+    pts.append(p0)
+    for i, d in enumerate(path.d):
+        if s0 < d < s1:
+            pts.append(path.p[i].copy())
+    p1, _ = path.at(s1)
+    if (p1 - pts[-1]).length > 1e-4:
+        pts.append(p1)
+    if len(pts) < 2:
+        pts.append(p0 + Vector((0, 0.01, 0)))
+    return Path(pts)

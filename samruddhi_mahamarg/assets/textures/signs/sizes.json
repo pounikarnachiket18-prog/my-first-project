@@ -42,5 +42,21 @@
  "emergency": [
   2.8,
   1.9
+ ],
+ "amenity_ahead": [
+  3.6,
+  2.2
+ ],
+ "fuel_fascia": [
+  6.0,
+  1.4
+ ],
+ "hotel_sign": [
+  7.0,
+  1.6
+ ],
+ "fuel_totem": [
+  1.2,
+  3.6
  ]
 }

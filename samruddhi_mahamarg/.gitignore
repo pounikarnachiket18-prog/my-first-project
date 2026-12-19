@@ -4,3 +4,4 @@ reference/reference.mp4
 blender/car_raw.blend
 blender/*.blend1
 renders/frames/
+__pycache__/

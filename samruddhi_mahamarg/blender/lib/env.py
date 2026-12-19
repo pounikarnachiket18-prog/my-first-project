@@ -16,7 +16,7 @@ def _plane(name, size, z, mat, col, verts=None):
 
 
 def ground(col, M, infield_r=430):
-    _plane("ground_fields", 9000, -0.08, M["fields"], col)
+    _plane("ground_fields", 40000, -0.08, M["fields"], col)
     n = 72
     disk = [(infield_r * math.cos(2 * math.pi * i / n), infield_r * math.sin(2 * math.pi * i / n) * 0.85, -0.06) for i in range(n)]
     _plane("ground_infield", 0, 0, M["grass"], col, verts=disk)
@@ -67,8 +67,10 @@ def _tree_templates(M, col):
     return temps
 
 
-def trees(col, M, road_paths, count=3200, radius=1300, clear=18.0, seed=7, inner_count=260):
-    """scatter tree instances, keeping `clear` metres from every road sample"""
+def trees(col, M, road_paths, count=3200, radius=1300, clear=18.0, seed=7, inner_count=260, ground_z=None,
+          keep_out=()):
+    """scatter tree instances, keeping `clear` metres from every road sample.
+    ground_z(x, y) -> terrain height (trees climb the knolls); keep_out = [(x, y, r)] discs left empty"""
     temps = _tree_templates(M, col)
     kd_pts = []
     for p in road_paths:
@@ -90,10 +92,14 @@ def trees(col, M, road_paths, count=3200, radius=1300, clear=18.0, seed=7, inner
         co, idx, dist = kd.find(Vector((x, y, 0)))
         if dist < clear + (kd_pts[idx].z * 2.0):
             return
+        for (kx, ky, kr) in keep_out:
+            if (x - kx) ** 2 + (y - ky) ** 2 < kr * kr:
+                return
+        z = ground_z(x, y) if ground_z else 0.0
         inst = bpy.data.objects.new(f"tree{placed}", None)
         inst.instance_type = "COLLECTION"
         inst.instance_collection = rnd.choice(temps)
-        inst.location = (x, y, -0.08)
+        inst.location = (x, y, -0.08 + z * 0.97)
         inst.rotation_euler.z = rnd.uniform(0, math.tau)
         s = rnd.uniform(1.6, 2.6)          # stylised chunky trees like the reference
         inst.scale = (s, s, s * rnd.uniform(0.9, 1.15))
@@ -147,6 +153,91 @@ def hills(col, M, seed=3, n=30, r_min=4200, r_max=6500):
         ob = bpy.data.objects.new(f"hill{i}", me)
         hc.objects.link(ob)
     return hc
+
+
+def knolls(col, M, arcs, road_paths, seed=11, clear=30.0):
+    """rounded Deccan hillocks tucked inside each bend of the expressway (the reason the road curves),
+    plus a few on the outside further back. Returns ground_z(x, y) for placing trees on them."""
+    rnd = random.Random(seed)
+    kd_pts = [v for p in road_paths for v in p.p[::4]]
+    kd = kdtree.KDTree(len(kd_pts))
+    for i, v in enumerate(kd_pts):
+        kd.insert(Vector((v.x, v.y, 0)), i)
+    kd.balance()
+    hc = bpy.data.collections.get("Knolls") or bpy.data.collections.new("Knolls")
+    if hc.name not in col.children:
+        col.children.link(hc)
+    domes = []
+    cands = []
+    for mid, c, rad in arcs:
+        inward = (c - mid)
+        inward.z = 0
+        inward.normalize()
+        cands.append((mid, inward, rnd.uniform(170, 280), rnd.uniform(45, 95), 55))
+        if rnd.random() < 0.8:
+            cands.append((mid, -inward, rnd.uniform(140, 240), rnd.uniform(30, 70), rnd.uniform(140, 260)))
+    for i, (mid, d, r, h, gap) in enumerate(cands):
+        for _ in range(8):                         # shrink until it clears every road
+            cxy = mid + d * (r + gap)
+            co, idx, dist = kd.find(Vector((cxy.x, cxy.y, 0)))
+            if dist > r * 1.05 + clear:
+                break
+            r *= 0.85
+            h *= 0.9
+        else:
+            continue
+        sq = rnd.uniform(0.6, 0.9)
+        ang = rnd.uniform(0, math.pi)
+        domes.append((cxy.x, cxy.y, r, r * sq, ang, h))
+        rings, segs = 9, 30
+        bm = bmesh.new()
+        grid = []
+        ph = [rnd.uniform(0, math.tau) for _ in range(3)]
+        for ri in range(rings + 1):
+            fr = ri / rings
+            row = []
+            for si in range(1 if ri == rings else segs):
+                a = math.tau * si / segs
+                wob = 1 + 0.10 * math.sin(3 * a + ph[0]) + 0.06 * math.sin(5 * a + ph[1])
+                lx, ly = (1 - fr) * r * wob * math.cos(a), (1 - fr) * r * sq * wob * math.sin(a)
+                x = cxy.x + lx * math.cos(ang) - ly * math.sin(ang)
+                y = cxy.y + lx * math.sin(ang) + ly * math.cos(ang)
+                z = h * _dome(1 - fr) * (1 + 0.05 * math.sin(4 * a + ph[2])) - 1.0
+                row.append(bm.verts.new((x, y, z)))
+            grid.append(row)
+        for ri in range(rings - 1):
+            a_, b_ = grid[ri], grid[ri + 1]
+            for si in range(segs):
+                bm.faces.new((a_[si], a_[(si + 1) % segs], b_[(si + 1) % segs], b_[si]))
+        last = grid[rings - 1]
+        top = grid[rings][0]
+        for si in range(segs):
+            bm.faces.new((last[si], last[(si + 1) % segs], top))
+        me = bpy.data.meshes.new(f"knoll{i}")
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(M["knoll"])
+        ob = bpy.data.objects.new(f"knoll{i}", me)
+        hc.objects.link(ob)
+
+    def ground_z(x, y):
+        z = 0.0
+        for (cx, cy, rx, ry, ang, h) in domes:
+            dx, dy = x - cx, y - cy
+            lx = dx * math.cos(ang) + dy * math.sin(ang)
+            ly = -dx * math.sin(ang) + dy * math.cos(ang)
+            q = math.sqrt((lx / rx) ** 2 + (ly / ry) ** 2)
+            if q < 1:
+                z = max(z, h * _dome(q) - 1.0)
+        return max(z, 0.0)
+    ground_z.domes = domes
+    return ground_z
+
+
+def _dome(q):
+    """height fraction at normalised radius q (0 centre .. 1 foot): broad top, concave foot"""
+    q = min(max(q, 0.0), 1.0)
+    return (1 - q * q) ** 1.6
 
 
 def sky_and_sun(scene, sun_elev=42, sun_rot=150, sun_strength=3.2, sky_strength=0.16):

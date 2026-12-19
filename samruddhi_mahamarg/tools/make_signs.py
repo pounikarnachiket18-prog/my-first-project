@@ -164,5 +164,37 @@ stack(d, 1.15 * PPM, W - 0.25 * PPM, 0.3 * PPM, H - 0.3 * PPM,
       [("आपत्कालीन", FONT_MR, 0.45, WHITE, "mr"), ("मदत", FONT_MR, 0.45, WHITE, "mr"), ("EMERGENCY HELP", FONT_EN, 0.17, WHITE, None)], gap=0.08)
 save("emergency", im, w, h)
 
+
+# 7. Wayside amenities (fictional, no real brands)
+w, h = 3.6, 2.2
+im, d, W, H = board(w, h, BLUE)
+stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.25 * PPM, H - 0.25 * PPM,
+      [("पुढे इंधन व भोजन", FONT_MR, 0.55, WHITE, "mr"), ("FUEL & FOOD AHEAD", FONT_EN, 0.3, WHITE, None)], gap=0.15)
+save("amenity_ahead", im, w, h)
+
+w, h = 6.0, 1.4
+im, d, W, H = board(w, h, (0, 120, 70), border=WHITE, radius=0.1, bw=0.05)
+stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.15 * PPM, H - 0.15 * PPM,
+      [("पेट्रोल पंप", FONT_MR, 0.6, WHITE, "mr"), ("FUEL STATION", FONT_EN, 0.3, (255, 220, 60), None)], gap=0.08)
+save("fuel_fascia", im, w, h)
+
+w, h = 7.0, 1.6
+im, d, W, H = board(w, h, (150, 20, 25), border=(255, 210, 90), radius=0.1, bw=0.06)
+stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.15 * PPM, H - 0.15 * PPM,
+      [("हॉटेल सह्याद्री", FONT_MR, 0.7, WHITE, "mr"), ("HOTEL SAHYADRI · PURE VEG", FONT_EN, 0.28, (255, 210, 90), None)], gap=0.06)
+save("hotel_sign", im, w, h)
+
+w, h = 1.2, 3.6
+im = Image.new("RGB", (int(w * PPM), int(h * PPM)), (0, 120, 70))
+d = ImageDraw.Draw(im)
+W, H = im.size
+d.rectangle([10, 10, W - 10, H - 10], outline=WHITE, width=8)
+stack(d, 0.12 * PPM, W - 0.12 * PPM, 0.2 * PPM, 1.3 * PPM, [("इंधन", FONT_MR, 0.4, WHITE, "mr"), ("FUEL", FONT_EN, 0.25, (255, 220, 60), None)], gap=0.05)
+for k, (lab, col) in enumerate((("पेट्रोल", WHITE), ("डिझेल", WHITE), ("CNG", (255, 220, 60)))):
+    y0 = (1.5 + k * 0.7) * PPM
+    d.rectangle([0.1 * PPM, y0, W - 0.1 * PPM, y0 + 0.55 * PPM], fill=(0, 80, 45))
+    stack(d, 0.15 * PPM, W - 0.15 * PPM, y0 + 0.05 * PPM, y0 + 0.5 * PPM, [(lab, FONT_MR_SB if k < 2 else FONT_EN, 0.3, col, "mr" if k < 2 else None)])
+save("fuel_totem", im, w, h)
+
 json.dump(sizes, open(os.path.join(OUT, "sizes.json"), "w"), indent=1)
 print("signs:", ", ".join(sizes))
