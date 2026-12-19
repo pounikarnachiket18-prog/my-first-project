@@ -18,16 +18,22 @@ ap.add_argument("--samples", type=int, default=40)
 ap.add_argument("--out", default=None)
 ap.add_argument("--exposure", type=float, default=None)
 ap.add_argument("--skip", action="store_true", help="skip frames already on disk")
+ap.add_argument("--blend", default=None, help="start from a saved build (build_blend.py) instead of building")
 a = ap.parse_args()
 
 t0 = time.time()
-W = world.build()
-print("built in", round(time.time() - t0, 1), "s", "hit_t", W["hit_t"], flush=True)
+if a.blend:
+    bpy.ops.wm.open_mainfile(filepath=a.blend)
+    W = None
+else:
+    W = world.build()
+print("ready in", round(time.time() - t0, 1), "s", flush=True)
 shot_list = list(shots.SHOTS) if a.shot == "ALL" else a.shot.split(",")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPO = {"S05": 0.0, "S06": 0.0}
 for shot in shot_list:
-    cam = shots.setup(shot, W)
+    cam = bpy.data.objects[shot] if W is None else shots.setup(shot, W)
+    bpy.context.scene.camera = cam
     f0, f1 = shots.SHOTS[shot]
     step = 1
     if a.range:

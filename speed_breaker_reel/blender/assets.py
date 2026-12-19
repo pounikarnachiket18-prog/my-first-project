@@ -10,7 +10,7 @@ import bpy  # noqa
 import bmesh  # noqa
 from mathutils import Matrix, Vector
 
-from lib import empty, sphere, mat, link
+from lib import empty, sphere, torus, mat, link
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(ROOT, "assets", "models")
@@ -544,3 +544,240 @@ class LowPolyCar:
         self.wheels = []
         L = self.length / 2
         _car_lights(n, self.body, L - 0.05, self.half_w - 0.22, 0.62, -L + 0.05, 0.8, head_on=head_on)
+
+
+# --------------------------------------------------------------------------------------------- officers
+MAN_FILE = os.path.join(MODELS, "bs_man", "man_rigged.blend")   # "Rigged Man basemesh", abdoubouam, CC0
+
+
+def _man_part(g):
+    if any(k in g for k in ("head", "neck", "jaw", "eye", "hand", "palm", "finger", "thumb")):
+        return "skin"
+    if any(k in g for k in ("foot", "toe")):
+        return "shoe"
+    if any(k in g for k in ("thigh", "shin", "hips", "pelvis")):
+        return "trousers"
+    if any(k in g for k in ("forearm", "upper_arm")):
+        return "sleeve"
+    return "torso"
+
+
+class RigMan:
+    """CC0 Rigify basemesh dressed as a middle-aged officer (shirt / Nehru jacket / trousers / shoes, hair, mustache,
+    belly). root faces +Y like lib.Person; posed through FK controls by world-rotation retargeting."""
+
+    FK = ("torso", "hips", "spine", "ribs", "neck", "head", "upper_arm.L", "forearm.L", "hand.L", "upper_arm.R", "forearm.R",
+          "hand.R", "thigh.L", "shin.L", "foot.L", "thigh.R", "shin.R", "foot.R")
+
+    def __init__(self, n, skin, shirt, trousers, shoes=(0.03, 0.025, 0.02), jacket=None, hair=(0.03, 0.03, 0.03),
+                 hair_style="short", mustache=False, glasses=False, belly=1.0):
+        objs = append_objects(MAN_FILE, lambda nm, t: (nm == "rig" or nm.startswith("rig.") or nm.startswith("Basemesh_FullbodyMale")))
+        self.rig = next(o for o in objs if o.type == "ARMATURE")
+        self.body = next(o for o in objs if o.type == "MESH")
+        self.root = empty(f"{n}_root")
+        rig, body = self.rig, self.body
+        pb = rig.pose.bones
+        for b in pb:
+            b.location = (0, 0, 0)
+            b.rotation_quaternion = (1, 0, 0, 0)
+            b.rotation_euler = (0, 0, 0)
+            b.scale = (1, 1, 1)
+        for b in ("hand_ik.L", "hand_ik.R", "foot_ik.L", "foot_ik.R"):
+            if b in pb and "ikfk_switch" in pb[b]:
+                pb[b]["ikfk_switch"] = 1.0   # this Rigify version: 1 = FK
+        # the IK/FK switch drivers are scripted (blocked without auto-run): hard-wire FK instead
+        if rig.animation_data:
+            for d in list(rig.animation_data.drivers):
+                if d.data_path.endswith(('constraints["ik"].influence', 'constraints["fk"].influence')):
+                    rig.animation_data.drivers.remove(d)
+            rig.animation_data.action = None
+        for b in pb:
+            for c in b.constraints:
+                if c.name == "ik":
+                    c.influence = 0.0
+                elif c.name == "fk":
+                    c.influence = 1.0
+        bpy.context.view_layer.update()
+        # rig faces -Y: turn it to face +Y under root
+        mw = rig.matrix_world.copy()
+        rig.parent = self.root
+        rig.matrix_parent_inverse = Matrix.Identity(4)
+        rig.matrix_basis = Matrix.Rotation(math.pi, 4, "Z") @ mw
+        bmw = body.matrix_world.copy()
+        for m in list(body.modifiers):
+            if m.type == "PARTICLE_SYSTEM":
+                body.modifiers.remove(m)
+            elif m.type == "MULTIRES":   # its sculpt data spikes at the mouth corners: use plain subsurf instead
+                m.show_render = m.show_viewport = False
+            elif m.type == "CORRECTIVE_SMOOTH":
+                m.show_render = m.show_viewport = False
+        body.parent = rig
+        body.matrix_parent_inverse = Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        body.matrix_world = Matrix.Rotation(math.pi, 4, "Z") @ bmw
+        self.hair_style = hair_style
+        self._dress(n, skin, shirt, trousers, shoes, jacket, hair, "bald", belly)
+        ss = body.modifiers.new("subsurf", "SUBSURF")
+        ss.levels = 1
+        ss.render_levels = 1
+        self._extras(n, hair, mustache, glasses)
+        bpy.context.view_layer.update()
+
+    def _dress(self, n, skin, shirt, trousers, shoes, jacket, hair, hair_style, belly):
+        body = self.body
+        me = body.data
+        m_skin = mat(f"{n}_skin", skin, 0.5, sss=0.12)
+        m_shirt = mat(f"{n}_shirt", shirt, 0.75)
+        m_jacket = mat(f"{n}_jacket", jacket, 0.7) if jacket else m_shirt
+        m_trou = mat(f"{n}_trousers", trousers, 0.7)
+        m_shoe = mat(f"{n}_shoes", shoes, 0.35, coat=0.4)
+        m_hair = mat(f"{n}_hairm", hair, 0.6)
+        me.materials.clear()
+        for m in (m_skin, m_shirt, m_jacket, m_trou, m_shoe, m_hair):
+            me.materials.append(m)
+        dom = _dominant_group(body)
+        # rest-space helpers (mesh local coords; model faces -Y, z up)
+        zs = [v.co.z for v in me.vertices]
+        ztop, zbot = max(zs), min(zs)
+        H = ztop - zbot
+        cloth = body.vertex_groups.new(name="cloth")
+        bel = body.vertex_groups.new(name="belly")
+        head_vs = [v for v in me.vertices if _man_part(dom[v.index]) == "skin" and "head" in dom[v.index]]
+        hz = max(v.co.z for v in head_vs) if head_vs else ztop
+        cloth_idx = []
+        from collections import Counter
+        hips_g = [v.co.z for v in me.vertices if "hips" in dom[v.index]]
+        belt_z = (max(hips_g) if hips_g else zbot + 0.55 * H) - 0.02 * H / 1.75
+        for p in me.polygons:
+            parts = Counter(_man_part(dom[v]) for v in p.vertices).most_common(1)[0][0]
+            c = p.center
+            if parts == "skin":
+                idx = 0
+                if "head" in dom[p.vertices[0]]:
+                    scalp = c.z > hz - 0.085 * H / 1.75 and c.y > -0.02
+                    if hair_style == "short":
+                        scalp = scalp or (c.z > hz - 0.13 * H / 1.75 and c.y > 0.04)
+                    elif hair_style == "receding":
+                        scalp = c.z > hz - 0.13 * H / 1.75 and c.y > 0.06 and c.z < hz - 0.03 * H / 1.75
+                    elif hair_style == "bald":
+                        scalp = False
+                    if scalp:
+                        idx = 5
+            elif parts in ("torso", "trousers") and c.z > belt_z:
+                idx = 2
+            elif parts == "torso":
+                idx = 3
+            elif parts == "sleeve":
+                idx = 1
+            elif parts == "trousers":
+                idx = 3
+            else:
+                idx = 4
+            p.material_index = idx
+            if idx in (1, 2, 3, 4):
+                cloth_idx.extend(p.vertices)
+        cloth.add(list(set(cloth_idx)), 1.0, "REPLACE")
+        # pot belly: gaussian bump on the lower front torso
+        bc = None
+        hips = [v.co for v in me.vertices if "hips" in dom[v.index] or "spine" in dom[v.index]]
+        if hips:
+            cx = sum(h.x for h in hips) / len(hips)
+            cz = sum(h.z for h in hips) / len(hips) + 0.06 * H / 1.75
+            front = min(h.y for h in hips)
+            bc = Vector((cx, front, cz))
+            for v in me.vertices:
+                d = (v.co - bc)
+                w = math.exp(-((d.x / 0.17) ** 2 + (d.z / 0.15) ** 2)) * (1.0 if v.co.y < front + 0.15 else 0.0)
+                if w > 0.02:
+                    bel.add([v.index], w, "REPLACE")
+        # modifiers before multires: soften muscles under clothes, add cloth thickness and belly
+        mods = body.modifiers
+        sm = mods.new("cloth_smooth", "SMOOTH")
+        sm.factor = 0.9
+        sm.iterations = 12
+        sm.vertex_group = "cloth"
+        dp = mods.new("cloth_thick", "DISPLACE")
+        dp.strength = 0.012
+        dp.mid_level = 0.0
+        dp.vertex_group = "cloth"
+        bd = mods.new("belly", "DISPLACE")
+        bd.strength = 0.14 * max(0.0, belly - 0.95) / 0.35
+        self._dbg_belly = (bc, sum(1 for v in me.vertices if any(g.group == bel.index for g in v.groups)))
+        bd.mid_level = 0.0
+        bd.vertex_group = "belly"
+        # move the three new ones right after CorrectiveSmooth (before Multires)
+        for nm in ("cloth_smooth", "cloth_thick", "belly"):
+            with bpy.context.temp_override(object=body):
+                bpy.ops.object.modifier_move_to_index(modifier=nm, index=[m.name for m in mods].index("Multires"))
+
+    def _extras(self, n, hair, mustache, glasses):
+        """Mustache / spectacles placed from the rest-pose face geometry, then bone-parented to the head."""
+        rig, body = self.rig, self.body
+        bpy.context.view_layer.update()
+        mw = body.matrix_world
+        me = body.data
+        dom = _dominant_group(body)
+        head = [mw @ v.co for v in me.vertices if "head" in dom[v.index]]
+        self.props = []
+        if not head:
+            return
+        hz = max(p.z for p in head)
+        H = hz - min((mw @ v.co).z for v in me.vertices)
+        k = H / 1.75
+        band = [p for p in head if hz - 0.20 * k < p.z < hz - 0.10 * k and abs(p.x - mw.translation.x) < 0.03 * k]
+        nose = max(band, key=lambda p: p.y)          # root faces +Y
+        def attach(ob, world_loc, scl, rot=Matrix.Identity(4)):
+            ob.parent = rig
+            ob.parent_type = "BONE"
+            ob.parent_bone = "head"
+            bpy.context.view_layer.update()
+            ob.matrix_world = Matrix.Translation(world_loc) @ rot @ Matrix.Scale(scl, 4)
+            self.props.append(ob)
+        # the basemesh has no eyeballs: add them (white + dark iris), sitting in the sockets
+        m_w = mat("om_eyewhite", (0.78, 0.76, 0.72), 0.2)
+        m_i = mat("om_iris", (0.04, 0.025, 0.015), 0.15)
+        for sx in (-1, 1):
+            e = sphere(f"{n}_eye{sx}", 0.0115, (0, 0, 0), m_w, None)
+            attach(e, nose + Vector((sx * 0.031, -0.044, 0.024)) * k, k)
+            ir = sphere(f"{n}_iris{sx}", 0.0058, (0, 0, 0), m_i, None, scale=(1, 0.5, 1))
+            attach(ir, nose + Vector((sx * 0.031, -0.0335, 0.024)) * k, k)
+        # hair cap fitted over the skull
+        if self.hair_style != "bald":
+            upper = [p for p in head if p.z > nose.z + 0.03 * k]
+            cx = sum(p.x for p in upper) / len(upper)
+            cy = sum(p.y for p in upper) / len(upper)
+            r = max(((p.x - cx) ** 2 + (p.y - cy) ** 2) ** 0.5 for p in upper if p.z > hz - 0.06 * k) + 0.006 * k
+            cz = hz - r * 1.02
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1.0)
+            fy = cy  # +Y is the face side
+            def keep(v):
+                x, y, z = v.co
+                if self.hair_style == "receding":
+                    return y < 0.25 and -0.35 < z < 0.55 and not (y > -0.2 and z > 0.45)
+                front = y > 0.3
+                return (z > 0.25) if front else (z > -0.45)
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not keep(v)], context="VERTS")
+            hme = bpy.data.meshes.new(f"{n}_haircap")
+            bm.to_mesh(hme)
+            bm.free()
+            cap = bpy.data.objects.new(f"{n}_haircap", hme)
+            link(cap)
+            hme.materials.append(mat(f"{n}_hairc", hair, 0.55))
+            for pp in hme.polygons:
+                pp.use_smooth = True
+            cap.modifiers.new("t", "SOLIDIFY").thickness = 0.01
+            attach(cap, Vector((cx, cy - 0.004 * k, cz)), 1.0, Matrix.Diagonal((r * 1.02, r * 1.08, r * 1.05, 1.0)))
+        if mustache:
+            m = mat(f"{n}_must", tuple(c * 0.8 for c in hair), 0.7)
+            ob = sphere(f"{n}_mustache", 0.021, (0, 0, 0), m, None, scale=(1.7, 0.5, 0.42))
+            attach(ob, nose + Vector((0, -0.014, -0.024)) * k, k)
+        if glasses:
+            m = mat("specs", (0.02, 0.02, 0.02), 0.3, metal=0.5)
+            for sx in (-1, 1):
+                ob = torus(f"{n}_glass{sx}", 0.019, 0.0022, (0, 0, 0), m, None)
+                attach(ob, nose + Vector((sx * 0.032, -0.02, 0.022)) * k, k, Matrix.Rotation(math.pi / 2, 4, "X"))
+
+    def head_top(self):
+        bpy.context.view_layer.update()
+        return max((self.body.matrix_world @ v.co).z for v in self.body.data.vertices)

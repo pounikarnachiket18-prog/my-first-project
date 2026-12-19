@@ -477,10 +477,10 @@ def party_house():
         return o
 
     random.seed(9)
-    for (px, py) in ((TABLE.x - 0.25, TABLE.y - 0.85), (TABLE.x + 0.3, TABLE.y + 0.75)):
-        cyl("plate", 0.13, 0.012, (px, py, TABLE.z + 0.006), m_plate, verts=32)
+    for i, (px, py) in enumerate(((TABLE.x - 0.25, TABLE.y - 0.85), (TABLE.x + 0.3, TABLE.y + 0.75))):
+        pl = cyl("boss_plate" if i == 0 else "plate", 0.13, 0.012, (px, py, TABLE.z + 0.006), m_plate, verts=32)
         for k in range(5):
-            samosa((px + random.uniform(-0.06, 0.06), py + random.uniform(-0.06, 0.06), TABLE.z + 0.04 + (0.02 if k > 3 else 0)))
+            samosa((random.uniform(-0.06, 0.06), random.uniform(-0.06, 0.06), 0.034 + (0.02 if k > 3 else 0)), parent=pl)
     bowls = ((TABLE.x + 0.35, TABLE.y - 0.35), (TABLE.x - 0.35, TABLE.y + 0.95))
     m_namkeen = mat("namkeen", (0.75, 0.55, 0.15), 0.7)
     noise_color(m_namkeen, (0.6, 0.4, 0.08), (0.85, 0.65, 0.2), scale=80, bump=1.0, bump_scale=200)
@@ -589,7 +589,9 @@ def officers():
     P["snack"] = Person("off5", SKINS[4], (0.78, 0.7, 0.85), (0.1, 0.1, 0.12), hair=(0.25, 0.25, 0.25), hair_style="short", glasses=True, belly=1.3)
     P["sofa"] = Person("off6", SKINS[5], (0.85, 0.9, 0.8), (0.18, 0.17, 0.16), jacket=(0.12, 0.2, 0.15), hair=(0.05, 0.05, 0.05),
                        mustache=True, belly=1.35)
+    P["junior"] = Person("off7", (0.5, 0.33, 0.23), (0.96, 0.85, 0.35), (0.12, 0.13, 0.2), hair=(0.02, 0.02, 0.02), belly=0.95)
     fl = ROOM["floor"]
+    place(P["junior"], 14.45, 71.35, 135)
     place(P["pointer"], 12.95, 69.95, -90)
     place(P["laugh1"], 15.3, 73.65, 200)
     place(P["laugh2"], 15.85, 72.9, 95)
@@ -654,10 +656,35 @@ def officers():
     po.stand(F0)
     finger = cyl("finger", 0.008, 0.075, (0, 0.0, -0.16), po.m_skin, po.J["wr_R"], verts=8)
     for f in range(F0, F1, 3):
-        po.key(f, spine=(0.42 + 0.03 * math.sin(f / 7.0), 0, 0), neck=(0.15, 0, 0), head=(0.35, 0, 0.05 * math.sin(f / 11.0)),
+        po.key(f, spine=(-0.42 - 0.03 * math.sin(f / 7.0), 0, 0), neck=(-0.05, 0, 0), head=(-0.12, 0, 0.05 * math.sin(f / 11.0)),
                hip_L=(-0.2, 0, 0.05), hip_R=(-0.25, 0, -0.05), kn_L=(0.15, 0, 0), kn_R=(0.2, 0, 0))
         po.mouth.scale = (1, 1, 1 + 1.2 * max(0, math.sin(f / 2.2)))
         po.mouth.keyframe_insert("scale", frame=f)
+    # ---- junior: "Sir, paint?" -- lifts a yellow paint bucket towards the boss, gets a samosa plate instead
+    ju = P["junior"]
+    ju.stand(F0)
+    m_y = mat("paint_yellow", (0.95, 0.72, 0.03), 0.35)
+    m_tin = mat("tin", (0.7, 0.7, 0.72), 0.3, metal=1.0)
+    # held in front of the palm, upright while the forearm is horizontal (presenting it)
+    bucket = cyl("paint_bucket", 0.085, 0.2, (0, 0.105, -0.1), m_tin, ju.J["wr_R"], verts=28)
+    cyl("paint_label", 0.087, 0.1, (0, 0, 0), m_y, bucket, verts=28)
+    cyl("paint_spill", 0.075, 0.006, (0, 0, 0.098), m_y, bucket, verts=28)
+    torus("paint_handle", 0.08, 0.004, (0, 0, 0.1), m_tin, bucket, rot=(0, math.pi / 2, 0), seg=24, rseg=6)
+    bucket.rotation_euler = (-1.5, 0, 0)
+    ju.key(F0, sh_R=(0.85, 0, 0.1), el_R=(0.65, 0, 0), sh_L=(0.05, 0, -0.05), el_L=(0.15, 0, 0), head=(0, 0, 0))
+    ju.key(282, sh_R=(0.85, 0, 0.1), el_R=(0.65, 0, 0), head=(0, 0, 0))
+    ju.key(296, sh_R=(1.25, 0, 0.05), el_R=(0.35, 0, 0), sh_L=(0.6, 0, -0.2), el_L=(1.2, 0, 0), head=(0.05, 0, -0.1), spine=(-0.08, 0, 0))
+    for f in range(300, 330, 6):   # hopeful little shakes of the bucket
+        ju.key(f, sh_R=(1.25 + 0.06 * ((f // 6) % 2), 0, 0.05), el_R=(0.35, 0, 0))
+    ju.key(338, sh_R=(1.1, 0, 0.05), el_R=(0.4, 0, 0), head=(0.25, 0, -0.25), spine=(0.0, 0, 0))   # looks down at the plate
+    ju.key(360, sh_R=(0.9, 0, 0.1), el_R=(0.6, 0, 0), sh_L=(0.2, 0, -0.1), el_L=(0.5, 0, 0), head=(0.2, 0, -0.3))
+    # boss slides the samosa plate across instead of answering
+    plate = bpy.data.objects["boss_plate"]
+    p0 = plate.location.copy()
+    p1 = Vector((TABLE.x + 0.25, TABLE.y + 0.3, p0.z))
+    for f, u in ((F0, 0.0), (322, 0.0), (330, 0.45), (340, 0.95), (346, 1.0), (F1, 1.0)):
+        plate.location = p0.lerp(p1, u)
+        plate.keyframe_insert("location", frame=f)
     return P
 
 
@@ -675,7 +702,13 @@ def pointer_ik(P, sheet_hump):
         else:
             jab = 0.5 + 0.5 * math.cos((f - 318) / 30.0 * 2 * math.pi * 2.0)
             tgt = sheet_hump + Vector((0, 0, 0.17 + 0.05 * jab))
-        for side, target, a, b in (("R", tgt, 0.29, 0.265 + 0.11), ("L", tableL, 0.29, 0.265 + 0.07)):
+        plate = bpy.data.objects["boss_plate"]
+        lt = tableL
+        if 314 <= f <= 350:
+            pe = plate.matrix_world.translation + Vector((-0.14, -0.04, 0.03))
+            w = smoothstep((f - 314) / 8.0) * (1 - smoothstep((f - 342) / 8.0))
+            lt = tableL.lerp(pe, w)
+        for side, target, a, b in (("R", tgt, 0.29, 0.265 + 0.11), ("L", lt, 0.29, 0.265 + 0.07)):
             sh = po.J[f"sh_{side}"]
             pole = Vector((1.0 if side == "R" else -1.0, -0.2, -1.0))
             pole = po.root.matrix_world.to_3x3() @ Vector((1.0 if side == "R" else -1.0, -0.5, -0.5))
@@ -683,6 +716,137 @@ def pointer_ik(P, sheet_hump):
             keyrot(sh, f, eul)
             keyrot(po.J[f"el_{side}"], f, (el, 0, 0))
             keyrot(po.J[f"wr_{side}"], f, (0.25 if side == "L" else -0.1, 0, 0))
+
+
+# --------------------------------------------------------------------------- officers: dressed rigs driven by the Person rigs
+OFFICER_LOOKS = {
+    "pointer": dict(skin=SKINS[0], shirt=(0.9, 0.9, 0.88), trousers=(0.12, 0.12, 0.14), jacket=(0.1, 0.12, 0.2), hair=(0.06, 0.06, 0.06),
+                    hair_style="receding", mustache=True, glasses=True, belly=1.15),
+    "laugh1": dict(skin=SKINS[1], shirt=(0.6, 0.72, 0.85), trousers=(0.15, 0.14, 0.13), hair=(0.02, 0.02, 0.02), mustache=True, belly=1.25),
+    "laugh2": dict(skin=SKINS[2], shirt=(0.92, 0.88, 0.78), trousers=(0.3, 0.26, 0.2), jacket=(0.45, 0.33, 0.18), hair=(0.35, 0.35, 0.35),
+                   hair_style="receding", glasses=True, belly=1.1),
+    "glass": dict(skin=SKINS[3], shirt=(0.95, 0.95, 0.95), trousers=(0.08, 0.08, 0.1), jacket=(0.3, 0.05, 0.08), hair=(0.03, 0.03, 0.03),
+                  mustache=True, belly=1.2),
+    "snack": dict(skin=SKINS[4], shirt=(0.78, 0.7, 0.85), trousers=(0.1, 0.1, 0.12), hair=(0.25, 0.25, 0.25), hair_style="short", glasses=True,
+                  belly=1.3),
+    "junior": dict(skin=(0.5, 0.33, 0.23), shirt=(0.96, 0.85, 0.35), trousers=(0.12, 0.13, 0.2), hair=(0.02, 0.02, 0.02), hair_style="short",
+                   belly=0.95),
+    "sofa": dict(skin=SKINS[5], shirt=(0.85, 0.9, 0.8), trousers=(0.18, 0.17, 0.16), jacket=(0.12, 0.2, 0.15), hair=(0.05, 0.05, 0.05),
+                 mustache=True, belly=1.35),
+}
+# rig FK bone <- Person joint (child joint gives the limb direction used to align the rest poses)
+RETARGET = [("torso", "pelvis", None), ("hips", "pelvis", None), ("spine", "spine", None), ("ribs", "spine", None),
+            ("neck", "neck", None), ("head", "head", None),
+            ("upper_arm.L", "sh_L", "el_L"), ("forearm.L", "el_L", "wr_L"), ("hand.L", "wr_L", None),
+            ("upper_arm.R", "sh_R", "el_R"), ("forearm.R", "el_R", "wr_R"), ("hand.R", "wr_R", None),
+            ("thigh.L", "hip_L", "kn_L"), ("shin.L", "kn_L", "an_L"), ("foot.L", "an_L", None),
+            ("thigh.R", "hip_R", "kn_R"), ("shin.R", "kn_R", "an_R"), ("foot.R", "an_R", None)]
+
+
+def _person_ref(person):
+    """World matrices of the Person joints in the neutral standing pose (all rotations zero)."""
+    ref = {}
+    J = person.J
+    parent_of = {}
+    for nm, ob in J.items():
+        parent_of[nm] = next((k for k, v in J.items() if v == ob.parent), None)
+    def mref(nm):
+        if nm in ref:
+            return ref[nm]
+        ob = J[nm]
+        loc = Vector((0, 0, 0.95 * person.s)) if nm == "pelvis" else ob.location.copy()
+        pm = mref(parent_of[nm]) if parent_of[nm] else person.root.matrix_world
+        ref[nm] = pm @ Matrix.Translation(loc)
+        return ref[nm]
+    for nm in J:
+        mref(nm)
+    return ref
+
+
+def retarget_officers(P, f0=200, f1=400, step=2):
+    from assets import RigMan
+    sc = bpy.context.scene
+    men = {}
+    for name, person in P.items():
+        lk = OFFICER_LOOKS[name]
+        man = RigMan(f"om_{name}", **lk)
+        rig = man.rig
+        pb = rig.pose.bones
+        sc.frame_set(f0)
+        bpy.context.view_layer.update()
+        pref = _person_ref(person)
+        # place + scale: man pelvis height = person pelvis height
+        man.root.matrix_world = person.root.matrix_world.copy()
+        bpy.context.view_layer.update()
+        hips_z = (rig.matrix_world @ pb["hips"].head).z - man.root.matrix_world.translation.z
+        k = (0.95 * person.s) / hips_z
+        man.root.scale = (k, k, k)
+        bpy.context.view_layer.update()
+        rmw = rig.matrix_world
+        rrot = rmw.to_quaternion()
+        # rest-pose world rotations of the FK bones, then align limbs to the Person's hanging limbs
+        bref = {}
+        acc = {}
+        for bn, jn, cj in RETARGET:
+            pbn = pb[bn]
+            par = pbn.parent
+            # accumulated alignment of the nearest mapped ancestor
+            anc = par
+            Ra = Quaternion()
+            while anc is not None:
+                if anc.name in acc:
+                    Ra = acc[anc.name]
+                    break
+                anc = anc.parent
+            q = Ra @ (rrot @ pbn.bone.matrix_local.to_quaternion())
+            if cj:
+                d_b = (q @ Vector((0, 1, 0))).normalized()
+                d_p = (pref[cj].translation - pref[jn].translation).normalized()
+                Rd = d_b.rotation_difference(d_p)
+                q = Rd @ q
+                Ra = Rd @ Ra
+            acc[bn] = Ra
+            bref[bn] = q
+        jref = {jn: pref[jn].to_quaternion() for _, jn, _ in RETARGET}
+        torso_off = (rmw @ pb["torso"].head) - pref["pelvis"].translation
+        for f in range(f0, f1 + 1, step):
+            sc.frame_set(f)
+            for bn, jn, _ in RETARGET:
+                bpy.context.view_layer.update()
+                qj = person.J[jn].matrix_world.to_quaternion()
+                qw = (qj @ jref[jn].inverted()) @ bref[bn]
+                pbn = pb[bn]
+                if bn == "torso":
+                    head_w = person.J["pelvis"].matrix_world.translation + torso_off
+                else:
+                    head_w = rig.matrix_world @ pbn.head
+                m = (rrot.inverted() @ qw).to_matrix().to_4x4()
+                m.translation = rig.matrix_world.inverted() @ head_w
+                pbn.matrix = m
+                pbn.keyframe_insert("rotation_quaternion", frame=f)
+                if bn == "torso":
+                    pbn.keyframe_insert("location", frame=f)
+        # hand props follow the new hands; hide the stand-in Person meshes
+        sc.frame_set(300)
+        bpy.context.view_layer.update()
+        for side in ("L", "R"):
+            for ch in list(person.J[f"wr_{side}"].children):
+                if ch.type != "MESH" or ch.name.startswith(person.name):
+                    continue
+                if ch.name.startswith("finger"):
+                    ch.hide_render = ch.hide_viewport = True
+                    continue
+                mw = ch.matrix_world.copy()
+                ch.parent = rig
+                ch.parent_type = "BONE"
+                ch.parent_bone = f"hand.{side}"
+                bpy.context.view_layer.update()
+                ch.matrix_world = mw
+        for ob in person.root.children_recursive:
+            if ob.type == "MESH" and ob.parent and ob.parent.name.startswith(person.name):
+                ob.hide_render = ob.hide_viewport = True
+        men[name] = man
+    return men
 
 
 # --------------------------------------------------------------------------- scooter + rider action
@@ -1048,6 +1212,7 @@ def build():
     P = officers()
     hump_pt = highlight_ring()
     pointer_ik(P, hump_pt)
+    men = retarget_officers(P)
     S, rider, frames, hit_t = scooter_and_rider()
     cars = traffic()
-    return dict(scene=sc, officers=P, scooter=S, rider=rider, frames=frames, hit_t=hit_t, hump_pt=hump_pt, cars=cars)
+    return dict(scene=sc, officers=P, scooter=S, rider=rider, frames=frames, hit_t=hit_t, hump_pt=hump_pt, cars=cars, men=men)
