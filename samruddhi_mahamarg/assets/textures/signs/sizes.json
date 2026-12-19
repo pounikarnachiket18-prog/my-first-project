@@ -1,0 +1,46 @@
+{
+ "gantry_name": [
+  7.0,
+  2.2
+ ],
+ "gantry_mumbai": [
+  6.0,
+  2.2
+ ],
+ "gantry_nagpur": [
+  6.0,
+  2.2
+ ],
+ "exit": [
+  4.6,
+  2.4
+ ],
+ "sharp_curve": [
+  3.2,
+  1.6
+ ],
+ "safe_distance": [
+  3.8,
+  1.6
+ ],
+ "bridge_ahead": [
+  3.2,
+  1.6
+ ],
+ "speed_120": [
+  1.2,
+  1.2
+ ],
+ "speed_plate": [
+  1.6,
+  1.0
+ ],
+ "warn_curve": [
+  1.2,
+  1.2
+ ],
+ "emergency": [
+  2.8,
+  1.9
+ ]
+}
