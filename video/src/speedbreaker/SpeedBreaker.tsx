@@ -60,30 +60,36 @@ const Plate: React.FC = () => {
     );
   }
   const n = nearest(list, f);
+  const sinceCut = f - shot[1];
+  const cutPunch = shot[1] > 0 ? interpolate(sinceCut, [0, 7], [0.07, 0], { extrapolateRight: "clamp" }) : 0;
+  const gag = PUNCH.reduce((a, p) => a + interpolate(f - p, [0, 3, 12], [0, 0.06, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), 0);
+  const shakeA = interpolate(f - HIT, [0, 14], [26, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) * (f >= HIT ? 1 : 0);
+  const sx = Math.sin(f * 2.7) * shakeA;
+  const sy = Math.cos(f * 3.3) * shakeA;
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ overflow: "hidden" }}>
       <Img
         src={staticFile(`sb/renders/${shot[0]}/${String(n).padStart(4, "0")}.png`)}
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          transform: `translate(${sx}px, ${sy}px) scale(${1.02 + cutPunch + gag})`,
+          filter: "brightness(1.12) saturate(1.3) contrast(1.06)",
+        }}
       />
     </AbsoluteFill>
   );
 };
 
+// zoom punches on the gags: green flag, red flag, paint bucket, "effort kaun karega", hit
+const PUNCH = [100, 154, 300, 322, HIT];
+
 /* --------------------------------------------------------------- grade, flash, grain */
 const Finish: React.FC = () => {
   const f = useCurrentFrame();
-  const flash = interpolate(f, [HIT, HIT + 1, HIT + 4], [0, 0.85, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const cutDip = SHOTS.some(([, a]) => a > 0 && f === a) ? 0.12 : 0;
-  return (
-    <>
-      <AbsoluteFill
-        style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)", pointerEvents: "none" }}
-      />
-      <AbsoluteFill style={{ background: "#fff", opacity: flash }} />
-      <AbsoluteFill style={{ background: "#000", opacity: cutDip }} />
-    </>
-  );
+  const flash = interpolate(f, [HIT, HIT + 1, HIT + 4], [0, 0.8, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return <AbsoluteFill style={{ background: "#fff", opacity: flash }} />;
 };
 
 /* --------------------------------------------------------------- captions */
@@ -102,57 +108,94 @@ const CAPS: Cap[] = [
   { from: 592, to: 614, text: "Signals dono ne diye… bas *ek* ne hi samjhe." },
 ];
 
+const chunk = (text: string) => {
+  const words = text.split(" ");
+  const out: string[][] = [];
+  let cur: string[] = [];
+  for (const w of words) {
+    cur.push(w);
+    if (cur.length >= 3 || /[,.?!…—”]$/.test(w.replace(/\*/g, ""))) {
+      out.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length) out.push(cur);
+  return out.filter((c) => !(c.length === 1 && c[0] === "—"));
+};
+
 const CaptionLine: React.FC<{ cap: Cap }> = ({ cap }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const local = f - cap.from;
-  const pop = spring({ frame: local, fps, config: { damping: 14, stiffness: 220, mass: 0.6 } });
-  const out = interpolate(f, [cap.to - 4, cap.to], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const words = cap.text.split(" ");
-  const perWord = Math.max(1.2, Math.min(3, (cap.to - cap.from - 8) / words.length));
+  const chunks = chunk(cap.text);
+  const len = (cap.to - cap.from) / chunks.length;
+  const idx = Math.min(chunks.length - 1, Math.floor((f - cap.from) / len));
+  const local = f - cap.from - idx * len;
+  const pop = spring({ frame: local, fps, config: { damping: 10, stiffness: 260, mass: 0.5 } });
   return (
     <div
       style={{
         position: "absolute",
-        left: 70,
-        right: 70,
-        top: 1290,
+        left: 50,
+        right: 50,
+        top: 1180,
         textAlign: "center",
-        opacity: out,
-        transform: `scale(${0.85 + 0.15 * pop})`,
+        transform: `scale(${0.6 + 0.4 * pop})`,
       }}
     >
-      <span
+      {chunks[idx].map((w, i) => {
+        const hl = w.includes("*");
+        return (
+          <span
+            key={i}
+            style={{
+              display: "inline-block",
+              margin: "0 12px",
+              fontFamily: mont,
+              fontWeight: 900,
+              fontSize: 96,
+              lineHeight: 1.15,
+              textTransform: "uppercase",
+              color: hl ? YEL : "#fff",
+              WebkitTextStroke: "5px #000",
+              paintOrder: "stroke fill",
+              textShadow: "0 7px 0 #000",
+              transform: hl ? `rotate(-3deg) scale(${1 + 0.12 * pop})` : undefined,
+            }}
+          >
+            {w.replace(/\*/g, "")}
+          </span>
+        );
+      })}
+    </div>
+  );
+};
+
+const Hook: React.FC = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (f > 88) return null;
+  const s = spring({ frame: f, fps, config: { damping: 9, stiffness: 220 } });
+  const wob = Math.sin(f / 4) * 1.5;
+  return (
+    <div style={{ position: "absolute", top: 260, left: 40, right: 40, display: "flex", justifyContent: "center" }}>
+      <div
         style={{
+          transform: `scale(${s}) rotate(${-2 + wob}deg)`,
+          background: "#fff",
+          color: "#000",
           fontFamily: mont,
           fontWeight: 900,
           fontSize: 66,
-          lineHeight: 1.22,
-          color: "#fff",
-          textShadow: "0 4px 0 rgba(0,0,0,0.85), 0 0 18px rgba(0,0,0,0.75)",
-          WebkitTextStroke: "2px rgba(0,0,0,0.6)",
+          padding: "18px 34px",
+          borderRadius: 18,
+          textAlign: "center",
+          lineHeight: 1.15,
+          boxShadow: "0 10px 0 rgba(0,0,0,0.35)",
         }}
       >
-        {words.map((w, i) => {
-          const hl = w.includes("*");
-          const clean = w.replace(/\*/g, "");
-          const shown = local >= i * perWord;
-          return (
-            <span
-              key={i}
-              style={{
-                color: hl ? YEL : "#fff",
-                opacity: shown ? 1 : 0.0,
-                display: "inline-block",
-                marginRight: 16,
-                transform: hl && shown ? `scale(${1 + 0.08 * Math.max(0, 1 - (local - i * perWord) / 8)})` : undefined,
-              }}
-            >
-              {clean}
-            </span>
-          );
-        })}
-      </span>
+        Speed breaker = <span style={{ color: "#E11D2E" }}>EX</span> 🚩
+        <div style={{ fontSize: 40, fontWeight: 700, marginTop: 6 }}>wait for the end 💀</div>
+      </div>
     </div>
   );
 };
@@ -332,47 +375,49 @@ const Watermark: React.FC = () => {
 const EndCard: React.FC = () => {
   const f = useCurrentFrame(); // local, starts at 0
   const { fps } = useVideoConfig();
-  const bg = interpolate(f, [0, 6], [0, 0.82], { extrapolateRight: "clamp" });
-  const logo = spring({ frame: f - 2, fps, config: { damping: 11, stiffness: 180 } });
-  const rule = spring({ frame: f - 9, fps, config: { damping: 14 } });
+  const a = spring({ frame: f, fps, config: { damping: 9, stiffness: 220 } });
+  const b = spring({ frame: f - 6, fps, config: { damping: 10, stiffness: 200 } });
+  const c = spring({ frame: f - 12, fps, config: { damping: 10, stiffness: 200 } });
   return (
-    <AbsoluteFill>
-      <AbsoluteFill style={{ background: `rgba(6,7,12,${bg})` }} />
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", flexDirection: "column" }}>
-        <div
-          style={{
-            transform: `scale(${logo})`,
-            fontFamily: anton,
-            fontSize: 150,
-            lineHeight: 1,
-            color: "#fff",
-            letterSpacing: 4,
-            textAlign: "center",
-          }}
-        >
-          JUST <span style={{ color: YEL }}>KNOW</span> IT
-        </div>
-        <div style={{ height: 10, width: 520 * logo, background: YEL, marginTop: 22, borderRadius: 6 }} />
-        <div
-          style={{
-            opacity: rule,
-            transform: `translateY(${(1 - rule) * 30}px)`,
-            marginTop: 54,
-            fontFamily: mont,
-            fontWeight: 900,
-            fontSize: 54,
-            color: "#fff",
-            textAlign: "center",
-            padding: "0 80px",
-            lineHeight: 1.25,
-          }}
-        >
-          Asli rule: har breaker pe <span style={{ color: YEL }}>paint + board</span> zaroori.
-        </div>
-        <div style={{ opacity: rule, marginTop: 26, fontFamily: mont, fontWeight: 600, fontSize: 32, color: "#b9bfd0" }}>
-          IRC: marking + warning sign mandatory
-        </div>
-      </AbsoluteFill>
+    <AbsoluteFill style={{ alignItems: "center" }}>
+      <div
+        style={{
+          marginTop: 300,
+          transform: `scale(${a}) rotate(-3deg)`,
+          background: YEL,
+          color: "#000",
+          fontFamily: mont,
+          fontWeight: 900,
+          fontSize: 58,
+          padding: "18px 32px",
+          borderRadius: 18,
+          textAlign: "center",
+          lineHeight: 1.2,
+          boxShadow: "0 10px 0 rgba(0,0,0,0.35)",
+          maxWidth: 920,
+        }}
+      >
+        Asli rule: har breaker pe PAINT + BOARD zaroori ⚠️
+      </div>
+      <div
+        style={{
+          marginTop: 760,
+          transform: `scale(${b})`,
+          background: "#E11D2E",
+          color: "#fff",
+          fontFamily: mont,
+          fontWeight: 900,
+          fontSize: 54,
+          padding: "16px 40px",
+          borderRadius: 60,
+          boxShadow: "0 8px 0 rgba(0,0,0,0.35)",
+        }}
+      >
+        Follow JUST KNOW IT 🔔
+      </div>
+      <div style={{ marginTop: 18, opacity: c, fontFamily: mont, fontWeight: 800, fontSize: 36, color: "#fff", textShadow: "0 3px 6px #000" }}>
+        tag that friend who ignores signals 😂
+      </div>
     </AbsoluteFill>
   );
 };
@@ -382,12 +427,13 @@ export const SpeedBreaker: React.FC = () => {
   const f = useCurrentFrame();
   const voOn = Boolean(M.vo);
   // music ducks under the VO when one is supplied
-  const musicVol = voOn ? 0.32 : 0.6;
+  const musicVol = voOn ? 0.4 : 0.75;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Plate />
       <Finish />
       <Watermark />
+      <Hook />
       <FlagTag from={100} to={150} green />
       <FlagTag from={154} to={224} green={false} />
       <Sticker from={230} to={292} top={260} rot={-2}>
