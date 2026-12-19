@@ -379,7 +379,7 @@ const Watermark: React.FC = () => {
 const EndCard: React.FC = () => {
   const f = useCurrentFrame(); // local, starts at 0
   const { fps } = useVideoConfig();
-  const a = spring({ frame: f, fps, config: { damping: 9, stiffness: 220 } });
+  const a = spring({ frame: f, fps, config: { damping: 15, stiffness: 220 } });
   const b = spring({ frame: f - 6, fps, config: { damping: 10, stiffness: 200 } });
   const c = spring({ frame: f - 12, fps, config: { damping: 10, stiffness: 200 } });
   return (
@@ -392,16 +392,18 @@ const EndCard: React.FC = () => {
           color: "#000",
           fontFamily: mont,
           fontWeight: 900,
-          fontSize: 58,
-          padding: "18px 32px",
+          fontSize: 52,
+          padding: "18px 28px",
           borderRadius: 18,
           textAlign: "center",
           lineHeight: 1.2,
           boxShadow: "0 10px 0 rgba(0,0,0,0.35)",
-          maxWidth: 920,
+          maxWidth: 900,
         }}
       >
-        Asli rule: har breaker pe PAINT + BOARD zaroori ⚠️
+        Asli rule: har breaker pe
+        <br />
+        PAINT + BOARD zaroori ⚠️
       </div>
       <div
         style={{
