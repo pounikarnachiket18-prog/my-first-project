@@ -34,7 +34,7 @@ HIDDEN = {
     "S14": ["cd0", "cd2"],
     "S18": ["exitc0", "exitc2"],
 }
-ANCHOR_SHOTS = {"S02a", "S02b", "S03", "S07", "S09a", "S09b", "S12", "S13", "S14", "S17", "S18"}
+ANCHOR_SHOTS = {"S02b", "S03", "S07", "S09a", "S09b", "S13", "S14", "S17", "S18"}
 GROW_EXTRA = {"S11b": OUTERS}          # also grow these (outer ramps appear with the last loops)
 
 
