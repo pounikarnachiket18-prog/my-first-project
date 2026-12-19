@@ -272,6 +272,18 @@ def pose(rig, spec, frame=None):
                 q = Quaternion(Vector(ax).normalized(), math.radians(op[2]))
             elif op[0] == "twist":
                 q = Quaternion((M.to_3x3() @ Vector((0, 1, 0))).normalized(), math.radians(op[1]))
+            elif op[0] == "palm":  # roll about the bone axis so local palm axis faces op[1]
+                axis = (M.to_3x3() @ Vector((0, 1, 0))).normalized()
+                loc_ax = Vector(op[2]) if len(op) > 2 else Vector((0, 0, 1))
+                cur = M.to_3x3() @ loc_ax
+                want = Vector(op[1])
+                cur = (cur - axis * cur.dot(axis)).normalized()
+                want = (want - axis * want.dot(axis)).normalized()
+                ang = math.atan2(axis.dot(cur.cross(want)), cur.dot(want))
+                q = Quaternion(axis, ang)
+            elif op[0] == "local":  # rotate about the bone's own posed X / Z axis (finger curl, spread)
+                ax = {"X": (1, 0, 0), "Y": (0, 1, 0), "Z": (0, 0, 1)}[op[1]]
+                q = Quaternion((M.to_3x3() @ Vector(ax)).normalized(), math.radians(op[2]))
             else:
                 continue
             R = q.to_matrix().to_4x4()
@@ -295,7 +307,7 @@ def pose(rig, spec, frame=None):
 
 
 # ----------------------------------------------------------------------------- materials
-def skin_mat(name="skin_brown", tone=(0.30, 0.15, 0.085)):
+def skin_mat(name="skin_brown", tone=(0.30, 0.15, 0.085), aged=False):
     m, n = core.new_mat(name)
     if n is None:
         return m
@@ -310,8 +322,13 @@ def skin_mat(name="skin_brown", tone=(0.30, 0.15, 0.085)):
     b.inputs["Subsurface Weight"].default_value = 0.25
     b.inputs["Subsurface Radius"].default_value = (0.9, 0.35, 0.2)
     b.inputs["Subsurface Scale"].default_value = 0.012
-    bump = n.add("ShaderNodeBump", in_Strength=0.08, in_Distance=0.002)
-    n.link(tex.outputs["Fac"], bump.inputs["Height"])
+    wr = n.add("ShaderNodeTexWave", wave_type="BANDS", in_Scale=180.0, in_Distortion=14.0, in_Detail=4.0)
+    mixh = n.add("ShaderNodeMath", operation="MULTIPLY_ADD")
+    mixh.inputs[1].default_value = 0.6 if aged else 0.15
+    n.link(wr.outputs["Fac"], mixh.inputs[0])
+    n.link(tex.outputs["Fac"], mixh.inputs[2])
+    bump = n.add("ShaderNodeBump", in_Strength=0.18 if aged else 0.08, in_Distance=0.002)
+    n.link(mixh.outputs[0], bump.inputs["Height"])
     n.link(bump.outputs["Normal"], b.inputs["Normal"])
     return m
 
@@ -416,18 +433,24 @@ def _flare(name, rig, coll, mat, top_z, bot_z, r_top, r_bot, center=(0, 0), squa
         body_ids = np.unique(np.concatenate([np.array(f) for f, _ in _base()[2]["body"]]))
         ids = np.intersect1d(_bone_ids(("pelvis", "upperleg", "lowerleg", "spine01", "spine02", "root")), body_ids)
         Bs = B[ids]
-        bz = Bs[:, 2]
-        sel = Bs[(bz > bot_z - 0.02) & (bz < top_z + 0.02)]
-        ang = np.arctan2(sel[:, 1] - center[1], sel[:, 0] - center[0])
-        rad_v = np.hypot(sel[:, 0] - center[0], sel[:, 1] - center[1])
-        bins = ((ang + math.pi) / (2 * math.pi) * n).astype(int) % n
-        prof = np.zeros(n)
-        for k in range(n):
-            rr = rad_v[bins == k]
-            prof[k] = np.percentile(rr, 99) if len(rr) else 0.15
-        # angle i in the loop below is 2*pi*i/n in [0, 2pi); bins use [-pi, pi): shift by n/2
-        prof = np.roll(prof, -n // 2)
-        prof = np.maximum(prof, np.convolve(np.r_[prof[-2:], prof, prof[:2]], np.ones(5) / 5, "valid"))
+        ang = np.arctan2(Bs[:, 1] - center[1], Bs[:, 0] - center[0])
+        rad_v = np.hypot(Bs[:, 0] - center[0], Bs[:, 1] - center[1])
+        bins = (((ang + math.pi) / (2 * math.pi) * n).astype(int) + n // 2) % n  # match loop angle 2*pi*i/n
+        prof = np.zeros((rows + 1, n))
+        for r in range(rows + 1):
+            z = top_z + (bot_z - top_z) * r / rows
+            band = np.abs(Bs[:, 2] - z) < 0.035
+            for k in range(n):
+                rr = rad_v[band & (bins == k)]
+                prof[r, k] = rr.max() if len(rr) else 0.0
+            # fill empty bins (between the legs) from neighbours
+            if (prof[r] == 0).any():
+                good = prof[r] > 0
+                idx = np.arange(n)
+                prof[r] = np.interp(idx, idx[good], prof[r][good], period=n) if good.any() else 0.15
+        prof = np.maximum.accumulate(prof, axis=0)          # cloth falls straight down, never inward
+        for r in range(rows + 1):                           # convex-ish hull around the angle
+            prof[r] = np.maximum(prof[r], np.convolve(np.r_[prof[r][-3:], prof[r], prof[r][:3]], np.ones(7) / 7, "valid"))
     vs, fs = [], []
     for r in range(rows + 1):
         t = r / rows
@@ -436,7 +459,7 @@ def _flare(name, rig, coll, mat, top_z, bot_z, r_top, r_bot, center=(0, 0), squa
             a = 2 * math.pi * i / n
             fold = 1 + (0.06 * math.sin(a * 9) + 0.03 * math.sin(a * 17 + 1.3)) * t
             if prof is not None:
-                rad = prof[i] + margin + flare * t ** 1.2
+                rad = prof[r, i] + margin + flare * t ** 1.2
                 x = center[0] + rad * fold * math.cos(a)
                 y = center[1] + rad * fold * math.sin(a) + sway * t * t
             else:
@@ -510,8 +533,8 @@ def outfit(kind, B, rig, coll, style, colors):
             _trim_arms(top, rig, "wrist", 0.0, keep_frac=0.82)
         obs.append(top)
         if style in ("kurta_dhoti", "kurta_pyjama"):
-            obs.append(_flare("kurta_skirt", rig, coll, c["top"], z_hip + 0.1, z_knee + 0.02,
-                              0.215, 0.26, center=(cx, cy + 0.01), squash=0.8, B=B, margin=0.035, flare=0.06))
+            obs.append(_flare("kurta_skirt", rig, coll, c["top"], z_hip + 0.12, z_knee + 0.0,
+                              0.215, 0.26, center=(cx, cy + 0.01), squash=0.8, B=B, margin=0.024, flare=0.05))
         if style == "kurta_dhoti":  # wrapped between the legs: loose leg shell to mid-calf
             obs.append(_region("dhoti", B, rig, c["bottom"], coll, "LOWER",
                                0.03, zmin=z_ank + 0.12, zmax=z_hip + 0.0, thresh=0.5))
@@ -729,6 +752,30 @@ def hair(rig, B, coll, style="short", color=(0.012, 0.01, 0.009)):
     return ob
 
 
+def bangles(rig, coll, side="R", n=6, color=(0.02, 0.25, 0.06)):
+    """Glass bangles on the wrist (worn by married Marathi women): thin tori parented to the forearm."""
+    glass = core.new_mat("bangle_glass_green")[0]
+    b = core.bsdf_of(glass)
+    b.inputs["Base Color"].default_value = (*color, 1)
+    b.inputs["Roughness"].default_value = 0.08
+    b.inputs["Coat Weight"].default_value = 1.0
+    b.inputs["Specular IOR Level"].default_value = 0.8
+    gold = core.simple("bangle_gold", (0.8, 0.55, 0.2), 0.25, metal=1.0)
+    la = rig.data.bones[f"lowerarm02.{side}"]
+    w = rig.data.bones[f"wrist.{side}"].head_local
+    ax = (w - la.head_local).normalized()
+    out = []
+    for i in range(n):
+        p = w - ax * (0.008 + 0.007 * i)
+        t = core.prim("torus", f"bangle_{side}{i}", loc=p, mat=gold if i in (0, n - 1) else glass, coll=coll,
+                      major_radius=0.036, minor_radius=0.0028, major_segments=32, minor_segments=8)
+        t.rotation_mode = "QUATERNION"
+        t.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(ax)
+        _attach(t, rig, f"lowerarm02.{side}")
+        out.append(t)
+    return out
+
+
 # ----------------------------------------------------------------------------- props
 def cane(rig, coll, side="R", length=1.0):
     """Blind person's walking stick held in the hand; parented to the hand bone."""
@@ -757,6 +804,21 @@ def _side(spec, side):
             else:
                 ops.append(op)
         out[k2] = ops
+    return out
+
+
+def hand(side="R", curl=0.35, thumb=0.3, spread=0.0, axis="X"):
+    """Finger pose: curl 0 = flat, 1 = fist (per joint ~ 30/45/40 deg).  Returns a spec dict."""
+    out = {}
+    for f in range(2, 6):
+        k = curl * (1.0 + 0.12 * (f - 2))
+        for j, base in ((1, 32), (2, 48), (3, 38)):
+            ops = [("local", axis, base * k)]
+            if j == 1 and spread:
+                ops.append(("local", "Z", spread * (f - 3.5) * 6))
+            out[f"finger{f}-{j}.{side}"] = ops
+    for j, base in ((1, 18), (2, 25), (3, 25)):
+        out[f"finger1-{j}.{side}"] = [("local", axis, base * thumb)]
     return out
 
 
@@ -811,6 +873,8 @@ def preset(name, **kw):
     elif name == "hold_lantern":
         P["upperarm01.R"] = [("aim", (-0.25, -0.3, -1))]
         P["lowerarm01.R"] = [("aim", (-0.05, -1, 0.15))]
+    for sd in ("L", "R"):
+        P.update(hand(sd, kw.get("curl_" + sd, 0.28), 0.25))
     for k, v in kw.get("extra", {}).items():
         P[k] = v
     return P
@@ -852,14 +916,20 @@ def default_colors(who):
     return {}
 
 
-def person(who, loc=(0, 0, 0), yaw=0.0, pose_spec=None, coll=None, skin_tone=None, with_cane=False, frame=None):
+def person(who, loc=(0, 0, 0), yaw=0.0, pose_spec=None, coll=None, skin_tone=None, with_cane=False, frame=None,
+           ik=None):
+    """ik: list of (side, target_world, pole, hand_dir) arm targets solved after placement."""
     kind, style, hair_style = STYLE[who]
     coll = coll or core.collection("PEOPLE")
-    pc = core.collection("person_" + who, coll)
+    cname, k = "person_" + who, 1
+    while bpy.data.collections.get(cname):
+        k += 1
+        cname = f"person_{who}_{k}"
+    pc = core.collection(cname, coll)
     B = body_verts(kind)
     rig = build_rig(who, B, pc)
     tone = skin_tone or {"old_woman": (0.26, 0.13, 0.075), "old_man": (0.24, 0.12, 0.07)}.get(kind, (0.30, 0.15, 0.085))
-    body = _piece(who + "_body", B, ["body"], skin_mat("skin_" + kind, tone), pc)
+    body = _piece(who + "_body", B, ["body"], skin_mat("skin_" + kind, tone, aged=kind.startswith("old")), pc)
     body.modifiers.new("arm", "ARMATURE").object = rig
     sub = body.modifiers.new("subd", "SUBSURF")
     sub.levels, sub.render_levels = 0, 1
@@ -873,11 +943,60 @@ def person(who, loc=(0, 0, 0), yaw=0.0, pose_spec=None, coll=None, skin_tone=Non
         hair(rig, B, pc, "bun").parent = rig
     if with_cane:
         cane(rig, pc, "R")
+    if style == "nauvari":
+        for sd in ("L", "R"):
+            bangles(rig, pc, sd)
     for ob in pc.objects:
         if ob.parent is None and ob is not rig:
             ob.parent = rig
-    if pose_spec:
-        pose(rig, pose_spec, frame)
     rig.location = loc
     rig.rotation_euler = (0, 0, math.radians(yaw))
+    bpy.context.view_layer.update()
+    spec = dict(pose_spec or {})
+    for item in (ik or []):
+        side, tgt, pole_, hdir = item[:4]
+        kw = item[4] if len(item) > 4 else {}
+        spec = ik_arm(rig, spec, side, tgt, pole_ or (0.0, 1.0, -0.4), hdir, **kw)
+    if spec:
+        pose(rig, spec, frame)
     return {"rig": rig, "body": body, "coll": pc, "B": B}
+
+
+# ----------------------------------------------------------------------------- IK helpers
+def ik_arm(rig, spec, side, target_world, pole=(0.0, 1.0, -0.4), hand_dir=None, palm=None, palm_axis=(0, 0, 1),
+           palm_target=True):
+    """Two-bone IK for the arm: returns spec with upperarm01/lowerarm01 aims so that the wrist reaches
+    target_world (clamped to arm length).  pole: armature-space direction the elbow bends toward
+    (default: back and down).  hand_dir: optional armature-space direction for the hand bone."""
+    posed = pose(rig, spec)  # current spine/clavicle state
+    Mi = rig.matrix_world.inverted()
+    T = Mi @ Vector(target_world)
+    R3 = Mi.to_3x3().normalized()  # world -> armature directions (pole, hand_dir and palm are world space)
+    pole = tuple(R3 @ Vector(pole))
+    if hand_dir is not None:
+        hand_dir = tuple(R3 @ Vector(hand_dir))
+    if palm is not None:
+        palm = tuple(R3 @ Vector(palm))
+    bn = rig.data.bones
+    if palm_target and hand_dir is not None:  # target is the palm centre: back off along the hand
+        T = T - Vector(hand_dir).normalized() * bn[f"wrist.{side}"].length * 0.85
+    S = posed[f"upperarm01.{side}"].to_translation()
+    l1 = (bn[f"lowerarm01.{side}"].head_local - bn[f"upperarm01.{side}"].head_local).length
+    l2 = (bn[f"wrist.{side}"].head_local - bn[f"lowerarm01.{side}"].head_local).length
+    d = T - S
+    dist = min(d.length, (l1 + l2) * 0.999)
+    dn = d.normalized()
+    # elbow angle at shoulder (law of cosines)
+    cos_a = (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist)
+    a = math.acos(max(-1.0, min(1.0, cos_a)))
+    p = Vector(pole)
+    p = (p - dn * p.dot(dn)).normalized()
+    E = S + (dn * math.cos(a) + p * math.sin(a)) * l1
+    W = S + dn * dist
+    out = dict(spec)
+    out[f"upperarm01.{side}"] = [("aim", tuple(E - S))]
+    out[f"upperarm02.{side}"] = []
+    out[f"lowerarm01.{side}"] = [("aim", tuple(W - E))]
+    if hand_dir is not None:
+        out[f"wrist.{side}"] = [("aim", tuple(hand_dir))] + ([("palm", tuple(palm), palm_axis)] if palm else [])
+    return out

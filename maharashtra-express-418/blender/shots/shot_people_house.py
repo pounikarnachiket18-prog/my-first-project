@@ -16,9 +16,20 @@ hx, hy = K.HOUSE
 LOOK_UP = {"neck01": [("rot", "X", 6)], "head": [("rot", "X", 14), ("rot", "Z", -18)]}
 
 
-def place(S, who, lx, ly, yaw, spec, cane=False):
+def place(S, who, lx, ly, yaw, spec, cane=False, ik=None):
     gz = S["gz"] - 0.02 + S["house"]["plinth"]
-    return people.person(who, loc=(hx + lx, hy + ly, gz), yaw=yaw, pose_spec=spec, with_cane=cane)
+    ikw = [(it[0], (hx + it[1][0], hy + it[1][1], gz + it[1][2])) + tuple(it[2:]) for it in (ik or [])]
+    return people.person(who, loc=(hx + lx, hy + ly, gz), yaw=yaw, pose_spec=spec, with_cane=cane, ik=ikw)
+
+
+def warm_point(name, loc, energy, color=(1.0, 0.55, 0.2), radius=0.02):
+    import bpy
+    ld = bpy.data.lights.new(name, "POINT")
+    ld.energy, ld.color, ld.shadow_soft_size = energy, color, radius
+    o = bpy.data.objects.new(name, ld)
+    core.link(o)
+    o.location = loc
+    return o
 
 
 core.reset(res=res, samples=samples)
@@ -47,6 +58,47 @@ if shot == "1.6":
     core.link(fo)
     fo.location = (hx - 3.5, hy - 6.0, gz + 4.5)
     core.look_at(fo, (hx - 0.3, hy - 0.5, gz + 1.5))
+if shot == "1.7":
+    cxy = (hx + 0.68, hy - 1.55)
+    S = K.build(time_of_day="night", cam_xy=cxy, with_train=False, door_open=0.85, trees=False, grass=False)
+    gz = S["gz"]
+    PL = S["house"]["plinth"]
+    hand_pt = (0.69, -0.16, 1.08)
+    ma = people.preset("stand", curl_R=0.12, extra=LOOK_UP)
+    place(S, "vatsalabai", 1.05, -0.45, -95, ma,
+          ik=[("R", hand_pt, (0.4, 0.6, -1.0), (-0.15, 0.1, 1.0), {"palm": (0, 1, 0)})])
+    pa = people.preset("stoop", curl_L=0.3)
+    place(S, "ganpatrao", 0.3, -0.52, 75, pa, cane=False,
+          ik=[("L", (hand_pt[0] - 0.005, hand_pt[1] - 0.032, hand_pt[2] + 0.015), (-0.4, 0.6, -1.0), (0.45, 0.1, 0.85),
+               {"palm": (0, 1, 0), "palm_axis": (0, 0, -1)})])
+    import bpy
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT" and "interior_glow" in ob.name:
+            ob.data.energy = 220
+    warm_point("diya_near", (hx + 0.5, hy - 0.95, gz + PL + 0.8), 8.0)
+    tgt = (hx + hand_pt[0], hy + hand_pt[1], gz + PL + hand_pt[2])
+    core.camera(loc=(cxy[0], cxy[1], gz + PL + 1.0), target=tgt, lens=85, fstop=2.2)
+if os.environ.get("RAYCAST"):
+    import bpy
+    from mathutils import Vector
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    c = bpy.context.scene.camera
+    o = c.matrix_world.translation
+    for dx in (-0.3, 0.0, 0.3):
+        for dz in (-0.4, 0.0, 0.4):
+            d = (c.matrix_world.to_3x3() @ Vector((dx * 0.2, dz * 0.2, -1))).normalized()
+            hit, loc, nrm, idx, ob, _ = bpy.context.scene.ray_cast(dg, o, d)
+            print("RAY", dx, dz, ob.name if hit else None, round((loc - o).length, 2) if hit else None)
+    sys.exit(0)
+if os.environ.get("DEBUG_CAM"):
+    import bpy
+    gz = S["gz"]
+    c = bpy.context.scene.camera
+    c.location = (hx + 2.4, hy - 4.6, gz + 1.5)
+    core.look_at(c, (hx + 0.6, hy - 0.4, gz + 1.4))
+    c.data.lens = 28
+    c.data.dof.use_dof = False
 print("BUILD_S", round(time.time() - t0, 1))
 t0 = time.time()
 core.render(out)
