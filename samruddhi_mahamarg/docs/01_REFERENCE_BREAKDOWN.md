@@ -76,3 +76,41 @@ Camera grammar repeats in a cycle: **rear chase → crash/problem → aerial bui
 ## Pipeline
 
 Blender 5.3 (installed as the `bpy` module) for all 3D. Cycles CPU at about 15 s per frame at 540x960 for look-dev, with a plan to use EEVEE for production. Then Remotion or ffmpeg for assembly, the logo overlay, Marathi/English sign textures from Pillow (raqm shaping, Mukta font) and the final mux with the original audio. The output is 1080x1920, 30 fps, H.264, 79.3 s.
+
+## Production shot list (as rendered)
+
+30 fps, 2380 frames (79.3 s), on the reference audio's timeline. Frames are rendered by `blender/render_film.py` (Cycles, 720x1280), then composited and upscaled to 1080x1920 by `tools/composite.py`.
+
+| Shot | Time (s) | Frames | Light | What happens |
+|---|---|---|---|---|
+| S01 | 0.0–3.6 | 0–107 | day | aerial descent over the at-grade crossroads (map intro composited on top for 0-1.4 s), then machines pave the widened junction |
+| S02a | 3.6–7.3 | 108–218 | day | chase on the at-grade crossing; a car on the cross road side-swipes the hero |
+| S02b | 7.3–8.6 | 219–257 | day | reverse angle: the impact and roll-over |
+| S03 | 8.6–12.2 | 258–365 | day | cranes lower the bridge span; a road-layer cutaway rises beside it; slow orbiting aerial |
+| S04 | 12.2–14.6 | 366–437 | day | low ground camera north of the bridge: a truck comes through under the overpass |
+| S05 | 14.6–17.3 | 438–518 | day | chase on the upper road (EB) with a truck alongside |
+| S06 | 17.3–18.9 | 519–566 | day | gag: the car can't turn, so it flies off the side of the overpass |
+| S07 | 18.9–22.0 | 567–659 | day | top-down: the first ramp (outer0) draws itself as a blueprint, then turns into road |
+| S08 | 22.0–25.6 | 660–767 | day | chase on the new ramp's curve |
+| S09a | 25.6–30.0 | 768–899 | day | merging onto the cross road from the ramp; light poles; a truck ahead |
+| S09b | 30.0–31.8 | 900–953 | day | near miss: the truck drifts towards the car at the merge (front three-quarter) |
+| S10 | 31.8–33.0 | 954–989 | day | aerial: the first loop appears |
+| S11a | 33.0–38.5 | 990–1154 | day | aerial follow: the car runs the loop and merges onto the overpass road |
+| S11b | 38.5–40.5 | 1155–1214 | day | trucks cross the overpass, the other three loops appear, camera rises over the trees |
+| S11c | 40.5–41.7 | 1215–1250 | day | rise to top-down over the full cloverleaf |
+| S11d | 41.7–42.9 | 1251–1286 | day | the camera rises over a grid of repeating interchanges |
+| S12 | 42.9–48.5 | 1287–1454 | golden | golden hour chase; the hero weaves left as a truck from the loop weaves right |
+| S13 | 48.5–50.5 | 1455–1514 | golden | the weave collision under the bridge (low angle) |
+| S14 | 50.5–53.5 | 1515–1604 | golden | aerial: machines build the collector-distributor road |
+| S15 | 53.5–56.8 | 1605–1703 | golden | chase on the collector road, under the bridge and out into the light |
+| S16 | 56.8–58.5 | 1704–1754 | golden → dusk | aerial: the car takes the loop from the collector road |
+| S17 | 58.5–61.7 | 1755–1850 | dusk | on the collector road the same weave conflict recurs (collision) |
+| S18 | 61.7–65.0 | 1851–1949 | dusk | aerial: machines build the separate exit lane to the loop |
+| S19 | 65.0–68.6 | 1950–2057 | dusk | it works: under the overpass and out, passing traffic safely |
+| S20 | 68.6–70.5 | 2058–2114 | dusk → night | aerial over the finished interchange, traffic flowing, night falls |
+| S21a | 70.5–74.3 | 2115–2228 | night | rise to top-down and rotate |
+| S21b | 74.3–79.3 | 2229–2379 | night | the camera rises over a grid of repeating interchanges |
+
+Composited on top: Maharashtra route map 0–1.4 s (Natural Earth outlines, stylised route line), cutaway labels in S03 (PQC / DLC / GSB / subgrade: Samruddhi is a concrete-pavement expressway), ⚠ markers on each conflict, ✓ markers on each fix, keep-distance cue in S09a, JUST KNOW IT logo top-left, end card from 77.7 s.
+
+Toll plaza: a generic barrier toll plaza on the cross road west of the interchange (seen behind the near miss in S09b), with bilingual टोल नाका / TOLL PLAZA signage only. No agency name or logo (NHAI or MSRDC) is shown: Samruddhi Mahamarg is an MSRDC project, and the brief rules out marks that imply official endorsement.

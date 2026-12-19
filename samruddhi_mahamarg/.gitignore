@@ -8,3 +8,5 @@ __pycache__/
 assets/traffic_src/
 renders/preview_traffic/
 renders/preview_traffic_test/
+renders/final/
+renders/*.mp4
