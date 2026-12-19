@@ -196,5 +196,27 @@ for k, (lab, col) in enumerate((("पेट्रोल", WHITE), ("डिझे
     stack(d, 0.15 * PPM, W - 0.15 * PPM, y0 + 0.05 * PPM, y0 + 0.5 * PPM, [(lab, FONT_MR_SB if k < 2 else FONT_EN, 0.3, col, "mr" if k < 2 else None)])
 save("fuel_totem", im, w, h)
 
+
+# 8. Toll plaza (generic: no agency name or logo, no rates, no distances)
+w, h = 24.0, 2.0
+im, d, W, H = board(w, h, (20, 60, 140), border=(255, 205, 40), radius=0.1, bw=0.08)
+stack(d, 0.6 * PPM, W - 0.6 * PPM, 0.2 * PPM, H - 0.2 * PPM,
+      [("टोल नाका  ·  TOLL PLAZA", FONT_MR, 1.4, WHITE, "mr")], gap=0.05)
+save("toll_fascia", im, w, h)
+
+w, h = 3.6, 2.2
+im, d, W, H = board(w, h, BLUE)
+stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.25 * PPM, H - 0.25 * PPM,
+      [("पुढे टोल नाका", FONT_MR, 0.55, WHITE, "mr"), ("TOLL PLAZA AHEAD", FONT_EN, 0.3, WHITE, None)], gap=0.15)
+save("toll_ahead", im, w, h)
+
+w, h = 1.0, 1.0                      # lane-open signal: green down arrow on black
+im = Image.new("RGB", (int(w * PPM), int(h * PPM)), (12, 12, 12))
+d = ImageDraw.Draw(im)
+S = im.size[0]
+d.polygon([(S * 0.38, S * 0.15), (S * 0.62, S * 0.15), (S * 0.62, S * 0.52), (S * 0.8, S * 0.52), (S * 0.5, S * 0.86),
+           (S * 0.2, S * 0.52), (S * 0.38, S * 0.52)], fill=(40, 230, 90))
+save("toll_lane", im, w, h)
+
 json.dump(sizes, open(os.path.join(OUT, "sizes.json"), "w"), indent=1)
 print("signs:", ", ".join(sizes))

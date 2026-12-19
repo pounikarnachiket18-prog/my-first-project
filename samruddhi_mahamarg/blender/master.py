@@ -43,7 +43,7 @@ def setup_render(scene, engine="CYCLES", samples=32, pct=100, res=(1080, 1920)):
 
 
 def build(stages=ALL, with_trees=True, with_traffic=True, sun=(42, 150), sun_strength=2.3, sky_strength=0.11,
-          with_amenities=True):
+          with_amenities=True, grow=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     M = materials.palette()
@@ -51,7 +51,7 @@ def build(stages=ALL, with_trees=True, with_traffic=True, sun=(42, 150), sun_str
     scene.collection.children.link(world_col)
     road_col = bpy.data.collections.new("Roads")
     scene.collection.children.link(road_col)
-    paths = X.build(road_col, M, stages=stages)
+    paths = X.build(road_col, M, stages=stages, grow=grow)
 
     env.ground(world_col, M)
     road_list = [p for p in paths.values() if hasattr(p, "p")]
@@ -68,6 +68,10 @@ def build(stages=ALL, with_trees=True, with_traffic=True, sun=(42, 150), sun_str
             plazas[key] = pl
             road_list.append(pl["slip"])
             keep_out.append(pl["keep_out"])
+    if with_amenities:
+        toll = amenities.toll_plaza(amen if "NB" in paths else world_col, M, paths["EB"], paths["WB"])
+        keep_out.append(toll["keep_out"])
+        plazas["toll"] = toll
     ring = [R.Path([(x + r * math.cos(a / 12 * math.tau), y + r * math.sin(a / 12 * math.tau), 0) for a in range(13)])
             for (x, y, r) in keep_out]
     gz = env.knolls(world_col, M, X.alignment_arcs(), road_list + ring)
@@ -89,15 +93,36 @@ def build(stages=ALL, with_trees=True, with_traffic=True, sun=(42, 150), sun_str
         props.street_lights(sig, M, nb, offset=-8.0, s0=nb.sc + 40, s1=nb.sc + 420)
         for p in (nb, sb):                       # lit approaches past the wayside amenities
             props.street_lights(sig, M, p, offset=-8.0, s0=p.sc - PLAZA_S - 360, s1=p.sc - PLAZA_S + 360)
-    if "loop0" in paths:
-        # exit + curve warnings before the NW loop (NB traffic, after the bridge)
-        props.post_sign(sig, M, "exit", (-22.5, -70))
-        props.post_sign(sig, M, "warn_curve", (-22.0, 40), extra=("sharp_curve", 0.15), scale=1.0)
+    if "loops" in stages:
+        # exit + curve warnings before the NW loop (NB traffic), on the first verge spot clear of every road
+        built = built_roads(paths, stages)
+        props.post_sign(sig, M, "exit", clear_spot(built, [(x, -70) for x in (-22.5, -28.5, -37.0, -44.0, -52.0)]))
+        props.post_sign(sig, M, "warn_curve", clear_spot(built, [(x, 40) for x in (-22.0, -28.5, -37.0, -44.0, -52.0)]),
+                        extra=("sharp_curve", 0.15), scale=1.0)
 
     if with_traffic:
         vehicles.traffic_fleet(scene.collection)
     car = vehicles.link_hero(scene)
     return dict(scene=scene, M=M, paths=paths, car=car, plazas=plazas, ground_z=gz)
+
+
+def built_roads(paths, stages):
+    keys = ["NB", "SB"]
+    keys += ["EB", "WB"] if "B_bridge" in stages else []
+    keys += ["EB0", "WB0"] if "B_atgrade" in stages else []
+    for st, names in (("outer", [f"outer{k}" for k in range(4)]), ("loops", [f"loop{k}" for k in range(4)]),
+                      ("cd", ["cd0", "cd2"]), ("exitlane", ["exitc0", "exitc2"])):
+        if st in stages:
+            keys += names
+    return [paths[k] for k in keys if k in paths]
+
+
+def clear_spot(roads, candidates, clear=9.0):
+    """first candidate plan point at least `clear` m from every road centreline"""
+    for x, y in candidates:
+        if all(min((v.x - x) ** 2 + (v.y - y) ** 2 for v in p.p) > clear * clear for p in roads):
+            return (x, y)
+    return candidates[-1]
 
 
 def camera(scene, name="CAM", lens=30):

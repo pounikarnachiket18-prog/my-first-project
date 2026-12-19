@@ -196,10 +196,25 @@ class RoadSpec:
         return self.carriage / 2 + self.sr
 
 
+def _pieces(path, gaps):
+    """the parts of path outside the (s0, s1) gaps"""
+    if not gaps:
+        return [path]
+    out, s = [], 0.0
+    for a, b in sorted(gaps):
+        if a - s > 1.0:
+            out.append(slice_path(path, s, a))
+        s = max(s, b)
+    if path.length - s > 1.0:
+        out.append(slice_path(path, s, path.length))
+    return out
+
+
 def build_road(path, spec, M, col, name, spans=(), embank=True, piers=True, dash=(3.0, 6.0),
-               markings=True, start_taper=0.0, end_taper=0.0, pier_s=None):
+               markings=True, start_taper=0.0, end_taper=0.0, pier_s=None, gaps=()):
     """Asphalt deck + markings + barriers + embankment / bridge piers.
-    spans: list of (s0, s1) distance intervals that are open bridge spans (no embankment)."""
+    spans: list of (s0, s1) distance intervals that are open bridge spans (no embankment).
+    gaps: (s0, s1) intervals with no barriers or edge lines (an at-grade junction)."""
     objs = []
     wl, wr = spec.half_left, spec.half_right
     # deck surface (left = +offset)
@@ -213,10 +228,11 @@ def build_road(path, spec, M, col, name, spans=(), embank=True, piers=True, dash
         c2 = spec.carriage / 2
         lw = 0.15
         edge_cols = {"yellow": M["paint_yellow"], "white": M["paint_white"]}
-        if spec.edge_left:
-            objs.append(strip(path, c2 + lw / 2, c2 - lw / 2, 0.02, 0.02, edge_cols[spec.edge_left], col, name + "_edgeL"))
-        if spec.edge_right:
-            objs.append(strip(path, -c2 + lw / 2, -c2 - lw / 2, 0.02, 0.02, edge_cols[spec.edge_right], col, name + "_edgeR"))
+        for j, piece in enumerate(_pieces(path, gaps)):
+            if spec.edge_left:
+                objs.append(strip(piece, c2 + lw / 2, c2 - lw / 2, 0.02, 0.02, edge_cols[spec.edge_left], col, f"{name}_edgeL{j}"))
+            if spec.edge_right:
+                objs.append(strip(piece, -c2 + lw / 2, -c2 - lw / 2, 0.02, 0.02, edge_cols[spec.edge_right], col, f"{name}_edgeR{j}"))
         for k in range(1, spec.lanes):
             off = c2 - k * spec.lane_w
             objs.append(dashes(path, off, lw, dash, M["paint_white"], col, f"{name}_dash{k}",
@@ -224,10 +240,11 @@ def build_road(path, spec, M, col, name, spans=(), embank=True, piers=True, dash
         objs.append(cats_eyes(path, c2 - 0.3, M, col, name + "_cats"))
 
     shape = [(-0.28, 0.0), (0.28, 0.0), (0.14, 0.25), (0.09, 0.9), (-0.09, 0.9), (-0.14, 0.25)]
-    if spec.barrier_left:
-        objs.append(profile_sweep(path, [(wl - 0.3 + a, z) for a, z in shape], M["concrete"], col, name + "_barL"))
-    if spec.barrier_right:
-        objs.append(profile_sweep(path, [(-wr + 0.3 + a, z) for a, z in shape], M["concrete"], col, name + "_barR"))
+    for j, piece in enumerate(_pieces(path, gaps)):
+        if spec.barrier_left:
+            objs.append(profile_sweep(piece, [(wl - 0.3 + a, z) for a, z in shape], M["concrete"], col, f"{name}_barL{j}"))
+        if spec.barrier_right:
+            objs.append(profile_sweep(piece, [(-wr + 0.3 + a, z) for a, z in shape], M["concrete"], col, f"{name}_barR{j}"))
 
     # embankment where elevated and not a bridge span
     def in_span(s):

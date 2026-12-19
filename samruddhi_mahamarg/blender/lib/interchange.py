@@ -239,6 +239,28 @@ def loop_offsets(stages, k):
     return b, a_merge, -35.0  # starts on B, ends on A
 
 
+def _over_span(p):
+    """intervals of an elevated ramp that run alongside B across the bridge span (an aux lane on the
+    widened deck): no embankment there, piers in line with B's piers"""
+    spans, cur = [], None
+    for v, d in zip(p.p, p.d):
+        on = abs(v.x) < SPAN and abs(v.y) < 30.0 and v.z > 0.25
+        if on and cur is None:
+            cur = d
+        if not on and cur is not None:
+            spans.append((cur, d))
+            cur = None
+    if cur is not None:
+        spans.append((cur, p.d[-1]))
+    pier_s = []
+    for a, b in spans:
+        for x in PIERS_X:
+            best = min(((abs(v.x - x), d) for v, d in zip(p.p, p.d) if a <= d <= b), default=None)
+            if best and best[0] < 1.0:
+                pier_s.append(best[1])
+    return spans, pier_s
+
+
 def build(root_col, M, stages=("A_ground", "B_bridge", "outer", "loops"), extent=None, grow=None):
     """grow: {stage_or_object_key: reveal fraction 0..1} -> partially built roads (blueprint shots)"""
     global EXTENT
@@ -260,16 +282,18 @@ def build(root_col, M, stages=("A_ground", "B_bridge", "outer", "loops"), extent
     nb, sb = mainline_paths()
     out["NB"], out["SB"] = nb, sb
     if "A_ground" in stages:
-        road(nb, mspec, cols["A_ground"], "A_NB", embank=False, piers=False)
-        road(sb, mspec, cols["A_ground"], "A_SB", embank=False, piers=False)
+        # at-grade stage: no barriers / edge lines across the junction
+        jg = [(nb.sc - 18.0, nb.sc + 18.0)] if "B_atgrade" in stages else []
+        road(nb, mspec, cols["A_ground"], "A_NB", embank=False, piers=False, gaps=jg)
+        road(sb, mspec, cols["A_ground"], "A_SB", embank=False, piers=False, gaps=jg)
 
     if "B_atgrade" in stages:
         eb, wb = cross_paths(bridge=False)
         for p in (eb, wb):
             for v in p.p:
                 v.z = 0.012
-        road(eb, mspec, cols["B_atgrade"], "B0_EB", embank=False, piers=False)
-        road(wb, mspec, cols["B_atgrade"], "B0_WB", embank=False, piers=False)
+        road(eb, mspec, cols["B_atgrade"], "B0_EB", embank=False, piers=False, gaps=[(eb.sc - 18.0, eb.sc + 18.0)])
+        road(wb, mspec, cols["B_atgrade"], "B0_WB", embank=False, piers=False, gaps=[(wb.sc - 18.0, wb.sc + 18.0)])
         out["EB0"], out["WB0"] = eb, wb
 
     eb, wb = cross_paths(bridge=True)
@@ -342,7 +366,9 @@ def build(root_col, M, stages=("A_ground", "B_bridge", "outer", "loops"), extent
         out[f"loop{k}"] = p
         out[f"loop{k}_s"] = (s0, s1)
         if "loops" in stages:
-            road(p, rspec, cols["loops"], f"loop{k}", frac=grow.get(f"loop{k}"), start_taper=10, end_taper=10)
+            spans, pier_s = _over_span(p)
+            road(p, rspec, cols["loops"], f"loop{k}", frac=grow.get(f"loop{k}"), start_taper=10, end_taper=10,
+                 spans=spans, pier_s=pier_s)
 
     # collector-distributor roads: NB side (k=0) and SB side (k=2)
     cbase = cd_path()

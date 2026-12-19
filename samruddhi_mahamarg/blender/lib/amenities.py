@@ -141,3 +141,62 @@ def ahead_sign(col, M, path, s, off=11.5):
     """'FUEL & FOOD AHEAD' advance sign on the left verge"""
     c, t, L = _frame(path, s, off)
     return props.post_sign(col, M, "amenity_ahead", (c.x, c.y), facing_deg=_facing(-t))
+
+
+TOLL_X = -680.0            # on the cross road, west of the last ramp merge: an exit toll for traffic leaving
+
+
+def toll_plaza(col, M, eb, wb, x=TOLL_X, name="toll"):
+    """generic barrier toll plaza across both carriageways of the cross road (no agency name, logo or
+    rates). Booth islands sit on the lane lines so the three lanes each way stay drivable; arms are up."""
+    g = bpy.data.collections.new(name)
+    col.children.link(g)
+    mats = dict(
+        white=_mat("amen_white", (0.80, 0.80, 0.78), 0.5),
+        cream=_mat("amen_cream", (0.78, 0.66, 0.46), 0.7),
+        maroon=_mat("amen_maroon", (0.36, 0.04, 0.05), 0.5),
+        glass=_mat("amen_glass", (0.05, 0.07, 0.08), 0.08, emit=(1.0, 0.72, 0.38), es=0.0),
+        under=_mat("amen_canopy_light", (0.9, 0.9, 0.88), 0.4, emit=(1.0, 0.97, 0.9), es=0.0),
+        yellow=_mat("toll_kerb", (0.85, 0.65, 0.05), 0.6),
+        arm=_mat("toll_arm", (0.75, 0.05, 0.04), 0.4),
+        steel=M["metal_grey"],
+    )
+    s = min(((v.x - x) ** 2 + (v.y - 8.0) ** 2, d) for v, d in zip(eb.p, eb.d))[1]
+    _, t, L = _frame(eb, s, 0.0)
+    WBC = -16.0                                   # WB carriageway centre, in EB's lateral frame
+    islands = [5.25, 1.75, -1.75, -5.25, WBC - 5.25, WBC - 1.75, WBC + 1.75, WBC + 5.25]
+    for i, off in enumerate(islands):
+        heading = 1 if off > -8 else -1           # EB traffic runs +t, WB runs -t
+        _box(f"{name}_isl{i}", eb, s, off, 16.0, 1.1, 0.25, 0.0, mats["yellow"], g)
+        _box(f"{name}_booth{i}", eb, s + 2.0 * heading, off, 2.6, 1.0, 2.5, 0.25, mats["cream"], g)
+        _box(f"{name}_bwin{i}", eb, s + 2.0 * heading, off, 2.62, 1.02, 0.8, 1.45, mats["glass"], g)
+        _box(f"{name}_broof{i}", eb, s + 2.0 * heading, off, 3.0, 1.3, 0.15, 2.75, mats["maroon"], g)
+        for ds in (-5.5, 5.5):
+            _box(f"{name}_col{i}_{int(ds)}", eb, s + ds, off, 0.45, 0.45, 5.75, 0.25, mats["white"], g)
+        # raised barrier arm on the entry side of the booth
+        _box(f"{name}_arm{i}", eb, s - 1.2 * heading, off + (0.3 if heading > 0 else -0.3), 0.1, 0.1, 3.0, 1.0,
+             mats["arm"], g)
+    _box(f"{name}_median", eb, s, -8.0, 22.0, 4.4, 0.25, 0.0, mats["yellow"], g)
+    _box(f"{name}_mbooth", eb, s, -8.0, 4.0, 2.6, 2.6, 0.25, mats["cream"], g)
+    # canopy: slab, lit soffit, fascia boards on both faces
+    _box(f"{name}_canopy", eb, s, -8.0, 14.0, 37.5, 0.8, 6.0, mats["white"], g)
+    _box(f"{name}_soffit", eb, s, -8.0, 13.6, 37.1, 0.05, 5.97, mats["under"], g)
+    for sgn in (-1, 1):
+        c, _, _ = _frame(eb, s + sgn * 7.08, -8.0)
+        props.panel("toll_fascia", (c.x, c.y, 6.95), _facing(t * sgn), g, scale=1.0, name=f"{name}_fascia{sgn}")
+    # lane-open signals under the canopy edge, facing the approaching traffic
+    for off, sgn in [(o, -1) for o in (3.5, 0.0, -3.5)] + [(o, 1) for o in (WBC + 3.5, WBC, WBC - 3.5)]:
+        c, _, _ = _frame(eb, s + sgn * 6.9, off)
+        props.panel("toll_lane", (c.x, c.y, 5.35), _facing(t * sgn), g, scale=0.8, name=f"{name}_sig{int(off)}")
+    # toll office beside the WB carriageway
+    _box(f"{name}_office", eb, s, WBC - 26.0, 14.0, 8.0, 3.6, 0.0, mats["cream"], g)
+    _box(f"{name}_oroof", eb, s, WBC - 26.0, 15.0, 9.0, 0.3, 3.6, mats["maroon"], g)
+    _box(f"{name}_owin", eb, s, WBC - 21.95, 10.0, 0.1, 1.2, 1.2, mats["glass"], g)
+    # "toll plaza ahead" boards on each approach's left verge
+    for path, back in ((eb, 260.0), (wb, 90.0)):
+        yc = 8.0 if path is eb else -8.0
+        sp = min(((v.x - x) ** 2 + (v.y - yc) ** 2, d) for v, d in zip(path.p, path.d))[1]
+        c, tt, LL = _frame(path, sp - back, 10.5)
+        props.post_sign(g, M, "toll_ahead", (c.x, c.y), facing_deg=_facing(-tt))
+    c, _, _ = _frame(eb, s, -8.0)
+    return dict(keep_out=(c.x, c.y, 48.0), glow=[mats["glass"], mats["under"]], col=g)
