@@ -1,3 +1,4 @@
 reference/*.mp4
 renders/
 output/
+__pycache__/
