@@ -115,7 +115,47 @@ def monsoon():
     return sun("overcast", 0.6, 120, 50, color=(0.85, 0.9, 1.0), angle=40)
 
 
-def gold(elev=9.0, azimuth=20.0, sky_offset=0.0):
-    """azimuth: direction (deg from +X, CCW) where the sun sits."""
-    _sky_texture(elev, (90.0 - azimuth) + sky_offset, 0.3, air=1.6, dust=5.0, ozone=1.0)
-    return sun("sun", 4.0, azimuth + 90 - 90, elev, color=(1.0, 0.66, 0.36), angle=1.2)
+def gold(elev=9.0, azimuth=20.0, sun_energy=3.2):
+    """Golden sunrise. azimuth: direction (deg from +X, CCW) where the sun sits.
+    Sky = warm horizon / blue zenith gradient + a soft glow toward the sun; one sun lamp."""
+    w = bpy.context.scene.world
+    nt = w.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    bg = nt.nodes.new("ShaderNodeBackground")
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.0
+    ramp.color_ramp.elements[0].color = (0.70, 0.40, 0.18, 1)
+    ramp.color_ramp.elements[1].position = 0.45
+    ramp.color_ramp.elements[1].color = (0.08, 0.15, 0.32, 1)
+    mid = ramp.color_ramp.elements.new(0.12)
+    mid.color = (0.45, 0.36, 0.32, 1)
+    nt.links.new(sep.outputs["Z"], ramp.inputs["Fac"])
+    # glow toward the sun: dot(view dir, sun dir)
+    sd = (math.cos(math.radians(elev)) * math.cos(math.radians(azimuth)), math.cos(math.radians(elev)) * math.sin(math.radians(azimuth)), math.sin(math.radians(elev)))
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = sd
+    nt.links.new(tc.outputs["Generated"], dot.inputs[0])
+    # Generated coords for world = view direction
+    pw = nt.nodes.new("ShaderNodeMath")
+    pw.operation = "POWER"
+    pw.inputs[1].default_value = 24.0
+    cl = nt.nodes.new("ShaderNodeMath")
+    cl.operation = "MAXIMUM"
+    cl.inputs[1].default_value = 0.0
+    nt.links.new(dot.outputs["Value"], cl.inputs[0])
+    nt.links.new(cl.outputs[0], pw.inputs[0])
+    glow = nt.nodes.new("ShaderNodeMix")
+    glow.data_type = "RGBA"
+    glow.blend_type = "ADD"
+    nt.links.new(pw.outputs[0], glow.inputs["Factor"])
+    nt.links.new(ramp.outputs["Color"], glow.inputs["A"])
+    glow.inputs["B"].default_value = (2.4, 1.3, 0.55, 1)
+    nt.links.new(glow.outputs["Result"], bg.inputs["Color"])
+    bg.inputs["Strength"].default_value = 0.55
+    nt.links.new(bg.outputs[0], out.inputs["Surface"])
+    return sun("sun", sun_energy, azimuth, elev, color=(1.0, 0.68, 0.40), angle=1.0)

@@ -13,8 +13,9 @@ out = args[0] if args else "/tmp/lookdev.png"
 res = (int(args[1]), int(args[2])) if len(args) > 2 else (540, 960)
 samples = int(args[3]) if len(args) > 3 else 64
 tod = args[4] if len(args) > 4 else "night"
+engine = args[5] if len(args) > 5 else "CYCLES"
 
-core.reset(res=res, samples=samples)
+core.reset(res=res, samples=samples, engine=engine)
 path, tr, ground = G.build(time_of_day=tod, n_coaches=6, cam_s=200)
 tr.place(path, G.PORTAL_S + 11)
 cam_p, cam_t, cam_l = path.at(200)

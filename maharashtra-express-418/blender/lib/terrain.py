@@ -63,10 +63,10 @@ def ground_mat(name="sahyadri_ground", wet=0.5):
     fine = n.add("ShaderNodeTexNoise", in_Scale=6.0, in_Detail=6.0)
     n.link(tc.outputs["Object"], fine.inputs["Vector"])
     grass = n.add("ShaderNodeValToRGB")
-    grass.color_ramp.elements[0].color = (0.018, 0.045, 0.010, 1)
-    grass.color_ramp.elements[1].color = (0.060, 0.120, 0.022, 1)
+    grass.color_ramp.elements[0].color = (0.008, 0.040, 0.005, 1)
+    grass.color_ramp.elements[1].color = (0.030, 0.095, 0.010, 1)
     e = grass.color_ramp.elements.new(0.75)
-    e.color = (0.10, 0.13, 0.03, 1)
+    e.color = (0.055, 0.105, 0.015, 1)
     n.link(mid.outputs["Fac"], grass.inputs["Fac"])
     soil = n.add("ShaderNodeValToRGB")
     soil.color_ramp.elements[0].color = (0.10, 0.030, 0.012, 1)
@@ -114,10 +114,36 @@ def ground_mat(name="sahyadri_ground", wet=0.5):
     n.link(mx.outputs[0], col.inputs["Factor"])
     n.link(grass.outputs["Color"], col.inputs["A"])
     n.link(soil_rock.outputs["Result"], col.inputs["B"])
-    n.link(col.outputs["Result"], b.inputs["Base Color"])
-    rr = n.add("ShaderNodeMapRange", in_To_Min=0.75 - wet * 0.3, in_To_Max=0.95 - wet * 0.3)
+    # distant slopes read as forest canopy (camera distance > ~120 m)
+    cam = n.add("ShaderNodeCameraData")
+    far = n.add("ShaderNodeMapRange", in_From_Min=90.0, in_From_Max=220.0)
+    n.link(cam.outputs["View Distance"], far.inputs["Value"])
+    canopy = n.add("ShaderNodeTexVoronoi", in_Scale=0.12)
+    n.link(tc.outputs["Object"], canopy.inputs["Vector"])
+    cr = n.add("ShaderNodeValToRGB")
+    cr.color_ramp.elements[0].color = (0.006, 0.020, 0.004, 1)
+    cr.color_ramp.elements[1].color = (0.040, 0.080, 0.014, 1)
+    n.link(canopy.outputs["Distance"], cr.inputs["Fac"])
+    notsteep = n.add("ShaderNodeMath", operation="SUBTRACT", in_Value=1.0)
+    n.link(slope.outputs[0], notsteep.inputs[1])
+    ff = n.add("ShaderNodeMath", operation="MULTIPLY")
+    n.link(far.outputs[0], ff.inputs[0])
+    n.link(notsteep.outputs[0], ff.inputs[1])
+    colf = n.add("ShaderNodeMix", data_type="RGBA")
+    n.link(ff.outputs[0], colf.inputs["Factor"])
+    n.link(col.outputs["Result"], colf.inputs["A"])
+    n.link(cr.outputs["Color"], colf.inputs["B"])
+    n.link(colf.outputs["Result"], b.inputs["Base Color"])
+    rr = n.add("ShaderNodeMapRange", in_To_Min=0.85, in_To_Max=1.0)
     n.link(fine.outputs["Fac"], rr.inputs["Value"])
     n.link(rr.outputs[0], b.inputs["Roughness"])
+    # vegetated ground scatters, it does not mirror: very low specular on grass, more on wet rock
+    spec = n.add("ShaderNodeMapRange", in_To_Min=0.06, in_To_Max=0.35 + wet * 0.2)
+    n.link(mx.outputs[0], spec.inputs["Value"])
+    n.link(spec.outputs[0], b.inputs["Specular IOR Level"])
+    b.inputs["Sheen Weight"].default_value = 0.6
+    b.inputs["Sheen Tint"].default_value = (0.35, 0.55, 0.15, 1)
+    b.inputs["Sheen Roughness"].default_value = 0.6
     hsum = n.add("ShaderNodeMath", operation="MULTIPLY_ADD", in_Value=0.5)
     n.link(crk.outputs[0], hsum.inputs[0])
     n.link(slope.outputs[0], hsum.inputs[1])
@@ -347,13 +373,28 @@ def foliage_gn(ob, density=7.0, card=(0.45, 0.8), seed=0):
     o = _rv_float(rs, card[0], card[1])
     rs.inputs["Seed"].default_value = seed + 4
     lk.new(o, iop.inputs["Scale"])
+    real = nd.new("GeometryNodeRealizeInstances")
+    lk.new(iop.outputs[0], real.inputs[0])
     join = nd.new("GeometryNodeJoinGeometry")
     lk.new(sep.outputs["Inverted"], join.inputs[0])
-    lk.new(iop.outputs[0], join.inputs[0])
+    lk.new(real.outputs[0], join.inputs[0])
     lk.new(join.outputs[0], go.inputs[0])
     mod = ob.modifiers.new("foliage", "NODES")
     mod.node_group = ng
     return mod
+
+
+def bake_modifiers(ob):
+    """Realize GN instances into one mesh (keeps scatter instancing single-level)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    me = bpy.data.meshes.new_from_object(ev, preserve_all_data_layers=False, depsgraph=dg)
+    old = ob.data
+    ob.modifiers.clear()
+    ob.data = me
+    if old.users == 0:
+        bpy.data.meshes.remove(old)
+    return ob
 
 
 def tree_collection(n=5, seed=11, name="TREES", kind="broadleaf", shrub=False, cards=True):
@@ -363,6 +404,8 @@ def tree_collection(n=5, seed=11, name="TREES", kind="broadleaf", shrub=False, c
     coll = bpy.data.collections.new(name)
     rng = np.random.default_rng(seed)
     hull = core.simple("crown_hull", (0.03, 0.06, 0.015), rough=0.8) if cards else leaf_mat("leaf_far", (0.012, 0.035, 0.008), (0.035, 0.07, 0.014))
+    if cards == "far":
+        hull = bpy.data.materials.get("crown_hull") or core.simple("crown_hull", (0.03, 0.06, 0.015), rough=0.8)
     bark = bark_mat()
     for i in range(n):
         h = rng.uniform(2.0, 3.5) if shrub else rng.uniform(7, 14)
@@ -383,8 +426,12 @@ def tree_collection(n=5, seed=11, name="TREES", kind="broadleaf", shrub=False, c
             z = h * rng.uniform(0.6, 0.92)
             parts.append(_blob(f"{name}_c{i}{k}", (math.cos(ang) * rr, math.sin(ang) * rr, z), h * rng.uniform(0.16, 0.26), hull, seed + i * 31 + k, None))
         ob = core.join(parts, f"{name}_tree{i}")
-        if cards:
+        if cards == "far":
+            foliage_gn(ob, density=1.0, card=(1.4 * h / 9, 2.2 * h / 9), seed=i)
+        elif cards:
             foliage_gn(ob, density=3.5 if not shrub else 7.0, card=(0.7 * h / 9, 1.2 * h / 9) if not shrub else (0.35, 0.6), seed=i)
+        if cards:
+            bake_modifiers(ob)
         for c in ob.users_collection:
             c.objects.unlink(ob)
         coll.objects.link(ob)
@@ -598,14 +645,58 @@ def tunnel_portal(path, s, coll=None, width=6.0, height=7.2, wall=(16.0, 11.0), 
     return [ob, cop, ring, tube]
 
 
-def far_ridges(center=(0, 0), size=9000.0, res=181, inner=700.0, height=420.0, seed=31, coll=None):
+def far_ridges(center=(0, 0), size=12000.0, res=201, inner=1100.0, height=300.0, seed=31, coll=None):
     """Distant Sahyadri ridge lines (low-res), low in the middle so they ring the set."""
     def h(X, Y):
         r = np.hypot(X - center[0], Y - center[1])
-        ring = np.clip((r - inner) / 900.0, 0, 1)
+        ring = np.clip((r - inner) / 1400.0, 0, 1)
         ridged = fbm(X + 9000, Y + 9000, 0.0009, 6, seed=seed, ridged=True)
         mesas = np.clip((fbm(X, Y, 0.0004, 3, seed=seed + 5) - 0.45) * 6, 0, 1)  # flat-topped Deccan traps
         return ring * (height * (0.25 + 0.75 * ridged) + mesas * 120) - 30
 
-    ob, _ = heightfield("far_ridges", (size, size), (res, res), h, center=center, mat=ground_mat("far_ground"), coll=coll)
+    ob, _ = heightfield("far_ridges", (size, size), (res, res), h, center=center, mat=far_forest_mat(), coll=coll)
     return ob
+
+
+def far_forest_mat():
+    """Distant Sahyadri: mottled forest canopy on gentle slopes, layered basalt scarps on steep ones."""
+    m, n = core.new_mat("far_forest")
+    if n is None:
+        return m
+    b = core.bsdf_of(m)
+    tc = n.add("ShaderNodeTexCoord")
+    geo = n.add("ShaderNodeNewGeometry")
+    sepn = n.add("ShaderNodeSeparateXYZ")
+    n.link(geo.outputs["Normal"], sepn.inputs[0])
+    canopy = n.add("ShaderNodeTexVoronoi", in_Scale=0.09)
+    n.link(tc.outputs["Object"], canopy.inputs["Vector"])
+    big = n.add("ShaderNodeTexNoise", in_Scale=0.0025, in_Detail=6.0)
+    n.link(tc.outputs["Object"], big.inputs["Vector"])
+    mott = n.add("ShaderNodeMath", operation="MULTIPLY_ADD", in_Value=0.5)
+    n.link(canopy.outputs["Distance"], mott.inputs[0])
+    mott.inputs[1].default_value = 0.6
+    n.link(big.outputs["Fac"], mott.inputs[2])
+    forest = n.add("ShaderNodeValToRGB")
+    forest.color_ramp.elements[0].color = (0.008, 0.022, 0.006, 1)
+    forest.color_ramp.elements[1].color = (0.05, 0.09, 0.018, 1)
+    forest.color_ramp.elements[0].position = 0.3
+    forest.color_ramp.elements[1].position = 0.85
+    n.link(mott.outputs[0], forest.inputs["Fac"])
+    strata = n.add("ShaderNodeTexWave", wave_type="BANDS", bands_direction="Z", in_Scale=0.025, in_Distortion=3.0, in_Detail=4.0)
+    n.link(tc.outputs["Object"], strata.inputs["Vector"])
+    rock = n.add("ShaderNodeValToRGB")
+    rock.color_ramp.elements[0].color = (0.03, 0.028, 0.025, 1)
+    rock.color_ramp.elements[1].color = (0.12, 0.09, 0.07, 1)
+    n.link(strata.outputs["Fac"], rock.inputs["Fac"])
+    steep = n.add("ShaderNodeMapRange", in_From_Min=0.55, in_From_Max=0.75, in_To_Min=1.0, in_To_Max=0.0)
+    n.link(sepn.outputs["Z"], steep.inputs["Value"])
+    col = n.add("ShaderNodeMix", data_type="RGBA")
+    n.link(steep.outputs[0], col.inputs["Factor"])
+    n.link(forest.outputs["Color"], col.inputs["A"])
+    n.link(rock.outputs["Color"], col.inputs["B"])
+    n.link(col.outputs["Result"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.85
+    bump = n.add("ShaderNodeBump", in_Strength=0.6, in_Distance=3.0)
+    n.link(canopy.outputs["Distance"], bump.inputs["Height"])
+    n.link(bump.outputs[0], b.inputs["Normal"])
+    return m

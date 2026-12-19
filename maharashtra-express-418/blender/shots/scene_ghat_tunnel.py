@@ -7,6 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np  # noqa: E402
+import bpy  # noqa: E402
 
 from lib import core, sky, terrain, track, train  # noqa: E402
 
@@ -54,18 +55,23 @@ def build(time_of_day="night", n_coaches=10, cam_s=205.0, trees=True, grass=True
     def w_trees(Xg, Yg, Zg):
         d, s_near = X
         n = terrain.fbm(Xg, Yg, 0.03, 4, seed=13)
-        return smoothstep(11, 22, d) * smoothstep(0.35, 0.6, n) * (camd(Xg, Yg) < near_r)
+        return smoothstep(11, 22, d) * smoothstep(0.12, 0.3, n) * (camd(Xg, Yg) < near_r)
 
     def w_trees_far(Xg, Yg, Zg):
         d, s_near = X
         n = terrain.fbm(Xg, Yg, 0.03, 4, seed=13)
-        return smoothstep(11, 22, d) * smoothstep(0.35, 0.6, n) * (camd(Xg, Yg) >= near_r)
+        return smoothstep(11, 22, d) * smoothstep(0.12, 0.3, n) * (camd(Xg, Yg) >= near_r)
 
     def w_grass(Xg, Yg, Zg):
         d, s_near = X
         cam = path.at(cam_s)[0]
         near = np.hypot(Xg - cam[0], Yg - cam[1])
-        return smoothstep(3.3, 4.5, d) * smoothstep(70, 30, near)
+        return smoothstep(3.3, 4.5, d) * smoothstep(45, 15, near)
+
+    def w_bush(Xg, Yg, Zg):
+        d, s_near = X
+        n = terrain.fbm(Xg + 77, Yg, 0.06, 3, seed=29)
+        return smoothstep(4.2, 6.0, d) * smoothstep(0.4, 0.6, n) * (camd(Xg, Yg) < 260)
 
     def w_shrubs(Xg, Yg, Zg):
         d, s_near = X
@@ -74,15 +80,16 @@ def build(time_of_day="night", n_coaches=10, cam_s=205.0, trees=True, grass=True
         n = terrain.fbm(Xg + 40, Yg, 0.08, 3, seed=17)
         return smoothstep(4.5, 7.0, d) * smoothstep(0.3, 0.9, slope) * smoothstep(0.35, 0.55, n) * (camd(Xg, Yg) < near_r)
 
-    ground, _ = terrain.heightfield("terrain", (760, 560), (381, 281), height_fn, center=(60, 20), mat=terrain.ground_mat(), weights={"trees": w_trees, "trees_far": w_trees_far, "grass": w_grass, "shrubs": w_shrubs})
+    ground, _ = terrain.heightfield("terrain", (760, 560), (381, 281), height_fn, center=(60, 20), mat=terrain.ground_mat(), weights={"trees": w_trees, "trees_far": w_trees_far, "grass": w_grass, "shrubs": w_shrubs, "bush": w_bush})
     terrain.far_ridges(center=(60, 20))
     if trees:
-        terrain.scatter_weighted(ground, terrain.tree_collection(), 0.012, "trees", (0.7, 1.3), 3, "trees_gn")
+        terrain.scatter_weighted(ground, terrain.tree_collection(), 0.03, "trees", (0.7, 1.3), 3, "trees_gn")
     if trees:
         terrain.scatter_weighted(ground, terrain.tree_collection(n=4, seed=40, name="SHRUBS", shrub=True), 0.14, "shrubs", (0.6, 1.4), 8, "shrubs_gn")
-        terrain.scatter_weighted(ground, terrain.tree_collection(n=4, seed=60, name="TREES_FAR", cards=False), 0.012, "trees_far", (0.7, 1.3), 9, "trees_far_gn")
+        terrain.scatter_weighted(ground, bpy.data.collections["SHRUBS"], 0.05, "bush", (0.8, 1.6), 12, "bush_gn")
+        terrain.scatter_weighted(ground, terrain.tree_collection(n=4, seed=60, name="TREES_FAR", cards="far"), 0.03, "trees_far", (0.7, 1.3), 9, "trees_far_gn")
     if grass:
-        terrain.scatter_weighted(ground, terrain.grass_collection(), 7.0, "grass", (0.7, 1.4), 5, "grass_gn")
+        terrain.scatter_weighted(ground, terrain.grass_collection(), 3.0, "grass", (0.7, 1.4), 5, "grass_gn")
 
     if time_of_day == "night":
         sky.night()

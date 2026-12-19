@@ -43,6 +43,20 @@ def reset(res=(1080, 1920), fps=30, samples=64, engine="CYCLES"):
         cy.caustics_refractive = False
         cy.blur_glossy = 1.0
         sc.render.threads_mode = "AUTO"
+    if engine == "BLENDER_EEVEE":
+        ee = sc.eevee
+        ee.taa_render_samples = samples
+        ee.use_raytracing = True
+        ee.ray_tracing_method = "SCREEN"
+        ee.use_shadows = True
+        ee.shadow_ray_count = 2
+        ee.shadow_step_count = 8
+        ee.use_volumetric_shadows = True
+        ee.volumetric_tile_size = "4"
+        ee.volumetric_samples = 96
+        ee.volumetric_end = 700
+        ee.volumetric_light_clamp = 0
+        ee.use_fast_gi = True
     vs = sc.view_settings
     try:
         vs.view_transform = "AgX"
@@ -353,13 +367,18 @@ def motion_blur(on=True, shutter=0.5):
     sc.render.motion_blur_shutter = shutter
 
 
-def ground_z(x, y, top=3000.0):
-    """Height of the first surface below (x, y) (evaluated scene)."""
+def ground_z(x, y, top=3000.0, obj="terrain"):
+    """Height of the terrain object's surface at (x, y)."""
     from mathutils import Vector
 
-    dg = bpy.context.evaluated_depsgraph_get()
-    hit, loc, *_ = bpy.context.scene.ray_cast(dg, Vector((x, y, top)), Vector((0, 0, -1)))
-    return loc.z if hit else 0.0
+    ob = bpy.data.objects.get(obj)
+    if ob is None:
+        return 0.0
+    mi = ob.matrix_world.inverted()
+    o = mi @ Vector((x, y, top))
+    d = (mi.to_3x3() @ Vector((0, 0, -1))).normalized()
+    hit, loc, *_ = ob.ray_cast(o, d)
+    return (ob.matrix_world @ loc).z if hit else 0.0
 
 
 def line_of_sight(a, b):

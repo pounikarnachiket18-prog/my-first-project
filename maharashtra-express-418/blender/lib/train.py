@@ -95,7 +95,18 @@ def livery_mat(name="livery", band=(2.10, 2.42), stripes=((2.46, 2.52), (1.42, 1
     rr = n.add("ShaderNodeMapRange", in_To_Min=0.28, in_To_Max=0.75)
     n.link(ramp.outputs["Color"], rr.inputs["Value"])
     n.link(rr.outputs[0], b.inputs["Roughness"])
-    b.inputs["Coat Weight"].default_value = 0.35
+    # roof: matt weathered, no clear coat
+    roofm = band_mask(roof_z, 99.0)
+    coat = n.add("ShaderNodeMapRange", in_From_Min=0.0, in_From_Max=1.0, in_To_Min=0.35, in_To_Max=0.0)
+    n.link(roofm, coat.inputs["Value"])
+    n.link(coat.outputs[0], b.inputs["Coat Weight"])
+    rmax = n.add("ShaderNodeMath", operation="MAXIMUM")
+    n.link(rr.outputs[0], rmax.inputs[0])
+    rf = n.add("ShaderNodeMath", operation="MULTIPLY")
+    n.link(roofm, rf.inputs[0])
+    rf.inputs[1].default_value = 0.85
+    n.link(rf.outputs[0], rmax.inputs[1])
+    n.link(rmax.outputs[0], b.inputs["Roughness"])
     b.inputs["Coat Roughness"].default_value = 0.25
     # subtle orange-peel / dents
     bn = n.add("ShaderNodeTexNoise", in_Scale=60.0, in_Detail=4.0)
