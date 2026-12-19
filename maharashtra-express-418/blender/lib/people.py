@@ -1030,7 +1030,8 @@ def ik_arm(rig, spec, side, target_world, pole=(0.0, 1.0, -0.4), hand_dir=None, 
         palm = tuple(R3 @ Vector(palm))
     bn = rig.data.bones
     if palm_target and hand_dir is not None:  # target is the palm centre: back off along the hand
-        T = T - Vector(hand_dir).normalized() * bn[f"wrist.{side}"].length * 0.85
+        palm_len = (bn[f"finger3-1.{side}"].head_local - bn[f"wrist.{side}"].head_local).length * 0.55
+        T = T - Vector(hand_dir).normalized() * palm_len
     S = posed[f"upperarm01.{side}"].to_translation()
     l1 = (bn[f"lowerarm01.{side}"].head_local - bn[f"upperarm01.{side}"].head_local).length
     l2 = (bn[f"wrist.{side}"].head_local - bn[f"lowerarm01.{side}"].head_local).length

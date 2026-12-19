@@ -105,21 +105,21 @@ elif shot == "5.4":
     # Madhav throws the brake to emergency: right hand closed round the red knob, pushed forward
     C["brake"].rotation_euler = (0, math.radians(32), 0)
     knob = obj_world("brake_knob")
-    P = seated("madhav", [("R", tuple(knob + Vector((0, 0, 0.035))), WD((-0.4, -0.7, -0.5)), WD((0.55, 0.05, -0.85)),
-                           {"palm": WD((0.15, 0.0, -1.0))})],
-               extra=people.hand("R", 0.78, 0.6))
-    soft("window_day", (9.42, 0.35, 3.0), tuple(knob), 34.0, 0.9, DAY)
+    P = seated("madhav", [("R", tuple(knob + Vector((0, 0, 0.012))), WD((-0.4, -0.7, -0.5)), WD((0.55, 0.05, -0.85)),
+                           {"palm": WD((-0.15, 0.0, 1.0))})],   # right hand: palm_axis +Z is the back of the hand
+               extra=people.hand("R", 1.0, 0.85))
+    soft("window_day", (9.42, 0.35, 3.0), tuple(knob), 20.0, 0.9, DAY)
     cam = W((8.9, -0.36, C["desk_h"] + 0.48))
     core.camera(loc=cam, target=tuple(knob + Vector((0, 0, 0.03))), lens=58, fstop=2.2)
     bpy.context.scene.camera.data.dof.focus_distance = (Vector(cam) - knob).length
 elif shot == "5.6":
     # after: empty driver's seat, his cap left on the console, fog outside
-    top = drop_z(C["desk_x"] + 0.16, 0.5, 3.2)
-    people.loose_cap(C["coll"], tuple(top) if top else W((C["desk_x"] + 0.16, 0.5, C["desk_h"] + 0.1)), yaw_deg=CAB_YAW - 70, tilt_deg=-10)
+    top = drop_z(C["desk_x"] + 0.1, 0.6, 3.2)
+    people.loose_cap(C["coll"], tuple(top) if top else W((C["desk_x"] + 0.1, 0.6, C["desk_h"] + 0.1)), yaw_deg=CAB_YAW - 125, tilt_deg=-10)
     soft("window_day", (9.45, 0.25, 3.0), W((8.3, 0.5, FLOOR + 0.6)), 55.0, 1.3, DAY)
-    cam = W((7.86, -0.6, FLOOR + 1.2))
-    core.camera(loc=cam, target=W((8.68, 0.52, FLOOR + 0.82)), lens=24, fstop=4.0)
-    bpy.context.scene.camera.data.dof.focus_distance = (Vector(cam) - Vector(W((8.6, 0.6, FLOOR + 0.9)))).length
+    cam = W((8.8, -1.02, FLOOR + 1.47))
+    core.camera(loc=cam, target=W((8.72, 0.66, FLOOR + 0.72)), lens=19, fstop=4.0)
+    bpy.context.scene.camera.data.dof.focus_distance = (Vector(cam) - Vector(W((8.5, 0.66, FLOOR + 0.7)))).length
 elif shot == "6.2":
     # present day: Nilesh's left hand on the horn lever, pulling it back - the three horns
     C["horn"].rotation_euler = (0, math.radians(-38), 0)

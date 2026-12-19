@@ -17,7 +17,7 @@ core.reset(res=res, samples=samples)
 t0 = time.time()
 coll = core.collection("ROOM")
 TH = 0.76            # table top height
-TX, TY = 0.8, 1.3    # table size
+TX, TY = 0.7, 1.1    # table size
 
 
 def box(name, c, s, mat, bevel=0.0):
@@ -77,16 +77,16 @@ ros = box("duty_roster", (0.18, 0.36, TH + 0.002), (0.21, 0.3, 0.002), paper)
 ros.rotation_euler = (0, 0, math.radians(14))
 
 # ---- the three friends, right hands stacked over the middle of the table
-stack = Vector((0.0, -0.12, TH))
-lean = {"spine04": [("rot", "X", 10)], "spine02": [("rot", "X", 6)], "neck01": [("rot", "X", 14)], "head": [("rot", "X", 12)]}
+stack = Vector((0.0, -0.06, TH + 0.2))
+lean = {"spine04": [("rot", "X", 14)], "spine02": [("rot", "X", 9)], "neck01": [("rot", "X", 12)], "head": [("rot", "X", 14)]}
 FR = [  # who, position, yaw (deg), palm height above the table, hand direction, elbow pole
-    ("nilesh", (0.0, -0.84), 180, 0.10, (0.0, 1.0, -0.15), (0.7, -0.3, -0.6)),
-    ("prakash", (-0.57, -0.02), 90, 0.145, (1.0, -0.35, -0.15), (-0.3, -0.7, -0.6)),
-    ("sameer", (0.57, 0.02), -90, 0.19, (-1.0, -0.35, -0.12), (0.3, 0.7, -0.6)),
+    ("nilesh", (0.0, -0.7), 180, 0.075, (0.0, 1.0, -0.1), (0.7, -0.3, -0.6)),
+    ("prakash", (-0.5, 0.0), 90, 0.0, (1.0, -0.35, -0.1), (-0.3, -0.7, -0.6)),
+    ("sameer", (0.5, 0.04), -90, 0.135, (-1.0, -0.35, -0.08), (0.3, 0.7, -0.6)),
 ]
 for k, (who, (x, y), yaw, h, hd, pole) in enumerate(FR):
     spec = people.preset("stand", curl_L=0.35, extra=dict(lean, **people.hand("R", 0.12, 0.15)))
-    tgt = stack + Vector((0.025 * (k - 1), 0.02 * k, h))
+    tgt = stack + Vector((0.02 * (k - 1), 0.015 * k, h))
     people.person(who, loc=(x, y, 0.0), yaw=yaw, pose_spec=spec,
                   ik=[("R", tuple(tgt), pole, hd, {"palm": (0.0, 0.0, -1.0)})])
 
@@ -108,7 +108,7 @@ core.look_at(wo, (0, 0, 0.8))
 bpy.context.scene.world.color = (0.01, 0.012, 0.016) if bpy.context.scene.world else None
 
 if shot == "6.4":
-    cam = core.camera(loc=(0.0, -0.02, 3.0), target=(0.0, -0.02, 0.0), lens=26, fstop=4.0)
+    cam = core.camera(loc=(0.0, 0.05, 3.0), target=(0.0, 0.05, 0.0), lens=28, fstop=4.0)
     cam = bpy.context.scene.camera
     cam.rotation_euler = (0, 0, 0)       # straight down, image up = +Y (the empty chair at the top)
     cam.data.dof.focus_distance = 3.0 - (TH + 0.15)

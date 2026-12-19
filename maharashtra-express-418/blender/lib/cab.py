@@ -27,13 +27,13 @@ def _mats():
     M = {}
     m, n = core.new_mat("cab_wall")
     if n is not None:
-        core.grime_layer(n, core.bsdf_of(m), (0.30, 0.37, 0.35), (0.1, 0.1, 0.085), scale=6.0, amount=0.4,
+        core.grime_layer(n, core.bsdf_of(m), (0.30, 0.37, 0.35), (0.19, 0.22, 0.2), scale=2.2, amount=0.22,
                          zmin=FLOOR, zmax=CEIL, rough=(0.45, 0.75))
     M["wall"] = m
     M["console"] = core.simple("cab_console", (0.05, 0.055, 0.06), 0.55, metal=0.3)
     M["console_top"] = core.simple("cab_console_top", (0.09, 0.1, 0.1), 0.7)
     M["floor"] = core.simple("cab_floor", (0.04, 0.035, 0.03), 0.8)
-    M["seat"] = core.simple("cab_seat_vinyl", (0.06, 0.03, 0.02), 0.45, coat=0.2)
+    M["seat"] = core.simple("cab_seat_vinyl", (0.035, 0.022, 0.016), 0.38, coat=0.25)
     M["metal"] = core.simple("cab_metal", (0.55, 0.55, 0.52), 0.3, metal=1.0)
     M["black"] = core.simple("cab_black", (0.015, 0.015, 0.015), 0.4)
     M["red"] = core.simple("cab_red_knob", (0.5, 0.02, 0.02), 0.3, coat=0.5)
@@ -200,6 +200,7 @@ def build_cab(coll=None, rain=True, lit=True, name="cab"):
     brake_pivot.location = br_base + Vector((0, 0, 0.03))
     arm = core.prim("cyl", "brake_arm", loc=(0, 0, 0.11), scale=(0.011, 0.011, 0.11), mat=M["metal"], coll=coll, vertices=12)
     knob = core.prim("sphere", "brake_knob", loc=(0, 0, 0.23), scale=(0.032, 0.032, 0.03), mat=M["red"], coll=coll)
+    knob.data.shade_smooth()
     for o in (arm, knob):
         o.parent = brake_pivot
     brake_pivot.rotation_euler = (0, math.radians(-25), 0)  # running position; +angle -> emergency
@@ -212,6 +213,7 @@ def build_cab(coll=None, rain=True, lit=True, name="cab"):
     horn_pivot.location = Vector((desk_x + 0.05, 1.12, desk_h + 0.1))
     hl = core.prim("cyl", "horn_lever", loc=(0, 0, 0.06), scale=(0.008, 0.008, 0.06), mat=M["metal"], coll=coll, vertices=10)
     hk = core.prim("sphere", "horn_knob", loc=(0, 0, 0.125), scale=(0.02, 0.02, 0.02), mat=M["black"], coll=coll)
+    hk.data.shade_smooth()
     for o in (hl, hk):
         o.parent = horn_pivot
     horn_pivot.rotation_euler = (0, math.radians(-15), 0)
@@ -221,8 +223,18 @@ def build_cab(coll=None, rain=True, lit=True, name="cab"):
     seats = {}
     for sg, nm in ((1, "driver"), (-1, "assistant")):
         sx, sy = 8.35, sg * 0.66
-        cush = _box(f"{nm}_seat", (sx, sy, FLOOR + 0.55), (0.46, 0.46, 0.09), M["seat"], coll, bevel=0.03)
-        back = _box(f"{nm}_back", (sx - 0.24, sy, FLOOR + 0.9), (0.08, 0.44, 0.6), M["seat"], coll, bevel=0.03)
+        cush = _box(f"{nm}_seat", (sx, sy, FLOOR + 0.55), (0.46, 0.46, 0.1), M["seat"], coll)
+        back = _box(f"{nm}_back", (sx - 0.24, sy, FLOOR + 0.92), (0.1, 0.44, 0.62), M["seat"], coll)
+        head = _box(f"{nm}_headrest", (sx - 0.29, sy, FLOOR + 1.3), (0.09, 0.28, 0.17), M["seat"], coll)
+        back.rotation_euler = head.rotation_euler = (0, math.radians(-8), 0)   # headrest sits on the reclined back
+        for o in (cush, back, head):
+            core.bevel(o, 0.04, 4, 60)
+            o.data.shade_smooth()
+        for sa in (1, -1):   # padded armrests on short posts
+            arm_ = _box(f"{nm}_arm{sa}", (sx - 0.03, sy + sa * 0.26, FLOOR + 0.78), (0.34, 0.06, 0.05), M["seat"], coll)
+            core.bevel(arm_, 0.02, 3, 60)
+            core.prim("cyl", f"{nm}_armpost{sa}", loc=(sx - 0.15, sy + sa * 0.26, FLOOR + 0.66), scale=(0.012, 0.012, 0.1),
+                      mat=M["metal"], coll=coll, vertices=10)
         post = core.prim("cyl", f"{nm}_post", loc=(sx, sy, FLOOR + 0.26), scale=(0.035, 0.035, 0.26), mat=M["metal"], coll=coll, vertices=12)
         seats[nm] = (sx, sy, FLOOR + 0.6)
     # ---- misc: sun visors, fan, grab rails, wiper motor housings, log clipboard
