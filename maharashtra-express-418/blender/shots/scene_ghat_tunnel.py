@@ -12,6 +12,7 @@ import bpy  # noqa: E402
 from lib import core, sky, terrain, track, train  # noqa: E402
 
 PORTAL_S = 150.0
+PATH_PTS = [(-150, 0, 0), (0, 0, 0), (60, 3, 0), (140, 18, -0.4), (230, 55, -1.0), (320, 110, -1.5)]
 
 
 def smoothstep(e0, e1, x):
@@ -19,8 +20,23 @@ def smoothstep(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def build(time_of_day="night", n_coaches=10, cam_s=205.0, trees=True, grass=True, stone_range=None, fog=True, lit_windows=0.0, near_r=160.0):
-    path = track.Path([(-150, 0, 0), (0, 0, 0), (60, 3, 0), (140, 18, -0.4), (230, 55, -1.0), (320, 110, -1.5)])
+def tunnel_cap(path, cap_z, mat):
+    """Hill surface over the tunnel slot, from just behind the portal wall to the far end."""
+    ss = np.arange(PORTAL_S - 1.2, PORTAL_S - 124, -2.0)
+    ls = np.linspace(-7.5, 7.5, 9)
+    V = []
+    for s_ in ss:
+        p, t, l = path.at(s_)
+        for o in ls:
+            q = p + l * o
+            z = float(cap_z(np.array([q[0]]), np.array([q[1]]), s_)[0]) - (0.5 if abs(o) > 7 else 0.0)
+            V.append((q[0], q[1], z))
+    F = core.mesh_grid_faces(len(ss), len(ls))
+    return core.mesh_object("tunnel_cap", V, F, mat, None, smooth=True)
+
+
+def build(time_of_day="night", n_coaches=10, cam_s=205.0, trees=True, grass=True, stone_range=None, fog=True, lit_windows=0.0, near_r=160.0, clear=None):
+    path = track.Path(PATH_PTS)
     trk = track.build(path, 0, path.length, stone_range=stone_range or (cam_s - 70, cam_s + 15), ohe=True, ohe_side=-1, mast_spacing=50)
     portal = terrain.tunnel_portal(path, PORTAL_S)
 
@@ -31,6 +47,7 @@ def build(time_of_day="night", n_coaches=10, cam_s=205.0, trees=True, grass=True
         return base + hill + walls
 
     X = None
+    GRID = [None, None]
 
     def height_fn(Xg, Yg):
         nonlocal X
@@ -42,45 +59,69 @@ def build(time_of_day="night", n_coaches=10, cam_s=205.0, trees=True, grass=True
         Z = Z + cut * (9 + 6 * terrain.fbm(Xg, Yg, 0.05, 4, seed=21)) * smoothstep(5, 12, d)
         Z = terrain.carve(Z, d, zt, width=3.4, blend=np.where(cut > 0, 3.0 + (1 - cut) * 12, 16.0), depth=0.5, mask=front)
         # retaining face behind the portal wall
-        behind = (s_near <= PORTAL_S - 1.6) & (d < 9)
-        Z = np.where(behind, np.maximum(Z, 11.0), Z)
+        behind = s_near <= PORTAL_S - 1.6
+        hill_min = np.minimum(12.5 + 0.45 * (PORTAL_S - s_near), 45.0) * smoothstep(40, 10, d)
+        Z = np.where(behind, np.maximum(Z, hill_min), Z)
+        # shoulders either side of the portal wall stay above the coping
+        shoulder = (s_near > PORTAL_S - 1.6) & (s_near < PORTAL_S + 7) & (d > 7.6)
+        Z = np.where(shoulder, np.maximum(Z, 11.8 * smoothstep(7.6, 9.5, d) * smoothstep(PORTAL_S + 7, PORTAL_S + 1, s_near)), Z)
+        # slot along the tunnel (terrain drops below the tube floor; a cap mesh closes it on top)
+        slot = (d < 5.6) & (s_near < PORTAL_S + 0.6)
+        foot = (d < 7.6) & (s_near > PORTAL_S - 1.6) & (s_near < PORTAL_S + 0.6)
+        Z = np.where(slot | foot, zt - 1.2, Z)
         X = (d, s_near)
+        GRID[:] = [Xg, Yg]
         return Z
+
+    def cap_z(Xg, Yg, s_):
+        Z = h(Xg, Yg)
+        hm = min(12.5 + 0.45 * (PORTAL_S - s_), 45.0)
+        return np.maximum(Z, hm)
 
     cam_xy = path.at(cam_s)[0]
 
     def camd(Xg, Yg):
         return np.hypot(Xg - cam_xy[0], Yg - cam_xy[1])
 
+    def outside_slot():
+        d, s_near = X
+        m = 1.0 - ((d < 9.0) & (s_near < PORTAL_S + 0.8))
+        if clear is not None:
+            cxg, cyg, cr = clear
+            Xg, Yg = GRID
+            m = m * smoothstep(cr, cr * 1.8, np.hypot(Xg - cxg, Yg - cyg))
+        return m
+
     def w_trees(Xg, Yg, Zg):
         d, s_near = X
         n = terrain.fbm(Xg, Yg, 0.03, 4, seed=13)
-        return smoothstep(11, 22, d) * smoothstep(0.12, 0.3, n) * (camd(Xg, Yg) < near_r)
+        return outside_slot() * (smoothstep(11, 22, d) * smoothstep(0.12, 0.3, n) * (camd(Xg, Yg) < near_r))
 
     def w_trees_far(Xg, Yg, Zg):
         d, s_near = X
         n = terrain.fbm(Xg, Yg, 0.03, 4, seed=13)
-        return smoothstep(11, 22, d) * smoothstep(0.12, 0.3, n) * (camd(Xg, Yg) >= near_r)
+        return outside_slot() * (smoothstep(11, 22, d) * smoothstep(0.12, 0.3, n) * (camd(Xg, Yg) >= near_r))
 
     def w_grass(Xg, Yg, Zg):
         d, s_near = X
         cam = path.at(cam_s)[0]
         near = np.hypot(Xg - cam[0], Yg - cam[1])
-        return smoothstep(3.3, 4.5, d) * smoothstep(45, 15, near)
+        return outside_slot() * (smoothstep(3.3, 4.5, d) * smoothstep(45, 15, near))
 
     def w_bush(Xg, Yg, Zg):
         d, s_near = X
         n = terrain.fbm(Xg + 77, Yg, 0.06, 3, seed=29)
-        return smoothstep(4.2, 6.0, d) * smoothstep(0.4, 0.6, n) * (camd(Xg, Yg) < 260)
+        return outside_slot() * (smoothstep(4.2, 6.0, d) * smoothstep(0.4, 0.6, n) * (camd(Xg, Yg) < 260))
 
     def w_shrubs(Xg, Yg, Zg):
         d, s_near = X
         gy, gx = np.gradient(Zg, 2.0)
         slope = np.hypot(gx, gy)
         n = terrain.fbm(Xg + 40, Yg, 0.08, 3, seed=17)
-        return smoothstep(4.5, 7.0, d) * smoothstep(0.3, 0.9, slope) * smoothstep(0.35, 0.55, n) * (camd(Xg, Yg) < near_r)
+        return outside_slot() * (smoothstep(4.5, 7.0, d) * smoothstep(0.3, 0.9, slope) * smoothstep(0.35, 0.55, n) * (camd(Xg, Yg) < near_r))
 
     ground, _ = terrain.heightfield("terrain", (760, 560), (381, 281), height_fn, center=(60, 20), mat=terrain.ground_mat(), weights={"trees": w_trees, "trees_far": w_trees_far, "grass": w_grass, "shrubs": w_shrubs, "bush": w_bush})
+    tunnel_cap(path, cap_z, ground.data.materials[0])
     terrain.far_ridges(center=(60, 20))
     if trees:
         terrain.scatter_weighted(ground, terrain.tree_collection(), 0.03, "trees", (0.7, 1.3), 3, "trees_gn")

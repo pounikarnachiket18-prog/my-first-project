@@ -625,10 +625,18 @@ def tunnel_portal(path, s, coll=None, width=6.0, height=7.2, wall=(16.0, 11.0), 
     r = width / 2
     spring = height - r
     arch = [(r * math.cos(a), spring + r * math.sin(a)) for a in np.linspace(0, math.pi, 25)]
-    inner = [(r, 0.0)] + arch + [(-r, 0.0)]
     W, H = wall
-    outer = [(-W / 2, 0.0), (-W / 2, H), (W / 2, H), (W / 2, 0.0)]
-    # triangulate ring between outer rectangle and inner arch using strips to top edge
+
+    def resample(poly, n):
+        poly = np.asarray(poly, float)
+        seg = np.linalg.norm(np.diff(poly, axis=0), axis=1)
+        cum = np.concatenate([[0], np.cumsum(seg)])
+        ts = np.linspace(0, cum[-1], n)
+        return np.stack([np.interp(ts, cum, poly[:, 0]), np.interp(ts, cum, poly[:, 1])], 1)
+
+    n_c = 96
+    inner = resample([(r, 0.0), (r, spring)] + arch[1:-1] + [(-r, spring), (-r, 0.0)], n_c)
+    outer = resample([(W / 2, 0.0), (W / 2, H), (-W / 2, H), (-W / 2, 0.0)], n_c)
     V = []
     F = []
     thick = 1.2
@@ -636,14 +644,12 @@ def tunnel_portal(path, s, coll=None, width=6.0, height=7.2, wall=(16.0, 11.0), 
         base = len(V)
         for (yy, zz) in inner:
             V.append((face_x, yy, zz))
-        nin = len(inner)
-        # top points matched to inner points
-        for (yy, zz) in inner:
-            V.append((face_x, float(np.clip(yy * W / (2 * r) * 0.98, -W / 2, W / 2)), H))
-        for k in range(nin - 1):
-            a, b2 = base + k, base + k + 1
-            c, d = base + nin + k + 1, base + nin + k
-            F.append((a, b2, c, d) if face_x == 0 else (d, c, b2, a))
+        for (yy, zz) in outer:
+            V.append((face_x, yy, zz))
+        for k in range(n_c - 1):
+            a_, b2 = base + k, base + k + 1
+            c, d = base + n_c + k + 1, base + n_c + k
+            F.append((a_, b2, c, d) if face_x == 0 else (d, c, b2, a_))
     # side pieces (from inner bottom corners outward) handled by stretching top mapping above
     ob = core.mesh_object("portal_face", V, F, lat, coll)
     sol = ob.modifiers.new("solid", "SOLIDIFY")
@@ -670,13 +676,15 @@ def tunnel_portal(path, s, coll=None, width=6.0, height=7.2, wall=(16.0, 11.0), 
     prof = [(r * math.cos(a), spring + r * math.sin(a)) for a in np.linspace(math.pi, 0, 30)]
     prof = [(-r, -0.6)] + prof[::-1][::-1] + [(r, -0.6)]
     tv, tf = [], []
-    xs = np.linspace(0, -length, 30)
+    xs = np.linspace(0.0, -length, 61)
     for x in xs:
+        Pq, Tq, Lq = path.at(s + x)  # follow the line inside the hill
         for (yy, zz) in prof:
-            tv.append((x, yy, zz))
+            q = Pq + Lq * yy
+            tv.append((q[0], q[1], Pq[2] + zz))
     tf = core.mesh_grid_faces(len(xs), len(prof))
     tube = core.mesh_object("tunnel_tube", tv, tf, tube_m, coll)
-    for o in (ob, cop, ring, tube):
+    for o in (ob, cop, ring):
         o.parent = None
         o.location = (P[0] + o.location[0] * math.cos(yaw), P[1] + o.location[0] * math.sin(yaw), P[2] + o.location[2])
         o.rotation_euler = (0, 0, yaw)
