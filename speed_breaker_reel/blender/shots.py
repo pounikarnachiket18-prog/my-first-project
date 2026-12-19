@@ -125,13 +125,13 @@ def setup(shot, W):
         dof(cam, S.lean, fstop=2.8)
     elif shot == "S09":
         cam, tgt = new_cam(shot, 32)
-        cam.parent = S.steer
-        tgt.parent = S.steer
+        cam.parent = S.steer_m
+        tgt.parent = S.steer_m
         cam.location = (-0.62, 0.42, 1.12)
-        tgt.location = (-0.2, 0.08, 1.03)
+        tgt.location = (-0.27, 0.10, 1.02)
         for f in range(f0, f1 + 1):
             u = (f - f0) / (f1 - f0)
-            cam.location = (-0.78 + 0.04 * u, -0.22 + 0.06 * u, 1.17 + 0.004 * math.sin(f * 2.1))
+            cam.location = (-0.66 + 0.04 * u, -0.08 + 0.05 * u, 1.13 + 0.004 * math.sin(f * 2.1))
             cam.keyframe_insert("location", frame=f)
         dof(cam, S.ind_FL, fstop=2.0)
     elif shot == "S10":

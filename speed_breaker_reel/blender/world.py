@@ -759,59 +759,26 @@ def simulate_scooter():
     return per_frame, hit_t
 
 
-def scooter_lift_for_roll(roll):
-    pts = [(-0.30, 1.07), (-0.24, 1.28), (-0.2, 1.03), (-0.21, 0.53), (-0.18, 0.3), (-0.16, 0.64), (-0.15, 0.8)]
-    best = 0.0
-    for x, z in pts:
-        zz = -x * math.sin(roll) + z * math.cos(roll)
-        best = max(best, -zz)
-    # the tyre itself
-    return best
+RIDE_IK = ("hand.ik.L", "hand.ik.R", "foot.ik.L", "foot.ik.R", "elbow_target.ik.L", "elbow_target.ik.R",
+           "knee_target.ik.L", "knee_target.ik.R")
+RIDE_ROT = ("chest", "neck", "head", "torso")
+# IK targets in rider-root space (pelvis origin, +Y forward, +Z up) for the lying pose
+LIE_LOCAL = {"hand.ik.L": (-0.30, 0.38, 0.28), "hand.ik.R": (0.26, 0.30, 0.12), "foot.ik.L": (-0.16, 0.18, -0.72),
+             "foot.ik.R": (0.12, 0.0, -0.86), "elbow_target.ik.L": (-0.7, 0.1, 0.2), "elbow_target.ik.R": (0.7, -0.1, 0.2),
+             "knee_target.ik.L": (-0.2, 0.9, -0.3), "knee_target.ik.R": (0.2, 0.8, -0.3)}
 
 
 def scooter_and_rider():
+    from assets import BSScooter, BRider, scooter_lift_for_roll
     sc = bpy.context.scene
-    S = Scooter()
-    rider = Person("rider", (0.5, 0.33, 0.24), (0.04, 0.33, 0.36), (0.06, 0.1, 0.22), shoes=(0.85, 0.85, 0.85), hair=(0.02, 0.015, 0.01),
-                   hair_style=None, female=True, sleeves="full", height=0.97)
-    # kurti hem
-    loft("rider_kurti", [(0.06, 0.15, 0.1), (-0.05, 0.165, 0.115), (-0.16, 0.18, 0.13)], _MATS["rider_shirt"], rider.J["pelvis"], cap=False)
-    # helmet + visor
-    m_helm = mat("helmet", (0.92, 0.92, 0.9), 0.25, coat=1.0)
-    m_visor = mat("visor", (0.02, 0.02, 0.03), 0.05, metal=0.5)
-    hs = 0.97 * 0.93
-    hel = loft("helmet", [(0.06 * hs, 0.1, 0.12, 0, -0.01), (0.1 * hs, 0.112, 0.135, 0, -0.005), (0.16 * hs, 0.115, 0.138), (0.22 * hs, 0.1, 0.122),
-                          (0.27 * hs, 0.065, 0.08), (0.295 * hs, 0.01, 0.01)], m_helm, rider.J["head"], seg=32)
-    bm = bmesh.new(); bm.from_mesh(hel.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > 0.06 and v.co.z < 0.2 * hs], context="VERTS")
-    bm.to_mesh(hel.data); bm.free()
-    vis = loft("visor", [(0.07 * hs, 0.108, 0.128, 0, 0.0), (0.2 * hs, 0.11, 0.13, 0, 0.0)], m_visor, rider.J["head"], seg=32, cap=False)
-    bm = bmesh.new(); bm.from_mesh(vis.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < 0.05], context="VERTS")
-    bm.to_mesh(vis.data); bm.free()
-    vis.location.y = 0.006
-    vis.scale = (1.0, 1.0, 1.0)
-    # visor raised a bit so the face is visible
-    vis.rotation_euler = (-0.25, 0, 0)
-    vis.location = (0, 0.0, 0.06)
-    rider.J["pelvis"].location = (0, 0, 0)
-
+    S = BSScooter()
+    rider = BRider()
     frames, hit_t = simulate_scooter()
-    # shift path so the hit happens with front wheel at hump edge, start y offset
-    # (simulate starts at y=0; find offset so front wheel touches hump start at hit_t)
-    y_shift = 0.0
-    # Already detected at the hump using y from 0 -> need real hump: recompute using desired start.
-    # simplest: re-simulate with a start offset chosen so the hit time is ~3.2 s.
     S.root.rotation_mode = "XYZ"
     S.lean.rotation_mode = "QUATERNION"
-    rider.root.rotation_mode = "QUATERNION"
     m_ind = S.m_ind_L
     detach_tau = 0.28
-    det = None
-    lying = None
-    spin_r = 0.0
-    spin_f = 0.0
-    last_d = 0.0
+    spin_r = spin_f = last_d = 0.0
     for i, st in enumerate(frames):
         f = ACT0 + i
         if f >= N_FRAMES:
@@ -841,7 +808,7 @@ def scooter_and_rider():
         S.fw.rotation_euler = (spin_f, 0, 0)
         S.rw.keyframe_insert("rotation_euler", frame=f)
         S.fw.keyframe_insert("rotation_euler", frame=f)
-        # indicator blink 1.5 Hz from t=0.3
+        # LEFT indicator blink 1.5 Hz from t=0.3 -- keeps blinking after the fall ("left on read")
         on = 1.0 if (t > 0.3 and ((t - 0.3) * 1.5) % 1.0 < 0.5) else 0.0
         p = m_ind.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"]
         p.default_value = 14.0 * on
@@ -850,58 +817,54 @@ def scooter_and_rider():
         S.ind_light.data.keyframe_insert("energy", frame=f)
         S.ind_light_r.data.energy = 2.0 * on
         S.ind_light_r.data.keyframe_insert("energy", frame=f)
-    # constant interpolation for blink
     for idb in (m_ind.node_tree, S.ind_light.data, S.ind_light_r.data):
         ad = idb.animation_data
         if ad and ad.action:
             for fc in _fcurves(ad.action):
                 for kp in fc.keyframe_points:
                     kp.interpolation = "CONSTANT"
-    # keep everything parked before the action (frames 0..ACT0) at the first state (not visible anyway)
-    # ---- rider
-    seat = Matrix.Translation(S.seat_pt) @ Matrix.Rotation(0.12, 4, "X")
-    ride_pose = dict(spine=(0.18, 0, 0), neck=(-0.08, 0, 0), head=(-0.08, 0, 0), hip_L=(1.25, 0.08, 0), hip_R=(1.25, -0.08, 0), kn_L=(-1.05, 0, 0),
-                     kn_R=(-1.05, 0, 0), an_L=(-0.15, 0, 0), an_R=(-0.15, 0, 0))
-    lie_pose = dict(spine=(-0.1, 0, 0.1), neck=(0.1, 0, 0), head=(0.25, 0.1, 0.3), hip_L=(0.35, 0.15, 0), hip_R=(0.08, -0.1, 0), kn_L=(-0.7, 0, 0),
-                    kn_R=(-0.2, 0, 0), an_L=(0.2, 0, 0), an_R=(0.2, 0, 0), sh_L=(0.4, 0, -1.35), el_L=(0.5, 0, 0), sh_R=(1.2, 0, 0.6), el_R=(1.1, 0, 0))
-    hit_frame = None
-    det_frame = None
-    p_det = None
-    q_det = None
-    vel_det = None
+    # ---------------------------------------------------------------- rider
+    seat = Matrix.Translation(S.seat_pt + Vector((0, 0.14, 0.03)))
+    R = rider
+    det_frame = p_det = q_det = vel_det = yaw_det = None
+    local_det = {}
     for i, st in enumerate(frames):
         f = ACT0 + i
         if f >= N_FRAMES:
             break
         sc.frame_set(f)
-        bpy.context.view_layer.update()
         lean_mw = S.lean.matrix_world.copy()
         tau = None if st["hit"] is None else st["t"] - st["hit"]
         if tau is None or tau < detach_tau:
             M = lean_mw @ seat
-            rider.root.location = M.to_translation()
-            rider.root.rotation_quaternion = M.to_quaternion()
-            rider.root.keyframe_insert("location", frame=f)
-            rider.root.keyframe_insert("rotation_quaternion", frame=f)
-            # pose + look at the turn
-            look = 0.0 if st["t"] < 1.8 else 0.35 * smoothstep((st["t"] - 1.8) / 0.8)
-            rp = dict(ride_pose)
-            rp["head"] = (-0.08, 0, look)
-            if tau is not None:  # startled: arms stiffen, head snaps
+            R.root.location = M.to_translation()
+            R.root.rotation_quaternion = M.to_quaternion()
+            R.root.keyframe_insert("location", frame=f)
+            R.root.keyframe_insert("rotation_quaternion", frame=f)
+            look = 0.0 if st["t"] < 1.8 else 0.45 * smoothstep((st["t"] - 1.8) / 0.8)
+            chest, head_x, head_z = 0.12, 0.08, look
+            if tau is not None:  # startled: head snaps back, chest jolts
                 k = smoothstep(tau / detach_tau)
-                rp["head"] = (-0.08 + 0.2 * k, 0.25 * k, look * (1 - k))
-                rp["hip_L"] = (1.25 - 0.5 * k, 0.08 + 0.4 * k, 0)
-            rider.key(f, **rp)
+                chest = 0.12 - 0.35 * k
+                head_x = 0.08 - 0.4 * k
+                head_z = look * (1 - k)
+            R.rot_bone("chest", (chest, 0, 0))
+            R.rot_bone("torso", (0, 0, 0))
+            R.rot_bone("neck", (0.0, 0, 0))
+            R.rot_bone("head", (head_x, head_z, 0))
             bpy.context.view_layer.update()
-            for side, (obj, off) in (("L", S.grip_L), ("R", S.grip_R)):
-                tgt = obj.matrix_world @ off
-                sh = rider.J[f"sh_{side}"]
-                pole = rider.root.matrix_world.to_3x3() @ Vector((-1.0 if side == "L" else 1.0, -0.3, -1.0))
-                eul, el = ik2(sh.matrix_world.translation, tgt, sh.parent.matrix_world, 0.29 * 0.97, (0.265 + 0.07) * 0.97, pole)
-                keyrot(sh, f, eul)
-                keyrot(rider.J[f"el_{side}"], f, (el, 0, 0))
-                keyrot(rider.J[f"wr_{side}"], f, (0.0, 0, 0))
-            p_prev = M.to_translation()
+            rmw = R.root.matrix_world
+            for side, (g, off) in (("L", S.grip_L), ("R", S.grip_R)):
+                sx = -1 if side == "L" else 1
+                wpos, wrot = R.grip_world(side, g.matrix_world @ off, rmw)
+                R.set_bone_world(f"hand.ik.{side}", wpos, wrot)
+                R.set_bone_world(f"elbow_target.ik.{side}", rmw @ Vector((sx * 0.6, -0.1, 0.25)))
+                foot = S.foot_L if side == "L" else S.foot_R
+                if tau is not None:
+                    foot = foot + Vector((sx * 0.25, 0.1, 0.25)) * smoothstep(tau / detach_tau)
+                R.set_bone_world(f"foot.ik.{side}", lean_mw @ foot)
+                R.set_bone_world(f"knee_target.ik.{side}", rmw @ Vector((sx * 0.25, 0.8, 0.2)))
+            R.key_bones(f, RIDE_IK + RIDE_ROT)
             if tau is not None and det_frame is None and tau + 1.0 / FPS >= detach_tau:
                 det_frame = f
                 p_det = M.to_translation()
@@ -909,12 +872,15 @@ def scooter_and_rider():
                 hv = Vector((-math.sin(st["yaw"]), math.cos(st["yaw"]), 0)) * max(st["v"] + 0.9, 3.0)
                 vel_det = hv + Vector((-math.cos(st["yaw"]), -math.sin(st["yaw"]), 0)) * 1.7
                 yaw_det = st["yaw"]
-                pose_det = {k: tuple(rider.J[k].rotation_euler) for k in rider.J}
+                bpy.context.view_layer.update()
+                inv = R.root.matrix_world.inverted()
+                for b in RIDE_IK:
+                    local_det[b] = inv @ (R.rig.matrix_world @ R.rig.pose.bones[b].head)
+                    local_det[b + "#rot"] = (inv @ R.rig.matrix_world @ R.rig.pose.bones[b].matrix).to_3x3().normalized()
         else:
-            # free fall + slide
             tf = (f - det_frame) / FPS
             z0 = p_det.z
-            zg = 0.13
+            zg = 0.15
             Tf = math.sqrt(2 * (z0 - zg) / 9.81)
             if tf < Tf:
                 pos = p_det + vel_det * tf
@@ -926,31 +892,35 @@ def scooter_and_rider():
                 vh = vel_det.copy(); vh.z = 0
                 spd = vh.length
                 dec = 4.5
-                tstop = spd / dec
-                tt = min(ts, tstop)
+                tt = min(ts, spd / dec)
                 d = spd * tt - 0.5 * dec * tt * tt
                 pos = p_det + vel_det * Tf + vh.normalized() * d
                 pos.z = zg + 0.03 * math.exp(-ts * 10) * abs(math.sin(ts * 25))
                 s = 1.0
                 slide_extra = smoothstep(ts / 0.6)
-            heading = Matrix.Rotation(yaw_det + 0.25, 4, "Z")
-            q_lie = (Matrix.Rotation(0.95 + 0.25 * slide_extra, 4, Vector((math.cos(yaw_det), math.sin(yaw_det), 0))) @ heading @ Matrix.Rotation(-1.57, 4, "Y")).to_quaternion()
-            q_mid = q_det.slerp(q_lie, min(1.0, s * 0.9 + 0.1 * slide_extra if tf >= Tf else s * 0.9))
-            if tf >= Tf:
-                q_mid = q_det.slerp(q_lie, 0.9 + 0.1 * slide_extra)
-            rider.root.location = pos
-            rider.root.rotation_quaternion = q_mid
-            rider.root.keyframe_insert("location", frame=f)
-            rider.root.keyframe_insert("rotation_quaternion", frame=f)
-            k = smoothstep(tf / (Tf + 0.35))
-            for jn in rider.J:
-                if jn in lie_pose or jn in pose_det:
-                    a = Vector(pose_det.get(jn, (0, 0, 0)))
-                    b = Vector(lie_pose.get(jn, pose_det.get(jn, (0, 0, 0))))
-                    if jn == "pelvis":
-                        continue
-                    keyrot(rider.J[jn], f, tuple(a.lerp(b, k)))
-    # before action: park (not visible)
+            # lying: spine horizontal pointing left-back of travel, chest turned up/forward
+            ya = yaw_det + 0.25
+            zdir = Vector((-math.cos(ya), -math.sin(ya), 0.06)).normalized()
+            fwd = Vector((-math.sin(ya), math.cos(ya), 0))
+            a = 0.75 - 0.25 * slide_extra
+            ydir = (Vector((0, 0, 1)) * math.cos(a) + fwd * math.sin(a))
+            ydir = (ydir - zdir * ydir.dot(zdir)).normalized()
+            xdir = ydir.cross(zdir)
+            q_lie = Matrix((xdir, ydir, zdir)).transposed().to_quaternion()
+            q_mid = q_det.slerp(q_lie, 0.9 + 0.1 * slide_extra if tf >= Tf else s * 0.9)
+            R.root.location = pos
+            R.root.rotation_quaternion = q_mid
+            R.root.keyframe_insert("location", frame=f)
+            R.root.keyframe_insert("rotation_quaternion", frame=f)
+            k = smoothstep(tf / (Tf + 0.2))
+            R.rot_bone("chest", (-0.23 + 0.2 * k, 0, 0.15 * k))
+            R.rot_bone("head", (-0.32 + 0.5 * k, 0.0, 0.25 * k))
+            bpy.context.view_layer.update()
+            rmw = R.root.matrix_world
+            for b in RIDE_IK:
+                loc = local_det[b].lerp(Vector(LIE_LOCAL[b]), k)
+                R.set_bone_world(b, rmw @ loc, rmw.to_3x3().normalized() @ local_det[b + "#rot"])
+            R.key_bones(f, RIDE_IK + RIDE_ROT)
     return S, rider, frames, hit_t
 
 
@@ -993,6 +963,82 @@ def highlight_ring():
     return Vector((cx, cy, TABLE.z))
 
 
+def _drive(car, f_show, f_hide, x, direction, y_of_t, wb, R):
+    """Key a car along the road: visible between f_show..f_hide (parked far away otherwise). Hump response on both axles."""
+    far = Vector((0, -900, -50))
+    car.root.rotation_euler = (0, 0, 0 if direction > 0 else math.pi)
+    car.root.location = far
+    car.root.keyframe_insert("location", frame=f_show - 1)
+    spin = 0.0
+    last = None
+    for f in range(f_show, f_hide + 1):
+        t = (f - f_show) / FPS
+        y = y_of_t(t)
+        car.root.location = (x, y, 0)
+        car.root.keyframe_insert("location", frame=f)
+        yf, yr = y + direction * wb / 2, y - direction * wb / 2
+        hf = max(hump_height(yf - YELLOW_Y), hump_height(yf - HUMP_Y))
+        hr = max(hump_height(yr - YELLOW_Y), hump_height(yr - HUMP_Y))
+        car.body.location = (0, 0, (hf + hr) / 2)
+        car.body.rotation_euler = (math.atan2(hf - hr, wb), 0, 0)
+        car.body.keyframe_insert("location", frame=f)
+        car.body.keyframe_insert("rotation_euler", frame=f)
+        if last is not None:
+            spin += abs(y - last) / R
+        last = y
+        for w in car.wheels:
+            w.rotation_euler = (spin, 0, 0)
+            w.keyframe_insert("rotation_euler", frame=f)
+    car.root.location = far
+    car.root.keyframe_insert("location", frame=f_hide + 1)
+    ad = car.root.animation_data
+    for fc in _fcurves(ad.action):
+        for kp in fc.keyframe_points:
+            if kp.co.x in (f_show - 1, f_hide):
+                kp.interpolation = "CONSTANT"
+
+
+def traffic():
+    """User-provided cars: Honda City slows for the visible yellow breaker (S02, 'green flag');
+    oncoming SUV + a car pulling away up the road in the opening shot (S01)."""
+    from assets import CityCar, LowPolyCar
+    cars = {}
+    # Honda City, oncoming lane (x=+1.75), moving -Y; brakes for the yellow hump at y=-30 around frame 118
+    city = CityCar("city", paint=(0.78, 0.78, 0.8))
+    v0, v_h, a_dec, a_acc = 7.5, 2.0, 3.6, 1.6
+    t_brake = (v0 - v_h) / a_dec
+    d_brake = (v0 + v_h) / 2 * t_brake
+    # front axle reaches hump front edge (y = -30 + 1.85) at t_h; choose start so t_h = (118-80)/30
+    t_h = (118 - 80) / FPS
+    def city_y(t, y0=None):
+        # distance travelled
+        if t < t_h - t_brake:
+            d = v0 * t
+        elif t < t_h + 0.9:
+            tt = t - (t_h - t_brake)
+            if tt < t_brake:
+                d = v0 * (t_h - t_brake) + v0 * tt - 0.5 * a_dec * tt * tt
+            else:
+                d = v0 * (t_h - t_brake) + d_brake + v_h * (tt - t_brake)
+        else:
+            d0 = v0 * (t_h - t_brake) + d_brake + v_h * 0.9
+            tt = t - (t_h + 0.9)
+            d = d0 + v_h * tt + 0.5 * a_acc * tt * tt
+        return city_y.y0 - d
+    d_at_h = v0 * (t_h - t_brake) + d_brake
+    city_y.y0 = (YELLOW_Y + 1.85 + city.wb / 2) + d_at_h
+    _drive(city, 80, 160, 1.75, -1, city_y, city.wb, city.R)
+    cars["city"] = city
+    # S01: oncoming SUV passes the camera; a hatch pulls away ahead in our lane
+    suv = LowPolyCar("Terra", "suv")
+    _drive(suv, 0, 92, 1.8, -1, lambda t: 24.0 - 9.0 * t, 2.9, suv.R)
+    cars["suv"] = suv
+    ahead = LowPolyCar("Cubara", "ahead", head_on=False)
+    _drive(ahead, 0, 92, -1.7, 1, lambda t: 16.0 + 6.5 * t, 2.9, ahead.R)
+    cars["ahead"] = ahead
+    return cars
+
+
 def build():
     sc = reset()
     sc.frame_start = 0
@@ -1003,4 +1049,5 @@ def build():
     hump_pt = highlight_ring()
     pointer_ik(P, hump_pt)
     S, rider, frames, hit_t = scooter_and_rider()
-    return dict(scene=sc, officers=P, scooter=S, rider=rider, frames=frames, hit_t=hit_t, hump_pt=hump_pt)
+    cars = traffic()
+    return dict(scene=sc, officers=P, scooter=S, rider=rider, frames=frames, hit_t=hit_t, hump_pt=hump_pt, cars=cars)
