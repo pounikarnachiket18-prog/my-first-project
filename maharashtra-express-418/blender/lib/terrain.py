@@ -170,8 +170,9 @@ def laterite_mat(name="laterite_blocks", block=(0.42, 0.22)):
     br.inputs["Row Height"].default_value = block[1]
     br.inputs["Mortar Size"].default_value = 0.012
     br.inputs["Mortar Smooth"].default_value = 0.3
-    br.inputs["Color1"].default_value = (0.24, 0.065, 0.025, 1)
-    br.inputs["Color2"].default_value = (0.16, 0.045, 0.02, 1)
+    br.inputs["Color1"].default_value = (0.20, 0.06, 0.03, 1)
+    br.inputs["Color2"].default_value = (0.12, 0.042, 0.024, 1)
+    br.inputs["Bias"].default_value = 0.0
     br.inputs["Mortar"].default_value = (0.08, 0.06, 0.05, 1)
     sw = None
     # project on dominant axis: use (x+y, z) so walls along X or Y both get bricks
@@ -201,7 +202,18 @@ def laterite_mat(name="laterite_blocks", block=(0.42, 0.22)):
     n.link(mm.outputs[0], moss.inputs["Factor"])
     n.link(dark.outputs["Result"], moss.inputs["A"])
     moss.inputs["B"].default_value = (0.03, 0.05, 0.015, 1)
-    n.link(moss.outputs["Result"], b.inputs["Base Color"])
+    # monsoon run-off: dark vertical streaks
+    smap = n.add("ShaderNodeMapping", in_Scale=(3.0, 3.0, 0.25))
+    n.link(tc.outputs["Object"], smap.inputs["Vector"])
+    stn = n.add("ShaderNodeTexNoise", in_Scale=3.0, in_Detail=6.0)
+    n.link(smap.outputs[0], stn.inputs["Vector"])
+    stm = n.add("ShaderNodeMapRange", in_From_Min=0.5, in_From_Max=0.72, in_To_Max=0.75)
+    n.link(stn.outputs["Fac"], stm.inputs["Value"])
+    streak = n.add("ShaderNodeMix", data_type="RGBA")
+    n.link(stm.outputs[0], streak.inputs["Factor"])
+    n.link(moss.outputs["Result"], streak.inputs["A"])
+    streak.inputs["B"].default_value = (0.025, 0.02, 0.016, 1)
+    n.link(streak.outputs["Result"], b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.9
     h = n.add("ShaderNodeMath", operation="ADD")
     n.link(br.outputs["Fac"], h.inputs[0])
@@ -466,18 +478,44 @@ def palm_collection(n=4, seed=21):
             L = rng.uniform(3.2, 4.6)
             droop = rng.uniform(0.4, 1.1)
             fv, ff = [], []
-            seg = 12
+            seg = 14
+            dirv = np.array([math.cos(ang), math.sin(ang), 0.0])
+            side0 = np.array([-math.sin(ang), math.cos(ang), 0.0])
+            rach = []
             for j in range(seg + 1):
                 t = j / seg
-                d = np.array([math.cos(ang) * L * t, math.sin(ang) * L * t, 0.9 * t - droop * t * t * 2.2])
-                c = top + d
-                w = 0.55 * math.sin(math.pi * min(1, t * 1.15)) + 0.05
-                side = np.array([-math.sin(ang), math.cos(ang), 0]) * w
-                fold = np.array([0, 0, -0.12 * w])
-                fv += [tuple(c - side + fold), tuple(c), tuple(c + side + fold)]
+                rach.append(top + dirv * L * t + np.array([0, 0, 0.9 * t - droop * t * t * 2.2]))
+            # rachis (thin strip)
+            for j, c in enumerate(rach):
+                w = 0.035 * (1 - j / seg) + 0.008
+                fv += [tuple(c - side0 * w), tuple(c + side0 * w)]
             for j in range(seg):
-                a0 = j * 3
-                ff += [(a0, a0 + 1, a0 + 4, a0 + 3), (a0 + 1, a0 + 2, a0 + 5, a0 + 4)]
+                ff.append((2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2))
+            # leaflets: narrow drooping strips both sides of the rachis
+            nl = 34
+            for j in range(nl):
+                t = 0.1 + 0.88 * j / (nl - 1)
+                fi = t * seg
+                j0 = min(int(fi), seg - 1)
+                c = rach[j0] + (rach[j0 + 1] - rach[j0]) * (fi - j0)
+                tang = rach[j0 + 1] - rach[j0]
+                tang /= np.linalg.norm(tang)
+                lf = (0.25 + 0.75 * math.sin(math.pi * min(1.0, t * 1.1)) ** 0.7) * 0.95
+                for sd in (-1, 1):
+                    jit = rng.uniform(-0.15, 0.15)
+                    out = side0 * sd * math.cos(0.75 + jit) + tang * math.sin(0.75 + jit)
+                    drop = rng.uniform(0.35, 0.8) * (0.6 + t)
+                    base_i = len(fv)
+                    wv = side0 * 0 + np.cross(out, np.array([0, 0, 1.0]))
+                    wv = wv / (np.linalg.norm(wv) + 1e-9) * 0.028
+                    for q in range(4):
+                        u = q / 3
+                        pnt = c + out * lf * u + np.array([0, 0, -drop * lf * u * u])
+                        ww = wv * (1 - 0.8 * u)
+                        fv += [tuple(pnt - ww), tuple(pnt + ww)]
+                    for q in range(3):
+                        a0 = base_i + 2 * q
+                        ff.append((a0, a0 + 1, a0 + 3, a0 + 2))
             fr = core.mesh_object(f"frond{i}_{k}", fv, ff, frond_m)
             parts.append(fr)
         ob = core.join(parts, f"palm{i}")

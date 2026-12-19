@@ -100,9 +100,9 @@ def fog_volume(density=0.01, color=(0.6, 0.65, 0.75), size=(600, 600, 60), loc=(
     return ob
 
 
-def night(moon_energy=0.9, sky=0.07):
+def night(moon_energy=0.9, sky=0.07, moon_az=45, moon_elev=30):
     _world((0.012, 0.022, 0.050), (0.045, 0.060, 0.090), strength=sky / 0.02)
-    return sun("moon", moon_energy, 45, 30, color=(0.62, 0.72, 1.0), angle=0.6)
+    return sun("moon", moon_energy, moon_az, moon_elev, color=(0.62, 0.72, 1.0), angle=0.6)
 
 
 def blue_hour():
