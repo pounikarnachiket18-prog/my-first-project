@@ -978,7 +978,8 @@ def person(who, loc=(0, 0, 0), yaw=0.0, pose_spec=None, coll=None, skin_tone=Non
     B = body_verts(kind)
     rig = build_rig(who, B, pc)
     tone = skin_tone or {"old_woman": (0.26, 0.13, 0.075), "old_man": (0.24, 0.12, 0.07)}.get(kind, (0.30, 0.15, 0.085))
-    body = _piece(who + "_body", B, ["body"], skin_mat("skin_" + kind, tone, aged=kind.startswith("old")), pc)
+    aged = kind.startswith("old") or who == "bapurao"     # the pointsman's hands are weathered too
+    body = _piece(who + "_body", B, ["body"], skin_mat("skin_" + kind + ("_aged" if aged else ""), tone, aged=aged), pc)
     body.modifiers.new("arm", "ARMATURE").object = rig
     sub = body.modifiers.new("subd", "SUBSURF")
     sub.levels, sub.render_levels = 0, 1

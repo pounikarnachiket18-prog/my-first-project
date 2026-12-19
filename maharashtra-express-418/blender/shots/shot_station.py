@@ -17,7 +17,7 @@ samples = int(args[4]) if len(args) > 4 else 48
 # shot: (tod, cam xy, cam z above platform/ground, target key or xyz, target dz, lens, fstop)
 SHOTS = {
     "2.1": ("night", (27.0, -6.5), 3.2, "board", 1.6, 30, 5.6),
-    "2.3": ("night", (-60.0, 2.6), 1.6, "signal", 5.4, 85, 4.0),
+    "2.3": ("night", (-142.0, 1.1), 1.3, "signal", 5.0, 85, 4.0),   # from the approach side: the signal faces -X
     "3.1": ("morning", (14.6, 4.1), 1.45, (9.0, 3.45, 0.84 + 1.05), 0.0, 50, 3.2),
     "1.1": ("night", None, 0.0, "clock", 0.0, 70, 2.8),
     "2.6": ("night", (25.9, 1.95), 1.74, (-70.0, 0.75, 1.6), 0.0, 38, 2.8),

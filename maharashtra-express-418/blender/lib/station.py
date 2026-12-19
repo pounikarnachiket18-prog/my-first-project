@@ -240,7 +240,7 @@ def signal(coll, loc, yaw, aspect="green"):
         on = nm == aspect
         lm = core.emission(f"sig_lamp_{nm}_{'on' if on else 'off'}", col if on else tuple(c * 0.05 for c in col), 60.0 if on else 0.3)
         obs.append(core.prim("cyl", f"sig_lamp_{nm}", loc=(0, -0.245, z), rot=(math.pi / 2, 0, 0), scale=(0.11, 0.11, 0.01), mat=lm, coll=coll, vertices=24))
-        hood = core.prim("cyl", f"sig_hood_{nm}", loc=(0, -0.34, z + 0.02), rot=(math.pi / 2, 0, 0), scale=(0.15, 0.15, 0.1), mat=head_m, coll=coll, vertices=24)
+        hood = core.prim("cyl", f"sig_hood_{nm}", loc=(0, -0.34, z + 0.02), rot=(math.pi / 2, 0, 0), scale=(0.15, 0.15, 0.1), mat=head_m, coll=coll, vertices=24, end_fill_type="NOTHING")   # open tube, not a lid
         hood.modifiers.new("hollow", "SOLIDIFY").thickness = 0.01
         obs.append(hood)
         if on:
