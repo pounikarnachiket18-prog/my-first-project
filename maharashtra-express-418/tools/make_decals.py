@@ -113,3 +113,40 @@ stain = Image.fromarray(((rng.random((12, 12)) > 0.86) * 255).astype(_np.uint8))
 st = _np.asarray(stain).astype(_np.float32)[..., None] / 255.0
 a[..., :3] = a[..., :3] * (1 - 0.18 * st) + _np.array([120, 90, 50]) * 0.18 * st
 Image.fromarray(_np.clip(a, 0, 255).astype(_np.uint8)).save(os.path.join(OUT, "clock_face.png"))
+
+# ---- cab gauges (generic, unlabelled-brand dials): speedometer 0-140, pressure 0-10
+import math as _m
+
+
+def gauge(path, vmax, step, sub, label, red_from=None, size=768):
+    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c, r = size / 2, size / 2 - 8
+    d.ellipse((c - r, c - r, c + r, c + r), fill=(236, 233, 222, 255))
+    a0, a1 = _m.radians(225), _m.radians(-45)
+    fn = font("DejaVuSans-Bold.ttf", int(size * 0.075))
+    if red_from is not None:
+        for k in range(200):
+            v = red_from + (vmax - red_from) * k / 199
+            a = a0 + (a1 - a0) * v / vmax
+            x, y = c + _m.cos(a) * r * 0.86, c - _m.sin(a) * r * 0.86
+            d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=(190, 30, 25, 255))
+    v = 0.0
+    while v <= vmax + 1e-6:
+        a = a0 + (a1 - a0) * v / vmax
+        major = abs((v / step) - round(v / step)) < 1e-6
+        r1 = r * (0.74 if major else 0.8)
+        d.line((c + _m.cos(a) * r1, c - _m.sin(a) * r1, c + _m.cos(a) * r * 0.92, c - _m.sin(a) * r * 0.92),
+               fill=(20, 20, 20, 255), width=7 if major else 3)
+        if major:
+            tx, ty = c + _m.cos(a) * r * 0.58, c - _m.sin(a) * r * 0.58
+            centered(d, (tx - 60, ty - 30, tx + 60, ty + 30), f"{int(v)}", fn, (20, 20, 20, 255))
+        v += sub
+    centered(d, (c - 150, c + r * 0.3, c + 150, c + r * 0.5), label, font("DejaVuSans.ttf", int(size * 0.05)), (60, 60, 60, 255))
+    d.ellipse((c - r, c - r, c + r, c + r), outline=(30, 30, 30, 255), width=14)
+    im.save(path)
+
+
+gauge(os.path.join(OUT, "gauge_speed.png"), 140, 20, 5, "km/h", red_from=110)
+gauge(os.path.join(OUT, "gauge_pressure.png"), 10, 2, 0.5, "kg/cm²", red_from=8.5)
+gauge(os.path.join(OUT, "gauge_volts.png"), 30, 5, 1, "kV")
