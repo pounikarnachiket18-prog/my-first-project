@@ -912,6 +912,14 @@ def preset(name, **kw):
         P["lowerarm01.L"] = [("aim", (-0.1, -1, -0.25))]
         P["lowerarm01.R"] = [("aim", (0.1, -1, -0.25))]
         P["spine04"] = [("rot", "X", 4)]
+    elif name == "kneel":  # right knee down, left foot planted forward (use with person(seat=ground + 0.42))
+        P["upperleg02.L"] = [("aim", (0.06, -1, -0.15))]
+        P["lowerleg01.L"] = [("aim", (0.0, 0.08, -1))]
+        P["foot.L"] = [("aim", (0.0, -1, -0.2))]
+        P["upperleg02.R"] = [("aim", (-0.05, 0.12, -1))]
+        P["lowerleg01.R"] = [("aim", (0.0, 1, -0.12))]
+        P["foot.R"] = [("aim", (0.0, 0.3, -1))]
+        P["spine04"] = [("rot", "X", 8)]
     elif name == "salute_wave":  # lantern/flag raise for station staff
         P["upperarm01.R"] = [("aim", (-0.6, -0.15, 0.75))]
         P["lowerarm01.R"] = [("aim", (-0.2, -0.1, 1))]

@@ -1,0 +1,224 @@
+"""The Jadhav courtyard and verandah by day: chapters 7, 8 and the 9.3/9.4 sunrise.
+Faces stay hidden: backs, hands, shoulders, pallu, soft focus.
+  7.1  monsoon day, wide: Aditya on a stool (back to us) with the couple on the verandah bench
+  7.2  the mother, quiet: over her shoulder, rain on the courtyard beyond
+  7.3  the father's hands on his walking stick
+  8.1  (feet) four pairs of feet on the red-soil path, coming to the house
+  8.2  the mother turns her head toward the footsteps (over her shoulder, the four soft at the gate)
+  8.3  her hands on Nilesh's face (from behind his head)
+  8.4  her hands closed round his hand
+  8.5  Nilesh kneels before her (from behind him)
+  8.6  the father's hand on Nilesh's bowed head
+  8.7  Prakash's hand over the father's hand on the stick
+  9.3  sunrise: the couple and Aditya at the courtyard edge facing the line (backs), wide
+  9.4  the couple, his hand on her shoulder (backs), mid
+House-local coordinates: front wall y = 0, verandah to y = -3.1, steps to -3.95; VZ = verandah top.
+usage: python3 shot_courtyard.py -- <shot> <out.png> [w h samples]"""
+import math, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib import core, konkan, people  # noqa: E402
+import scene_konkan_house as K  # noqa: E402
+import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+shot = args[0] if args else "7.1"
+out = args[1] if len(args) > 1 else "/tmp/court.png"
+res = (int(args[2]), int(args[3])) if len(args) > 3 else (540, 960)
+samples = int(args[4]) if len(args) > 4 else 32
+core.reset(res=res, samples=samples)
+t0 = time.time()
+hx, hy = K.HOUSE
+tod = "monsoon" if shot.startswith("7") else "gold"
+CAMS = {  # rough camera ground positions (house-local) for the scatter density
+    "7.1": (-0.08, -0.3), "7.2": (0.13, -1.4), "7.3": (-0.15, -2.6), "8.1": (0.3, -6.0), "8.2": (0.75, -1.35),
+    "8.3": (0.47, -3.2), "8.4": (1.0, -2.4), "8.5": (-0.7, -4.0), "8.6": (-0.2, -3.2), "8.7": (-0.9, -2.5),
+    "9.3": (0.4, -1.6), "9.4": (0.2, -9.6)}
+cl = CAMS[shot]
+S = K.build(time_of_day=tod, cam_xy=(hx + cl[0], hy + cl[1]), with_train=False, door_open=0.85, diya_lit=False,
+            fog=shot.startswith("9"))
+from lib import sky  # noqa: E402
+if tod == "monsoon":   # lighter rain haze than the flashback's: these are close, intimate shots
+    sky.fog_volume(density=0.011, color=(0.85, 0.87, 0.9), size=(700, 620, 50), loc=(20, 20, 10))
+    bpy.context.scene.view_settings.exposure = 0.35
+gz, PL = S["gz"], S["house"]["plinth"]
+VZ = gz - 0.02 + PL
+H = lambda x, y, z: (hx + x, hy + y, z)            # house-local -> world  # noqa: E731
+coll = core.collection("COURTYARD")
+
+
+def ground(x, y):
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    o = Vector((hx + x, hy + y, gz + 20))
+    for _ in range(10):
+        hit, loc, n, i, ob, m = bpy.context.scene.ray_cast(dg, o, Vector((0, 0, -1)))
+        if not hit:
+            return gz
+        if "fog" in ob.name.lower() or ob.display_type in ("BOUNDS", "WIRE"):
+            o = loc + Vector((0, 0, -0.001))
+            continue
+        return loc.z
+    return gz
+
+
+def cam(loc, tgt, lens, fstop, focus=None):
+    c = core.camera(loc=loc, target=tgt, lens=lens, fstop=fstop)
+    bpy.context.scene.camera.data.dof.focus_distance = focus or (Vector(tgt) - Vector(loc)).length
+    return c
+
+
+# ---- verandah bench (the couple's place)
+wood = konkan.wood_mat("bench_teak", base=(0.1, 0.048, 0.02), dark=(0.04, 0.018, 0.008), grain_scale=(18.0, 1.0, 1.0))
+BY, BH = -1.85, 0.44
+seat = core.prim("cube", "bench_seat", loc=H(-0.05, BY, VZ + BH - 0.025), scale=(0.95, 0.2, 0.025), mat=wood, coll=coll)
+core.bevel(seat, 0.006, 2, 40)
+for sx in (-0.85, 0.75):
+    for sy in (-0.15, 0.15):
+        core.prim("cube", f"bench_leg{sx}{sy}", loc=H(sx, BY + sy, VZ + (BH - 0.05) / 2), scale=(0.03, 0.03, (BH - 0.05) / 2), mat=wood, coll=coll)
+SEAT = VZ + BH
+
+
+def soft(name, loc, target, energy, size, color):
+    ld = bpy.data.lights.new(name, "AREA")
+    ld.energy, ld.size, ld.color = energy, size, color
+    lo = bpy.data.objects.new(name, ld)
+    core.link(lo)
+    lo.location = loc
+    core.look_at(lo, tuple(target))
+    return lo
+
+
+# daylight bouncing in under the verandah roof from the wet courtyard (the roof blocks the sky)
+if tod == "monsoon":
+    soft("verandah_bounce", H(0.0, -4.6, VZ + 0.5), H(0.0, -1.5, VZ + 1.0), 45, 3.5, (0.78, 0.84, 0.92))
+else:
+    soft("verandah_bounce", H(0.0, -4.6, VZ + 0.5), H(0.0, -1.5, VZ + 1.0), 70, 3.5, (1.0, 0.8, 0.6))
+MA, PA = (0.33, BY + 0.02), (-0.45, BY + 0.02)       # mother / father seat positions
+
+
+def mother(spec_extra=None, ik=None, curl=0.3):
+    ex = {"spine04": [("rot", "X", 6)], "head": [("rot", "X", 10)]}
+    ex.update(spec_extra or {})
+    return people.person("vatsalabai", loc=H(MA[0], MA[1], 0), yaw=0, seat=SEAT,
+                         pose_spec=people.preset("sit_bench", curl_L=curl, curl_R=curl, extra=ex), ik=ik)
+
+
+def father(spec_extra=None, ik=None, stick=True, curl_R=0.75):
+    ex = {"spine04": [("rot", "X", 8)], "head": [("rot", "X", 6)]}
+    ex.update(spec_extra or {})
+    f = people.person("ganpatrao", loc=H(PA[0], PA[1], 0), yaw=0, seat=SEAT,
+                      pose_spec=people.preset("sit_bench", curl_R=curl_R, extra=ex), ik=ik)
+    if stick:
+        people.cane(f["rig"], f["coll"], "R", length=0.68)
+    return f
+
+
+def bone_w(p, name, head=True):
+    bpy.context.view_layer.update()
+    r = p["rig"]
+    b = r.pose.bones[name]
+    return r.matrix_world @ (b.head if head else b.tail)
+
+
+STICK_HAND = H(PA[0] - 0.1, BY - 0.4, VZ + 0.64)   # father's right hand on the stick top, in front of his knee
+STICK_IK = ("R", STICK_HAND, (-0.6, 0.4, -0.5), (0.1, -1.0, -0.12), {"palm": (0.0, 0.1, 1.0)})  # R: palm arg = back of hand; stick hangs out of the fist
+nilesh_kneel = lambda x, y, yaw=180, extra=None, ik=None: people.person(  # noqa: E731
+    "nilesh", loc=H(x, y, 0), yaw=yaw, seat=VZ + 0.42, ik=ik,
+    pose_spec=people.preset("kneel", curl_L=0.3, curl_R=0.3, extra=extra or {}))
+
+if shot == "7.1":
+    mother()
+    father(ik=[STICK_IK])
+    stool = core.prim("cyl", "stool", loc=H(-0.05, -2.75, VZ + 0.16), scale=(0.17, 0.17, 0.16), mat=wood, coll=coll, vertices=20)
+    people.person("aditya", loc=H(-0.05, -2.78, 0), yaw=180, seat=VZ + 0.32,
+                  pose_spec=people.preset("sit_bench", extra={"spine04": [("rot", "X", 12)], "head": [("rot", "X", 20)]}))
+    cam(H(-0.08, -0.3, VZ + 1.42), H(-0.05, -3.2, VZ + 0.62), 24, 4.0)   # from the doorway side: three shapes against the rain
+elif shot == "7.2":
+    mother(spec_extra={"head": [("rot", "X", 14)]})
+    father(ik=[STICK_IK])
+    soft("rim", H(0.75, -2.9, VZ + 1.45), H(0.33, -1.8, VZ + 1.15), 9, 0.6, (0.8, 0.86, 0.95))
+    cam(H(0.13, -1.4, VZ + 1.3), H(0.8, -6.5, VZ + 0.55), 28, 2.0, focus=0.5)
+elif shot == "7.3":
+    mother()
+    father(ik=[STICK_IK, ("L", tuple(Vector(STICK_HAND) + Vector((0.0, -0.01, 0.045))), (-0.5, 0.3, -0.6), (0.3, -0.2, -0.9),
+                          {"palm": (0.0, 0.0, -1.0), "palm_axis": (0, 0, -1)})])
+    tgt = Vector(STICK_HAND) + Vector((0, 0, -0.02))
+    cam(H(-0.12, -2.62, VZ + 0.62), tuple(tgt), 55, 2.4)
+elif shot == "8.1":
+    # four pairs of feet: Aditya and the three friends walking up the red-earth path toward the house (+Y)
+    for k, (who, dx, dy, ph) in enumerate((("aditya", -0.45, -7.6, 0.1), ("nilesh", 0.35, -7.9, 0.6),
+                                           ("prakash", -0.55, -8.7, 0.35), ("sameer", 0.4, -9.0, 0.85))):
+        people.person(who, loc=H(dx, dy, ground(dx, dy)), yaw=180, pose_spec=people.preset("walk", phase=ph))
+    g = ground(0.3, -6.0)
+    cam(H(0.3, -6.0, g + 0.22), H(-0.05, -8.4, g + 0.32), 35, 2.8)
+elif shot in ("8.2",):
+    mother(spec_extra={"head": [("rot", "Z", 28), ("rot", "X", 4)], "neck01": [("rot", "Z", 10)]})
+    father(ik=[STICK_IK])
+    for k, (who, dx, dy, ph) in enumerate((("aditya", 0.9, -10.4, 0.1), ("nilesh", 1.5, -10.7, 0.6),
+                                           ("prakash", 0.4, -11.2, 0.35), ("sameer", 1.1, -11.5, 0.85))):
+        people.person(who, loc=H(dx, dy, ground(dx, dy)), yaw=175, pose_spec=people.preset("walk", phase=ph))
+    cam(H(0.8, -1.3, VZ + 1.2), H(0.85, -8.0, VZ + 0.6), 40, 2.0, focus=0.62)
+elif shot in ("8.3", "8.4", "8.5"):
+    n = nilesh_kneel(MA[0] + 0.02, -2.5, extra={"head": [("rot", "X", -4 if shot == "8.3" else 10)]},
+                     ik=([("R", H(MA[0] + 0.05, -2.2, VZ + 0.72), (0.5, -0.4, -0.6), (0.0, 1.0, -0.2), {"palm": (0.0, 0.0, 1.0)})]
+                         if shot == "8.4" else None))
+    if shot == "8.3":
+        hd = bone_w(n, "head")
+        fwd = Vector((0, 1, 0))       # he faces +Y (toward her)
+        cheeks = [hd + fwd * 0.07 + Vector((sx * 0.072, 0, 0.055)) for sx in (1, -1)]
+        mother(spec_extra={"head": [("rot", "X", 18)]}, curl=0.15,
+               ik=[("R", tuple(cheeks[1]), (-0.6, 0.3, -0.6), (0.2, -0.35, 0.9), {"palm": (-1.0, 0.0, 0.0)}),
+                   ("L", tuple(cheeks[0]), (0.6, 0.3, -0.6), (-0.2, -0.4, 0.85), {"palm": (-1.0, 0.0, 0.0), "palm_axis": (0, 0, -1)})])
+        father(ik=[STICK_IK])
+        cam(tuple(hd + Vector((0.16, -0.42, 0.0))), tuple(hd + Vector((-0.02, 0.12, 0.02))), 50, 2.0)
+    elif shot == "8.4":
+        hp = bone_w(n, "finger3-1.R")
+        mother(spec_extra={"head": [("rot", "X", 20)]}, curl=0.55,
+               ik=[("R", tuple(hp + Vector((-0.06, 0.02, 0.02))), (-0.6, 0.3, -0.6), (0.4, -0.8, -0.2), {"palm": (0.0, 0.0, 1.0)}),
+                   ("L", tuple(hp + Vector((0.06, 0.0, -0.025))), (0.6, 0.3, -0.6), (-0.4, -0.8, 0.0), {"palm": (0.0, 0.0, 1.0), "palm_axis": (0, 0, -1)})])
+        father(ik=[STICK_IK])
+        cam(tuple(hp + Vector((0.55, -0.12, 0.05))), tuple(hp), 60, 2.0)
+    else:
+        mother(spec_extra={"head": [("rot", "X", 16)]})
+        father(ik=[STICK_IK])
+        for who, x, y in (("prakash", -1.5, -2.9), ("sameer", 1.45, -3.0)):
+            people.person(who, loc=H(x, y, VZ), yaw=180 + (20 if x < 0 else -20), pose_spec=people.preset("stand"))
+        cam(H(-0.55, -4.1, VZ + 1.05), H(0.3, -2.25, VZ + 0.85), 35, 2.8)
+elif shot == "8.6":
+    # Nilesh kneels before the father, head bowed; the old man's left hand rests on it (blessing)
+    n = nilesh_kneel(PA[0] - 0.02, -2.42, extra={"head": [("rot", "X", 24)], "spine04": [("rot", "X", 16)]})
+    crown = bone_w(n, "head", head=False) + Vector((0, 0.0, 0.02))
+    mother()
+    father(ik=[STICK_IK, ("L", tuple(crown + Vector((0.02, 0.02, 0.03))), (0.6, 0.2, -0.5), (0.1, -1.0, -0.35),
+                          {"palm": (0.0, 0.0, -1.0), "palm_axis": (0, 0, -1)})], curl_R=0.75)
+    cam(tuple(crown + Vector((0.6, -0.35, 0.12))), tuple(crown + Vector((0, 0.05, 0.0))), 55, 2.2)
+elif shot == "8.7":
+    mother()
+    father(ik=[STICK_IK])
+    p = people.person("prakash", loc=H(PA[0] - 0.62, -2.32, VZ), yaw=145, pose_spec=people.preset(
+        "stand", extra={"spine04": [("rot", "X", 18)], "spine02": [("rot", "X", 10)], "head": [("rot", "X", 15)]}),
+        ik=[("R", tuple(Vector(STICK_HAND) + Vector((0.0, 0.0, 0.045))), (0.4, -0.5, -0.6), (0.6, 0.3, -0.75),
+             {"palm": (0.0, 0.0, 1.0)})])
+    cam(H(PA[0] + 0.3, -2.95, VZ + 0.82), tuple(Vector(STICK_HAND) + Vector((0, 0, 0.02))), 55, 2.2)
+elif shot in ("9.3", "9.4"):
+    # sunrise: they stand at the courtyard edge facing the line (backs to us); Aditya a step behind
+    cy = -6.2
+    m = people.person("vatsalabai", loc=H(0.32, cy, ground(0.32, cy)), yaw=-4, pose_spec=people.preset("stand", extra={"head": [("rot", "X", -6)]}))
+    bpy.context.view_layer.update()
+    msh = bone_w(m, "upperarm01.R") + Vector((0.02, 0.0, 0.05))
+    people.person("ganpatrao", loc=H(-0.3, cy + 0.05, ground(-0.3, cy + 0.05)), yaw=6, with_cane=True,
+                  pose_spec=people.preset("stoop", extra={"head": [("rot", "X", -10)], "upperarm01.R": [("aim", (-0.15, -0.45, -1))],
+                                                          "lowerarm01.R": [("aim", (-0.05, -0.9, -0.6))]}),
+                  ik=[("L", tuple(msh), (0.5, 0.3, -0.6), (0.4, -0.2, -0.5), {"palm": (0.0, 0.0, -1.0), "palm_axis": (0, 0, -1)})])
+    if shot == "9.3":
+        people.person("aditya", loc=H(1.35, cy + 1.1, ground(1.35, cy + 1.1)), yaw=-12, pose_spec=people.preset("stand"))
+        cam(H(0.45, -1.6, VZ + 1.65), H(0.2, -30.0, gz + 1.0), 28, 5.6)
+    else:
+        g = ground(0.0, cy + 3.0)
+        cam(H(0.05, cy + 3.0, g + 1.45), H(0.02, cy, g + 1.25), 45, 2.8)
+print("BUILD_S", round(time.time() - t0, 1))
+t0 = time.time()
+core.render(out)
+print("RENDER_S", round(time.time() - t0, 1))
