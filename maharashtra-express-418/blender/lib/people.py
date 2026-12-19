@@ -541,7 +541,7 @@ def outfit(kind, B, rig, coll, style, colors):
             obs.append(_region("chappal", B, rig, chappal, coll, ("foot", "toe"), 0.004,
                                zmax=0.035, thresh=0.3, solid=0.012))
         else:
-            loose = 0.018 if style == "kurta_pyjama" else 0.026
+            loose = 0.018 if style == "kurta_pyjama" else (0.036 if style == "khaki" else 0.028)
             obs.append(_region("trousers", B, rig, c["bottom"], coll, "LOWER", loose,
                                zmin=z_ank + 0.03, zmax=z_hip + (0.0 if style == "kurta_pyjama" else 0.16),
                                thresh=0.5))
@@ -624,8 +624,9 @@ def _attach(ob, rig, bone):
     ob.parent_type = "BONE"
     ob.parent_bone = bone
     # keep world placement: bone parenting puts origin at bone tail
+    # child is built in armature (rest) space; this inverse makes it ride the posed bone wherever the rig is
     pb = rig.data.bones[bone]
-    M = rig.matrix_world @ pb.matrix_local @ Matrix.Translation((0, pb.length, 0))
+    M = pb.matrix_local @ Matrix.Translation((0, pb.length, 0))
     ob.matrix_parent_inverse = M.inverted()
 
 
@@ -656,15 +657,23 @@ def _topi(rig, coll, mat):
 
 
 def _peak_cap(rig, coll, mat):
+    """Peaked uniform cap: dark band, wider white crown with a soft top, black visor (no badge or logo)."""
     h, t = _head_frame(rig)
-    cap = core.prim("cyl", "cap", loc=(t.x, t.y + 0.005, t.z - 0.02), scale=(0.098, 0.108, 0.045),
-                    mat=mat, coll=coll, vertices=32)
-    peak = core.prim("cube", "cap_peak", loc=(t.x, t.y - 0.115, t.z - 0.055), rot=(math.radians(-12), 0, 0),
-                     scale=(0.075, 0.04, 0.004), mat=core.simple("cap_peak_black", (0.01, 0.01, 0.012), 0.3),
-                     coll=coll)
-    for o in (cap, peak):
+    band_m = core.simple("cap_band_navy", (0.012, 0.014, 0.03), 0.6)
+    visor_m = core.simple("cap_peak_black", (0.008, 0.008, 0.01), 0.18, coat=0.6)
+    z0 = t.z - 0.055
+    band = core.prim("cyl", "cap_band", loc=(t.x, t.y + 0.008, z0), scale=(0.096, 0.104, 0.024), mat=band_m,
+                     coll=coll, vertices=40)
+    crown = core.prim("sphere", "cap_crown", loc=(t.x, t.y + 0.018, z0 + 0.042), scale=(0.118, 0.13, 0.03),
+                      mat=mat, coll=coll, segments=40, ring_count=16)
+    crown.data.shade_smooth()
+    band.data.shade_smooth()
+    visor = core.prim("sphere", "cap_visor", loc=(t.x, t.y - 0.098, z0 - 0.018), rot=(math.radians(-18), 0, 0),
+                      scale=(0.085, 0.05, 0.006), mat=visor_m, coll=coll, segments=32, ring_count=12)
+    visor.data.shade_smooth()
+    for o in (band, crown, visor):
         _attach(o, rig, "head")
-    return cap
+    return crown
 
 
 def _pallu(rig, coll, mat, B=None):
@@ -905,7 +914,7 @@ def default_colors(who):
         return {"top": W("uniform_white", (0.66, 0.66, 0.64)), "bottom": W("uniform_navy", (0.02, 0.025, 0.05)),
                 "cap": W("cap_white", (0.65, 0.65, 0.63))}
     if who == "bapurao":
-        return {"top": W("khaki", (0.26, 0.2, 0.11)), "bottom": W("khaki_dark", (0.2, 0.15, 0.08))}
+        return {"top": W("khaki", (0.27, 0.21, 0.115)), "bottom": W("khaki_dark", (0.12, 0.095, 0.055))}
     if who == "nilesh":
         return {"top": W("shirt_check", (0.05, 0.09, 0.2), pattern="check", color2=(0.25, 0.27, 0.3), scale=60),
                 "bottom": W("jeans", (0.03, 0.04, 0.07))}
@@ -1000,3 +1009,87 @@ def ik_arm(rig, spec, side, target_world, pole=(0.0, 1.0, -0.4), hand_dir=None, 
     if hand_dir is not None:
         out[f"wrist.{side}"] = [("aim", tuple(hand_dir))] + ([("palm", tuple(palm), palm_axis)] if palm else [])
     return out
+
+
+def lantern(rig, coll, side="R", lit=False):
+    """Railway hand lamp (kerosene type) hanging from the hand by its bail."""
+    w = rig.data.bones[f"wrist.{side}"]
+    p = Vector(w.tail_local) + Vector((0, 0, -0.03))
+    tin = core.simple("lamp_tin", (0.05, 0.05, 0.045), 0.45, metal=0.8)
+    glass = core.new_mat("lamp_glass")[0]
+    gb = core.bsdf_of(glass)
+    gb.inputs["Transmission Weight"].default_value = 1.0
+    gb.inputs["Roughness"].default_value = 0.05
+    if lit:
+        gb.inputs["Emission Color"].default_value = (1.0, 0.6, 0.25, 1)
+        gb.inputs["Emission Strength"].default_value = 6.0
+    parts = [
+        core.prim("cyl", "lamp_base", loc=(p.x, p.y, p.z - 0.22), scale=(0.055, 0.055, 0.035), mat=tin, coll=coll, vertices=20),
+        core.prim("cyl", "lamp_glass", loc=(p.x, p.y, p.z - 0.15), scale=(0.045, 0.045, 0.045), mat=glass, coll=coll, vertices=20),
+        core.prim("cone", "lamp_top", loc=(p.x, p.y, p.z - 0.085), scale=(0.055, 0.055, 0.03), mat=tin, coll=coll, vertices=20),
+        core.prim("torus", "lamp_bail", loc=(p.x, p.y, p.z - 0.04), rot=(math.pi / 2, 0, 0), mat=tin, coll=coll,
+                  major_radius=0.045, minor_radius=0.003),
+    ]
+    for o in parts:
+        _attach(o, rig, f"wrist.{side}")
+    if lit:
+        ld = bpy.data.lights.new("lamp_flame", "POINT")
+        ld.energy, ld.color, ld.shadow_soft_size = 4.0, (1.0, 0.55, 0.2), 0.02
+        lo = bpy.data.objects.new("lamp_flame", ld)
+        core.link(lo, coll)
+        lo.location = (p.x, p.y, p.z - 0.15)
+        _attach(lo, rig, f"wrist.{side}")
+    return parts[0]
+
+
+def flags(rig, coll, side="L"):
+    """Rolled red and green hand-signal flags held in the hand."""
+    w = rig.data.bones[f"wrist.{side}"]
+    p = Vector(w.tail_local)
+    out = []
+    for k, col in enumerate(((0.45, 0.02, 0.02), (0.02, 0.25, 0.05))):
+        o = core.prim("cyl", f"flag_{k}", loc=(p.x + (k - 0.5) * 0.03, p.y, p.z - 0.05), scale=(0.016, 0.016, 0.24),
+                      mat=cloth_mat(f"flag_cloth_{k}", col, sheen=0.1), coll=coll, vertices=10)
+        _attach(o, rig, f"wrist.{side}")
+        out.append(o)
+    return out
+
+
+def torch(rig, coll, side="R", on=True, energy=40.0):
+    """Hand torch: small metal tube with a spot light along the hand direction."""
+    w = rig.data.bones[f"wrist.{side}"]
+    p, d = Vector(w.tail_local), (Vector(w.tail_local) - Vector(w.head_local)).normalized()
+    body = core.prim("cyl", "torch_body", loc=p + d * 0.04, scale=(0.017, 0.017, 0.09),
+                     mat=core.simple("torch_metal", (0.2, 0.2, 0.2), 0.3, metal=0.9), coll=coll, vertices=16)
+    body.rotation_mode = "QUATERNION"
+    body.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d)
+    _attach(body, rig, f"wrist.{side}")
+    if on:
+        ld = bpy.data.lights.new("torch_beam", "SPOT")
+        ld.energy, ld.spot_size, ld.spot_blend, ld.shadow_soft_size = energy, math.radians(28), 0.35, 0.01
+        ld.color = (1.0, 0.93, 0.8)
+        lo = bpy.data.objects.new("torch_beam", ld)
+        core.link(lo, coll)
+        lo.location = p + d * 0.14
+        lo.rotation_mode = "QUATERNION"
+        lo.rotation_quaternion = Vector((0, 0, -1)).rotation_difference(d)
+        _attach(lo, rig, f"wrist.{side}")
+    return body
+
+
+def chai_glass(rig, coll, side="R"):
+    """Small 'cutting chai' glass held in the fingers."""
+    w = rig.data.bones[f"wrist.{side}"]
+    p = Vector(w.tail_local) + (Vector(w.tail_local) - Vector(w.head_local)).normalized() * 0.01
+    g = core.new_mat("chai_glass_mat")[0]
+    gb = core.bsdf_of(g)
+    gb.inputs["Transmission Weight"].default_value = 1.0
+    gb.inputs["Roughness"].default_value = 0.03
+    tea = core.simple("chai_tea", (0.22, 0.1, 0.03), 0.2)
+    glass = core.prim("cone", "chai_glass", loc=(p.x, p.y, p.z), scale=(0.026, 0.026, 0.04), mat=g, coll=coll,
+                      vertices=20, radius1=0.8, radius2=1.0, depth=2.0)
+    liquid = core.prim("cone", "chai_tea", loc=(p.x, p.y, p.z - 0.006), scale=(0.023, 0.023, 0.03), mat=tea,
+                       coll=coll, vertices=20, radius1=0.82, radius2=1.0, depth=2.0)
+    for o in (glass, liquid):
+        _attach(o, rig, f"wrist.{side}")
+    return glass
