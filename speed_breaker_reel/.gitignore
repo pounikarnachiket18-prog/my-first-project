@@ -3,3 +3,4 @@ renders/
 output/
 __pycache__/
 assets/models/
+audio/*.wav

@@ -836,7 +836,11 @@ def retarget_officers(P, f0=200, f1=400, step=2):
                 if ch.name.startswith("finger"):
                     ch.hide_render = ch.hide_viewport = True
                     continue
-                mw = ch.matrix_world.copy()
+                # same offset from the wrist, but measured from the man's own wrist (limb lengths differ)
+                mw_j = person.J[f"wr_{side}"].matrix_world.copy()
+                rel = mw_j.inverted() @ ch.matrix_world
+                mw_j.translation = rig.matrix_world @ pb[f"hand.{side}"].head
+                mw = mw_j @ rel
                 ch.parent = rig
                 ch.parent_type = "BONE"
                 ch.parent_bone = f"hand.{side}"

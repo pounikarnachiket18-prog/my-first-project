@@ -84,8 +84,8 @@ def setup(shot, W):
     elif shot == "S05":
         cam, tgt = new_cam(shot, 18)
         hump = W["hump_pt"]
-        path(cam, tgt, f0, f1, (10.7, 65.7, 2.1), (14.15, 69.0, 1.72), (14.2, 70.9, 1.35), (hump.x - 0.05, hump.y + 0.05, hump.z + 0.12),
-             lens=(20, 34), easing=lambda u: ease(u) * 0.7 + u * 0.3)
+        path(cam, tgt, f0, f1, (11.9, 66.9, 1.95), (14.15, 69.0, 1.72), (14.0, 70.6, 1.25), (hump.x - 0.05, hump.y + 0.05, hump.z + 0.12),
+             lens=(22, 34), easing=lambda u: ease(u) * 0.7 + u * 0.3)
         dof(cam, dist=None, fstop=3.5)
         cam.data.dof.focus_object = W["officers"]["pointer"].J["wr_R"]
     elif shot == "S06":
