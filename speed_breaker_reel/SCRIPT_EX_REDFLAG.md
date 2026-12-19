@@ -33,9 +33,36 @@ Design final: road ke rang ka. Commitment issues certified.
 Didi ne toh poore signals diye — indicator bhi on…
 …aur usne phir bhi ghost kar diya.
 Signals dono ne diye… bas ek ne hi samjhe.
-Asli rule: har breaker pe paint aur board zaroori. JUST KNOW IT.
+JUST KNOW IT.   (the rule itself is shown on the end card; there is no time left to read it)
 
 ## Notes
 
 - The narration has about 90 words. That is too many for 21.44 s at a normal pace, even read fast in reel style. If your take runs long, cut beat 9's line first (that saves about 2 s), then beat 6's. The on-screen text in those beats still carries the joke.
 - All officers are fictional. The text "IRC: marking + warning sign mandatory" refers to the IRC:99 speed-hump guidelines.
+
+## VO timing, locked to the edit
+
+The subtitles and the cut follow these windows. Read each line inside its window. If you drop `vo.mp3` (or `vo.wav`) into `speed_breaker_reel/audio/`, the edit picks it up and ducks the music under it.
+
+| Window (s) | Line |
+|---|---|
+| 0.1–2.9 | India mein speed breaker bhi do type ke hote hain… |
+| 3.1–5.0 | Ek green flag — door se hi bata deta hai, "main hoon." |
+| 5.1–7.5 | Aur ek bilkul ex jaisa — na koi signal, na koi warning. |
+| 7.6–9.8 | Aur isko banane wale? Uske bestie log — party kar rahe hain. |
+| 9.9–10.7 | Junior: "Sir, paint?" |
+| 10.7–12.0 | Saab: "Effort kaun karega, bro?" |
+| 12.1–14.9 | Design final: road ke rang ka. Commitment issues certified. |
+| 15.1–17.9 | Didi ne toh poore signals diye — indicator bhi on… |
+| 17.9–19.7 | …aur usne phir bhi ghost kar diya. (the impact is at 18.14 s) |
+| 19.7–20.4 | Signals dono ne diye… bas ek ne hi samjhe. |
+| 20.4–21.44 | JUST KNOW IT. (the end card shows the rule as text) |
+
+## Credits
+
+- Scooter: "Scooter" by MajorNightmare, BlendSwap #26525, CC-BY (credit required).
+- Rider: "Breanna" by daren, BlendSwap #12450, CC0.
+- Officers: "Rigged Man basemesh" by abdoubouam, CC0.
+- Honda City and low-poly traffic: supplied by the user.
+- Music and sound effects: synthesised from code (`tools/make_audio.py`); no samples.
+- Fonts: Montserrat and Anton (SIL OFL).
