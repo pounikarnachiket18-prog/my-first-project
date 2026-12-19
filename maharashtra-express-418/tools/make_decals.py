@@ -75,3 +75,41 @@ for i in range(3):
     leaf_spray(os.path.join(OUT, f"leaf_spray_{i}.png"), 100 + i, base=[(46, 92, 22), (38, 78, 20), (70, 104, 30)][i])
 leaf_spray(os.path.join(OUT, "leaf_spray_long.png"), 7, n_leaves=12, base=(62, 100, 28), long=True)
 print("foliage ok")
+
+# station clock face: aged ivory dial, Arabic numerals, minute ticks (hands are geometry)
+import math as _m
+S = 1600
+im = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+d.ellipse((0, 0, S - 1, S - 1), fill=(226, 218, 196, 255))
+c = S / 2
+for k in range(60):
+    a = _m.radians(k * 6 - 90)
+    r0 = c * (0.86 if k % 5 else 0.80)
+    w = 10 if k % 5 else 22
+    d.line((c + r0 * _m.cos(a), c + r0 * _m.sin(a), c + c * 0.93 * _m.cos(a), c + c * 0.93 * _m.sin(a)), fill=(25, 22, 20, 255), width=w)
+fn = font("Mukta-Bold.ttf", 150)
+for k in range(1, 13):
+    a = _m.radians(k * 30 - 90)
+    x, y = c + c * 0.66 * _m.cos(a), c + c * 0.66 * _m.sin(a)
+    centered(d, (x - 120, y - 110, x + 120, y + 110), str(k), fn, (25, 22, 20, 255))
+centered(d, (c - 400, c + 180, c + 400, c + 300), "KESHAVWADI", font("Mukta-Medium.ttf", 62), (60, 50, 40, 255))
+im.save(os.path.join(OUT, "clock_face.png"))
+
+# age the clock dial: yellowed paper, edge grime, faint water stains
+import numpy as _np
+from PIL import ImageFilter as _IF
+im = Image.open(os.path.join(OUT, "clock_face.png")).convert("RGBA")
+a = _np.asarray(im).astype(_np.float32)
+rng = _np.random.default_rng(418)
+H_ = a.shape[0]
+yy, xx = _np.mgrid[0:H_, 0:H_]
+r = _np.hypot(xx - H_ / 2, yy - H_ / 2) / (H_ / 2)
+low = Image.fromarray((rng.random((40, 40)) * 255).astype(_np.uint8)).resize((H_, H_), Image.BICUBIC).filter(_IF.GaussianBlur(30))
+n = _np.asarray(low).astype(_np.float32) / 255.0
+tint = _np.stack([_np.full_like(n, 0.93), 0.86 + 0.0 * n, 0.70 + 0.0 * n], -1)
+shade = (1.0 - 0.22 * _np.clip((r - 0.55) / 0.45, 0, 1) ** 1.5 - 0.12 * (n - 0.5))[..., None]
+a[..., :3] = a[..., :3] * tint * shade
+stain = Image.fromarray(((rng.random((12, 12)) > 0.86) * 255).astype(_np.uint8)).resize((H_, H_), Image.BICUBIC).filter(_IF.GaussianBlur(18))
+st = _np.asarray(stain).astype(_np.float32)[..., None] / 255.0
+a[..., :3] = a[..., :3] * (1 - 0.18 * st) + _np.array([120, 90, 50]) * 0.18 * st
+Image.fromarray(_np.clip(a, 0, 255).astype(_np.uint8)).save(os.path.join(OUT, "clock_face.png"))
