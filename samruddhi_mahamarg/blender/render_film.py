@@ -119,8 +119,8 @@ def main():
         if name not in todo:
             continue
         frames = [f for f in range(f0, f1) if (f - f0) % STEP == 0 or (STEP > 1 and f == f1 - 1)]
-        frames = [f for f in frames if not os.path.exists(os.path.join(OUT, f"f{f:04d}.png"))]
-        if not frames:
+        todo_f = [f for f in frames if not os.path.exists(os.path.join(OUT, f"f{f:04d}.png"))]
+        if not todo_f:
             print(name, "done already", flush=True)
             continue
         t0 = time.time()
@@ -138,8 +138,8 @@ def main():
                      for i, k in enumerate(GROW_EXTRA[name])]
         if len(tods) == 1:
             rig.apply_tod(ctx.sc, tods[0])
-        print(name, "built in", round(time.time() - t0, 1), "s;", len(frames), "frames", flush=True)
-        for fg in frames:
+        print(name, "built in", round(time.time() - t0, 1), "s;", len(todo_f), "frames", flush=True)
+        for fg in frames:                     # pose every frame (overlay anchors), render the missing ones
             if len(tods) == 2:
                 rig.apply_tod(ctx.sc, tods[0], tods[1], rig.ease_io((fg - f0) / max(1, f1 - f0 - 1)))
             for m in movers:
@@ -147,6 +147,8 @@ def main():
             update(fg)
             for g in extra:
                 g(fg)
+            if fg not in todo_f:
+                continue
             ctx.sc.render.filepath = os.path.join(OUT, f"f{fg:04d}.png")
             t = time.time()
             bpy.ops.render.render(write_still=True)
