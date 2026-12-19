@@ -4,8 +4,8 @@
     FRAMES=0-120 NOENCODE=1 /root/bpyenv/bin/python tools/composite.py
 
 Adds: Maharashtra route-map intro (0-1.4 s), road-layer cutaway labels, crash / fix markers, the
-keep-distance cue, the JUST KNOW IT logo (top-left, every frame) and the end card. JKI_LOGO=<png>
-swaps the stand-in logo for the real artwork.
+keep-distance cue and the end card. No on-screen logo (the user wants it only on the car's number
+plate); SCREEN_LOGO=1 brings back the top-left watermark and end-card logo.
 
 Map outlines: Natural Earth 1:50m admin-1 (public domain). The route line is stylised: it runs
 through the districts the expressway serves, not along its surveyed alignment.
@@ -29,6 +29,7 @@ WHITE = (255, 255, 255)
 INK = (18, 22, 30)
 MAP_END, MAP_FADE = 30, 42            # map holds to frame 30, then zooms and dissolves into the render
 END0 = 2332                           # end card from here (last ~1.6 s)
+SCREEN_LOGO = os.environ.get("SCREEN_LOGO") == "1"   # off: logo only on the number plate (user's choice)
 
 _fonts = {}
 
@@ -52,11 +53,20 @@ def text(d, xy, s, f, fill, anchor="la", lang=None, stroke=0, stroke_fill=None):
 
 # ----------------------------------------------------------------------------------------- logo
 def logo_image(width):
-    path = os.environ.get("JKI_LOGO")
+    path = os.environ.get("JKI_LOGO") or os.path.join(ROOT, "assets/brand/jki_logo_white.png")
     if path and os.path.exists(path):
+        # the user's logo, white on transparent; a soft dark shadow keeps it readable on sky/grass
         lg = Image.open(path).convert("RGBA")
         s = width / lg.width
-        return lg.resize((int(lg.width * s), int(lg.height * s)), Image.LANCZOS)
+        lg = lg.resize((int(lg.width * s), int(lg.height * s)), Image.LANCZOS)
+        pad = max(4, width // 30)
+        out = Image.new("RGBA", (lg.width + 2 * pad, lg.height + 2 * pad), (0, 0, 0, 0))
+        sh = Image.new("RGBA", lg.size, (0, 0, 0, 0))
+        sh.putalpha(lg.getchannel("A").point(lambda v: int(v * 0.55)))
+        out.alpha_composite(sh, (pad + max(1, width // 150), pad + max(1, width // 150)))
+        out = out.filter(ImageFilter.GaussianBlur(max(1.5, width / 110)))
+        out.alpha_composite(lg, (pad, pad))
+        return out
     # stand-in badge (same design as the number plate) until the real artwork is supplied
     w, h = width, int(width * 0.28)
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -289,8 +299,8 @@ def compose(f, intro, A, first, logo, logo_big):
         age = f - min(first.get((k, f), f) for k in anchors if k.startswith("layer_"))
         end = max(g for g in A if any(k.startswith("layer_") for k in A[g]))
         layer_labels(ov, anchors, ease(age / 8.0) * ease((end - f) / 6.0 + 0.01))
-    # logo: top-left on every frame (after the map title has had its moment)
-    if f >= 12 and f < END0 + 10:
+    # on-screen logo is off: the user wants a clean frame, logo only on the car's number plate
+    if SCREEN_LOGO and f >= 12 and f < END0 + 10:
         la = ease((f - 12) / 8.0) * (1 - ease((f - END0) / 10.0))
         lg = logo.copy()
         lg.putalpha(lg.getchannel("A").point(lambda v: int(v * la)))
@@ -302,15 +312,16 @@ def compose(f, intro, A, first, logo, logo_big):
         dim = Image.new("RGBA", (W, H), (8, 12, 22, int(200 * t)))
         im.alpha_composite(dim)
         card = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        lg = logo_big.copy()
-        lg.putalpha(lg.getchannel("A").point(lambda v: int(v * t)))
-        card.alpha_composite(lg, ((W - lg.width) // 2, int(H * 0.40)))
+        y0 = H * 0.46
+        if SCREEN_LOGO:
+            lg = logo_big.copy()
+            lg.putalpha(lg.getchannel("A").point(lambda v: int(v * t)))
+            card.alpha_composite(lg, ((W - lg.width) // 2, int(H * 0.40)))
+            y0 = H * 0.40 + lg.height + 20
         d = ImageDraw.Draw(card)
         al = int(255 * ease((f - END0 - 8) / 12.0))
-        text(d, (W / 2, H * 0.40 + lg.height + 90), "समृद्धी महामार्ग", font(F_MR, 70), (255, 214, 90, al), anchor="mm",
-             lang="mr")
-        text(d, (W / 2, H * 0.40 + lg.height + 160), "Nagpur – Mumbai  ·  701 km", font(F_EN_SB, 36), (255, 255, 255, al),
-             anchor="mm")
+        text(d, (W / 2, y0 + 70), "समृद्धी महामार्ग", font(F_MR, 70), (255, 214, 90, al), anchor="mm", lang="mr")
+        text(d, (W / 2, y0 + 140), "Nagpur – Mumbai  ·  701 km", font(F_EN_SB, 36), (255, 255, 255, al), anchor="mm")
         im.alpha_composite(card)
     return im.convert("RGB")
 

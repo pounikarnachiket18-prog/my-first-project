@@ -10,3 +10,5 @@ renders/preview_traffic/
 renders/preview_traffic_test/
 renders/final/
 renders/*.mp4
+renders/_plate_tmp.png
+renders/plate_fixed.json

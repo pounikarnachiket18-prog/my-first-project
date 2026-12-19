@@ -162,5 +162,121 @@ def main():
             json.dump(old, open(path, "w"))
 
 
-if os.environ.get("SHOTS") != "NONE":
+# ------------------------------------------------------------------- plate fix (logo swapped after render)
+PLATE_FIX_TO = int(os.environ.get("PLATE_FIX_TO", "-1"))   # frames <= this were rendered with the old plate
+PLATE_LOG = os.path.join(ROOT, "renders", "plate_fixed.json")
+
+
+def plate_box(ctx):
+    """pixel box (x0, y0, x1, y1, from top-left) of the hero's plate faces that face the camera, or None"""
+    from bpy_extras.object_utils import world_to_camera_view
+    from mathutils import Vector
+    bpy.context.view_layer.update()
+    sc, cam = ctx.sc, ctx.cam
+    rx, ry = sc.render.resolution_x, sc.render.resolution_y
+    cpos = cam.matrix_world.translation
+    xs, ys = [], []
+    for o in ctx.hero.root.children_recursive:
+        if o.type != "MESH" or o.hide_render:
+            continue
+        idx = [i for i, m in enumerate(o.data.materials) if m and m.name.startswith("JKI_Plate")]
+        if not idx:
+            continue
+        mw = o.matrix_world
+        for poly in o.data.polygons:
+            if poly.material_index not in idx:
+                continue
+            c = mw @ poly.center
+            n = (mw.to_3x3() @ poly.normal).normalized()
+            if n.dot((cpos - c).normalized()) < 0.05:
+                continue
+            for vi in poly.vertices:
+                co = world_to_camera_view(sc, cam, mw @ o.data.vertices[vi].co)
+                if co.z <= 0:
+                    continue
+                xs.append(co.x * rx)
+                ys.append((1 - co.y) * ry)
+    if not xs:
+        return None
+    x0, x1, y0, y1 = max(min(xs), 0), min(max(xs), rx), max(min(ys), 0), min(max(ys), ry)
+    if x1 - x0 < 3 or y1 - y0 < 2:
+        return None
+    return int(x0) - 8, int(y0) - 8, int(x1) + 9, int(y1) + 9
+
+
+def plate_patch(ctx, fg, box):
+    """render only the plate box and paste the changed (plate) pixels into the finished frame"""
+    from PIL import Image, ImageChops, ImageFilter
+    sc = ctx.sc
+    rx, ry = sc.render.resolution_x, sc.render.resolution_y
+    x0, y0, x1, y1 = max(box[0], 0), max(box[1], 0), min(box[2], rx), min(box[3], ry)
+    r = sc.render
+    r.use_border, r.use_crop_to_border = True, False
+    r.border_min_x, r.border_max_x = x0 / rx, x1 / rx
+    r.border_min_y, r.border_max_y = 1 - y1 / ry, 1 - y0 / ry
+    tmp = os.path.join(ROOT, "renders", "_plate_tmp.png")
+    r.filepath = tmp
+    bpy.ops.render.render(write_still=True)
+    r.use_border = False
+    dst = os.path.join(OUT, f"f{fg:04d}.png")
+    old = Image.open(dst).convert("RGB")
+    new = Image.open(tmp).convert("RGB")
+    bx = (x0, y0, x1, y1)
+    o, n = old.crop(bx), new.crop(bx)
+    diff = ImageChops.difference(o, n).convert("L").point(lambda v: 255 if v > 22 else 0)
+    mask = diff.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.2))
+    o.paste(n, (0, 0), mask)
+    old.paste(o, (x0, y0))
+    old.save(dst)
+
+
+def plate_fix():
+    done = set(json.load(open(PLATE_LOG))) if os.path.exists(PLATE_LOG) else set()
+    todo = pick(os.environ.get("SHOTS", ""))
+    for (name, f0, f1, mode, stages, tod, setup, exc) in S.SHOTS:
+        if name not in todo or mode != "main" or f0 > PLATE_FIX_TO:
+            continue
+        frames = [f for f in range(f0, f1) if f <= PLATE_FIX_TO and os.path.exists(os.path.join(OUT, f"f{f:04d}.png"))]
+        if all(f in done for f in frames):
+            print(name, "plate done already", flush=True)
+            continue
+        tods = tod if isinstance(tod, tuple) else (tod,)
+        ctx = build_main(name, stages, tods)
+        movers = []
+        if S.EXCLUDES[exc] is not None:
+            trucks, cars = rig.make_fleet(ctx.sc, n_trucks=14, n_cars=30, seed=5)
+            ex = set(S.EXCLUDES[exc]) | set(ctx.hidden)
+            movers = rig.populate(S.lanes_for(ctx.P, stages, exclude=ex), trucks, cars, seed=4)
+        update = setup(ctx)
+        extra = []
+        if name in GROW_EXTRA:
+            extra = [S.build_shot(ctx, k, "RAMP", 0.1 + 0.3 * i, 1.4 + 0.3 * i, f0, line_lead=0.3)
+                     for i, k in enumerate(GROW_EXTRA[name])]
+        if len(tods) == 1:
+            rig.apply_tod(ctx.sc, tods[0])
+        n_fix = 0
+        for fg in range(f0, f1):
+            if len(tods) == 2:
+                rig.apply_tod(ctx.sc, tods[0], tods[1], rig.ease_io((fg - f0) / max(1, f1 - f0 - 1)))
+            for m in movers:
+                m.update(fg / S.FPS)
+            update(fg)
+            for g in extra:
+                g(fg)
+            if fg not in frames or fg in done:
+                continue
+            box = plate_box(ctx)
+            t = time.time()
+            if box:
+                plate_patch(ctx, fg, box)
+                n_fix += 1
+            done.add(fg)
+            json.dump(sorted(done), open(PLATE_LOG, "w"))
+            print(name, fg, "plate" if box else "no plate", round(time.time() - t, 1), flush=True)
+        print(name, "plate fixed on", n_fix, "frames", flush=True)
+
+
+if os.environ.get("PLATE_FIX"):
+    plate_fix()
+elif os.environ.get("SHOTS") != "NONE":
     main()

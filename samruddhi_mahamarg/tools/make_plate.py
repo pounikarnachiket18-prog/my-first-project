@@ -1,4 +1,4 @@
-"""Stand-in JUST KNOW IT number-plate texture (replace with the user's logo artwork when supplied)."""
+"""JUST KNOW IT number-plate texture: red plate, white rim, the user's logo (white, transparent cut-out)."""
 from PIL import Image, ImageDraw, ImageFont
 import sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -8,7 +8,7 @@ img = Image.new("RGB", (W, H), RED)
 d = ImageDraw.Draw(img)
 # white border like a plate rim
 d.rounded_rectangle([10, 10, W - 10, H - 10], radius=36, outline=(255, 255, 255), width=10)
-logo = os.environ.get("JKI_LOGO")
+logo = os.environ.get("JKI_LOGO") or os.path.join(ROOT, "assets/brand/jki_logo_white_horizontal.png")
 if logo and os.path.exists(logo):
     lg = Image.open(logo).convert("RGBA")
     s = min((W - 120) / lg.width, (H - 80) / lg.height)
