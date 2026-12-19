@@ -1,0 +1,6 @@
+assets/car_src/
+reference/*.wav
+reference/reference.mp4
+blender/car_raw.blend
+blender/*.blend1
+renders/frames/
