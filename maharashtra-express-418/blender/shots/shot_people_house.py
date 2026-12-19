@@ -78,6 +78,48 @@ if shot == "1.7":
     warm_point("diya_near", (hx + 0.5, hy - 0.95, gz + PL + 0.8), 8.0)
     tgt = (hx + hand_pt[0], hy + hand_pt[1], gz + PL + hand_pt[2])
     core.camera(loc=(cxy[0], cxy[1], gz + PL + 1.0), target=tgt, lens=85, fstop=2.2)
+if shot in ("4.6", "4.7"):
+    # night: the door swings open and the old couple step out onto the verandah, silhouetted by the lamp inside
+    import bpy
+    from mathutils import Vector
+    ax, ay = hx + 0.7, hy - 10.2                     # Aditya at the courtyard gate (4.7)
+    cxy = (hx + 1.25, hy - 6.6) if shot == "4.6" else (ax + 0.98, ay - 1.25)
+    S = K.build(time_of_day="night", cam_xy=cxy, with_train=False, door_open=1.0, diya_lit=True)
+    gz, PL = S["gz"], S["house"]["plinth"]
+    ma = people.preset("reach_hand", side="L", curl_L=0.15)
+    place(S, "vatsalabai", 0.3, -1.15, -6, ma)
+    pa = people.preset("cane_walk", phase=0.15)
+    place(S, "ganpatrao", -0.42, -0.72, 8, pa, cane=True)
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT" and "interior_glow" in ob.name:
+            ob.data.energy = 240
+    couple = Vector((hx - 0.05, hy - 0.95, gz + PL + 1.15))
+    if shot == "4.6":
+        core.camera(loc=(cxy[0], cxy[1], gz + 1.5), target=(hx - 0.05, hy - 0.8, gz + PL + 1.05), lens=40, fstop=2.8)
+        fill = bpy.data.lights.new("moon_fill", "AREA")
+        fill.energy, fill.size, fill.color = 75, 3.0, (0.55, 0.66, 1.0)
+        fo = bpy.data.objects.new("moon_fill", fill)
+        core.link(fo)
+        fo.location = (hx + 3.5, hy - 6.0, gz + 4.5)
+        core.look_at(fo, tuple(couple))
+    else:
+        # torch beam: BEAM=a lands on the wall left of them, BEAM=b on the couple (cross-fade = the sweep)
+        beam_on = {"a": Vector((hx - 2.3, hy - 0.2, gz + PL + 1.0)), "b": couple + Vector((0, 0, -0.2))}[os.environ.get("BEAM", "b")]
+        az = people.person("aditya", loc=(ax, ay, gz), yaw=180, pose_spec=people.preset("stand", curl_R=0.7,
+                                                                                       extra={"head": [("rot", "X", 4)]}))
+        rig = az["rig"]
+        bpy.context.view_layer.update()
+        sh = rig.matrix_world @ rig.pose.bones["upperarm01.R"].head
+        d = (beam_on - sh).normalized()
+        spec = people.ik_arm(rig, people.preset("stand", curl_R=0.7, extra={"head": [("rot", "X", 4)]}), "R",
+                             tuple(sh + d * 0.52), (0.6, 0.0, -1.0), tuple(d))
+        people.pose(rig, spec)
+        people.torch(rig, az["coll"], "R", on=True, energy=900.0)
+        tb = bpy.data.lights["torch_beam"]
+        tb.spot_size, tb.spot_blend = math.radians(13), 0.45      # a tight pool at nine metres
+        cam = Vector((cxy[0], cxy[1], gz + 1.52))
+        core.camera(loc=tuple(cam), target=tuple(couple + Vector((0.25, 0, -0.1))), lens=50, fstop=2.8)
+        bpy.context.scene.camera.data.dof.focus_distance = (couple - cam).length
 if os.environ.get("RAYCAST"):
     import bpy
     from mathutils import Vector
