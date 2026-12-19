@@ -751,9 +751,9 @@ def hair_mat(name, color):
     ramp.color_ramp.elements[1].color = (*[min(1, x * 1.5) for x in color], 1)
     n.link(nz.outputs["Fac"], ramp.inputs["Fac"])
     n.link(ramp.outputs["Color"], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.42
-    b.inputs["Specular IOR Level"].default_value = 0.6
-    bump = n.add("ShaderNodeBump", in_Strength=0.5, in_Distance=0.003)
+    b.inputs["Roughness"].default_value = 0.58
+    b.inputs["Specular IOR Level"].default_value = 0.4
+    bump = n.add("ShaderNodeBump", in_Strength=0.85, in_Distance=0.003)
     n.link(nz.outputs["Fac"], bump.inputs["Height"])
     n.link(bump.outputs["Normal"], b.inputs["Normal"])
     return m
@@ -769,7 +769,8 @@ def hair(rig, B, coll, style="short", color=(0.012, 0.01, 0.009)):
     co = np.array([v.co[:] for v in ob.data.vertices])
     back = np.clip((co[:, 1] - (t.y - 0.04)) / 0.12, 0, 1)
     zline = h.z + L * (0.66 - 0.56 * back)
-    _keep_faces(ob, (m > 0.6) & (co[:, 2] > zline))
+    mn = _vertex_mask(ob, ("neck",))      # the lower back of the skull is weighted to the neck bones
+    _keep_faces(ob, ((m > 0.6) | ((mn > 0.25) & (back > 0.5))) & (co[:, 2] > zline))
     thick = 0.006 if style != "bun" else 0.004
     _push_normals(ob, thick)
     ob.modifiers.new("arm", "ARMATURE").object = rig

@@ -25,7 +25,8 @@ SHOTS = {
 tod, cxy, cz, key, tdz, lens, fstop = SHOTS[shot]
 core.reset(res=res, samples=samples)
 t0 = time.time()
-S = ST.build(time_of_day=tod, cam_xy=cxy or (2.0, 3.0), trees=cxy is not None, grass=cxy is not None)
+S = ST.build(time_of_day=tod, cam_xy=cxy or (2.0, 3.0), trees=cxy is not None, grass=cxy is not None,
+             aspect=os.environ.get("ASPECT", "green"))   # 2.3: render ASPECT=red and green, cross-fade in the edit
 print("BUILD_S", round(time.time() - t0, 1), flush=True)
 if cxy is None:  # macro: camera straight out from the clock dial
     import math
