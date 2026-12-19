@@ -850,13 +850,30 @@ def preset(name, **kw):
         s = math.sin(st * 2 * math.pi)
         P["spine04"] = [("rot", "X", -7)]
         P["neck01"] = [("rot", "X", -6)]
-        P["upperleg01.L"] = [("rot", "X", -18 * s)]
-        P["upperleg01.R"] = [("rot", "X", 18 * s)]
-        P["lowerleg01.L"] = [("rot", "X", 22 * max(0, s))]
-        P["lowerleg01.R"] = [("rot", "X", 22 * max(0, -s))]
+        for sd, sg in (("L", 1), ("R", -1)):
+            a = math.radians(14 * s * sg)
+            P[f"upperleg02.{sd}"] = [("aim", (0.04 * sg, -math.tan(a), -1))]
+            P[f"lowerleg01.{sd}"] = [("aim", (0.01 * sg, -math.tan(a) + max(0.0, -a) * 1.4 + 0.08, -1))]
         P["upperarm01.R"] = [("aim", (-0.15, -0.45, -1))]
         P["lowerarm01.R"] = [("aim", (-0.05, -0.9, -0.6))]
         P["upperarm01.L"] = [("aim", (0.2, 0.08 * s, -1))]
+    elif name == "walk":  # plain walk cycle pose at phase 0..1
+        st = kw.get("phase", 0.0)
+        sw = math.sin(st * 2 * math.pi)
+        for sd, sg in (("L", 1), ("R", -1)):
+            a = math.radians(20 * sw * sg)          # >0: leg forward (-Y)
+            P[f"upperleg02.{sd}"] = [("aim", (0.035 * sg, -math.tan(a), -1))]
+            trail = max(0.0, -a) * 1.6 + 0.06
+            P[f"lowerleg01.{sd}"] = [("aim", (0.01 * sg, -math.tan(a) + trail, -1))]
+            P[f"foot.{sd}"] = [("aim", (0.08 * sg, -1, -0.25 - 0.5 * max(0.0, -a)))]
+        P["upperarm01.L"] = [("aim", (0.15, 0.3 * sw, -1))]
+        P["upperarm01.R"] = [("aim", (-0.15, -0.3 * sw, -1))]
+        P["spine04"] = [("rot", "Z", 4 * sw)]
+        if kw.get("torch"):
+            P["upperarm01.R"] = [("aim", (-0.12, -0.45, -1))]
+            P["lowerarm01.R"] = [("aim", (-0.02, -1, -0.35))]
+            P["wrist.R"] = [("aim", (0.0, -0.8, -0.6))]
+            P["head"] = [("rot", "X", -12)]
     elif name == "reach_hand":  # arm forward, palm open, searching (blind) — side given by kw
         sd = kw.get("side", "R")
         sg = -1 if sd == "R" else 1
@@ -864,8 +881,8 @@ def preset(name, **kw):
         P[f"lowerarm01.{sd}"] = [("aim", (0.05 * sg, -1, -0.12))]
         P["spine04"] = [("rot", "X", -5)]
     elif name == "sit_bench":
-        P["upperleg01.L"] = [("aim", (0.05, -1, 0.02))]
-        P["upperleg01.R"] = [("aim", (-0.05, -1, 0.02))]
+        P["upperleg02.L"] = [("aim", (0.05, -1, 0.02))]
+        P["upperleg02.R"] = [("aim", (-0.05, -1, 0.02))]
         P["lowerleg01.L"] = [("aim", (0.02, -0.12, -1))]
         P["lowerleg01.R"] = [("aim", (-0.02, -0.12, -1))]
         P["upperarm01.L"] = [("aim", (0.12, -0.35, -1))]
