@@ -17,6 +17,7 @@ ap.add_argument("--res", type=int, default=720)
 ap.add_argument("--samples", type=int, default=40)
 ap.add_argument("--out", default=None)
 ap.add_argument("--exposure", type=float, default=None)
+ap.add_argument("--step", type=int, default=1)
 ap.add_argument("--skip", action="store_true", help="skip frames already on disk")
 ap.add_argument("--blend", default=None, help="start from a saved build (build_blend.py) instead of building")
 a = ap.parse_args()
@@ -35,12 +36,12 @@ for shot in shot_list:
     cam = bpy.data.objects[shot] if W is None else shots.setup(shot, W)
     bpy.context.scene.camera = cam
     f0, f1 = shots.SHOTS[shot]
-    step = 1
+    step = a.step
     if a.range:
         f0 = a.range[0] if len(a.range) > 0 else f0
         f1 = a.range[1] if len(a.range) > 1 else f0
         step = a.range[2] if len(a.range) > 2 else 1
-    shots.render_settings(a.res, int(a.res * 16 / 9), a.samples, motion_blur=shot in ("S08", "S10"))
+    shots.render_settings(a.res, int(a.res * 16 / 9), a.samples, motion_blur=shot in ("S08", "S10") and a.step == 1)
     bpy.context.scene.view_settings.exposure = a.exposure if a.exposure is not None else EXPO.get(shot, 0.0)
     out = a.out or os.path.join(ROOT, "renders", shot)
     os.makedirs(out, exist_ok=True)

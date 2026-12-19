@@ -37,7 +37,7 @@ const SHOTS: [string, number, number][] = [
   ["S06", 360, 407], ["S07", 408, 449], ["S08", 450, 509], ["S09", 510, 530], ["S10", 531, 581], ["S11", 582, 642],
 ];
 
-const M = manifest as { frames: Record<string, number[]>; vo: string | null };
+const M = manifest as { frames: Record<string, number[]>; preview?: number[]; vo: string | null };
 
 /* --------------------------------------------------------------- 3D plate */
 const nearest = (list: number[], f: number) => {
@@ -51,7 +51,11 @@ const nearest = (list: number[], f: number) => {
 const Plate: React.FC = () => {
   const f = useCurrentFrame();
   const shot = SHOTS.find(([, a, b]) => f >= a && f <= b) ?? SHOTS[SHOTS.length - 1];
-  const list = M.frames[shot[0]] ?? [];
+  const real = M.frames[shot[0]] ?? [];
+  const draft = (M.preview ?? []).filter((x) => x >= shot[1] && x <= shot[2]);
+  const useReal = real.length > 0 && Math.abs(nearest(real, f) - f) <= 2;
+  const list = useReal || !draft.length ? real : draft;
+  const folder = useReal || !draft.length ? `renders/${shot[0]}` : "preview";
   if (!list.length) {
     return (
       <AbsoluteFill style={{ background: "#0b0d14", justifyContent: "center", alignItems: "center" }}>
@@ -69,7 +73,7 @@ const Plate: React.FC = () => {
   return (
     <AbsoluteFill style={{ overflow: "hidden" }}>
       <Img
-        src={staticFile(`sb/renders/${shot[0]}/${String(n).padStart(4, "0")}.png`)}
+        src={staticFile(`sb/${folder}/${String(n).padStart(4, "0")}.png`)}
         style={{
           width: "100%",
           height: "100%",

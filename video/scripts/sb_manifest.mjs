@@ -17,7 +17,11 @@ for (const shot of fs.existsSync(renders) ? fs.readdirSync(renders) : []) {
     .map((f) => parseInt(f, 10))
     .sort((a, b) => a - b);
 }
+const pdir = path.join(here, "..", "public", "sb", "preview");
+const preview = fs.existsSync(pdir)
+  ? fs.readdirSync(pdir).filter((f) => /^\d{4}\.png$/.test(f) && fs.statSync(path.join(pdir, f)).size > 0).map((f) => parseInt(f, 10)).sort((a, b) => a - b)
+  : [];
 const vo = fs.existsSync(path.join(audio, "vo.mp3")) ? "vo.mp3" : fs.existsSync(path.join(audio, "vo.wav")) ? "vo.wav" : null;
-fs.writeFileSync(path.join(here, "..", "src", "speedbreaker", "manifest.json"), JSON.stringify({ frames, vo }));
+fs.writeFileSync(path.join(here, "..", "src", "speedbreaker", "manifest.json"), JSON.stringify({ frames, preview, vo }));
 const n = Object.values(frames).reduce((a, b) => a + b.length, 0);
 console.log(`manifest: ${n} frames, vo=${vo}`);
