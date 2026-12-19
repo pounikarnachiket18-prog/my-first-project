@@ -211,7 +211,9 @@ def outer_path(bulge=170.0):
     f = (bulge - AUX * math.sqrt(2)) / (170.0 - AUX * math.sqrt(2))
     pts = [(c + (x - c) * f, c + (y - c) * f) for x, y in pts]
     pts = [(c, -580)] + pts
-    pts = pts + [(y, x) for (x, y) in reversed(pts)]
+    ax, ay = pts[-1]
+    apex = ((ax + ay) / 2, (ax + ay) / 2)     # one apex point (two 5 m apart made a kink)
+    pts = pts[:-1] + [apex] + [(y, x) for (x, y) in reversed(pts[:-1])]
     return R.catmull(pts, step=1.5)
 
 

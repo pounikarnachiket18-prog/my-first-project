@@ -394,8 +394,9 @@ def s06(ctx):
     return update
 
 
-def build_shot(ctx, key, spec_name, t0, t1, fg0, line_lead=0.35, kw=None):
-    """grow road `key` over shot seconds t0..t1: blueprint lines lead, asphalt follows"""
+def build_shot(ctx, key, spec_name, t0, t1, fg0, line_lead=0.35, kw=None, lines=False):
+    """grow road `key` over shot seconds t0..t1: real asphalt laid from one end (no blueprint
+    lines unless lines=True, the user rejected the blueprint look)"""
     spec = R.RoadSpec(**getattr(X, spec_name))
     g = Grower(ctx, key)
     path = ctx.P[key]
@@ -403,29 +404,56 @@ def build_shot(ctx, key, spec_name, t0, t1, fg0, line_lead=0.35, kw=None):
 
     def frame(fg):
         t = (fg - fg0) / FPS
-        f_road = ease_io(seg(t, t0 + line_lead * (t1 - t0), t1))
-        f_line = ease_io(seg(t, t0, t0 + (1 - line_lead) * (t1 - t0)))
-        g.frame([(path, spec, max(f_line, f_road), f_road, key + "_g", kw)])
+        if lines:
+            f_road = ease_io(seg(t, t0 + line_lead * (t1 - t0), t1))
+            f_line = ease_io(seg(t, t0, t0 + (1 - line_lead) * (t1 - t0)))
+        else:
+            f_road = f_line = smooth_lay(seg(t, t0, t1))
+        g.frame([(path, spec, max(f_line, f_road) if lines else 0.0, f_road, key + "_g", kw)])
         return path, f_line, f_road
     return frame
 
 
+def smooth_lay(f):
+    """paving progress: eases in and out, but keeps moving through the middle"""
+    return clamp(0.5 * ease_io(f) + 0.5 * f)
+
+
 def s07(ctx):
-    """top-down: the first ramp (outer0) draws itself as a blueprint, then turns into road"""
+    """oblique aerial, as in the reference: an empty field, then a paver lays the first ramp
+    (outer0) as real asphalt. The camera looks along the ramp's curve, so the road enters at the
+    bottom of frame and snakes up toward the cross road at the top."""
     hide_hero(ctx)
-    grow = build_shot(ctx, "outer0", "RAMP", 0.1, 3.0, 567)
-    bp = rig.blueprint_ground(bpy.data.collections.new("bp"), (-300, -300), 1100, z=0.3)
-    ctx.sc.collection.children.link(bp.users_collection[0])
-    gm = rig.blueprint_grid_mat()
+    path = ctx.P["outer0"]
+    spec = R.RoadSpec(**X.RAMP)
+    g = Grower(ctx, "outer0")
+    mach = make_machines(ctx, "s07")
+    inf = bpy.data.objects.get("ground_infield")
+    if inf:                                  # keep the far field plain green, as in the reference
+        inf.scale = (1.9, 1.9, 1.0)
+    L = path.length
+    s_a, s_b = 250.0, L                      # s < 250 runs beside NB behind the camera
+    d = Vector((-1.0, 1.0, 0.0)).normalized()
+    perp = Vector((-1.0, -1.0, 0.0)).normalized()    # outside of the ramp's arc
+    tgt0 = Vector((-135.0, -140.0, 0.0))
 
     def update(fg):
         t = (fg - 567) / FPS
-        path, fl, fr = grow(fg)
-        rig.set_fade(gm, 0.55 * ease(seg(t, 0.0, 0.5)) * (1 - ease(seg(t, 2.4, 3.1))))
-        rig.set_fade(rig.blueprint_mat(), 1.0)
-        rig.topdown(ctx.cam, (-250 + 10 * t, -250 + 10 * t), 980 - 40 * t, roll_deg=45, lens=24)
-        if fr > 0.98:
-            anchor(ctx, fg, "fix", pose(path, path.length * 0.5)[0])
+        f = smooth_lay(seg(t, 0.5, 2.95))
+        s_front = s_a + (s_b - s_a) * f
+        done = s_front >= L - 0.5
+        g.frame([(path, spec, 0.0, s_front / L, "outer0_g",
+                  dict(start_taper=10, end_taper=10 if done else 0.0))])
+        for m in mach:
+            m.hide_render = done
+        if not done:
+            machines_at(mach, path, s_front)
+        k = t / 3.1
+        tgt = tgt0 + d * (14.0 * k)
+        eye = tgt - d * (150.0 - 12.0 * k) + perp * 5.0 + Vector((0, 0, 235.0 - 10.0 * k))
+        cam_aim(ctx, eye, tgt, 24)
+        if done:
+            anchor(ctx, fg, "fix", pose(path, L * 0.5)[0])
     return update
 
 
