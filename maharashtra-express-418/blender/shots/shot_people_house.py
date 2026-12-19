@@ -13,7 +13,7 @@ res = (int(args[2]), int(args[3])) if len(args) > 3 else (540, 960)
 samples = int(args[4]) if len(args) > 4 else 32
 hx, hy = K.HOUSE
 
-LOOK_UP = {"neck01": [("rot", "X", 6)], "head": [("rot", "X", 14), ("rot", "Z", -18)]}
+LOOK_UP = {"neck01": [("rot", "X", -6)], "head": [("rot", "X", -14), ("rot", "Z", -18)]}
 
 
 def place(S, who, lx, ly, yaw, spec, cane=False, ik=None):

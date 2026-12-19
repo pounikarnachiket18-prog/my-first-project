@@ -251,7 +251,7 @@ def _order(rig):
 def pose(rig, spec, frame=None):
     """spec: {bone: [op, ...]} with ops in armature space, applied in hierarchy order
         ("aim", (x, y, z))           point the bone along a direction (minimal rotation)
-        ("rot", "X"|"Y"|"Z"|vec, deg) rotate about an armature axis through the bone head
+        ("rot", "X"|"Y"|"Z"|vec, deg) rotate about an armature axis through the bone head (+X = tip forward/down)
         ("twist", deg)                roll about the bone's own (posed) axis
     Bones not in spec simply follow their parent.  Keys rotation if frame is given.
     """
@@ -676,6 +676,27 @@ def _peak_cap(rig, coll, mat):
     return crown
 
 
+def loose_cap(coll, loc, yaw_deg=0.0, tilt_deg=0.0, mat=None):
+    """The same peaked cap as _peak_cap, as a free prop (resting on a desk): loc = bottom centre of the band."""
+    mat = mat or cloth_mat("cap_white_prop", (0.65, 0.65, 0.63))
+    band_m = core.simple("cap_band_navy", (0.012, 0.014, 0.03), 0.6)
+    visor_m = core.simple("cap_peak_black", (0.008, 0.008, 0.01), 0.18, coat=0.6)
+    root = bpy.data.objects.new("cap_prop", None)
+    core.link(root, coll)
+    band = core.prim("cyl", "capP_band", loc=(0, 0.008, 0.024), scale=(0.096, 0.104, 0.024), mat=band_m,
+                     coll=coll, vertices=40)
+    crown = core.prim("sphere", "capP_crown", loc=(0, 0.018, 0.066), scale=(0.118, 0.13, 0.03), mat=mat,
+                      coll=coll, segments=40, ring_count=16)
+    visor = core.prim("sphere", "capP_visor", loc=(0, -0.098, 0.006), rot=(math.radians(-12), 0, 0),
+                      scale=(0.085, 0.05, 0.006), mat=visor_m, coll=coll, segments=32, ring_count=12)
+    for o in (band, crown, visor):
+        o.data.shade_smooth()
+        o.parent = root
+    root.location = loc
+    root.rotation_euler = (math.radians(tilt_deg), 0, math.radians(yaw_deg))
+    return root
+
+
 def _pallu(rig, coll, mat, B=None):
     """Saree end worn the elderly Marathi way: over the head like a shawl (face left open), down over the
     shoulders and upper back, with a diagonal band across the chest from the left shoulder to the right waist.
@@ -842,14 +863,14 @@ def preset(name, **kw):
     if name == "stand":
         pass
     elif name == "stoop":  # elderly standing, slight forward bend
-        P["spine04"] = [("rot", "X", -6)]
-        P["spine02"] = [("rot", "X", -5)]
-        P["neck01"] = [("rot", "X", -8)]
+        P["spine04"] = [("rot", "X", 6)]      # +X about an armature axis tips forward/down (faces -Y)
+        P["spine02"] = [("rot", "X", 5)]
+        P["neck01"] = [("rot", "X", 8)]
     elif name == "cane_walk":  # step + cane in right hand forward
         st = kw.get("phase", 0.0)
         s = math.sin(st * 2 * math.pi)
-        P["spine04"] = [("rot", "X", -7)]
-        P["neck01"] = [("rot", "X", -6)]
+        P["spine04"] = [("rot", "X", 7)]
+        P["neck01"] = [("rot", "X", 6)]
         for sd, sg in (("L", 1), ("R", -1)):
             a = math.radians(14 * s * sg)
             P[f"upperleg02.{sd}"] = [("aim", (0.04 * sg, -math.tan(a), -1))]
@@ -873,13 +894,13 @@ def preset(name, **kw):
             P["upperarm01.R"] = [("aim", (-0.12, -0.45, -1))]
             P["lowerarm01.R"] = [("aim", (-0.02, -1, -0.35))]
             P["wrist.R"] = [("aim", (0.0, -0.8, -0.6))]
-            P["head"] = [("rot", "X", -12)]
+            P["head"] = [("rot", "X", 12)]
     elif name == "reach_hand":  # arm forward, palm open, searching (blind) — side given by kw
         sd = kw.get("side", "R")
         sg = -1 if sd == "R" else 1
         P[f"upperarm01.{sd}"] = [("aim", (0.15 * sg, -0.85, -0.45))]
         P[f"lowerarm01.{sd}"] = [("aim", (0.05 * sg, -1, -0.12))]
-        P["spine04"] = [("rot", "X", -5)]
+        P["spine04"] = [("rot", "X", 5)]
     elif name == "sit_bench":
         P["upperleg02.L"] = [("aim", (0.05, -1, 0.02))]
         P["upperleg02.R"] = [("aim", (-0.05, -1, 0.02))]
@@ -889,7 +910,7 @@ def preset(name, **kw):
         P["upperarm01.R"] = [("aim", (-0.12, -0.35, -1))]
         P["lowerarm01.L"] = [("aim", (-0.1, -1, -0.25))]
         P["lowerarm01.R"] = [("aim", (0.1, -1, -0.25))]
-        P["spine04"] = [("rot", "X", -4)]
+        P["spine04"] = [("rot", "X", 4)]
     elif name == "salute_wave":  # lantern/flag raise for station staff
         P["upperarm01.R"] = [("aim", (-0.6, -0.15, 0.75))]
         P["lowerarm01.R"] = [("aim", (-0.2, -0.1, 1))]
@@ -943,8 +964,9 @@ def default_colors(who):
 
 
 def person(who, loc=(0, 0, 0), yaw=0.0, pose_spec=None, coll=None, skin_tone=None, with_cane=False, frame=None,
-           ik=None):
-    """ik: list of (side, target_world, pole, hand_dir) arm targets solved after placement."""
+           ik=None, seat=None):
+    """ik: list of (side, target_world, pole, hand_dir) arm targets solved after placement.
+    seat: world z of a seat top; the rig is lowered so the hip joints sit just above it (use with sit poses)."""
     kind, style, hair_style = STYLE[who]
     coll = coll or core.collection("PEOPLE")
     cname, k = "person_" + who, 1
@@ -975,6 +997,9 @@ def person(who, loc=(0, 0, 0), yaw=0.0, pose_spec=None, coll=None, skin_tone=Non
     for ob in pc.objects:
         if ob.parent is None and ob is not rig:
             ob.parent = rig
+    if seat is not None:
+        hipz = rig.data.bones["upperleg02.L"].head_local.z
+        loc = (loc[0], loc[1], seat - hipz + 0.085)
     rig.location = loc
     rig.rotation_euler = (0, 0, math.radians(yaw))
     bpy.context.view_layer.update()

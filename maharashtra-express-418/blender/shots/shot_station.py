@@ -70,7 +70,7 @@ if shot in ("2.6", "3.1"):
     from lib import people
     PZ = 0.84
     if shot == "2.6":
-        spec = people.preset("stand", extra={"neck01": [("rot", "X", 5)], "head": [("rot", "X", 8)]})
+        spec = people.preset("stand", extra={"neck01": [("rot", "X", -5)], "head": [("rot", "X", -8)]})
         a = people.person("aditya", loc=(24.1, 2.28, PZ), yaw=-84, pose_spec=spec)
         # far headlight down the line: twin lamps + a long spot that lights the mist
         for k, dy in enumerate((-0.45, 0.45)):
@@ -91,13 +91,13 @@ if shot in ("2.6", "3.1"):
         bp = people.preset("stand", curl_R=0.8, curl_L=0.75,
                            extra={"upperarm01.R": [("aim", (-0.12, 0.02, -1))], "lowerarm01.R": [("aim", (-0.05, -0.12, -1))],
                                   "upperarm01.L": [("aim", (0.2, -0.05, -1))], "lowerarm01.L": [("aim", (0.1, -0.5, -0.85))],
-                                  "spine04": [("rot", "X", -4)], "head": [("rot", "X", -6)]})
+                                  "spine04": [("rot", "X", 4)], "head": [("rot", "X", 6)]})
         b = people.person("bapurao", loc=(9.0, 4.15, PZ), yaw=-42, pose_spec=bp)
         people.lantern(b["rig"], b["coll"], "R", lit=False)
         people.flags(b["rig"], b["coll"], "L")
         ap = people.preset("stand", curl_R=0.55, extra={"upperarm01.R": [("aim", (-0.15, -0.25, -1))],
                                                          "lowerarm01.R": [("aim", (-0.15, -0.9, 0.45))],
-                                                         "head": [("rot", "X", -5)]})
+                                                         "head": [("rot", "X", 5)]})
         a = people.person("aditya", loc=(8.6, 2.85, PZ), yaw=205, pose_spec=ap)
         people.chai_glass(a["rig"], a["coll"], "R")
 t0 = time.time()
