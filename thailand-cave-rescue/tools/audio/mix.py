@@ -50,7 +50,15 @@ def stem(name, fn):
     return out
 
 
-mus = stem("music", lambda: music.render(total))
+def _music():
+    import shutil
+    if shutil.which("fluidsynth") and os.path.exists("/usr/share/sounds/sf2/FluidR3_GM.sf2") and os.environ.get("MUSIC", "sf") == "sf":
+        import music_sf
+        x = music_sf.render(total)
+        x = x * (0.105 / (float(np.sqrt(np.mean(x ** 2))) + 1e-9))      # same loudness the synth score was mixed at
+        return np.tanh(x * 1.1) / 1.1                                     # soft limit stray peaks
+    return music.render(total)
+mus = stem("music", _music)
 fx = stem("sfx", lambda: sfx.render(total, shots))
 
 vo = np.zeros((2, N), np.float32)
