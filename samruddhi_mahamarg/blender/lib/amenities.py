@@ -8,7 +8,7 @@ Fictional and unbranded (no real oil-company or hotel marks). Built on the LEFT 
 import bpy, math, random
 from mathutils import Vector
 from . import roads as R, props
-from .vehicles import _mat, make_car, CAR_COLOURS
+from .vehicles import _mat, make_car, make_truck, CAR_COLOURS, TRUCK_COLOURS
 
 SLIP = dict(lanes=1, lane_w=4.5, shoulder_left=1.0, shoulder_right=1.0, edge_left="yellow", edge_right="white",
             barrier_left=False, barrier_right=False, thickness=0.3)
@@ -200,3 +200,191 @@ def toll_plaza(col, M, eb, wb, x=TOLL_X, name="toll"):
         props.post_sign(g, M, "toll_ahead", (c.x, c.y), facing_deg=_facing(-tt))
     c, _, _ = _frame(eb, s, -8.0)
     return dict(keep_out=(c.x, c.y, 48.0), glow=[mats["glass"], mats["under"]], col=g)
+
+
+# ------------------------------------------------------------------ roadside dhabas + compact petrol pumps
+# Placed in plan coordinates (x, y) with `face` = the direction from the building towards the road, so
+# they can sit wherever a shot actually looks. Fictional names only, no oil-company or chain branding.
+
+def _lf(origin, face_deg):
+    """local frame: a = along the road (left-to-right seen from the road), b = away from the road"""
+    f = math.radians(face_deg)
+    n = Vector((-math.cos(f), -math.sin(f), 0))        # away from road
+    t = Vector((-n.y, n.x, 0))
+    o = Vector((origin[0], origin[1], 0))
+    return o, t, n
+
+
+def _lbox(name, fr, a, b, la, lb, h, z0, mat, col):
+    o, t, n = fr
+    return R.box_oriented(name, o + t * a + n * b + Vector((0, 0, z0 + h / 2)), t, n, la, lb, h, mat, col)
+
+
+def _lcyl(name, fr, a, b, r, h, z0, mat, col, seg=16):
+    import bmesh
+    from mathutils import Matrix
+    o, t, n = fr
+    c = o + t * a + n * b
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=h,
+                          matrix=Matrix.Translation((0, 0, z0 + h / 2)))
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me)
+    ob.location = (c.x, c.y, 0)
+    col.objects.link(ob)
+    return ob
+
+
+def _tilt_roof(name, fr, a, b, la, lb, z_lo, z_hi, th, mat, col):
+    """sloping sheet: low edge on the road side (b - lb/2), high edge at the back"""
+    o, t, n = fr
+    c = o + t * a + n * b + Vector((0, 0, (z_lo + z_hi) / 2))
+    ang = math.atan2(z_hi - z_lo, lb)
+    up = Vector((0, 0, 1))
+    nn = (n * math.cos(ang) + up * math.sin(ang)).normalized()
+    nup = t.cross(nn).normalized()
+    if nup.z < 0:
+        nup = -nup
+    V = []
+    for dz in (-th / 2, th / 2):
+        for da, db in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            V.append(c + t * (da * la / 2) + nn * (db * (lb / math.cos(ang)) / 2) + nup * dz)
+    F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return R._obj(name, V, F, mat, col)
+
+
+def _dmats():
+    return dict(
+        dirt=_mat("dhaba_dirt", (0.40, 0.30, 0.19), 0.95),
+        wall_a=_mat("dhaba_wall_a", (0.10, 0.55, 0.55), 0.8),
+        wall_b=_mat("dhaba_wall_b", (0.80, 0.45, 0.10), 0.8),
+        wall_c=_mat("dhaba_wall_c", (0.75, 0.30, 0.40), 0.8),
+        brick=_mat("dhaba_brick", (0.50, 0.16, 0.08), 0.9),
+        tin=_mat("dhaba_tin", (0.10, 0.28, 0.55), 0.35, metal=0.4),
+        tin2=_mat("dhaba_tin_red", (0.55, 0.12, 0.08), 0.35, metal=0.4),
+        wood=_mat("dhaba_wood", (0.30, 0.17, 0.07), 0.8),
+        rope=_mat("dhaba_rope", (0.78, 0.66, 0.42), 0.95),
+        tank=_mat("dhaba_tank", (0.03, 0.03, 0.03), 0.6),
+        clay=_mat("dhaba_clay", (0.55, 0.30, 0.15), 0.9),
+        white=_mat("amen_white", (0.80, 0.80, 0.78), 0.5),
+        green=_mat("amen_green", (0.02, 0.32, 0.12), 0.45),
+        bulb=_mat("amen_bulb", (1.0, 0.85, 0.5), 0.4, emit=(1.0, 0.75, 0.35), es=0.0),
+        under=_mat("amen_canopy_light", (0.9, 0.9, 0.88), 0.4, emit=(1.0, 0.97, 0.9), es=0.0),
+        glass=_mat("amen_glass", (0.05, 0.07, 0.08), 0.08, emit=(1.0, 0.72, 0.38), es=0.0),
+    )
+
+
+def dhaba(col, origin, face_deg, name="dhaba", sign="dhaba_a", wall="wall_a", roof="tin", seed=1, trucks=2):
+    """open-fronted roadside dhaba: tin roof on wooden posts, painted back wall, kitchen with tandoor,
+    rooftop water tank, charpoys out front, painted name board, trucks parked on the dirt apron."""
+    rnd = random.Random(seed)
+    g = bpy.data.collections.new(name)
+    col.children.link(g)
+    m = _dmats()
+    fr = _lf(origin, face_deg)
+    o, t, n = fr
+    _lbox(name + "_apron", fr, 0, 17, 50, 34, 0.04, 0.0, m["dirt"], g)
+    # shed: back + side walls, posts, sloping tin roof
+    _lbox(name + "_back", fr, 0, 29.8, 26, 0.35, 3.6, 0.0, m[wall], g)
+    for sa in (-1, 1):
+        _lbox(name + "_side", fr, sa * 12.85, 25.5, 0.3, 8.6, 3.3, 0.0, m[wall], g)
+    _lbox(name + "_plinth", fr, 0, 25.5, 26, 9.0, 0.3, 0.0, m["white"], g)
+    for k in range(7):
+        _lbox(f"{name}_post{k}", fr, -12 + 4 * k, 21.2, 0.25, 0.25, 3.0, 0.3, m["wood"], g)
+    _tilt_roof(name + "_roof", fr, 0, 25.2, 27.5, 10.6, 3.2, 4.0, 0.12, m[roof], g)
+    # kitchen block, tandoor, chimney, counter
+    _lbox(name + "_kitchen", fr, 9.0, 26.0, 7.0, 7.0, 3.0, 0.0, m["brick"], g)
+    _lcyl(name + "_tandoor", fr, 6.2, 21.8, 0.55, 0.9, 0.0, m["clay"], g)
+    _lcyl(name + "_chimney", fr, 10.5, 27.5, 0.18, 2.2, 3.2, m["tank"], g, seg=8)
+    _lbox(name + "_counter", fr, 3.0, 22.6, 4.0, 0.8, 1.0, 0.3, m["wood"], g)
+    # Sintex-style water tanks on the roof
+    for a in (-8.0, -4.5):
+        _lcyl(f"{name}_tank{int(a)}", fr, a, 27.8, 0.9, 1.6, 4.0, m["tank"], g)
+    # painted name board on the roof edge, facing the road
+    c = o + n * 20.4 + Vector((0, 0, 4.9))
+    props.panel(sign, (c.x, c.y, c.z), face_deg, g, scale=1.6, name=name + "_board")
+    for a in (-3.5, 3.5):
+        _lbox(name + "_boardleg", fr, a, 20.6, 0.15, 0.15, 1.2, 3.1, m["wood"], g)
+    # roadside board on two poles at the apron corner, angled to approaching traffic
+    c = o + t * -21 + n * 2.5
+    props.panel(sign, (c.x, c.y, 3.6), face_deg - 35, g, scale=1.0, name=name + "_roadboard")
+    for da in (-2.6, 2.6):
+        p = c + Vector((math.cos(math.radians(face_deg - 35 + 90)), math.sin(math.radians(face_deg - 35 + 90)), 0)) * da
+        _lcyl(name + "_pole", _lf((p.x, p.y), face_deg), 0, 0, 0.08, 2.8, 0.0, m["tank"], g, seg=6)
+    # string of bulbs along the roof front
+    for k in range(14):
+        _lbox(f"{name}_bulb{k}", fr, -12.6 + k * 1.95, 20.6, 0.22, 0.22, 0.22, 3.05, m["bulb"], g)
+    # charpoys (rope cots) and low tables out front
+    for row, b in enumerate((12.0, 16.0)):
+        for k in range(5):
+            a = -10 + k * 4.6 + (1.2 if row else 0) + rnd.uniform(-0.4, 0.4)
+            _lbox(f"{name}_cot{row}{k}", fr, a, b, 2.0, 0.95, 0.08, 0.45, m["wood"], g)
+            _lbox(f"{name}_cotrope{row}{k}", fr, a, b, 1.8, 0.8, 0.03, 0.5, m["rope"], g)
+            for da in (-0.9, 0.9):
+                for db in (-0.4, 0.4):
+                    _lbox(f"{name}_leg", fr, a + da, b + db, 0.08, 0.08, 0.45, 0.0, m["wood"], g)
+            if k < 4:
+                _lbox(f"{name}_table{row}{k}", fr, a + 2.3, b, 0.7, 0.6, 0.55, 0.0, m["wood"], g)
+    # trucks (and a car) parked on the apron, parallel to the road
+    # trucks nose-in at both ends of the apron so the dhaba front stays open to the road
+    yaw_in = math.atan2(n.y, n.x) - math.pi / 2
+    for k in range(trucks):
+        cargo, cab = TRUCK_COLOURS[(seed + k) % len(TRUCK_COLOURS)]
+        tr = make_truck(f"{name}_truck{k}", cargo, cab, g)
+        p = o + t * (-20.5 if k % 2 == 0 else 20.5) + n * (13.0 + 3.0 * (k // 2))
+        tr.location = (p.x, p.y, 0.04)
+        tr.rotation_euler.z = yaw_in
+    car = make_car(f"{name}_car", rnd.choice(CAR_COLOURS), g, "suv")
+    p = o + t * 12 + n * 6
+    car.location = (p.x, p.y, 0.04)
+    car.rotation_euler.z = math.atan2(n.y, n.x) - math.pi / 2
+    c = o + n * 17
+    return dict(keep_out=(c.x, c.y, 34.0), col=g)
+
+
+def petrol_pump(col, origin, face_deg, name="pump", seed=1):
+    """compact roadside fuel station: canopy, two pump islands, kiosk, price totem (generic green/white)"""
+    rnd = random.Random(seed)
+    g = bpy.data.collections.new(name)
+    col.children.link(g)
+    m = _dmats()
+    fr = _lf(origin, face_deg)
+    o, t, n = fr
+    pad = _mat("pump_pad", (0.22, 0.22, 0.23), 0.8)
+    _lbox(name + "_pad", fr, 0, 18, 46, 36, 0.05, 0.0, pad, g)
+    for a in (-8, 0, 8):
+        for b in (11, 21):
+            _lbox(f"{name}_col", fr, a, b, 0.55, 0.55, 5.6, 0.0, m["white"], g)
+    _lbox(name + "_canopy", fr, 0, 16, 26, 16, 1.1, 5.6, m["white"], g)
+    _lbox(name + "_canopy_lit", fr, 0, 16, 25.4, 15.4, 0.05, 5.57, m["under"], g)
+    _lbox(name + "_band", fr, 0, 16, 26.1, 16.1, 0.35, 6.05, m["green"], g)
+    c = o + n * 7.95 + Vector((0, 0, 6.25))
+    props.panel("fuel_fascia", (c.x, c.y, c.z), face_deg, g, scale=0.85, name=name + "_fascia")
+    for a in (-6, 6):
+        for b in (13.5, 18.5):
+            _lbox(f"{name}_isl", fr, a, b, 6.0, 1.3, 0.25, 0.0, _mat("amen_kerb_y", (0.8, 0.65, 0.1), 0.6), g)
+            for da in (-1.6, 1.6):
+                _lbox(f"{name}_pump", fr, a + da, b, 0.85, 0.55, 1.9, 0.25, m["green"], g)
+                _lbox(f"{name}_pumptop", fr, a + da, b, 0.87, 0.57, 0.35, 2.15, m["white"], g)
+    _lbox(name + "_kiosk", fr, 12, 30, 14, 8, 4.0, 0.0, m["white"], g)
+    _lbox(name + "_kiosk_band", fr, 12, 30, 14.2, 8.2, 0.8, 3.4, m["green"], g)
+    _lbox(name + "_kiosk_glass", fr, 12, 25.95, 10, 0.12, 2.2, 0.4, m["glass"], g)
+    c = o + t * -20 + n * 3.0
+    props.panel("fuel_totem", (c.x, c.y, 3.45), face_deg - 30, g, scale=1.5, name=name + "_totem")
+    _lbox(name + "_totem_base", fr, -20, 3.4, 2.2, 0.5, 0.6, 0.0, m["green"], g)
+    yaw = math.atan2(t.y, t.x) - math.pi / 2
+    for k, (a, b) in enumerate(((-6, 11.5), (6, 16))):
+        car = make_car(f"{name}_car{k}", rnd.choice(CAR_COLOURS), g, "hatch" if k else "suv")
+        p = o + t * a + n * b
+        car.location = (p.x, p.y, 0.04)
+        car.rotation_euler.z = yaw
+    cargo, cab = TRUCK_COLOURS[seed % len(TRUCK_COLOURS)]
+    tr = make_truck(name + "_truck", cargo, cab, g)
+    p = o + t * 6 + n * 21
+    tr.location = (p.x, p.y, 0.04)
+    tr.rotation_euler.z = yaw
+    c = o + n * 18
+    return dict(keep_out=(c.x, c.y, 32.0), col=g)

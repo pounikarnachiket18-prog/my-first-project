@@ -132,21 +132,197 @@ def _wheels(bm, xs, ys, r, w, mi):
                 f.material_index = mi
 
 
+TRUCK_ART = os.path.join(HERE, "..", "assets", "textures", "truck")
+
+
+def _art_mat(part, idx, fallback_rgb):
+    name = f"truck_{part}_{idx}"
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    path = os.path.normpath(os.path.join(TRUCK_ART, f"{part}_{idx}.png"))
+    if not os.path.exists(path):
+        return _mat(name, fallback_rgb, 0.6)
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.55
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(path, check_existing=True)
+    tex.interpolation = "Smart"
+    nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+    return m
+
+
+def _hull(bm, pts, mi):
+    vs = [bm.verts.new(p) for p in pts]
+    res = bmesh.ops.convex_hull(bm, input=vs)
+    for g in res["geom"]:
+        if isinstance(g, bmesh.types.BMFace):
+            g.material_index = mi
+    for g in res.get("geom_interior", []) + res.get("geom_unused", []):
+        if isinstance(g, bmesh.types.BMVert) and not g.link_faces:
+            bm.verts.remove(g)
+
+
+def _quad(bm, uvl, corners, mi, uv=((0, 0), (1, 0), (1, 1), (0, 1))):
+    """textured quad; corners counter-clockwise seen from the outside, starting bottom-left"""
+    f = bm.faces.new([bm.verts.new(c) for c in corners])
+    f.material_index = mi
+    for loop, t in zip(f.loops, uv):
+        loop[uvl].uv = t
+    return f
+
+
+def _cyl(bm, c, r, depth, axis, mi, seg=16):
+    rot = {"x": Matrix.Rotation(math.pi / 2, 4, "Y"), "y": Matrix.Rotation(math.pi / 2, 4, "X"),
+           "z": Matrix.Identity(4)}[axis]
+    res = bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=depth,
+                                matrix=Matrix.Translation(c) @ rot)
+    for f in {f for v in res["verts"] for f in v.link_faces}:
+        f.material_index = mi
+
+
+def _scheme(cargo_rgb, cab_rgb):
+    for i, (cg, cb) in enumerate(TRUCK_COLOURS):
+        if (tuple(cg), tuple(cb)) in ((tuple(cargo_rgb), tuple(cab_rgb)), (tuple(cab_rgb), tuple(cargo_rgb))):
+            return i
+    return 0
+
+
 def make_truck(name, cargo_rgb, cab_rgb, col):
-    """generic Indian goods truck: tall cab, open cargo body with tarpaulin hump (front = +Y)"""
+    """detailed Indian goods truck (original design, front = +Y): sloped cab with painted visor,
+    grille, round headlamps, mirrors, steps, fuel tank, 6 wheels (dual rear), decorated wooden
+    body with 'NATIONAL PERMIT' boards, 'HORN OK PLEASE' tailgate, roped tarpaulin load."""
+    idx = _scheme(cargo_rgb, cab_rgb)
+    cargo_rgb, cab_rgb = TRUCK_COLOURS[idx]
+    head = bpy.data.materials.get("veh_head") or _mat("veh_head", (1, 1, 0.9), 0.2, emit=(1, 0.95, 0.85), es=0.3)
+    tail = bpy.data.materials.get("veh_tail") or _mat("veh_tail", (0.6, 0, 0), 0.2, emit=(1, 0.05, 0.02), es=0.3)
+    tarp_cols = [(0.08, 0.22, 0.55), (0.75, 0.55, 0.05), (0.08, 0.35, 0.18), (0.55, 0.08, 0.06)]
+    mats = [
+        _mat(f"truckcab_{idx}", cab_rgb, 0.35, coat=0.6),                 # 0 cab paint
+        _mat("truck_glass", (0.03, 0.05, 0.07), 0.05),                     # 1 glass
+        _mat("tyre_dark", (0.02, 0.02, 0.02), 0.9),                         # 2 tyres
+        _mat("chassis", (0.06, 0.06, 0.06), 0.6),                           # 3 chassis / black
+        _mat("truck_chrome", (0.8, 0.8, 0.82), 0.15, metal=1.0),           # 4 chrome
+        _mat(f"truck_tarp_{idx}", tarp_cols[idx % 4], 0.85),                # 5 tarpaulin
+        _art_mat("side", idx, cargo_rgb),                                   # 6 side boards
+        _art_mat("rear", idx, cargo_rgb),                                   # 7 tailgate
+        _art_mat("visor", idx, cab_rgb),                                    # 8 visor / headboard
+        _mat(f"truckbody_{idx}", cargo_rgb, 0.6),                           # 9 body paint (edges)
+        head,                                                               # 10
+        tail,                                                               # 11
+        _mat("lamp_amber", (1, 0.6, 0.1), 0.3, emit=(1, 0.5, 0.05), es=1.0),  # 12
+        _mat("truck_rope", (0.65, 0.55, 0.35), 0.9),                        # 13
+        _mat("truck_hub", (0.7, 0.68, 0.6), 0.35, metal=0.6),               # 14 painted hubs
+    ]
     bm = bmesh.new()
-    mats = [_mat(f"{name}_cab", cab_rgb, 0.4, coat=0.5), _mat(f"{name}_cargo", cargo_rgb, 0.6),
-            _mat("tyre_dark", (0.02, 0.02, 0.02), 0.9), _mat("truck_glass", (0.05, 0.07, 0.09), 0.05),
-            _mat("chassis", (0.08, 0.08, 0.08), 0.6), _mat("tarp", (0.10, 0.25, 0.55), 0.8),
-            _mat("lamp_amber", (1, 0.6, 0.1), 0.3, emit=(1, 0.5, 0.05), es=1.0)]
-    _cube(bm, (0, 0, 0.75), (2.3, 9.2, 0.35), 4)                      # chassis
-    _cube(bm, (0, 3.55, 1.95), (2.4, 2.0, 2.2), 0)                    # cab
-    _cube(bm, (0, 4.56, 2.25), (2.1, 0.02, 0.95), 3)                  # windscreen
-    _cube(bm, (0, -1.15, 1.85), (2.5, 6.6, 1.9), 1)                   # cargo body
-    _cube(bm, (0, -1.15, 3.05), (2.4, 6.4, 0.6), 5)                   # tarpaulin
-    for x in (-0.95, 0.95):
-        _cube(bm, (x, 4.57, 1.2), (0.3, 0.02, 0.15), 6)               # indicators
-    _wheels(bm, (-1.05, 1.05), (3.4, -2.4, -3.6), 0.52, 0.4, 2)
+    uvl = bm.loops.layers.uv.new()
+    hw = 1.25                                    # half width of cab / body
+    # chassis rails + cross members
+    for x in (-0.48, 0.48):
+        _cube(bm, (x, -0.2, 0.86), (0.2, 9.4, 0.28), 3)
+    # ---- cab: sloped front, rounded-ish roof (convex hull)
+    y0, y1 = 2.55, 4.75
+    _hull(bm, [(sx * hw, y, z) for sx in (-1, 1) for (y, z) in
+               ((y0, 1.05), (y0, 3.05), (y1, 1.05), (y1, 1.85), (y1 - 0.32, 2.95), (y1 - 0.5, 3.08))], 0)
+    # windscreen (split) + side windows + door seams
+    for sx in (-1, 1):
+        a, b = 0.06 * sx, 1.1 * sx
+        lo = (y1 + 0.012 - 0.02, 2.0)
+        _quad(bm, uvl, [(min(a, b), y1 - 0.05 + 0.01, 2.0), (max(a, b), y1 - 0.05 + 0.01, 2.0),
+                        (max(a, b), y1 - 0.31 + 0.01, 2.85), (min(a, b), y1 - 0.31 + 0.01, 2.85)], 1)
+        xs = sx * (hw + 0.012)
+        win = [(xs, 3.55, 2.05), (xs, 4.45, 2.05), (xs, 4.3, 2.8), (xs, 3.55, 2.8)]
+        _quad(bm, uvl, win if sx > 0 else list(reversed(win)), 1)
+        _cube(bm, (xs, 3.45, 1.55), (0.02, 0.04, 1.0), 3)                 # door seam
+        _cube(bm, (xs, 4.25, 1.75), (0.06, 0.25, 0.05), 4)                # door handle
+        _cube(bm, (sx * 1.0, 3.7, 0.78), (0.5, 0.55, 0.06), 4)            # step
+        _cube(bm, (sx * 1.0, 3.7, 0.5), (0.5, 0.55, 0.06), 4)
+        _cube(bm, (sx * 1.38, 4.45, 2.35), (0.35, 0.05, 0.05), 3)         # mirror arm
+        _cube(bm, (sx * 1.58, 4.45, 2.25), (0.08, 0.22, 0.48), 3)         # mirror
+    # painted visor above the windscreen + roof marker lamps
+    _cube(bm, (0, y1 - 0.15, 3.12), (2.6, 0.5, 0.06), 0)
+    _quad(bm, uvl, [(-1.3, y1 + 0.11, 2.92), (1.3, y1 + 0.11, 2.92), (1.3, y1 + 0.11, 3.15), (-1.3, y1 + 0.11, 3.15)], 8)
+    for x in (-1.0, -0.35, 0.35, 1.0):
+        _cube(bm, (x, y1 - 0.1, 3.2), (0.18, 0.1, 0.08), 12)
+    # front: grille, headlamps, indicators, bumper, tow hooks, number-plate blank
+    _cube(bm, (0, y1 + 0.03, 1.45), (1.35, 0.06, 0.62), 3)
+    for z in (1.25, 1.4, 1.55, 1.7):
+        _cube(bm, (0, y1 + 0.07, z), (1.3, 0.03, 0.04), 4)
+    for sx in (-1, 1):
+        _cyl(bm, (sx * 0.92, y1 + 0.04, 1.42), 0.17, 0.1, "y", 4)
+        _cyl(bm, (sx * 0.92, y1 + 0.1, 1.42), 0.13, 0.03, "y", 10)
+        _cube(bm, (sx * 1.12, y1 + 0.05, 1.12), (0.2, 0.06, 0.1), 12)
+    _cube(bm, (0, y1 + 0.18, 0.9), (2.55, 0.18, 0.26), 4)
+    _cube(bm, (0, y1 + 0.28, 0.9), (0.55, 0.02, 0.16), 9)
+    # ---- headboard behind cab (painted strip) + fuel tank + battery box + air tank
+    _cube(bm, (0, 2.42, 2.1), (2.5, 0.12, 2.3), 0)
+    for x in (-1.15, 1.15):
+        _cube(bm, (x, 2.42, 3.3), (0.08, 0.08, 0.5), 4)               # headboard rails
+    _cube(bm, (0, 2.42, 3.52), (2.38, 0.08, 0.06), 4)
+    _cyl(bm, (1.02, 1.6, 0.7), 0.3, 1.2, "y", 4)
+    _cube(bm, (-1.02, 1.6, 0.72), (0.45, 0.8, 0.5), 3)
+    _cyl(bm, (-0.7, -0.6, 0.62), 0.16, 1.0, "y", 3, seg=10)
+    # ---- cargo body: floor, decorated side boards, tailgate, corner posts
+    by0, by1, bz0, bz1 = -4.85, 2.3, 1.12, 2.42
+    _cube(bm, (0, (by0 + by1) / 2, bz0 - 0.08), (2.5, by1 - by0, 0.16), 3)
+    for sx in (-1, 1):
+        xs = sx * (hw + 0.005)
+        _cube(bm, (sx * (hw - 0.04), (by0 + by1) / 2, (bz0 + bz1) / 2), (0.08, by1 - by0, bz1 - bz0), 9)
+        xs = sx * (hw + 0.012)
+        if sx > 0:
+            q = [(xs, by0, bz0), (xs, by1, bz0), (xs, by1, bz1), (xs, by0, bz1)]
+        else:
+            q = [(xs, by1, bz0), (xs, by0, bz0), (xs, by0, bz1), (xs, by1, bz1)]
+        _quad(bm, uvl, q, 6)
+        for y in (by0, by1):
+            _cube(bm, (sx * hw, y, (bz0 + bz1) / 2 + 0.05), (0.1, 0.1, bz1 - bz0 + 0.12), 9)
+    _cube(bm, (0, by0 + 0.04, (bz0 + bz1) / 2), (2.5, 0.08, bz1 - bz0), 9)
+    _quad(bm, uvl, [(-hw, by0 - 0.012, bz0), (hw, by0 - 0.012, bz0), (hw, by0 - 0.012, bz1), (-hw, by0 - 0.012, bz1)], 7)
+    # ---- roped tarpaulin load hump
+    hump = []
+    for y in (by0 + 0.15, by1 - 0.15):
+        for (x, z) in ((-1.2, bz1), (-1.1, bz1 + 0.55), (-0.7, bz1 + 0.95), (0, bz1 + 1.1),
+                       (0.7, bz1 + 0.95), (1.1, bz1 + 0.55), (1.2, bz1)):
+            hump.append((x, y, z))
+    _hull(bm, hump, 5)
+    prof = [(-1.2, bz1), (-1.1, bz1 + 0.55), (-0.7, bz1 + 0.95), (0, bz1 + 1.1),
+            (0.7, bz1 + 0.95), (1.1, bz1 + 0.55), (1.2, bz1)]
+    for y in (by0 + 0.6, -2.4, -0.9, 0.6, by1 - 0.6):
+        for (xa, za), (xb, zb) in zip(prof, prof[1:]):
+            mx, mz = (xa + xb) / 2, (za + zb) / 2
+            nx, nz = mx, mz - (bz1 + 0.1)
+            ln = math.hypot(nx, nz) or 1.0
+            o = 0.035
+            _hull(bm, [(x + nx / ln * d, y + dy, z + nz / ln * d) for (x, z) in ((xa, za), (xb, zb))
+                       for d in (0.0, o) for dy in (-0.03, 0.03)], 13)
+    # ---- rear: bumper, tail lamps, reflectors, mud flaps
+    _cube(bm, (0, by0 - 0.12, 0.85), (2.4, 0.12, 0.18), 3)
+    for sx in (-1, 1):
+        _cube(bm, (sx * 0.95, by0 - 0.19, 0.95), (0.32, 0.04, 0.14), 11)
+        _cube(bm, (sx * 0.95, by0 - 0.19, 0.8), (0.32, 0.04, 0.08), 12)
+        _cube(bm, (sx * 1.05, -4.25, 0.5), (0.48, 0.03, 0.62), 3)       # mud flaps
+        _cube(bm, (sx * 1.05, -4.27, 0.3), (0.3, 0.02, 0.08), 11)
+        _cube(bm, (sx * 1.1, 3.75 - 0.75, 0.95), (0.4, 0.06, 0.4), 3)   # front mudguard tail
+    # mudguards over rear tandem
+    for sx in (-1, 1):
+        _cube(bm, (sx * 1.05, -2.9, 1.15), (0.6, 2.7, 0.05), 3)
+    # ---- wheels: single front, dual rear tandem; chrome/painted hubs
+    R_ = 0.52
+    for y in (3.75,):
+        for sx in (-1, 1):
+            _cyl(bm, (sx * 1.03, y, R_), R_, 0.34, "x", 2)
+            _cyl(bm, (sx * 1.21, y, R_), 0.28, 0.03, "x", 14)
+            _cyl(bm, (sx * 1.23, y, R_), 0.1, 0.04, "x", 4, seg=8)
+    for y in (-2.25, -3.55):
+        for sx in (-1, 1):
+            for xo in (0.83, 1.12):
+                _cyl(bm, (sx * xo, y, R_), R_, 0.27, "x", 2)
+            _cyl(bm, (sx * 1.26, y, R_), 0.28, 0.03, "x", 14)
+            _cyl(bm, (sx * 1.28, y, R_), 0.1, 0.04, "x", 4, seg=8)
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index not in (1, 6, 7, 8)])
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()

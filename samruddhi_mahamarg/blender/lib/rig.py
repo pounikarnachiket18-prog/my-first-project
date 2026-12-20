@@ -66,6 +66,10 @@ def apply_tod(scene, name, blend_to=None, f=0.0):
     for m in bpy.data.materials:
         if m.name in ("veh_head", "veh_tail"):
             m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0.3 + carl * (3.0 if m.name == "veh_head" else 2.0)
+    for mname, k in (("amen_bulb", 0.45), ("amen_canopy_light", 0.28), ("amen_glass", 0.16)):
+        m = bpy.data.materials.get(mname)
+        if m:
+            m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = lamps * k
     hm = bpy.data.materials.get("JKI_Headlamp")
     if hm:
         hm.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 3.0 + carl * 6.0

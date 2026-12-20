@@ -197,6 +197,52 @@ for k, (lab, col) in enumerate((("पेट्रोल", WHITE), ("डिझे
 save("fuel_totem", im, w, h)
 
 
+# dhabas (fictional names; painted roadside boards)
+w, h = 6.4, 1.7
+im, d, W, H = board(w, h, (200, 30, 20), border=(255, 214, 0), radius=0.08, bw=0.08)
+stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.14 * PPM, H - 0.14 * PPM,
+      [("गावरान ढाबा", FONT_MR, 0.8, (255, 230, 60), "mr"), ("GAVRAN DHABA · VEG & NON-VEG", FONT_EN, 0.26, WHITE, None)], gap=0.04)
+save("dhaba_a", im, w, h)
+
+w, h = 6.4, 1.7
+im, d, W, H = board(w, h, (255, 196, 0), border=(150, 20, 20), radius=0.08, bw=0.08)
+stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.14 * PPM, H - 0.14 * PPM,
+      [("हायवे ढाबा", FONT_MR, 0.8, (150, 20, 20), "mr"), ("HIGHWAY DHABA · 24 HRS", FONT_EN, 0.28, (20, 20, 20), None)], gap=0.04)
+save("dhaba_b", im, w, h)
+
+w, h = 6.4, 1.7
+im, d, W, H = board(w, h, (20, 110, 60), border=(255, 214, 0), radius=0.08, bw=0.08)
+stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.14 * PPM, H - 0.14 * PPM,
+      [("सावजी ढाबा", FONT_MR, 0.8, WHITE, "mr"), ("SAOJI DHABA · FAMILY", FONT_EN, 0.28, (255, 214, 0), None)], gap=0.04)
+save("dhaba_c", im, w, h)
+
+
+# 9. road-safety / advisory boards (bilingual, no distances or numbers)
+for key, mr, en, bg, fg in (
+        ("seatbelt", "सीट बेल्ट लावा", "WEAR SEAT BELT", BLUE, WHITE),
+        ("lane_disc", "लेन शिस्त पाळा", "FOLLOW LANE DISCIPLINE", BLUE, WHITE),
+        ("no_drink", "मद्यपान करून वाहन चालवू नका", "DON'T DRINK AND DRIVE", WHITE, RED),
+        ("take_break", "थकल्यास विश्रांती घ्या", "TIRED? TAKE A BREAK", BLUE, WHITE),
+        ("happy_journey", "शुभ प्रवास", "HAPPY JOURNEY", GREEN, WHITE),
+        ("no_overtake", "डावीकडून ओव्हरटेक करू नका", "DO NOT OVERTAKE FROM LEFT", WHITE, RED)):
+    w, h = 3.6, 2.0
+    im, d, W, H = board(w, h, bg, border=fg if bg == WHITE else WHITE, bw=0.09 if bg == WHITE else 0.07)
+    stack(d, 0.3 * PPM, W - 0.3 * PPM, 0.25 * PPM, H - 0.25 * PPM,
+          [(mr, FONT_MR, 0.5, fg if bg == WHITE else WHITE, "mr"), (en, FONT_EN, 0.26, BLACK if bg == WHITE else WHITE, None)], gap=0.12)
+    save(key, im, w, h)
+
+w, h = 0.9, 1.2                      # curve chevron (yellow on black)
+im = Image.new("RGB", (int(w * PPM), int(h * PPM)), (15, 15, 15))
+d = ImageDraw.Draw(im)
+W, H = im.size
+for k in range(2):
+    x0 = W * (0.18 + 0.32 * k)
+    d.polygon([(x0, H * 0.15), (x0 + W * 0.22, H * 0.15), (x0 + W * 0.52, H * 0.5), (x0 + W * 0.22, H * 0.85),
+               (x0, H * 0.85), (x0 + W * 0.3, H * 0.5)], fill=YELLOW)
+save("chevron", im, w, h)
+save("chevron_l", im.transpose(Image.FLIP_LEFT_RIGHT), w, h)
+
+
 # 8. Toll plaza (generic: no agency name or logo, no rates, no distances)
 w, h = 24.0, 2.0
 im, d, W, H = board(w, h, (20, 60, 140), border=(255, 205, 40), radius=0.1, bw=0.08)

@@ -86,7 +86,11 @@ def build_grid(stages):
     world = bpy.data.collections.new("World")
     sc.collection.children.link(world)
     env.ground(world, M)
-    env.trees(tile, M, [p for p in paths.values() if hasattr(p, "p")], count=420, radius=545, inner_count=120)
+    from lib import village
+    roads = [p for p in paths.values() if hasattr(p, "p")]
+    keep = village.countryside(tile, M, roads, [], lambda x, y: 0.0, seed=33, villages=[(-330, -330), (330, 330)],
+                               n_fields=45, radius=520, cows=12)
+    env.trees(tile, M, roads, count=420, radius=545, inner_count=120, keep_out=keep)
     from lib import props
     for key in ("NB", "EB"):
         p = paths[key]
