@@ -431,6 +431,18 @@ def _figure_mesh(variant):
 
 def crowd(center, region, count, seed=1, colors=None, skin=(0.30, 0.17, 0.09), helmets=False, scale=(0.95, 1.05), hfn=None, name="Crowd"):
     """Cheap far-distance people. region: (half_w, half_d). Returns objects."""
+    import os
+    if os.environ.get("CHAR_STYLE", "mh") != "proc":
+        from . import crowd_mh
+        lib = crowd_mh.library(n=min(8, max(3, count // 2)), seed=seed, helmets=helmets, colors=colors)
+        rnd = random.Random(seed); obs = []
+        for i in range(count):
+            x = center[0] + rnd.uniform(-region[0], region[0]); y = center[1] + rnd.uniform(-region[1], region[1])
+            z = hfn(x, y) if hfn else center[2]
+            o = _ob(f"{name}{i}", lib[i % len(lib)], loc=(x, y, z))
+            s = rnd.uniform(*scale); o.scale = (s, s, s); o.rotation_euler.z = rnd.random() * 6.28
+            obs.append(o)
+        return obs
     rnd = random.Random(seed); obs = []
     pants = M.plain((0.04, 0.04, 0.05), rough=0.8, name="FigPants")
     sk = M.plain(skin, rough=0.5, name="FigSkin")
@@ -505,26 +517,70 @@ def ambulance(loc, rot_z=0.0, name="Ambulance", strobe=(0.0, 30.0)):
     root = bpy.data.objects.new(name, None); bpy.context.collection.objects.link(root)
     root.location = loc; root.rotation_euler.z = rot_z
     white = M.plain((0.8, 0.8, 0.78), rough=0.3, coat=0.5, name="AmbWhite")
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((-0.6, 0, 1.45)) @ Matrix.Diagonal((3.6, 2.0, 2.1, 1)))
-    bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((1.75, 0, 1.05)) @ Matrix.Diagonal((1.3, 1.95, 1.4, 1)))
-    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.06, segments=2, affect='EDGES')
-    body = _bm_to(name + "Body", bm, white, smooth=False); body.parent = root
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((-0.6, 0, 1.0)) @ Matrix.Diagonal((3.62, 2.02, 0.22, 1)))
-    st = _bm_to(name + "Stripe", bm, M.plain((0.6, 0.03, 0.03), rough=0.4, name="AmbRed"), smooth=False); st.parent = root
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((2.2, 0, 1.3)) @ Matrix.Diagonal((0.42, 1.8, 0.55, 1)))
-    gl = _bm_to(name + "Glass", bm, M.plain((0.02, 0.025, 0.03), rough=0.05, name="AmbGlass"), smooth=False); gl.parent = root
+    glass = M.plain((0.015, 0.02, 0.025), rough=0.04, coat=1.0, name="AmbGlass")
+    frost = M.plain((0.55, 0.57, 0.58), rough=0.25, coat=0.5, name="AmbFrost")
     black = M.plain((0.015, 0.015, 0.015), rough=0.7, name="Rubber")
-    for x in (-1.6, 1.6):
-        for y in (-0.95, 0.95):
-            bm = bmesh.new(); _cyl(bm, (x, y - 0.12, 0.38), (x, y + 0.12, 0.38), 0.38, 16)
-            wh = _bm_to(name + "Wheel", bm, black); wh.parent = root
+    trim = M.plain((0.05, 0.05, 0.055), rough=0.5, name="AmbTrim")
+    chrome = M.plain((0.6, 0.6, 0.62), rough=0.2, metal=1.0, name="AmbRim")
+    def part(nm, bm, mat, smooth=False):
+        o = _bm_to(name + nm, bm, mat, smooth=smooth); o.parent = root; return o
+    def box(bm, c, d):
+        bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(c) @ Matrix.Diagonal((d[0], d[1], d[2], 1)))
+    def quad(bm, pts, y):
+        bm.faces.new([bm.verts.new((x, y, z)) for x, z in pts])
+    # high-roof van body: side profile extruded across the width, edges rounded
+    prof = [(-2.6, 0.32), (2.6, 0.32), (2.6, 0.95), (2.5, 1.22), (1.95, 1.45), (1.25, 2.38), (1.05, 2.45), (-2.6, 2.45)]
+    bm = bmesh.new(); f = bm.faces.new([bm.verts.new((x, -0.95, z)) for x, z in prof])
+    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+    bmesh.ops.translate(bm, verts=[e for e in ext['geom'] if isinstance(e, bmesh.types.BMVert)], vec=(0, 1.9, 0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.07, segments=3, affect='EDGES')
+    part("Body", bm, white)
+    # windscreen (follows the sloped front), cab side windows, frosted rear windows
+    n = Vector((0.93, 0, 0.7)).normalized() * 0.012
+    bm = bmesh.new()
+    bm.faces.new([bm.verts.new(Vector(v) + n) for v in ((1.3, -0.82, 2.3), (1.9, -0.82, 1.52), (1.9, 0.82, 1.52), (1.3, 0.82, 2.3))])
+    for sy in (-1, 1):
+        y = sy * 0.962
+        quad(bm, [(0.95, 1.52), (1.85, 1.52), (1.3, 2.25), (0.95, 2.25)][::sy], y)
+    part("Glass", bm, glass)
+    bm = bmesh.new()
+    for sy in (-1, 1):
+        quad(bm, [(-1.6, 1.75), (-0.3, 1.75), (-0.3, 2.22), (-1.6, 2.22)][::sy], sy * 0.962)
+    for sy in (-1, 1):   # rear door windows
+        bm.faces.new([bm.verts.new((-2.612, sy * y0, z)) for y0, z in ((0.1, 1.75), (0.75, 1.75), (0.75, 2.2), (0.1, 2.2))][::-sy])
+    part("Frost", bm, frost)
+    # red/orange livery band and door seams
+    bm = bmesh.new(); box(bm, (-0.02, 0, 1.06), (5.2, 1.94, 0.2)); box(bm, (-0.6, 0, 1.3), (4.0, 1.935, 0.06))
+    part("Stripe", bm, M.plain((0.62, 0.05, 0.03), rough=0.35, coat=0.4, name="AmbRed"))
+    bm = bmesh.new()
+    for x in (0.9, -0.15, -1.0): box(bm, (x, 0, 1.35), (0.012, 1.928, 1.9))
+    box(bm, (-2.6, 0, 1.38), (0.03, 0.012, 1.95))
+    part("Seams", bm, trim)
+    # bumpers, grille, lamps, mirrors
+    bm = bmesh.new(); box(bm, (2.62, 0, 0.45), (0.14, 1.96, 0.22)); box(bm, (-2.63, 0, 0.45), (0.14, 1.96, 0.22))
+    box(bm, (2.6, 0, 0.75), (0.04, 1.1, 0.26))
+    for sy in (-1, 1): box(bm, (1.62, sy * 1.06, 1.72), (0.06, 0.16, 0.22)); box(bm, (1.6, sy * 0.99, 1.62), (0.03, 0.1, 0.03))
+    part("Trim", bm, trim)
+    bm = bmesh.new()
+    for sy in (-1, 1): box(bm, (2.605, sy * 0.72, 0.95), (0.04, 0.3, 0.14))
+    part("Head", bm, M.plain((0.9, 0.9, 0.85), emit=(1.0, 0.95, 0.85), estr=2.0, name="AmbHeadlamp"))
+    bm = bmesh.new()
+    for sy in (-1, 1): box(bm, (-2.615, sy * 0.86, 1.1), (0.03, 0.12, 0.45))
+    part("Tail", bm, M.plain((0.5, 0.02, 0.02), emit=(1.0, 0.05, 0.03), estr=0.6, name="AmbTail"))
+    # wheels: arch shadow, tyre, rim, hub
+    for x in (-1.65, 1.75):
+        for sy in (-1, 1):
+            bm = bmesh.new(); _cyl(bm, (x, sy * 0.955, 0.38), (x, sy * 0.965, 0.38), 0.47, 24); part("Arch", bm, trim)
+            bm = bmesh.new(); _cyl(bm, (x, sy * 0.76, 0.37), (x, sy * 0.99, 0.37), 0.37, 24)
+            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.04, segments=2, affect='EDGES'); part("Wheel", bm, black, smooth=True)
+            bm = bmesh.new(); _cyl(bm, (x, sy * 0.99, 0.37), (x, sy * 1.0, 0.37), 0.21, 20); part("Rim", bm, chrome)
     bars = []
     for y, col in ((-0.4, (1.0, 0.05, 0.03)), (0.4, (0.1, 0.25, 1.0))):
-        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((1.2, y, 2.6)) @ Matrix.Diagonal((0.3, 0.6, 0.15, 1)))
+        bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((0.85, y, 2.56)) @ Matrix.Diagonal((0.28, 0.7, 0.13, 1)))
         mat = M.emission(col, 30.0, name=f"Strobe{col}")
         o = _bm_to(name + "Bar", bm, mat.copy(), smooth=False); o.parent = root; bars.append(o)
-        lt = core.light('POINT', (1.2, y, 2.9), 300, color=col, size=0.2, name=name + "Strobe"); lt.parent = root
+        lt = core.light('POINT', (0.85, y, 2.85), 300, color=col, size=0.2, name=name + "Strobe"); lt.parent = root
         # flash: alternate on/off
         F = core.secs; ph = 0 if y < 0 else 0.25
         t = strobe[0]
@@ -695,9 +751,9 @@ def rain_sheet(loc, size=(400, 300), rot_z=0.0, dur=10.0, density=0.35, color=(0
     ob = _bm_to(name, bm, None, smooth=False, loc=loc); ob.rotation_euler.z = rot_z
     g = M.G(name + "Mat", blend='BLENDED')
     tc = g.n("ShaderNodeTexCoord"); mp = g.n("ShaderNodeMapping"); g.l(tc.outputs['Object'], mp.inputs['Vector'])
-    mp.inputs['Scale'].default_value = (0.25 * fine, 1.0 * fine, 0.004 * fine)
+    mp.inputs['Scale'].default_value = (0.9 * fine, 1.0 * fine, 0.011 * fine)
     nz = g.noise(3.0, 3, 0.5, mp.outputs[0])
-    streak = g.ramp(nz.outputs['Fac'], [(0.45, (0.0,) * 3), (0.7, (1.0,) * 3)])
+    streak = g.ramp(nz.outputs['Fac'], [(0.6, (0.0,) * 3), (0.74, (1.0,) * 3)])
     # fade at the top and bottom and the sides, and overall density
     gen = g.n("ShaderNodeSeparateXYZ"); g.l(tc.outputs['Generated'], gen.inputs[0])
     vz = g.ramp(gen.outputs['Z'], [(0.0, (0.3,) * 3), (0.25, (1.0,) * 3), (0.85, (1.0,) * 3), (1.0, (0.0,) * 3)])
@@ -713,7 +769,7 @@ def rain_sheet(loc, size=(400, 300), rot_z=0.0, dur=10.0, density=0.35, color=(0
     except Exception: pass
     F = core.secs; L = mp.inputs['Location']
     L.default_value = (0, 0, 0); L.keyframe_insert("default_value", frame=F(0))
-    L.default_value = (0, 0, dur * 0.06 * fine); L.keyframe_insert("default_value", frame=F(dur))
+    L.default_value = (0, 0, dur * 0.165 * fine); L.keyframe_insert("default_value", frame=F(dur))
     for fc in core.fcurves_of(m.node_tree.animation_data.action):
         for k in fc.keyframe_points: k.interpolation = 'LINEAR'
     ob.visible_shadow = False

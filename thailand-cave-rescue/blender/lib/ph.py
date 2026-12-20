@@ -131,7 +131,7 @@ def scan_mat(name, a, b=None, scale=2.0, scale_b=None, mask_scale=0.15, mask_bia
     return g.done(bs)
 
 # ---------------------------------------------------------------- presets used by materials.py
-def cave_rock(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone", rough_add=0.0):
+def cave_rock(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone", rough_add=0.12):
     k = (0.42 + 0.36 + 0.29) / 3; t = tuple(c / k * 0.75 for c in tint)
     return scan_mat(name, "rock_face_03", "cliff_side", scale=3.2 / max(scale, 0.2), mask_scale=0.08, mask_bias=0.58,
                     tint=t, wet=wet, bump=0.9, streaks=0.35, low_coat=("brown_mud_02", (0.8, 0.7, 0.6)), low_z=(0.0, -9.0), rough_add=rough_add)
@@ -216,11 +216,21 @@ def far_lod(src, ratio=0.12):
     """Decimated copy of a heavy mesh for distant instances (cached per source)."""
     key = src.name + "_far"
     if key in bpy.data.objects: return bpy.data.objects[key]
-    o = src.copy(); o.data = src.data.copy(); o.name = key
+    o = src.copy(); o.name = key
     col = bpy.data.collections.get("_PH_SRC"); col.objects.link(o)
+    cdir = os.path.join(ROOT, "cache"); os.makedirs(cdir, exist_ok=True)
+    cf = os.path.join(cdir, f"{key}_{ratio}.blend")
+    if os.path.exists(cf):          # decimating a 500k-poly tree takes a minute: done once, then loaded
+        with bpy.data.libraries.load(cf, link=False) as (src_, dst_):
+            dst_.meshes = [n for n in src_.meshes if n == key]
+        o.data = dst_.meshes[0]
+        return o
+    o.data = src.data.copy()
     d = o.modifiers.new("dec", 'DECIMATE'); d.ratio = ratio; d.use_collapse_triangulate = True
     dg = bpy.context.evaluated_depsgraph_get()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me; me.name = key
+    try: bpy.data.libraries.write(cf + ".tmp", {me}, fake_user=True); os.replace(cf + ".tmp", cf)
+    except Exception as e: print("far_lod cache write failed", e)
     return o
 
 def place(src, loc, rot_z=0.0, scale=1.0, col=None, name=None, tilt=(0.0, 0.0)):

@@ -62,7 +62,7 @@ def _photo():
     return ph if ph.available() else None
 
 @cached
-def limestone(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone", rough_add=0.0):
+def limestone(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone", rough_add=0.12):
     P = _photo()
     if P: return P.cave_rock(tint=tint, wet=wet, scale=scale, name=name, rough_add=rough_add)
     g = G(name); co = g.coord("Object")
@@ -268,14 +268,30 @@ def webbing(color=(0.015, 0.015, 0.017), name="Webbing"):
 
 @cached
 def leaves(color=(0.05, 0.16, 0.03), name="Leaves"):
+    """Canopy: leaf clumps (voronoi) with dark gaps between them, fine leaf grain, per-tree hue shift."""
     g = G(name); co = g.coord("Object")
-    n = g.noise(6, 4, 0.6, co)
-    col = g.ramp(n.outputs['Fac'], [(0.3, tuple(c * 0.55 for c in color)), (0.7, tuple(min(1, c * 1.5) for c in color))])
-    b = g.bsdf(Roughness=0.6, Subsurface_Weight=0.0)
+    warp = g.noise(3, 3, 0.5, co)
+    wv = g.n("ShaderNodeVectorMath", operation='MULTIPLY_ADD'); wv.inputs[1].default_value = (0.35, 0.35, 0.35)
+    g.l(warp.outputs['Color'], wv.inputs[0]); g.l(co, wv.inputs[2])
+    vor = g.n("ShaderNodeTexVoronoi", i_Scale=6.0, i_Randomness=1.0); vor.feature = 'F1'
+    g.l(wv.outputs[0], vor.inputs['Vector'])
+    gap = g.n("ShaderNodeMapRange", i_From__Min=0.55, i_From__Max=0.05, i_To__Min=0.0, i_To__Max=1.0); g.l(vor.outputs['Distance'], gap.inputs['Value'])
+    n = g.noise(5, 4, 0.6, co)
+    info = g.n("ShaderNodeObjectInfo")
+    hue = g.n("ShaderNodeMath", operation='ADD'); g.l(n.outputs['Fac'], hue.inputs[0]); g.l(info.outputs['Random'], hue.inputs[1])
+    hm = g.n("ShaderNodeMath", operation='MULTIPLY'); hm.inputs[1].default_value = 0.6; g.l(hue.outputs[0], hm.inputs[0])
+    col = g.ramp(hm.outputs[0], [(0.15, tuple(c * 0.6 for c in color)), (0.45, color), (0.75, (color[0] * 1.6 + 0.02, color[1] * 1.25, color[2] * 0.8)),
+                                 (1.0, (color[0] * 1.2, color[1] * 1.5, color[2] * 1.3))])
+    shade = g.n("ShaderNodeMix", data_type='RGBA', blend_type='MULTIPLY'); shade.inputs[0].default_value = 1.0
+    dk = g.ramp(gap.outputs[0], [(0.0, (0.3, 0.3, 0.3)), (0.6, (0.85, 0.85, 0.85)), (1.0, (1.0, 1.0, 1.0))])
+    g.l(col.outputs[0], shade.inputs[6]); g.l(dk.outputs[0], shade.inputs[7])
+    b = g.bsdf(Roughness=0.7, Subsurface_Weight=0.0)
     try: b.inputs['Transmission Weight'].default_value = 0.0
     except Exception: pass
-    g.l(col.outputs[0], b.inputs['Base Color'])
-    bump = g.n("ShaderNodeBump", i_Strength=0.6); g.l(g.noise(30, 4, 0.6, co).outputs['Fac'], bump.inputs['Height']); g.l(bump.outputs[0], b.inputs['Normal'])
+    g.l(shade.outputs[2], b.inputs['Base Color'])
+    hs = g.n("ShaderNodeMath", operation='ADD'); g.l(gap.outputs[0], hs.inputs[0])
+    fine = g.noise(60, 3, 0.7, co); fm = g.n("ShaderNodeMath", operation='MULTIPLY'); fm.inputs[1].default_value = 0.35; g.l(fine.outputs['Fac'], fm.inputs[0]); g.l(fm.outputs[0], hs.inputs[1])
+    bump = g.n("ShaderNodeBump", i_Strength=0.9, i_Distance=0.05); g.l(hs.outputs[0], bump.inputs['Height']); g.l(bump.outputs[0], b.inputs['Normal'])
     return g.done(b)
 
 @cached

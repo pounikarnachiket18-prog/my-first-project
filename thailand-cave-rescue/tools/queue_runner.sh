@@ -20,7 +20,7 @@ while true; do
   for attempt in 1 2 3; do
     echo "=== $s try $attempt $(date +%T)"
     # first try: two workers; a retry (usually after an OOM kill on a heavy set) runs one worker with all threads
-    if [ $attempt -eq 1 ]; then NW=2; TH=2; else NW=1; TH=4; fi
+    if [ $attempt -eq 1 ]; then NW=${RUN_NW:-2}; TH=${RUN_TH:-2}; else NW=1; TH=${RUN_TH:-4}; fi
     for w in $(seq 0 $((NW-1))); do
       (cd blender && LP_NUM_THREADS=$TH RENDER_WORKER=$w/$NW python3 shots/$s.py -- full > $LOG/render_${s}_$w.log 2>&1) &
     done

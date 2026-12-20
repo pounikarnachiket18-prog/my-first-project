@@ -8,12 +8,23 @@ from mathutils import Vector
 from sets import landscape as LS, entrance as EN
 DUR = 6.5
 sc = core.reset(); core.set_range(DUR); F = core.secs
-RX, RY = -310.0, 580.0          # a flat summit on the ridge above the cave line
+RX, RY = -445.0, 690.0          # high on the ridge above the cave line
 def avoid_c(x, y): return math.hypot(x - RX, y - RY) < 16
-hfn = W.karst_height_fn(LS.towers(3), seed=3, base=5.0, valley=(0, 0, 140))
+_h0 = W.karst_height_fn(LS.towers(3), seed=3, base=5.0, valley=(0, 0, 140))
+_Z0 = _h0(RX, RY)
+def hfn(x, y):
+    """the ridge with a pad graded flat for the rig (crews cut and levelled the drill sites)"""
+    d = math.hypot(x - RX, y - RY); f = min(1.0, max(0.0, (d - 24.0) / 46.0)); f = f * f * (3 - 2 * f)
+    return _Z0 + (_h0(x, y) - _Z0) * f
 W.terrain(hfn, size=(700, 700), center=(RX, RY), res=220)
 rz = hfn(RX, RY)
-tr = W.forest(hfn, 900, (RX - 260, RX + 260, RY - 220, RY + 260), seed=8, scale=(8, 15), max_slope=2.5, avoid=avoid_c)
+tr = W.forest(hfn, 900, (RX - 260, RX + 260, RY - 220, RY + 260), seed=8, scale=(8, 15), max_slope=2.5,
+              avoid=lambda x, y: math.hypot(x - RX, y - RY) < 38)
+# photoreal jungle ring round the clearing (what the orbiting camera sees closely)
+tr += W.jungle(hfn, (RX - 40, RX + 40, RY - 40, RY + 40), seed=361, trees=int(os.environ.get("HERO_TREES", 12)), shrubs=0, ferns=0, rocks=0,
+               avoid=lambda x, y: math.hypot(x - RX, y - RY) < 18 or math.hypot(x - RX, y - RY) > 40, tree_scale=(3.0, 4.2))
+W.jungle(hfn, (RX - 40, RX + 40, RY - 40, RY + 40), seed=362, trees=0, shrubs=90, ferns=140, grass=300, rocks=10,
+         avoid=lambda x, y: math.hypot(x - RX, y - RY) < 14.5 or math.hypot(x - RX, y - RY) > 40)
 W.sway(tr, amp=0.8)
 bpy.ops.mesh.primitive_circle_add(vertices=40, radius=15, fill_type='NGON', location=(RX, RY, rz + 0.15)); cl = bpy.context.object
 for v in cl.data.vertices: v.co.z = hfn(RX + v.co.x, RY + v.co.y) - rz + 0.15
@@ -33,7 +44,8 @@ cam = core.camera((0, 0, 0), lens=35)
 cam.data.clip_end = 3000
 for i in range(7):
     t = DUR * i / 6; a = math.radians(200 + 60 * i / 6)
-    core.key_cam(cam, t, loc=(RX + math.cos(a) * 48, RY + math.sin(a) * 48, rz + 26 - 6 * i / 6), look=(RX, RY, rz + 3))
+    cx, cy = RX + math.cos(a) * 48, RY + math.sin(a) * 48
+    core.key_cam(cam, t, loc=(cx, cy, max(rz + 26 - 6 * i / 6, hfn(cx, cy) + 10)), look=(RX, RY, rz + 3))
 core.smooth_all(cam)
 mode, pts = core.args()
 core.render("S36", preview=(pts or [1.0, 5.5]) if mode == "preview" else None)
