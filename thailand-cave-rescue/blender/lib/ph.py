@@ -131,10 +131,10 @@ def scan_mat(name, a, b=None, scale=2.0, scale_b=None, mask_scale=0.15, mask_bia
     return g.done(bs)
 
 # ---------------------------------------------------------------- presets used by materials.py
-def cave_rock(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone"):
+def cave_rock(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone", rough_add=0.0):
     k = (0.42 + 0.36 + 0.29) / 3; t = tuple(c / k * 0.75 for c in tint)
     return scan_mat(name, "rock_face_03", "cliff_side", scale=3.2 / max(scale, 0.2), mask_scale=0.08, mask_bias=0.58,
-                    tint=t, wet=wet, bump=0.9, streaks=0.35, low_coat=("brown_mud_02", (0.8, 0.7, 0.6)), low_z=(0.0, -9.0))
+                    tint=t, wet=wet, bump=0.9, streaks=0.35, low_coat=("brown_mud_02", (0.8, 0.7, 0.6)), low_z=(0.0, -9.0), rough_add=rough_add)
 
 def cave_mud(tint=(0.16, 0.11, 0.07), wet=0.7):
     t = tuple(c / 0.11 * 0.8 for c in tint)

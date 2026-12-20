@@ -10,7 +10,7 @@ PATH = [(0, -6, -1.0), (0.4, 2, -1.1), (-0.3, 9, -1.4), (0.5, 16, -1.2), (-0.2, 
 def build(path=PATH, radius=1.5, radius_fn=None, murk=0.3, seed=71, stal=30, line=True, particles=1400, span=(0, 30)):
     core.set_world_color((0.0, 0.006, 0.004), 1.0)
     tun = cave.tunnel(path, radius=radius, width=1.2, height=0.85, radius_fn=radius_fn, floor=0.7, seed=seed, rough=1.3,
-                      stalactites=stal, wall_mat=M.limestone((0.3, 0.28, 0.22), wet=0.95, scale=0.9),
+                      stalactites=stal, wall_mat=M.limestone((0.3, 0.28, 0.22), wet=0.3, scale=0.9, name='FloodRock', rough_add=0.35),
                       floor_mat=M.mud((0.12, 0.09, 0.05), wet=0.35), name="Flooded")
     for i in range(8):
         r = random.Random(seed + i); y = r.uniform(span[0], span[1]); x = r.choice([-1, 1]) * r.uniform(0.8, 1.2)
@@ -25,7 +25,7 @@ def build(path=PATH, radius=1.5, radius_fn=None, murk=0.3, seed=71, stal=30, lin
             n.inputs['Color'].default_value = (0.55, 0.48, 0.3, 1); n.inputs['Density'].default_value = 0.02 + 0.22 * murk
     pc = (0.62, 0.55, 0.4)
     cave.particles((0, cy, -1.1), (2.4, ln / 2 - 4, 1.6), count=int(particles * (1 + murk)), seed=seed, radius=(0.0015, 0.006),
-                   color=pc, drift=(0.0, -0.02, 0.004), glow=0.04)
+                   color=pc, drift=(0.0, -0.02, 0.004), glow=0.012)
     gl = None
     if line:
         pts = [Vector(p) + Vector((0.55, 0, 0.35 - 0.05 * k)) for k, p in enumerate(path)]

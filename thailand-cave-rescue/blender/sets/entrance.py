@@ -16,6 +16,7 @@ def build(trees=260, night=False, wet=False, sky=True):
     gmat = (P.forest_floor() if P and not wet else None) or M.mud((0.11, 0.08, 0.05), wet=0.85 if wet else 0.12, name="EntranceMud")
     W.terrain(ground_h, size=(160, 160), center=(0, -55), res=220, mat=gmat)
     cliff = W.cliff_with_mouth((0, 0.6, 0), size=(70, 36), opening=(5.5, 4.6), depth=3.5, seed=11)
+    cliff.data.materials[0] = M.darken_with_depth(cliff.data.materials[0], axis=1, start=1.6, end=4.6, floor=0.04)   # funnel into the mouth falls into shadow
     tun = cave.tunnel([(0, 2.5, 1.9), (0.3, 9, 1.6), (-0.8, 16, 1.2), (0.5, 24, 0.8), (1.5, 34, 0.5)], radius=3.4, width=1.15, height=0.9,
                       radius_fn=lambda s: 1.0 - 0.35 * s, floor=0.6, seed=12, rough=1.1, stalactites=20,
                       wall_mat=M.limestone((0.3, 0.28, 0.24), wet=0.25), name="EntranceTunnel")
@@ -25,7 +26,7 @@ def build(trees=260, night=False, wet=False, sky=True):
     # solid rock mass behind the face: fills any gap around the mouth and closes the far end of the passage
     import bpy
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 22.5, 14)); blk = bpy.context.object; blk.name = "RockMass"
-    blk.scale = (90, 37, 42); blk.data.materials.append(M.darken_with_depth(M.limestone((0.2, 0.19, 0.17), wet=0.3, name="RockMassMat"), axis=1, start=3.0, end=8.0, floor=0.01))
+    blk.scale = (90, 37, 42); blk.data.materials.append(M.darken_with_depth(M.limestone((0.2, 0.19, 0.17), wet=0.3, name="RockMassMat"), axis=1, start=-0.5, end=2.5, floor=0.008))
     bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=3.0, depth=8, location=(0, 4.5, 2.4), rotation=(math.pi / 2, 0, 0))
     cut = bpy.context.object; cut.scale = (1.15, 0.95, 1)
     bo = blk.modifiers.new("hole", 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cut

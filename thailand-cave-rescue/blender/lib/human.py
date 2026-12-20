@@ -590,12 +590,19 @@ class Character:
             ho.parent = tk
         # fins
         for sx, s in ((1, "L"), (-1, "R")):
-            bpy.ops.mesh.primitive_cube_add(size=1)
-            fn = bpy.context.object; fn.name = f"{self.name}_fin{s}"
-            for c in fn.users_collection: c.objects.unlink(fn)
-            self.col.objects.link(fn)
-            fn.data.materials.append(M.plain((0.03, 0.03, 0.03), rough=0.4, name="FinBlack"))
-            mw = Matrix.Translation(_v(f"toe.{s}", H) + Vector((0, -0.08 * H, -0.005 * H))) @ Matrix.Diagonal((0.08 * H, 0.22 * H, 0.008 * H, 1))
+            # tapered blade with a foot pocket and raised side rails (unit space: y 0 at toe, -1 at blade tip)
+            bm = bmesh.new()
+            prof = [(-0.42, 0.25), (0.42, 0.25), (0.62, -0.55), (0.5, -1.0), (0.0, -0.93), (-0.5, -1.0), (-0.62, -0.55)]
+            top = [bm.verts.new((x, y, 0.5)) for x, y in prof]; bot = [bm.verts.new((x, y, -0.5)) for x, y in prof]
+            bm.faces.new(top); bm.faces.new(list(reversed(bot)))
+            for i in range(len(prof)): bm.faces.new((top[i], top[i - 1], bot[i - 1], bot[i]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0.12, 2.2)) @ Matrix.Diagonal((0.85, 0.5, 4.5, 1)))   # foot pocket
+            me = bpy.data.meshes.new(f"{self.name}_fin{s}"); bm.to_mesh(me); bm.free()
+            fn = bpy.data.objects.new(me.name, me); self.col.objects.link(fn)
+            bv = fn.modifiers.new("b", 'BEVEL'); bv.width = 0.12; bv.segments = 2; bv.limit_method = 'ANGLE'
+            fn.data.materials.append(M.plain((0.008, 0.009, 0.01), rough=0.75, name="FinBlack"))
+            mw = Matrix.Translation(_v(f"toe.{s}", H) + Vector((0, 0.02 * H, -0.004 * H))) @ Matrix.Diagonal((0.1 * H, 0.3 * H, 0.006 * H, 1))
             self._attach(fn, f"foot.{s}", mw)
 
     # ---------------- helpers for shots

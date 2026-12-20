@@ -62,9 +62,9 @@ def _photo():
     return ph if ph.available() else None
 
 @cached
-def limestone(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone"):
+def limestone(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone", rough_add=0.0):
     P = _photo()
-    if P: return P.cave_rock(tint=tint, wet=wet, scale=scale, name=name)
+    if P: return P.cave_rock(tint=tint, wet=wet, scale=scale, name=name, rough_add=rough_add)
     g = G(name); co = g.coord("Object")
     n1 = g.noise(1.2 * scale, 8, 0.65, co)
     vor = g.n("ShaderNodeTexVoronoi", i_Scale=3.0 * scale, i_Randomness=1.0); g.l(g.noise(0.8 * scale, 2, 0.5, co).outputs["Color"], vor.inputs['Vector'])

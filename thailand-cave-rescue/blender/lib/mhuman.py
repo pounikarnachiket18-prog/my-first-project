@@ -474,7 +474,7 @@ class MHCharacter(Hm.Character):
             self.garment = ob
             self._hide_under(ob)
         elif o == "wetsuit":
-            ws = M.wetsuit(pz=round(self.JP["chest"].z + 0.03 * H, 3), kz=round(self.JP["knee.L"].z, 3), mud=0.5 + 0.4 * self.dirt)
+            ws = M.wetsuit(pz=round(self.JP["chest"].z + 0.03 * H, 3), kz=round(self.JP["knee.L"].z, 3), mud=round(0.7 * self.dirt, 2))
             g = self.body.copy(); g.data = self.body.data.copy(); g.name = self.name + "_suit"; self.col.objects.link(g)
             g.data.materials.clear(); g.data.materials.append(ws)
             import bmesh
