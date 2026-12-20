@@ -40,5 +40,7 @@ json.dump(shots, open(os.path.join(OUT, "shots.json"), "w"), ensure_ascii=False,
 json.dump(caps, open(os.path.join(OUT, "captions.json"), "w"), ensure_ascii=False, indent=1)
 json.dump(avail, open(os.path.join(OUT, "avail.json"), "w"))
 json.dump([{k: l[k] for k in ("id", "start", "dur", "text")} for l in vo["lines"]], open(os.path.join(OUT, "vo.json"), "w"), ensure_ascii=False)
-json.dump({"total": vo["total"]}, open(os.path.join(OUT, "meta.json"), "w"))
+meta = {"total": vo["total"]}
+if os.path.exists(os.path.join(ROOT, "edit", "public", "audio", "mix.wav")): meta["audio"] = "audio/mix.wav"
+json.dump(meta, open(os.path.join(OUT, "meta.json"), "w"))
 print(len(shots), "shots,", len(caps), "captions,", len(avail), "plates; longest caption", max(len(c["text"]) for c in caps))
