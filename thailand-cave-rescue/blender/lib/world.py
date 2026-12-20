@@ -591,14 +591,14 @@ def birds(count, start, end, t0, t1, seed=1, spread=8.0, size=0.35, name="Bird")
     return obs
 
 
-def rain_sheet(loc, size=(400, 300), rot_z=0.0, dur=10.0, density=0.35, color=(0.55, 0.58, 0.62), name="RainSheet"):
+def rain_sheet(loc, size=(400, 300), rot_z=0.0, dur=10.0, density=0.35, color=(0.55, 0.58, 0.62), name="RainSheet", fine=1.0, glow=0.6):
     """Distant curtain of rain: vertical plane with streaky alpha scrolling downward."""
     bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
     for v in bm.verts: v.co = Vector((v.co.x * size[0], 0, (v.co.y + 0.5) * size[1]))
     ob = _bm_to(name, bm, None, smooth=False, loc=loc); ob.rotation_euler.z = rot_z
     g = M.G(name + "Mat", blend='BLENDED')
     tc = g.n("ShaderNodeTexCoord"); mp = g.n("ShaderNodeMapping"); g.l(tc.outputs['Object'], mp.inputs['Vector'])
-    mp.inputs['Scale'].default_value = (0.25, 1.0, 0.004)
+    mp.inputs['Scale'].default_value = (0.25 * fine, 1.0 * fine, 0.004 * fine)
     nz = g.noise(3.0, 3, 0.5, mp.outputs[0])
     streak = g.ramp(nz.outputs['Fac'], [(0.45, (0.0,) * 3), (0.7, (1.0,) * 3)])
     # fade at the top and bottom and the sides, and overall density
@@ -608,7 +608,7 @@ def rain_sheet(loc, size=(400, 300), rot_z=0.0, dur=10.0, density=0.35, color=(0
     m1 = g.n("ShaderNodeMath", operation='MULTIPLY'); g.l(streak.outputs[0], m1.inputs[0]); g.l(vz.outputs[0], m1.inputs[1])
     m2 = g.n("ShaderNodeMath", operation='MULTIPLY'); g.l(m1.outputs[0], m2.inputs[0]); g.l(hx.outputs[0], m2.inputs[1])
     m3 = g.n("ShaderNodeMath", operation='MULTIPLY'); g.l(m2.outputs[0], m3.inputs[0]); m3.inputs[1].default_value = density
-    em = g.n("ShaderNodeEmission"); em.inputs[0].default_value = (*color, 1); em.inputs[1].default_value = 0.6
+    em = g.n("ShaderNodeEmission"); em.inputs[0].default_value = (*color, 1); em.inputs[1].default_value = glow
     tr = g.n("ShaderNodeBsdfTransparent")
     mix = g.n("ShaderNodeMixShader"); g.l(m3.outputs[0], mix.inputs[0]); g.l(tr.outputs[0], mix.inputs[1]); g.l(em.outputs[0], mix.inputs[2])
     m = g.done(mix); ob.data.materials.append(m)
@@ -616,7 +616,7 @@ def rain_sheet(loc, size=(400, 300), rot_z=0.0, dur=10.0, density=0.35, color=(0
     except Exception: pass
     F = core.secs; L = mp.inputs['Location']
     L.default_value = (0, 0, 0); L.keyframe_insert("default_value", frame=F(0))
-    L.default_value = (0, 0, dur * 0.06); L.keyframe_insert("default_value", frame=F(dur))
+    L.default_value = (0, 0, dur * 0.06 * fine); L.keyframe_insert("default_value", frame=F(dur))
     for fc in core.fcurves_of(m.node_tree.animation_data.action):
         for k in fc.keyframe_points: k.interpolation = 'LINEAR'
     ob.visible_shadow = False
