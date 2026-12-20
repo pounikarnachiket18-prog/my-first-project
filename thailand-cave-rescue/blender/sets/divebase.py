@@ -1,5 +1,6 @@
 """Chamber 3 dive base: a muddy rock hall where the dry passage meets the flooded sump. Floodlights on stands,
 lines of tanks, cables, and a black pool at y > 4 where the dives start. Floor ~z=0 for y < 3, slopes into water z=-0.3."""
+import os
 import math, random
 from lib import core, cave, materials as M, world as W
 import bpy
@@ -13,6 +14,8 @@ def floor_h(x, y):
     return max(base, -1.6) + n
 
 def build(seed=81, tanks=14, floods=True, people_lights=True):
+    if os.environ.get("CAVE_HAZE"): core.add_world_volume(0.008, color=(0.8, 0.78, 0.72), anis=0.45)   # dust/moisture haze: makes torch beams read
+    bpy.context.scene.eevee.volumetric_end = 60; core.set_world_color((0.05, 0.045, 0.04), 0.35)
     W.terrain(floor_h, size=(22, 20), center=(0, 2), res=120, mat=M.mud((0.12, 0.085, 0.05), wet=0.7, name="BaseMud"))
     cave.chamber((0, 2, 2.0), size=(22, 19, 8.0), seed=seed, stalactites=40, rough=0.9, floor=0.95,
                  mat=M.limestone((0.3, 0.27, 0.23), wet=0.7, scale=0.7, name="BaseRock"))

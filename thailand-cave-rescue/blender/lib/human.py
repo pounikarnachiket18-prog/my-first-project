@@ -566,8 +566,28 @@ class Character:
             self.col.objects.link(tk)
             tk.data.materials.append(M.plain((0.55, 0.56, 0.55), rough=0.3, metal=0.8, name="TankAlu"))
             bv = tk.modifiers.new("b", 'BEVEL'); bv.width = 0.02 * H; bv.segments = 3
-            mw = Matrix.Translation(Vector((sx * 0.11 * H, 0.02 * H, 0.60 * H))) @ Euler((math.radians(-8), math.radians(4 * sx), 0)).to_matrix().to_4x4()
+            mw = Matrix.Translation(Vector((sx * 0.135 * H, 0.035 * H, 0.52 * H))) @ Euler((math.radians(-6), math.radians(3 * sx), 0)).to_matrix().to_4x4()
             self._attach(tk, "spine", mw)
+            # valve + knob, cam bands, regulator hose to the chest
+            L = 0.19 * H; R = 0.055 * H * 0.55
+            for nm, rad, dep, z, mat in (("valve", R * 0.32, 0.05 * H, L + 0.02 * H, M.plain((0.7, 0.7, 0.68), rough=0.2, metal=1.0, name="Chrome")),
+                                         ("knob", R * 0.55, 0.012 * H, L + 0.05 * H, M.plain((0.02, 0.02, 0.02), rough=0.5, name="KnobBlack"))):
+                bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=rad, depth=dep)
+                o = bpy.context.object; o.name = f"{self.name}_{nm}{sx}"
+                for c in o.users_collection: c.objects.unlink(o)
+                self.col.objects.link(o); o.data.materials.append(mat); o.parent = tk; o.location = (0, 0, z)
+            for zb in (-0.1 * H, 0.08 * H):
+                bpy.ops.mesh.primitive_torus_add(major_radius=R * 1.02, minor_radius=0.004 * H, major_segments=24, minor_segments=6)
+                o = bpy.context.object; o.name = f"{self.name}_band{sx}"
+                for c in o.users_collection: c.objects.unlink(o)
+                self.col.objects.link(o); o.data.materials.append(M.webbing()); o.parent = tk; o.location = (0, 0, zb)
+            cu = bpy.data.curves.new(f"{self.name}_hose{sx}", 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.006 * H; cu.bevel_resolution = 2
+            sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
+            pts = [(0, 0, L + 0.04 * H), (-sx * 0.02 * H, -0.055 * H, L + 0.07 * H), (-sx * 0.08 * H, -0.1 * H, L + 0.09 * H)]
+            for bp, pt in zip(sp.bezier_points, pts):
+                bp.co = pt; bp.handle_left_type = bp.handle_right_type = 'AUTO'
+            ho = bpy.data.objects.new(cu.name, cu); self.col.objects.link(ho); cu.materials.append(M.plain((0.02, 0.02, 0.025), rough=0.45, name="HoseBlack"))
+            ho.parent = tk
         # fins
         for sx, s in ((1, "L"), (-1, "R")):
             bpy.ops.mesh.primitive_cube_add(size=1)
@@ -596,13 +616,19 @@ class Character:
         """Spot lights (and fake beams) from the helmet lamps."""
         lights = []
         for lp in getattr(self, "lamps", []):
-            ld = bpy.data.lights.new(lp.name + "_L", 'SPOT'); ld.energy = energy; ld.spot_size = math.radians(spot); ld.spot_blend = 0.5
+            ld = bpy.data.lights.new(lp.name + "_L", 'SPOT'); ld.energy = energy; ld.spot_size = math.radians(spot); ld.spot_blend = 0.85
             ld.color = color; ld.shadow_soft_size = 0.02
             lo = bpy.data.objects.new(lp.name + "_L", ld); self.col.objects.link(lo)
             lo.parent = lp; lo.location = (0, 0, 0.03); lo.rotation_euler = (0, 0, 0)
             # cylinder's local +Z points forward after the 90deg X rotation -> spot points along -Z by default; flip
             lo.rotation_euler = (math.radians(180), 0, 0)
             lights.append(lo)
+            sp = bpy.data.lights.new(lp.name + "_S", 'POINT'); sp.energy = energy * 0.012; sp.color = color
+            sp.shadow_soft_size = 0.3
+            so = bpy.data.objects.new(lp.name + "_S", sp); self.col.objects.link(so)
+            so.parent = lp; so.location = (0, 0, 0.25)                 # lamp spill/backscatter lighting the diver
+            if beams and bpy.context.scene.get("has_volume", 0) > 0.004:
+                beam_strength = beam_strength * 0.35        # real volumetric haze already shows the beam
             if beams:
                 b = make_beam(beam_len, math.radians(spot) * 0.55, color, beam_strength, col=self.col)
                 b.parent = lo; b.location = (0, 0, 0); b.rotation_euler = (0, 0, 0)

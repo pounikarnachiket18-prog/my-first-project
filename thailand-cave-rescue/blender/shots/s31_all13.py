@@ -23,8 +23,10 @@ dvs = human.cast(["DIVER", "DIVER#2"])
 for k, (c, x) in enumerate(zip(dvs.values(), (-1.0, 1.1))):
     y = 0.9 + k * 0.4; c.place((x, y, LD.slope_h(x, y)), rot_z=180 + (-12 if k else 14))
     anim.hold(c, 0, DUR, anim.merge(anim.STAND, {"head": (-16, 0, 0)}))
-    c.add_lamp_lights(energy=700, spot=40, beams=True, beam_len=5.0, beam_strength=0.07, color=(0.92, 0.97, 1.0))
-core.light('AREA', (0, 2.5, 3.5), 40, color=(0.6, 0.66, 0.78), size=6, target=(0, 5, 1.6))
+    c.add_lamp_lights(energy=900, spot=48, beams=True, beam_len=5.0, beam_strength=0.07, color=(0.92, 0.97, 1.0))
+core.light('AREA', (0, 2.5, 3.5), 90, color=(0.6, 0.66, 0.78), size=6, target=(0, 5, 1.6))
+LD.bounce(target=(0, 5.2, 1.6), energy=160, size=6.0)                       # lamp light bouncing off the roof
+core.light('AREA', (1.8, -2.2, 2.6), 35, color=(0.55, 0.62, 0.75), size=3, target=(0, 1.2, 1.2), name="CamFill")
 cam = core.camera((0.2, -2.6, 1.6), lens=28)
 core.aim(cam, (0, 4.6, 1.3)); core.handheld(cam, 0, DUR, amp=0.003, rot_amp=0.08, freq=0.3)
 mode, pts = core.args()

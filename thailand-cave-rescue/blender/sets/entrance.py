@@ -11,8 +11,9 @@ def ground_h(x, y):
     return z
 
 def build(trees=260, night=False, wet=False, sky=True):
-    W.terrain(ground_h, size=(160, 160), center=(0, -55), res=160,
-              mat=M.mud((0.11, 0.08, 0.05), wet=0.85 if wet else 0.12, name="EntranceMud"))
+    P = M._photo()
+    gmat = (P.forest_floor() if P and not wet else None) or M.mud((0.11, 0.08, 0.05), wet=0.85 if wet else 0.12, name="EntranceMud")
+    W.terrain(ground_h, size=(160, 160), center=(0, -55), res=220, mat=gmat)
     cliff = W.cliff_with_mouth((0, 0.6, 0), size=(70, 36), opening=(5.5, 4.6), depth=3.5, seed=11)
     tun = cave.tunnel([(0, 2.5, 1.9), (0.3, 9, 1.6), (-0.8, 16, 1.2), (0.5, 24, 0.8), (1.5, 34, 0.5)], radius=3.4, width=1.15, height=0.9,
                       radius_fn=lambda s: 1.0 - 0.35 * s, floor=0.6, seed=12, rough=1.1, stalactites=20,
@@ -32,7 +33,15 @@ def build(trees=260, night=False, wet=False, sky=True):
     hill = lambda x, y: 34 + noise.fractal(Vector((x, y, 0)) * 0.02, 0.6, 2.0, 5) * 10 - abs(x) * 0.05
     W.terrain(hill, size=(220, 120), center=(0, 62), res=60)
     def avoid(x, y): return abs(x) < 6 and y > -40 or y > -3
-    tr = W.forest(ground_h, trees, (-60, 60, -90, -4), seed=21, scale=(7, 13), avoid=avoid)
+    near = (lambda x, y: avoid(x, y) or (abs(x) < 40 and y > -48)) if P else avoid
+    tr = W.forest(ground_h, trees if not P else trees // 2, (-60, 60, -90, -4), seed=21, scale=(7, 13), avoid=near)
+    if P:
+        clear = lambda x, y: (abs(x) < 3.2 and y < -1) or y > -1.2
+        tr += W.jungle(ground_h, (-40, 40, -48, -1), seed=23, trees=26, shrubs=90, ferns=140, grass=160, rocks=18,
+                       avoid=lambda x, y: clear(x, y) or (abs(x) < 7 and y > -6 and abs(x) < 4.5), tree_scale=(2.4, 3.6))
+        # ferns and shrubs right at the foot of the cliff and in its cracks
+        W.jungle(lambda x, y: ground_h(x, y), (-30, 30, -4, -0.5), seed=24, trees=0, shrubs=30, ferns=60, grass=40, rocks=10,
+                 avoid=lambda x, y: abs(x) < 4.2)
     W.forest(lambda x, y: hill(x, y) - 1, 90, (-90, 90, 20, 90), seed=22, scale=(9, 15))
     W.sway(tr, amp=1.0)
     for i in range(14):
@@ -42,7 +51,9 @@ def build(trees=260, night=False, wet=False, sky=True):
     return cliff, tun
 
 def overcast(strength=0.9):
-    core.set_world_color((0.62, 0.63, 0.62), strength * 0.55)
+    P = M._photo()
+    if P: P.hdri_world("kloofendal_overcast", strength=strength * 0.9, rot_deg=40, tint=(0.95, 1.0, 0.97), sat=0.85)
+    else: core.set_world_color((0.62, 0.63, 0.62), strength * 0.55)
     s = core.light('SUN', (0, 0, 50), 1.6 * strength, color=(0.95, 0.95, 0.98), size=20, name="Sun")
     s.rotation_euler = (math.radians(40), 0, math.radians(200))
     return s

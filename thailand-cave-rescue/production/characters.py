@@ -12,8 +12,8 @@ SKIN = {   # linear RGB, warm Southeast Asian range
 HAIR = {"black": (0.006, 0.005, 0.0045), "dkbrown": (0.02, 0.011, 0.007), "grey": (0.30, 0.29, 0.28)}
 
 # Team kit (Wild Boars, interpreted): deep maroon jersey, gold trim, white numbers, black shorts.
-KIT = dict(shirt=(0.23, 0.02, 0.03), trim=(0.80, 0.55, 0.12), number=(0.9, 0.9, 0.88),
-           shorts=(0.02, 0.02, 0.025), socks=(0.23, 0.02, 0.03))
+KIT = dict(shirt=(0.11, 0.012, 0.016), trim=(0.80, 0.55, 0.12), number=(0.9, 0.9, 0.88),
+           shorts=(0.02, 0.02, 0.025), socks=(0.11, 0.012, 0.016))
 
 def boy(id, num, height, build, skin, hair, hairc, face, shoes, nickname=None):
     return dict(id=id, kind="boy", num=num, height=height, build=build, skin=skin, hair=hair,

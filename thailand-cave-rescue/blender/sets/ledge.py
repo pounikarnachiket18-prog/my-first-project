@@ -1,5 +1,6 @@
 """The ledge ~4 km in: a muddy bank rising out of flood water to a narrow shelf under a low limestone roof.
 Local frame: water for y < ~0.5 (z ~ -0.15); slope y 0.5..4; shelf z~1.6 for y 4..6.8; back wall beyond."""
+import os
 import math, random
 from lib import core, cave, materials as M, world as W
 import bpy
@@ -17,6 +18,8 @@ def slope_h(x, y):
     return base + n - 0.0005 * x ** 4 * (1 if abs(x) > 5 else 0)
 
 def build(water=True, ceiling=4.6, seed=61):
+    if os.environ.get("CAVE_HAZE"): core.add_world_volume(0.008, color=(0.78, 0.7, 0.6), anis=0.45)   # dust/moisture haze: makes torch beams read
+    bpy.context.scene.eevee.volumetric_end = 60; core.set_world_color((0.05, 0.045, 0.04), 0.35)
     W.terrain(slope_h, size=(26, 22), center=(0, 0.5), res=130, mat=M.mud((0.12, 0.085, 0.05), wet=0.55, name="LedgeMud"))
     ch = cave.chamber((0, 0.5, 1.2), size=(26, 21, ceiling * 2 - 1.0), seed=seed, stalactites=70, rough=0.9, floor=0.45,
                       mat=M.limestone((0.28, 0.25, 0.21), wet=0.7, scale=0.8, name="LedgeRock"))

@@ -64,6 +64,7 @@ def world_sky(sun_elev=12, sun_rot=200, strength=0.6, haze=0.0, haze_color=(0.8,
     return sky
 
 def add_world_volume(density, color=(0.8, 0.85, 0.9), anis=0.3):
+    if os.environ.get("R_NOVOL"): return
     w = bpy.context.scene.world; nt = w.node_tree
     out = [n for n in nt.nodes if n.type == 'OUTPUT_WORLD'][0]
     vs = nt.nodes.new("ShaderNodeVolumePrincipled")
@@ -71,7 +72,12 @@ def add_world_volume(density, color=(0.8, 0.85, 0.9), anis=0.3):
     vs.inputs['Color'].default_value = (*color, 1)
     vs.inputs['Anisotropy'].default_value = anis
     nt.links.new(vs.outputs[0], out.inputs['Volume'])
-    bpy.context.scene.eevee.volumetric_end = 400
+    bpy.context.scene["has_volume"] = density
+    ee = bpy.context.scene.eevee
+    ee.volumetric_end = 400
+    ee.volumetric_tile_size = '4'; ee.volumetric_samples = 64
+    try: ee.volumetric_shadow_samples = 16; ee.volumetric_ray_depth = 8
+    except Exception: pass
 
 def camera(loc, look_at=None, lens=35, rot=None, dof=None, fstop=2.8, name="Cam", sensor=36):
     cd = bpy.data.cameras.new(name); cd.lens = lens; cd.sensor_width = sensor

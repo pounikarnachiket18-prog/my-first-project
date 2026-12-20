@@ -55,8 +55,16 @@ def cached(fn):
         return _cache[key]
     return w
 
+def _photo():
+    import os
+    if os.environ.get("MAT_STYLE", "photo") != "photo": return None
+    from . import ph
+    return ph if ph.available() else None
+
 @cached
 def limestone(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone"):
+    P = _photo()
+    if P: return P.cave_rock(tint=tint, wet=wet, scale=scale, name=name)
     g = G(name); co = g.coord("Object")
     n1 = g.noise(1.2 * scale, 8, 0.65, co)
     vor = g.n("ShaderNodeTexVoronoi", i_Scale=3.0 * scale, i_Randomness=1.0); g.l(g.noise(0.8 * scale, 2, 0.5, co).outputs["Color"], vor.inputs['Vector'])
@@ -83,6 +91,8 @@ def limestone(tint=(0.42, 0.36, 0.29), wet=0.5, scale=1.0, name="Limestone"):
 
 @cached
 def mud(tint=(0.16, 0.11, 0.07), wet=0.7, name="Mud"):
+    P = _photo()
+    if P: return P.cave_mud(tint=tint, wet=wet)
     g = G(name); co = g.coord("Object")
     n = g.noise(4, 8, 0.6, co)
     col = g.ramp(n.outputs['Fac'], [(0.35, (tint[0]*0.6, tint[1]*0.6, tint[2]*0.6)), (0.65, tint)])
@@ -221,10 +231,38 @@ def beam(color=(1.0, 0.92, 0.75), strength=0.6, name="Beam"):
     return g.done(add)
 
 @cached
-def wetsuit(color=(0.012, 0.012, 0.014), name="Wetsuit"):
+def wetsuit(color=(0.012, 0.012, 0.014), name="Wetsuit", panel=(0.035, 0.04, 0.05), pz=None, kz=None, mud=0.6):
+    """Neoprene: matte-ish rubber with fine knit bump, lighter shoulder panels above pz, wet sheen, mud below kz."""
     g = G(name); co = g.coord("Object")
-    b = g.bsdf(Base_Color=(*color, 1), Roughness=0.32, Coat_Weight=0.25, Coat_Roughness=0.2)
-    bump = g.n("ShaderNodeBump", i_Strength=0.15, i_Distance=0.002); g.l(g.noise(300, 2, 0.5, co).outputs['Fac'], bump.inputs['Height'])
+    sep = g.n("ShaderNodeSeparateXYZ"); g.l(co, sep.inputs[0])
+    col = g.n("ShaderNodeMix", data_type='RGBA'); col.inputs[6].default_value = (*color, 1); col.inputs[7].default_value = (*panel, 1)
+    if pz is not None:
+        pm = g.ramp(sep.outputs['Z'], [(pz - 0.005, (0,) * 3), (pz + 0.005, (1,) * 3)]); g.l(pm.outputs[0], col.inputs[0])
+    else: col.inputs[0].default_value = 0
+    out = col.outputs[2]
+    wet = g.noise(3, 3, 0.5, co)
+    rgh = g.ramp(wet.outputs['Fac'], [(0.35, (0.28,) * 3), (0.65, (0.55,) * 3)]).outputs[0]
+    if kz is not None and mud > 0:
+        mn = g.noise(9, 5, 0.65, co)
+        mx = g.n("ShaderNodeMath", operation='MULTIPLY_ADD'); g.l(mn.outputs['Fac'], mx.inputs[0]); mx.inputs[1].default_value = 0.12
+        g.l(sep.outputs['Z'], mx.inputs[2])
+        mm = g.ramp(mx.outputs[0], [(kz - 0.05, (mud,) * 3), (kz + 0.12, (0,) * 3)])
+        m2 = g.n("ShaderNodeMix", data_type='RGBA'); g.l(mm.outputs[0], m2.inputs[0]); g.l(out, m2.inputs[6])
+        m2.inputs[7].default_value = (0.09, 0.065, 0.04, 1); out = m2.outputs[2]
+        r2 = g.n("ShaderNodeMix", data_type='RGBA'); g.l(mm.outputs[0], r2.inputs[0]); g.l(rgh, r2.inputs[6])
+        r2.inputs[7].default_value = (0.75, 0.75, 0.75, 1); rgh = r2.outputs[2]
+    b = g.bsdf(Roughness=0.45, Coat_Weight=0.12, Coat_Roughness=0.25, Specular_IOR_Level=0.35)
+    g.l(out, b.inputs['Base Color']); g.l(rgh, b.inputs['Roughness'])
+    bump = g.n("ShaderNodeBump", i_Strength=0.25, i_Distance=0.002); g.l(g.noise(420, 2, 0.5, co).outputs['Fac'], bump.inputs['Height'])
+    g.l(bump.outputs[0], b.inputs['Normal'])
+    return g.done(b)
+
+@cached
+def webbing(color=(0.015, 0.015, 0.017), name="Webbing"):
+    g = G(name); co = g.coord("Object")
+    b = g.bsdf(Base_Color=(*color, 1), Roughness=0.75)
+    w = g.noise(900, 1, 0.5, co)
+    bump = g.n("ShaderNodeBump", i_Strength=0.35, i_Distance=0.001); g.l(w.outputs['Fac'], bump.inputs['Height'])
     g.l(bump.outputs[0], b.inputs['Normal'])
     return g.done(b)
 

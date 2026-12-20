@@ -385,7 +385,6 @@ class MHCharacter(Hm.Character):
         self.head_center = (eyes[0] + eyes[1]) / 2 + Vector((0, 0.03 * H / 1.5, -0.01))
         self.head_r = (0.075 * H / 1.5, 0.095 * H / 1.5, 0.11 * H / 1.5)
         self.head = self.body
-        if self.lod < 1: return
         # eyes (two objects so gaze can rotate them)
         em = mat_from_mhmat(os.path.join(SY, "eyes", "materials", "brown.mhmat"), "MHEye_brown", rough=0.08, spec=0.6, alpha=True)
         try:
@@ -433,7 +432,7 @@ class MHCharacter(Hm.Character):
         return Vector(self._xf(self.V0[ix], self.W[ix]).mean(0))
 
     def _dress(self):
-        o = self.outfit; d = round(self.dirt, 2)
+        o = self.outfit; d = round(self.dirt, 2); H = self.H
         if o in ("kit", "coach", "adult", "raincoat"):
             suit = {"kit": "male_casualsuit06", "coach": "male_casualsuit02", "adult": "male_casualsuit05", "raincoat": "male_casualsuit05"}[o]
             sdir = os.path.join(SY, "clothes", suit, suit + ".mhmat")
@@ -473,13 +472,15 @@ class MHCharacter(Hm.Character):
             self.garment = ob
             self._hide_under(ob)
         elif o == "wetsuit":
-            ws = M.wetsuit()
+            ws = M.wetsuit(pz=round(self.JP["chest"].z + 0.03 * H, 3), kz=round(self.JP["knee.L"].z, 3), mud=0.5 + 0.4 * self.dirt)
             g = self.body.copy(); g.data = self.body.data.copy(); g.name = self.name + "_suit"; self.col.objects.link(g)
             g.data.materials.clear(); g.data.materials.append(ws)
             import bmesh
             bm = bmesh.new(); bm.from_mesh(g.data)
-            hz = self.JP["neck_t"].z - 0.01
-            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > hz], context='FACES')
+            hz = self.JP["neck_t"].z - 0.01; hc = self.head_center
+            def face_hole(c):   # hood: keep the head, open only the face (brow to chin)
+                return c.z > hz and c.y < hc.y - 0.02 * H / 1.8 and abs(c.x) < 0.068 * H / 1.8 and hc.z - 0.1 * H / 1.8 < c.z < hc.z + 0.055 * H / 1.8
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if face_hole(f.calc_center_median())], context='FACES')
             bm.to_mesh(g.data); bm.free()
             try: g.shape_key_clear()
             except Exception: pass
@@ -540,6 +541,52 @@ class MHCharacter(Hm.Character):
             self._attach(no, "chest", mw)
         if self.outfit == "wetsuit":
             self._diver_kit()
+            self._diver_upgrade()
+
+    def _diver_upgrade(self):
+        """Sidemount harness (belt + shoulder straps fitted on the suit), helmet rim."""
+        import bmesh
+        H = self.H; JP = self.JP; g = self.garment
+        st = g.copy(); st.data = g.data.copy(); st.name = self.name + "_harness"; self.col.objects.link(st)
+        for m in list(st.modifiers):
+            if m.type == 'SOLIDIFY': st.modifiers.remove(m)
+        st.data.materials.clear(); st.data.materials.append(M.webbing())
+        vg = {i: gr.name for i, gr in enumerate(st.vertex_groups)}
+        armish = ("upperarm", "forearm", "hand", "thigh", "shin", "foot", "head", "neck")
+        me = st.data
+        bad = set()
+        for v in me.vertices:
+            for ge in v.groups:
+                if ge.weight > 0.3 and vg.get(ge.group, "").startswith(armish): bad.add(v.index); break
+        waist = JP["pelvis"].z * 0.4 + JP["spine"].z * 0.6
+        shx = abs(JP["shoulder.L"].x); top = JP["neck_b"].z + 0.01 * H
+        bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+        def keep(f):
+            if any(v.index in bad for v in f.verts): return False
+            c = f.calc_center_median()
+            if abs(c.z - waist) < 0.017 * H: return True
+            if waist < c.z < top and any(abs(c.x - sx * 0.42 * shx) < 0.017 * H for sx in (-1, 1)): return True
+            return False
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(f)], context='FACES')
+        bm.normal_update()
+        for v in bm.verts: v.co += v.normal * 0.008
+        bm.to_mesh(me); bm.free()
+        sol = st.modifiers.new("sol", 'SOLIDIFY'); sol.thickness = 0.003; sol.offset = 1.0
+        st.modifiers.move(len(st.modifiers) - 1, 0)
+        hm = bpy.data.objects.get(self.name + "_helmet")
+        if hm:
+            bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.06, major_segments=40, minor_segments=8)
+            r = bpy.context.object; r.name = self.name + "_helmetrim"
+            for c in r.users_collection: c.objects.unlink(r)
+            self.col.objects.link(r)
+            r.data.materials.append(M.plain((0.03, 0.03, 0.03), rough=0.6, name="HelmetRim"))
+            r.parent = hm; r.location = (0, 0, -0.1); r.scale = (1.03, 1.03, 1.0)
+            bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.035, major_segments=40, minor_segments=6)
+            rb = bpy.context.object; rb.name = self.name + "_helmetrib"
+            for c in rb.users_collection: c.objects.unlink(rb)
+            self.col.objects.link(rb)
+            rb.data.materials.append(hm.data.materials[0])
+            rb.parent = hm; rb.rotation_euler = (0, math.radians(90), 0); rb.scale = (1.0, 0.99, 1.0)
 
 
 def cast(ids, dirt=0.0, pale=0.0, lod=1, outfit_override=None):

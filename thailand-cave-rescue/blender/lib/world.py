@@ -123,6 +123,45 @@ def forest(hfn, count, region, seed=1, scale=(8, 16), max_slope=0.9, avoid=None,
     return obs
 
 
+def jungle(hfn, region, seed=1, trees=14, shrubs=60, ferns=80, grass=0, rocks=10, avoid=None, focus=None, radius=None,
+           tree_scale=(2.2, 3.4), name="PH"):
+    """Photoreal Poly Haven vegetation scattered over hfn inside region (x0, x1, y0, y1).
+    focus/radius: keep items within `radius` of focus (x, y) (the part of the set the camera sees closely).
+    Returns list of tree objects (for sway)."""
+    from . import ph
+    if not ph.available(): return []
+    rnd = random.Random(seed)
+    col = bpy.data.collections.new(name + "Veg"); bpy.context.scene.collection.children.link(col)
+    T = [o for a in ("island_tree_01", "island_tree_02", "island_tree_03") for o in ph.pick(a, ("LOD1",))]
+    S = ph.pick("shrub_02", ("LOD0",)) + ph.pick("shrub_04", ("LOD0", "LOD1"))[:4]
+    Fn = ph.pick("fern_02", ())
+    Gr = ph.pick("grass_medium_01", ("large_", "mid_"), ("LOD0", "LOD2", "tiny_"))
+    R = ph.pick("rock_moss_set_01", ()) + ph.pick("rock_moss_set_02", ())
+    def spot(tries=40):
+        for _ in range(tries):
+            if focus is not None and radius:
+                a = rnd.random() * 6.283; d = radius * math.sqrt(rnd.random())
+                x, y = focus[0] + math.cos(a) * d, focus[1] + math.sin(a) * d
+            else:
+                x, y = rnd.uniform(region[0], region[1]), rnd.uniform(region[2], region[3])
+            if not (region[0] <= x <= region[1] and region[2] <= y <= region[3]): continue
+            if avoid and avoid(x, y): continue
+            return x, y, hfn(x, y)
+        return None
+    trees_out = []
+    for lst, n, sc, sink, tilt in ((T, trees, tree_scale, 0.15, 0.06), (S, shrubs, (0.9, 2.2), 0.1, 0.1), (Fn, ferns, (1.6, 3.2), 0.05, 0.15),
+                                   (Gr, grass, (2.5, 4.0), 0.02, 0.1), (R, rocks, (0.25, 0.9), 0.0, 0.2)):
+        if not lst: continue
+        for i in range(n):
+            p = spot()
+            if p is None: continue
+            x, y, z = p; s_ = rnd.uniform(*sc)
+            o = ph.place(rnd.choice(lst), (x, y, z - sink * s_), rnd.random() * 6.283, s_, col=col,
+                         tilt=(rnd.uniform(-tilt, tilt), rnd.uniform(-tilt, tilt)))
+            if lst is T: trees_out.append(o)
+    return trees_out
+
+
 def sway(objs, amp=1.5, rate=0.4, seed=0):
     """Gentle wind sway via noise modifiers on rotation."""
     for i, o in enumerate(objs):
@@ -398,7 +437,8 @@ def cliff_with_mouth(center=(0, 0, 0), size=(60, 34), opening=(5.0, 4.0), depth=
         v.co = Vector((x, y, z))
         if e < 0.92 and z > -0.5: kill.append(v)
     bmesh.ops.delete(bm, geom=kill, context='VERTS')
-    ob = _bm_to(name, bm, M.limestone((0.34, 0.32, 0.28), wet=0.4, scale=0.5, name="CliffRock"), loc=center)
+    P = M._photo()
+    ob = _bm_to(name, bm, P.cliff_rock() if P else M.limestone((0.34, 0.32, 0.28), wet=0.4, scale=0.5, name="CliffRock"), loc=center)
     sm = ob.modifiers.new("ss", 'SUBSURF'); sm.levels = sm.render_levels = 1
     return ob
 
