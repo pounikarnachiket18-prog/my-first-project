@@ -186,6 +186,22 @@ def render(shot_id, preview=None, frames=None):
             for l in list(sc.world.node_tree.links):
                 if l.to_socket.name == "Volume": sc.world.node_tree.links.remove(l)
     if "R_PCT" in E: sc.render.resolution_percentage = int(E["R_PCT"])
+    if E.get("R_HIDE"):                       # benchmarking: hide objects whose name or collection starts with a prefix
+        pf = tuple(E["R_HIDE"].split(","))
+        for o in sc.objects:
+            if o.name.startswith(pf) or any(c.name.startswith(pf) for c in o.users_collection): o.hide_render = True
+    if E.get("R_STATS"):                      # print the heaviest objects and the light count, render nothing
+        dg = bpy.context.evaluated_depsgraph_get(); rows = []
+        for o in sc.objects:
+            if o.hide_render or o.type != 'MESH': continue
+            e = o.evaluated_get(dg)
+            try: n = len(e.data.polygons)
+            except Exception: n = 0
+            rows.append((n, o.name, len(o.modifiers)))
+        rows.sort(reverse=True); tot = sum(r[0] for r in rows)
+        print("STATS total polys", tot, "objects", len(rows), "lights", sum(1 for o in sc.objects if o.type == 'LIGHT' and not o.hide_render))
+        for r in rows[:25]: print("STATS", r)
+        return
     if preview is not None:
         sc.render.resolution_percentage = int(os.environ.get("PREVIEW_PCT", "100"))
         pd = os.path.join(RENDERS, "_preview"); os.makedirs(pd, exist_ok=True)

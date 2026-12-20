@@ -227,8 +227,13 @@ def far_lod(src, ratio=0.12):
         return o
     o.data = src.data.copy()
     d = o.modifiers.new("dec", 'DECIMATE'); d.ratio = ratio; d.use_collapse_triangulate = True
+    # the source collection is not in the scene, so link the copy to the scene while the modifier is evaluated
+    sc_col = bpy.context.scene.collection; sc_col.objects.link(o); o.hide_viewport = False
+    bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me; me.name = key
+    sc_col.objects.unlink(o); o.hide_viewport = True
+    print("far_lod", key, len(src.data.polygons), "->", len(me.polygons))
     try: bpy.data.libraries.write(cf + ".tmp", {me}, fake_user=True); os.replace(cf + ".tmp", cf)
     except Exception as e: print("far_lod cache write failed", e)
     return o

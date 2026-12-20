@@ -1,6 +1,6 @@
 """Exterior sets and props: karst terrain, forest, football field, bicycles, camp (tents, floodlights,
 hoses, crowds), cave mouth, ambulances, stretchers, masks, clouds, birds."""
-import bpy, bmesh, math, random
+import bpy, bmesh, math, os, random
 from mathutils import Vector, noise, Matrix
 from . import materials as M, core
 
@@ -133,7 +133,7 @@ def jungle(hfn, region, seed=1, trees=14, shrubs=60, ferns=80, grass=0, rocks=10
     rnd = random.Random(seed)
     col = bpy.data.collections.new(name + "Veg"); bpy.context.scene.collection.children.link(col)
     T = [o for a in ("island_tree_01", "island_tree_02", "island_tree_03") for o in ph.pick(a, ("LOD1",))] if trees else []
-    if far and T: T = [ph.far_lod(o) for o in T]
+    if (far or os.environ.get("R_FARTREES", "1") == "1") and T: T = [ph.far_lod(o) for o in T]  # full trees cost ~20 s per sample on CPU
     S = ph.pick("shrub_02", ("LOD0",)) + ph.pick("shrub_04", ("LOD0", "LOD1"))[:4]
     Fn = ph.pick("fern_02", ())
     Gr = ph.pick("grass_medium_01", ("large_", "mid_"), ("LOD0", "LOD2", "tiny_"))
