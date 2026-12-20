@@ -103,7 +103,7 @@ def _tree_mesh(kind, seed):
     return me
 
 
-def forest(hfn, count, region, seed=1, scale=(8, 16), max_slope=0.9, avoid=None, kinds=("broad", "broad", "broad", "broad", "bamboo"), name="Tree"):
+def forest(hfn, count, region, seed=1, scale=(8, 16), max_slope=0.9, avoid=None, kinds=("broad", "broad", "broad", "broad", "broad"), name="Tree"):
     """Scatter linked-duplicate trees over terrain height fn within region (x0, x1, y0, y1)."""
     rnd = random.Random(seed)
     meshes = [_tree_mesh(k, seed * 10 + i) for i, k in enumerate(kinds)]
@@ -474,7 +474,7 @@ def full_face_mask(name="Mask"):
     bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0, matrix=Matrix.Diagonal((0.085, 0.07, 0.115, 1)))
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > 0.01], context='VERTS')
     for v in bm.verts: v.co.y -= 0.03
-    visor = _bm_to(name + "Visor", bm, M.plain((0.85, 0.9, 0.95), rough=0.02, transmission=0.9, alpha=0.35, name="MaskGlass"))
+    visor = _bm_to(name + "Visor", bm, M.plain((0.85, 0.9, 0.95), rough=0.08, alpha=0.1, name="FFMGlass"))
     bm = bmesh.new()
     segs = 28; rows = []
     for k in range(3):
@@ -505,7 +505,7 @@ def foil_blanket(loc, size=(0.9, 0.7), seed=1, rot=(0, 0, 0), name="Foil"):
     for v in bm.verts:
         v.co.x *= size[0]; v.co.y *= size[1]
         v.co.z = noise.fractal(v.co * 9 + off, 0.6, 2.0, 3) * 0.05 - (v.co.x ** 2 + v.co.y ** 2) * 0.6
-    ob = _bm_to(name, bm, M.plain((0.95, 0.72, 0.3), rough=0.25, metal=1.0, name="FoilGold"), smooth=False, loc=loc)
+    ob = _bm_to(name, bm, M.plain((0.95, 0.72, 0.3), rough=0.6, metal=0.85, name="FoilGold"), smooth=False, loc=loc)
     ob.rotation_euler = rot
     return ob
 
@@ -589,3 +589,35 @@ def birds(count, start, end, t0, t1, seed=1, spread=8.0, size=0.35, name="Bird")
             t += 0.3
         obs.append(o)
     return obs
+
+
+def rain_sheet(loc, size=(400, 300), rot_z=0.0, dur=10.0, density=0.35, color=(0.55, 0.58, 0.62), name="RainSheet"):
+    """Distant curtain of rain: vertical plane with streaky alpha scrolling downward."""
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
+    for v in bm.verts: v.co = Vector((v.co.x * size[0], 0, (v.co.y + 0.5) * size[1]))
+    ob = _bm_to(name, bm, None, smooth=False, loc=loc); ob.rotation_euler.z = rot_z
+    g = M.G(name + "Mat", blend='BLENDED')
+    tc = g.n("ShaderNodeTexCoord"); mp = g.n("ShaderNodeMapping"); g.l(tc.outputs['Object'], mp.inputs['Vector'])
+    mp.inputs['Scale'].default_value = (0.25, 1.0, 0.004)
+    nz = g.noise(3.0, 3, 0.5, mp.outputs[0])
+    streak = g.ramp(nz.outputs['Fac'], [(0.45, (0.0,) * 3), (0.7, (1.0,) * 3)])
+    # fade at the top and bottom and the sides, and overall density
+    gen = g.n("ShaderNodeSeparateXYZ"); g.l(tc.outputs['Generated'], gen.inputs[0])
+    vz = g.ramp(gen.outputs['Z'], [(0.0, (0.3,) * 3), (0.25, (1.0,) * 3), (0.85, (1.0,) * 3), (1.0, (0.0,) * 3)])
+    hx = g.ramp(gen.outputs['X'], [(0.0, (0.0,) * 3), (0.25, (1.0,) * 3), (0.75, (1.0,) * 3), (1.0, (0.0,) * 3)])
+    m1 = g.n("ShaderNodeMath", operation='MULTIPLY'); g.l(streak.outputs[0], m1.inputs[0]); g.l(vz.outputs[0], m1.inputs[1])
+    m2 = g.n("ShaderNodeMath", operation='MULTIPLY'); g.l(m1.outputs[0], m2.inputs[0]); g.l(hx.outputs[0], m2.inputs[1])
+    m3 = g.n("ShaderNodeMath", operation='MULTIPLY'); g.l(m2.outputs[0], m3.inputs[0]); m3.inputs[1].default_value = density
+    em = g.n("ShaderNodeEmission"); em.inputs[0].default_value = (*color, 1); em.inputs[1].default_value = 0.6
+    tr = g.n("ShaderNodeBsdfTransparent")
+    mix = g.n("ShaderNodeMixShader"); g.l(m3.outputs[0], mix.inputs[0]); g.l(tr.outputs[0], mix.inputs[1]); g.l(em.outputs[0], mix.inputs[2])
+    m = g.done(mix); ob.data.materials.append(m)
+    try: m.use_backface_culling = False
+    except Exception: pass
+    F = core.secs; L = mp.inputs['Location']
+    L.default_value = (0, 0, 0); L.keyframe_insert("default_value", frame=F(0))
+    L.default_value = (0, 0, dur * 0.06); L.keyframe_insert("default_value", frame=F(dur))
+    for fc in core.fcurves_of(m.node_tree.animation_data.action):
+        for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+    ob.visible_shadow = False
+    return ob

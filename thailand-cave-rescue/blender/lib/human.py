@@ -168,6 +168,11 @@ class Character:
             elif bname.startswith("shin"): mi = (3 if t > 0.22 else 0) if o == "kit" else 2
             elif bname.startswith("foot"): mi = 4
             if bname.startswith("thigh") and t < 0.05 and c.z > 0.5 * H: mi = 2
+            # round crew neckline: skin inside a ring around the neck, shirt outside
+            if bname in ("chest", "neck", "clavicle.L", "clavicle.R") and c.z > 0.76 * H:
+                nb = _v("neck_b", H); r = math.hypot(c.x - nb.x, (c.y - nb.y) * 1.1)
+                ring = 0.037 * H * (1.25 if o == "kit" else 1.1)
+                mi = 1 if (r > ring or c.z < (0.79 if o == "kit" else 0.80) * H) else 0
             p.material_index = mi
         # weights
         self._skin_weights(body)
@@ -188,7 +193,7 @@ class Character:
             es = list({e for f in fs for e in f.edges}); vs = list({v for f in fs for v in f.verts})
             return fs + es + vs
         planes = [((0, 0, 0.515 * H), (0, 0, 1), lambda nb: nb[0] in ("hips", "spine", "chest")),
-                  ((0, 0, 0.792 * H), (0, 0, 1), lambda nb: nb[0] in ("chest", "neck"))]
+                  ]
         for s in ("L", "R"):
             for a, b, t, bone in (("shoulder", "elbow", 0.55, "upperarm"), ("shoulder", "elbow", 0.50, "upperarm"), ("hip", "knee", 0.5, "thigh"),
                                   ("knee", "ankle", 0.22, "shin"), ("elbow", "wrist", 0.92, "forearm")):
@@ -215,7 +220,7 @@ class Character:
             ti = len(g.data.materials) - 1
             for p in g.data.polygons:
                 c = p.center; bn, t = self._nearest_bone(c)
-                if p.material_index == 1 and ((bn in ("chest", "neck") and c.z > 0.792 * H) or (bn.startswith("upperarm") and 0.50 < t < 0.55)):
+                if p.material_index == 1 and bn.startswith("upperarm") and 0.50 < t < 0.55:
                     p.material_index = ti
         so = g.modifiers.new("sol", 'SOLIDIFY'); so.thickness = 0.0055 * H; so.offset = 1.0; so.use_even_offset = True
         g.modifiers.move(len(g.modifiers) - 1, 0)

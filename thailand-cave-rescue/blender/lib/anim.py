@@ -232,3 +232,42 @@ def talk(ch, t0, t1, syllables_per_s=5.5, amount=0.55, seed=0):
         t += 0.06
         kb.value = 0.08; kb.keyframe_insert("value", frame=_frame(t))
     kb.value = 0; kb.keyframe_insert("value", frame=_frame(t1 + 0.1))
+
+
+def ride(ch, bike_root, t0, t1, cadence=1.1, lean=14, phase=0.0):
+    """Seat a character on a world.bicycle and pedal. Bike's +X is forward; the character faces -Y, so turn +90."""
+    H = ch.H
+    ch.arm.parent = bike_root
+    ch.arm.location = (-0.2, 0.0, 0.95 - 0.505 * H)
+    ch.arm.rotation_euler = (0, 0, math.radians(90))
+    base = merge(REST, {"spine": (lean, 0, 0), "chest": (lean * 0.5, 0, 0), "neck": (-lean * 0.8, 0, 0), "head": (-lean * 0.6, 0, 0),
+                        "upperarm.L": (62, 0, -6), "upperarm.R": (62, 0, 6), "forearm.L": (18, 0, 0), "forearm.R": (18, 0, 0)})
+    T = 1.0 / cadence; t = t0; k = 0
+    while t <= t1 + 1e-6:
+        ph = 2 * math.pi * (k / 8.0) + phase
+        p = dict(base)
+        for s, off in (("L", 0.0), ("R", math.pi)):
+            a = ph + off
+            p[f"thigh.{s}"] = (58 + 24 * math.sin(a), 0, 3 if s == "L" else -3)
+            p[f"shin.{s}"] = (-(78 + 22 * math.sin(a + 1.6)), 0, 0)
+            p[f"foot.{s}"] = (8 * math.cos(a), 0, 0)
+        pose(ch, t, p)
+        t += T / 8.0; k += 1
+
+
+def sit_down(ch, t0, t1, p, drop, hold_until=None, from_pose=None):
+    """Lower from standing (wherever the walk left the armature at t0) into pose p with height drop, by t1."""
+    f0, f1 = _frame(t0), _frame(t1)
+    bpy.context.scene.frame_set(int(round(f0)))
+    loc = ch.arm.location.copy()
+    ch.arm.keyframe_insert("location", frame=f0)
+    pose(ch, t0, from_pose or STAND)
+    ch.arm.location = (loc.x, loc.y, loc.z - drop * ch.H); ch.arm.keyframe_insert("location", frame=f1)
+    pose(ch, t1, p)
+    if hold_until: pose(ch, hold_until, p)
+
+
+def seat(ch, loc, face_deg, p, drop, t0, t1):
+    """Place a character already seated/huddled at loc (ground point) for the whole shot."""
+    ch.place((loc[0], loc[1], loc[2] - drop * ch.H), rot_z=face_deg)
+    hold(ch, t0, t1, p)

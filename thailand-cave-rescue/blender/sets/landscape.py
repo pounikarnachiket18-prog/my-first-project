@@ -5,7 +5,7 @@ from lib import core, world as W, materials as M
 from mathutils import Vector
 
 CAVE = (-420.0, 520.0)        # foot of the range, where the entrance cliff stands
-ROAD = [(30, -40, 0), (-60, 60, 0), (-180, 200, 0), (-300, 360, 0), (-400, 480, 0)]
+ROAD = [(-40, 30, 0), (-110, 110, 0), (-210, 230, 0), (-310, 370, 0), (-400, 480, 0)]
 
 def towers(seed=3):
     r = random.Random(seed); T = []

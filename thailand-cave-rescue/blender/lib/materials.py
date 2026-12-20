@@ -86,7 +86,8 @@ def mud(tint=(0.16, 0.11, 0.07), wet=0.7, name="Mud"):
     g = G(name); co = g.coord("Object")
     n = g.noise(4, 8, 0.6, co)
     col = g.ramp(n.outputs['Fac'], [(0.35, (tint[0]*0.6, tint[1]*0.6, tint[2]*0.6)), (0.65, tint)])
-    puddle = g.ramp(g.noise(0.8, 2, 0.5, co).outputs['Fac'], [(0.55, (0.75,)*3), (0.62, (0.06,)*3)])
+    pr = 0.06 + (1.0 - wet) * 0.7   # wet=1 -> mirror puddles, wet=0 -> dry
+    puddle = g.ramp(g.noise(0.8, 2, 0.5, co).outputs['Fac'], [(0.55, (0.8,)*3), (0.62, (pr,)*3)])
     b = g.bsdf(); g.l(col.outputs[0], b.inputs['Base Color']); g.l(puddle.outputs[0], b.inputs['Roughness'])
     bump = g.n("ShaderNodeBump", i_Strength=0.35); g.l(g.noise(25, 6, 0.6, co).outputs['Fac'], bump.inputs['Height'])
     g.l(bump.outputs[0], b.inputs['Normal'])
@@ -157,9 +158,11 @@ def skin(tone, name="Skin", rough=0.42, sss=0.12, flush=0.0):
     return g.done(b)
 
 @cached
-def cloth(color, name="Cloth", rough=0.85, sheen=0.4, weave=220.0, dirt=0.0):
+def cloth(color, name="Cloth", rough=0.85, sheen=0.12, weave=220.0, dirt=0.0):
     g = G(name); co = g.coord("Object")
     b = g.bsdf(Roughness=rough, Sheen_Weight=sheen)
+    try: b.inputs['Sheen Tint'].default_value = (*[min(1.0, c * 2.0 + 0.05) for c in color], 1)
+    except Exception: pass
     base = color
     if dirt > 0:
         n = g.noise(3, 5, 0.6, co)
@@ -323,3 +326,25 @@ def apply_haze(color=(0.75, 0.72, 0.65), start=60.0, end=1800.0, max_amt=0.85, s
         mx = nt.nodes.new("ShaderNodeMixShader"); mx.name = "HAZE_MIX"
         nt.links.new(mr.outputs[0], mx.inputs[0]); nt.links.new(src, mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
         nt.links.new(mx.outputs[0], out.inputs['Surface'])
+
+
+def darken_with_depth(mat, axis=1, start=2.0, end=12.0, floor=0.02, name=None):
+    """Fake occlusion for cave interiors: scale Base Color (and kill spec) toward `floor` along a world axis.
+    Returns a new material copy so the outside rock keeps its look."""
+    m = mat.copy(); m.name = name or (mat.name + "_deep")
+    nt = m.node_tree; N = nt.nodes; L = nt.links
+    b = next(n for n in N if n.type == 'BSDF_PRINCIPLED')
+    geo = N.new("ShaderNodeNewGeometry"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(geo.outputs['Position'], sep.inputs[0])
+    mr = N.new("ShaderNodeMapRange"); mr.inputs[1].default_value = start; mr.inputs[2].default_value = end
+    mr.inputs[3].default_value = 1.0; mr.inputs[4].default_value = floor; mr.clamp = True
+    L.new(sep.outputs[axis], mr.inputs[0])
+    bc = b.inputs['Base Color']
+    mx = N.new("ShaderNodeMix"); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0
+    if bc.links: L.new(bc.links[0].from_socket, mx.inputs[6])
+    else: mx.inputs[6].default_value = bc.default_value
+    L.new(mr.outputs[0], mx.inputs[7]); L.new(mx.outputs[2], bc)
+    sp = b.inputs.get('Specular IOR Level')
+    if sp is not None:
+        sm = N.new("ShaderNodeMath"); sm.operation = 'MULTIPLY'; sm.inputs[0].default_value = 0.5
+        L.new(mr.outputs[0], sm.inputs[1]); L.new(sm.outputs[0], sp)
+    return m
