@@ -77,7 +77,7 @@ export const DateCard: React.FC<GP & {delay?: number}> = ({dur, arg, delay = 4})
       <div style={{height: 2, width: 90 * p, background: C.amber, marginBottom: 16}} />
       <div style={{fontFamily: F.hi, fontWeight: 700, fontSize: 84, color: C.ink, lineHeight: 1, ...wipe(p)}}>{d}</div>
       {sub ? <div style={{fontFamily: F.hi, fontWeight: 300, fontSize: 40, color: C.amber, marginTop: 10, opacity: rise(f, delay + 10, 14)}}>{sub}</div> : null}
-      <div style={{fontFamily: F.lat, fontWeight: 500, fontSize: 20, letterSpacing: 6, color: C.faint, marginTop: 12, opacity: rise(f, delay + 14, 14)}}>2018</div>
+      <div style={{fontFamily: F.lat, fontWeight: 500, fontSize: 26, letterSpacing: 6, color: C.dim, marginTop: 12, opacity: rise(f, delay + 14, 14)}}>2018</div>
     </div>
   );
 };

@@ -67,6 +67,22 @@ const ShotLayer: React.FC<{s: Shot; dur: number; fadeIn: number; fadeOut: number
   );
 };
 
+/** fine animated film grain (new noise seed every frame), overlaid softly on the whole picture */
+const Grain: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'overlay', opacity: 0.09}}>
+      <svg width="100%" height="100%">
+        <filter id={`g${f % 24}`}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={f % 24} stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter={`url(#g${f % 24})`} />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / FPS;
@@ -115,6 +131,7 @@ export const Doc: React.FC<{captions: boolean}> = ({captions}) => {
       ))}
       {/* vignette */}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.38) 100%)', pointerEvents: 'none'}} />
+      <Grain />
       {captions ? <Captions /> : null}
       {M.audio ? <Audio src={staticFile(M.audio)} /> : null}
     </AbsoluteFill>
