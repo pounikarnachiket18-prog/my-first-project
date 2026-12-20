@@ -1,0 +1,20 @@
+import sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lib import core, human, anim, materials as M
+import bpy
+sc = core.reset(); core.set_world_color((0.35,0.37,0.4),0.6)
+cs = human.cast(["B05","B08","EK","B02","DIVER"])
+b5,b8,ek,b2,dv = cs.values()
+anim.walk(b5, 0, 3, [(-2.2,0,0),(-0.6,0,0)])
+b8.place((0.3,0,-anim.SIT_CROSS_DROP*b8.H), 200); anim.hold(b8,0,3,anim.MEDITATE)
+ek.place((1.3,0,-anim.HUDDLE_DROP*ek.H), 160); anim.hold(ek,0,3,anim.HUDDLE)
+b2.place((2.2,0,-anim.KNEEL_DROP*b2.H), 180); anim.hold(b2,0,3,anim.KNEEL)
+anim.swim(dv, 0, 3, [(3.8,0.5,0.6),(3.8,-0.5,0.6)])
+for c in cs.values(): anim.face(c, 0.0, smile=0.4)
+bpy.ops.mesh.primitive_plane_add(size=20); bpy.context.object.data.materials.append(M.plain((0.3,0.3,0.3),0.8,name="Floor"))
+core.light('AREA',(2.5,-3,3),600,size=2,target=(0.5,0,0.8))
+core.light('AREA',(-3,-1,2),200,color=(0.8,0.9,1),size=3,target=(0,0,1))
+cam = core.camera((0.8,-6.5,1.6), look_at=(0.8,0,0.6), lens=35)
+sc.frame_set(core.secs(1.3)); sc.render.filepath=os.path.join(core.RENDERS,"_preview","poses_front.jpg"); bpy.ops.render.render(write_still=True)
+cam.location=(7,-3,1.5); core.aim(cam,(1,0,0.6))
+sc.render.filepath=os.path.join(core.RENDERS,"_preview","poses_side.jpg"); bpy.ops.render.render(write_still=True)

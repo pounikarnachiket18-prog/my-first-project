@@ -1,0 +1,10 @@
+renders/
+tools/models/
+reference/frames/
+reference/audio/*.wav
+audio/vo_temp/*.wav
+blender/bench/*.jpg
+blender/bench/*.png
+__pycache__/
+*.pyc
+reference/sheet_*.jpg
