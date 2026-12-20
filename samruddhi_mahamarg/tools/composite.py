@@ -29,6 +29,7 @@ WHITE = (255, 255, 255)
 INK = (18, 22, 30)
 MAP_END, MAP_FADE = 30, 42            # map holds to frame 30, then zooms and dissolves into the render
 END0 = 2332                           # end card from here (last ~1.6 s)
+MAP_INTRO = os.environ.get("MAP_INTRO") == "1"       # off: user asked to remove the opening map
 SCREEN_LOGO = os.environ.get("SCREEN_LOGO") == "1"   # off: logo only on the number plate (user's choice)
 
 _fonts = {}
@@ -268,7 +269,7 @@ def compose(f, intro, A, first, logo, logo_big):
     if not os.path.exists(src):
         return None
     im = upscale(Image.open(src).convert("RGB"))
-    if f < MAP_FADE:
+    if MAP_INTRO and f < MAP_FADE:
         m = intro.frame(f)
         if f >= MAP_END:                 # push into the map, dissolve into the aerial
             t = ease((f - MAP_END) / (MAP_FADE - MAP_END))
