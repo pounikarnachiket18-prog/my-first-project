@@ -124,7 +124,7 @@ def forest(hfn, count, region, seed=1, scale=(8, 16), max_slope=0.9, avoid=None,
 
 
 def jungle(hfn, region, seed=1, trees=14, shrubs=60, ferns=80, grass=0, rocks=10, avoid=None, focus=None, radius=None,
-           tree_scale=(2.2, 3.4), name="PH"):
+           tree_scale=(2.2, 3.4), name="PH", far=False):
     """Photoreal Poly Haven vegetation scattered over hfn inside region (x0, x1, y0, y1).
     focus/radius: keep items within `radius` of focus (x, y) (the part of the set the camera sees closely).
     Returns list of tree objects (for sway)."""
@@ -132,7 +132,8 @@ def jungle(hfn, region, seed=1, trees=14, shrubs=60, ferns=80, grass=0, rocks=10
     if not ph.available(): return []
     rnd = random.Random(seed)
     col = bpy.data.collections.new(name + "Veg"); bpy.context.scene.collection.children.link(col)
-    T = [o for a in ("island_tree_01", "island_tree_02", "island_tree_03") for o in ph.pick(a, ("LOD1",))]
+    T = [o for a in ("island_tree_01", "island_tree_02", "island_tree_03") for o in ph.pick(a, ("LOD1",))] if trees else []
+    if far and T: T = [ph.far_lod(o) for o in T]
     S = ph.pick("shrub_02", ("LOD0",)) + ph.pick("shrub_04", ("LOD0", "LOD1"))[:4]
     Fn = ph.pick("fern_02", ())
     Gr = ph.pick("grass_medium_01", ("large_", "mid_"), ("LOD0", "LOD2", "tiny_"))
@@ -162,6 +163,58 @@ def jungle(hfn, region, seed=1, trees=14, shrubs=60, ferns=80, grass=0, rocks=10
     return trees_out
 
 
+def rock_face_wall(cliff, x_range=(-36, 36), z_range=(-1, 30), step=(11, 9), scale=(2.4, 3.4), avoid=None, seed=9,
+                   tint=(0.78, 0.8, 0.76), sat=0.35, name="RockFace"):
+    """Clad a procedural cliff with scanned rock-face meshes (real relief, real texture), placed by ray-casting onto the cliff.
+    avoid(x, zmin, zmax, half_width) -> True to skip a placement (e.g. the cave mouth)."""
+    from . import ph
+    if not ph.available(): return []
+    rnd = random.Random(seed)
+    col = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(col)
+    src = ph.pick("rock_face_01", ()) + ph.pick("rock_face_02", ())
+    for o in src:
+        o.data.materials[0] = ph.tinted(o.data.materials[0], sat=sat, mult=tint) if o.data.materials[0] and "_t" not in o.data.materials[0].name else o.data.materials[0]
+    inv = cliff.matrix_world.inverted(); out = []
+    z = z_range[0]
+    while z < z_range[1]:
+        x = x_range[0] + rnd.uniform(0, step[0] * 0.5)
+        while x < x_range[1]:
+            s_ = rnd.uniform(*scale); so = rnd.choice(src)
+            bb = [Vector(c) for c in so.bound_box]; w = (max(c.x for c in bb) - min(c.x for c in bb)) * s_ / 2
+            zmin = z + min(c.z for c in bb) * s_; zmax = z + max(c.z for c in bb) * s_
+            xx = x + rnd.uniform(-1.5, 1.5); zz = z + rnd.uniform(-1.0, 1.0)
+            if not (avoid and avoid(xx, zmin, zmax, w)):
+                o_l = inv @ Vector((xx, -80, zz + 2)); d = (inv.to_3x3() @ Vector((0, 1, 0))).normalized()
+                hit, loc, nrm, _ = cliff.ray_cast(o_l, d)
+                if hit:
+                    wl = cliff.matrix_world @ loc
+                    depth = (max(c.y for c in bb) - min(c.y for c in bb)) * s_
+                    o = ph.place(so, (xx, wl.y - depth * 0.25, zz), math.radians(rnd.uniform(-20, 20)), s_, col=col,
+                                 tilt=(math.radians(rnd.uniform(-6, 6)), math.radians(rnd.uniform(-8, 8))))
+                    o.scale = (s_, s_ * 0.7, s_ * rnd.uniform(0.9, 1.15))
+                    if rnd.random() < 0.5: o.scale.x *= -1
+                    out.append(o)
+            x += step[0] * rnd.uniform(0.75, 1.0)
+        z += step[1] * rnd.uniform(0.8, 1.0)
+    return out
+
+
+def ledge_plants(ob, count=120, seed=5, min_z=0.8, up=0.45, scale=(0.8, 2.0), name="LedgeVeg"):
+    """Ferns and shrubs growing on the upward-facing ledges of a cliff mesh."""
+    from . import ph
+    if not ph.available(): return []
+    rnd = random.Random(seed)
+    col = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(col)
+    src = ph.pick("shrub_02", ("LOD0",)) + ph.pick("fern_02", ()) + ph.pick("grass_medium_01", ("large_", "mid_"), ("LOD0", "LOD2", "tiny_"))
+    mw = ob.matrix_world; cands = [p for p in ob.data.polygons if p.normal.z > up and (mw @ p.center).z > min_z]
+    out = []
+    for i in range(min(count, len(cands))):
+        p = rnd.choice(cands); c = mw @ p.center
+        out.append(ph.place(rnd.choice(src), c - Vector((0, 0, 0.05)), rnd.random() * 6.283, rnd.uniform(*scale), col=col,
+                            tilt=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3))))
+    return out
+
+
 def sway(objs, amp=1.5, rate=0.4, seed=0):
     """Gentle wind sway via noise modifiers on rotation."""
     for i, o in enumerate(objs):
@@ -180,7 +233,8 @@ def football_field(center=(0, 0, 0), size=(64, 42), name="Field"):
     for v in bm.verts:
         v.co.x *= size[0] * 1.6; v.co.y *= size[1] * 1.6
         v.co.z = noise.noise(v.co * 0.05) * 0.15
-    g = _bm_to(name, bm, M.grass((0.11, 0.21, 0.045)), loc=center)
+    P = M._photo()
+    g = _bm_to(name, bm, P.grass_ground() if P else M.grass((0.11, 0.21, 0.045)), loc=center)
     line = M.plain((0.75, 0.75, 0.72), rough=0.8, name="Chalk")
     bm = bmesh.new()
     W, Hh = size[0] / 2, size[1] / 2; t = 0.06

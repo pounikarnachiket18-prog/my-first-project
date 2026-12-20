@@ -15,14 +15,14 @@ EN.overcast(0.9)
 for k in range(6):
     W.bicycle((-5.2 + k * 0.35, -9.5 - k * 0.2, EN.ground_h(-5.2, -9.5) + 0.0), rot_z=math.radians(80 + k * 4), color=[(0.6, 0.05, 0.04), (0.05, 0.15, 0.5), (0.1, 0.1, 0.1)][k % 3], name=f"Bike{k}", lying=False)
 ids = ["EK"] + [f"B{i:02d}" for i in range(1, 13)]
-cs = human.cast(ids, dirt=0.1)
+cs = human.cast(ids, dirt=0.1, lod=0)
 r = random.Random(5)
 for k, i in enumerate(ids):
     lag = k * 0.28 + r.uniform(0, 0.15)
     x0 = r.uniform(-1.3, 1.3); y0 = -9.5 - k * 0.55
     path = [(x0, y0, EN.ground_h(x0, y0)), (x0 * 0.6, -3.0, EN.ground_h(x0 * 0.6, -3)), (x0 * 0.4, 3.5, 1.2), (x0 * 0.3, 9.5, 1.15)]
     anim.walk(cs[i], 0, DUR, path, phase=r.random())
-lamp = human.handheld_torch(cs["B12"], energy=0, spot=30, beam_len=4.0, beam_strength=0.12)
+lamp = human.handheld_torch(cs["B12"], energy=0, spot=30, beam_len=4.0, beam_strength=0.05)
 sp, beam = lamp
 sp.data.energy = 0; sp.data.keyframe_insert("energy", frame=F(4.2)); sp.data.energy = 220; sp.data.keyframe_insert("energy", frame=F(4.3))
 bs = beam.data.materials[0].node_tree.nodes["BEAM_STRENGTH"].inputs[1]

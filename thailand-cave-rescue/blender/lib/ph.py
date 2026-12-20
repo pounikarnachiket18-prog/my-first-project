@@ -86,7 +86,7 @@ def scan_mat(name, a, b=None, scale=2.0, scale_b=None, mask_scale=0.15, mask_bia
     vr = g.ramp(vn.outputs['Fac'], [(0.3, tuple(t * (1 - var) for t in tint)), (0.7, tuple(t * (1 + var) for t in tint))])
     col = _mixc(g, 1.0, col, vr.outputs[0], 'MULTIPLY')
     if streaks > 0:
-        mp = g.n("ShaderNodeMapping"); mp.inputs['Scale'].default_value = (5, 5, 0.35); g.l(co, mp.inputs['Vector'])
+        mp = g.n("ShaderNodeMapping"); mp.inputs['Scale'].default_value = (0.7, 0.7, 0.06); g.l(co, mp.inputs['Vector'])
         st = g.ramp(g.noise(2.0, 4, 0.5, mp.outputs[0]).outputs['Fac'], [(0.4, (1 - streaks,) * 3), (0.62, (1, 1, 1))])
         col = _mixc(g, 1.0, col, st.outputs[0], 'MULTIPLY')
     if low_coat:
@@ -109,7 +109,7 @@ def scan_mat(name, a, b=None, scale=2.0, scale_b=None, mask_scale=0.15, mask_bia
         geo = g.n("ShaderNodeNewGeometry"); sepn = g.n("ShaderNodeSeparateXYZ"); g.l(geo.outputs['Normal'], sepn.inputs[0])
         jn2 = g.noise(0.6, 4, 0.6, co); ad = g.n("ShaderNodeMath", operation='MULTIPLY_ADD')
         g.l(jn2.outputs['Fac'], ad.inputs[0]); ad.inputs[1].default_value = 0.6; g.l(sepn.outputs['Z'], ad.inputs[2])
-        tr = g.ramp(ad.outputs[0], [(0.55, (0, 0, 0)), (0.75, (amt,) * 3)])
+        tr = g.ramp(ad.outputs[0], [(0.45, (0, 0, 0)), (0.85, (amt,) * 3)])
         tc_ = _mixc(g, 1.0, tcx.outputs['Color'], tuple(cm), 'MULTIPLY')
         col = _mixc(g, tr.outputs[0], col, tc_)
         if rough is not None: rough = _mixc(g, tr.outputs[0], rough, (0.8, 0.8, 0.8))
@@ -141,10 +141,10 @@ def cave_mud(tint=(0.16, 0.11, 0.07), wet=0.7):
     return scan_mat(f"PHMud_{tint}_{wet}", "brown_mud_02", "river_small_rocks", scale=1.6, mask_scale=0.25, mask_bias=0.62,
                     tint=t, wet=wet, bump=0.7)
 
-def cliff_rock(tint=(0.5, 0.47, 0.42), wet=0.2, name="PHCliff"):
-    """Exterior karst limestone: grey-tan scans, dark rain streaks, moss on ledges."""
-    return scan_mat(name, "rock_face_03", "marble_cliff_01", scale=4.5, mask_scale=0.04, mask_bias=0.55, tint=tint, wet=wet,
-                    bump=1.0, streaks=0.5, top_coat=("mossy_rock", (0.55, 0.75, 0.4), 0.9))
+def cliff_rock(tint=(0.5, 0.51, 0.48), wet=0.15, name="PHCliff"):
+    """Exterior karst limestone: pale grey cracked scans, dark rain streaks, moss on ledges."""
+    return scan_mat(name, "marble_cliff_01", "rock_face_03", scale=11.0, scale_b=15.0, mask_scale=0.05, mask_bias=0.55, tint=tint, wet=wet,
+                    bump=0.35, streaks=0.35, var=0.35, top_coat=("mossy_rock", (0.42, 0.55, 0.3), 0.75))
 
 def forest_floor(name="PHForestFloor"):
     return scan_mat(name, "forest_ground_04", "mud_forest", scale=2.5, mask_scale=0.05, tint=(0.95, 0.95, 0.9), bump=0.5)
@@ -212,11 +212,37 @@ def pick(asset, want=("LOD1",), avoid=("leaves_", "branches_", "geometry_nodes",
     out = [o for o in src if (not want or any(w in o.name for w in want)) and not any(a in o.name for a in avoid)]
     return out or [o for o in src if not any(a in o.name for a in avoid)] or src
 
+def far_lod(src, ratio=0.12):
+    """Decimated copy of a heavy mesh for distant instances (cached per source)."""
+    key = src.name + "_far"
+    if key in bpy.data.objects: return bpy.data.objects[key]
+    o = src.copy(); o.data = src.data.copy(); o.name = key
+    col = bpy.data.collections.get("_PH_SRC"); col.objects.link(o)
+    d = o.modifiers.new("dec", 'DECIMATE'); d.ratio = ratio; d.use_collapse_triangulate = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
+    return o
+
 def place(src, loc, rot_z=0.0, scale=1.0, col=None, name=None, tilt=(0.0, 0.0)):
     o = bpy.data.objects.new(name or src.name + "_i", src.data)
     (col or bpy.context.collection).objects.link(o)
     o.location = loc; o.rotation_euler = (tilt[0], tilt[1], rot_z); o.scale = (scale,) * 3
     return o
+
+def tinted(mat, sat=0.6, mult=(0.85, 0.85, 0.82), name=None, val=1.0):
+    """Copy of a scanned asset's material with its base colour desaturated and tinted (e.g. sandstone -> grey limestone)."""
+    key = name or f"{mat.name}_t{sat}_{mult}_{val}"
+    if key in bpy.data.materials: return bpy.data.materials[key]
+    m = mat.copy(); m.name = key; nt = m.node_tree
+    b = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if b is None or not b.inputs['Base Color'].links: return m
+    src = b.inputs['Base Color'].links[0].from_socket
+    hs = nt.nodes.new("ShaderNodeHueSaturation"); hs.inputs['Saturation'].default_value = sat; hs.inputs['Value'].default_value = val
+    nt.links.new(src, hs.inputs['Color'])
+    mx = nt.nodes.new("ShaderNodeMix"); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0
+    nt.links.new(hs.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = (*mult, 1)
+    nt.links.new(mx.outputs[2], b.inputs['Base Color'])
+    return m
 
 def parts(asset):
     return len(model(asset))

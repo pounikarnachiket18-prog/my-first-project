@@ -24,6 +24,8 @@ def reset(fps=RENDER_FPS):
     except Exception: pass
     ee.volumetric_tile_size = '8'
     ee.volumetric_samples = 32
+    try: ee.shadow_pool_size = os.environ.get("R_SHPOOL", "256")
+    except Exception: pass
     sc.render.film_transparent = False
     sc.view_settings.view_transform = 'AgX'
     try: sc.view_settings.look = 'AgX - Medium High Contrast'

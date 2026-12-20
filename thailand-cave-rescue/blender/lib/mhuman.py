@@ -403,9 +403,11 @@ class MHCharacter(Hm.Character):
             for m in list(o.modifiers): o.modifiers.remove(m)
             o.vertex_groups.clear()
             for v in o.data.vertices: v.co -= c
-            o.parent = self.arm; o.parent_type = 'BONE'; o.parent_bone = "head"
+            piv = bpy.data.objects.new(f"{self.name}_eyepiv_{l}", None); self.col.objects.link(piv)
+            piv.parent = self.arm; piv.parent_type = 'BONE'; piv.parent_bone = "head"
             bpy.context.view_layer.update()
-            o.matrix_world = self.arm.matrix_world @ Matrix.Translation(c)
+            piv.matrix_world = self.arm.matrix_world @ Matrix.Translation(c)   # axis-aligned pivot: gaze rotates in character space
+            o.parent = piv; o.matrix_parent_inverse.identity(); o.location = (0, 0, 0); o.rotation_euler = (0, 0, 0)
             o.rotation_mode = 'XYZ'
             self.eyes.append(o)
         bpy.data.objects.remove(eo); self.assets.pop("eyes", None)

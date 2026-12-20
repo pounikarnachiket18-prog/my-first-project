@@ -28,8 +28,8 @@ core.light('AREA', (-4.5, -21.5, 1.2), 25, color=(0.6, 0.7, 0.9), size=2.0, targ
 field.finish()
 
 cam = core.camera((-1.0, -22, 1.25), lens=85, dof=3.0, fstop=2.0)
-core.key_cam(cam, 0.0, loc=(-0.95, -22.15, 1.22), look=(-2.0, -19.0, 1.5), focus=3.3)
-core.key_cam(cam, DUR, loc=(-1.25, -21.45, 1.28), look=(-2.0, -19.0, 1.52), focus=2.65)
+core.key_cam(cam, 0.0, loc=(-0.95, -22.15, 1.22), look=(-2.0, -19.0, 1.6), focus=3.3)
+core.key_cam(cam, DUR, loc=(-1.25, -21.45, 1.28), look=(-2.0, -19.0, 1.62), focus=2.65)
 core.smooth_all(cam)
 cam.data.clip_end = 6000
 

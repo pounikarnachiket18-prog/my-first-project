@@ -34,7 +34,16 @@ def build(trees=900, field=True, road=True, res=260, size=4200, tree_region=None
         if road and min(_seg_dist(x, y, a, b) for a, b in zip(ROAD, ROAD[1:])) < 8: return True
         return False
     reg = tree_region or (-700, 700, -500, 1200)
-    tr = W.forest(h2, trees, reg, seed=seed, scale=(9, 18), max_slope=2.5, avoid=avoid)
+    P = M._photo()
+    near = (lambda x, y: avoid(x, y) or (field and abs(x) < 170 and -110 < y < 230)) if P else avoid
+    tr = W.forest(h2, trees, reg, seed=seed, scale=(9, 18), max_slope=2.5, avoid=near)
+    if P and field:   # photoreal trees, shrubs and grass around the pitch, where cameras get close
+        fa = lambda x, y: abs(x) < 40 and abs(y) < 28 or (road and min(_seg_dist(x, y, a, b) for a, b in zip(ROAD, ROAD[1:])) < 6)
+        tr += W.jungle(h2, (-75, 75, -60, 70), seed=seed + 40, trees=int(__import__('os').environ.get('HERO_TREES', 14)), shrubs=0, ferns=0,
+                       rocks=0, avoid=lambda x, y: fa(x, y) or (abs(x) < 46 and abs(y) < 33), tree_scale=(3.0, 4.2))
+        tr += W.jungle(h2, (-170, 170, -110, 230), seed=seed + 42, trees=60, shrubs=0, ferns=0, rocks=0, far=True,
+                       avoid=lambda x, y: fa(x, y) or (abs(x) < 75 and -60 < y < 70), tree_scale=(3.2, 4.6))
+        W.jungle(h2, (-70, 70, -55, 65), seed=seed + 41, trees=0, shrubs=110, ferns=120, grass=420, rocks=8, avoid=fa)
     if sway: W.sway(tr, amp=1.2)
     if field: W.football_field((0, 0, 0.0))
     if road: W.dirt_road(ROAD, width=4.5, z_fn=h2)
