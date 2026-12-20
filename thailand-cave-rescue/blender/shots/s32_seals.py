@@ -17,7 +17,7 @@ for k, c in enumerate(boys.values()):
     if k in (0, 2, 3):
         W.foil_blanket((x, y + 0.05, LD.slope_h(x, y) + 0.42), size=(0.55, 0.45), seed=k, rot=(math.radians(-70), 0, 0))
 for k, (c, x) in enumerate(zip(seals.values(), (-1.5, 0.5, 2.2))):
-    y = 4.35; c.place((x, y, LD.slope_h(x, y) - anim.KNEEL_DROP * c.H), rot_z=180)
+    y = 4.35; c.place((x, y, LD.slope_h(x, y) - anim.KNEEL_DROP * c.H * c.drop_k), rot_z=180)
     check = anim.merge(anim.KNEEL, {"upperarm.R": (55, 0, 6), "forearm.R": (45, 0, 0), "head": (14, 0, 0)})
     anim.pose(c, 0, anim.KNEEL); anim.pose(c, 1.2 + k * 0.6, check); anim.pose(c, 3.5 + k * 0.4, anim.KNEEL); anim.pose(c, DUR, anim.KNEEL)
     c.add_lamp_lights(energy=160, spot=50, beams=True, beam_len=2.5, beam_strength=0.03, color=(0.95, 0.97, 1.0))

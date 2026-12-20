@@ -16,7 +16,7 @@ h = human.cast(["HARRIS"], outfit_override="wetsuit")["HARRIS"]
 for o in h.col.all_objects:
     if "_tank" in o.name: o.hide_render = True
 hx, hy = 0.2, 4.3
-h.place((hx, hy, LD.slope_h(hx, hy) - anim.KNEEL_DROP * h.H), rot_z=180)
+h.place((hx, hy, LD.slope_h(hx, hy) - anim.KNEEL_DROP * h.H * h.drop_k), rot_z=180)
 fit = anim.merge(anim.KNEEL, {"upperarm.L": (70, 0, -18), "upperarm.R": (70, 0, 18), "forearm.L": (55, 0, 0), "forearm.R": (55, 0, 0), "head": (8, 0, 0), "spine": (12, 0, 0)})
 adj = anim.merge(fit, {"upperarm.L": (78, 0, -24), "forearm.L": (65, 0, 0)})
 t = 0.0

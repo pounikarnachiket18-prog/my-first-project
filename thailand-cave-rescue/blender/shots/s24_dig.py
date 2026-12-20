@@ -11,7 +11,7 @@ LD.build()
 cs = human.cast(["B06", "B10"], dirt=0.45, pale=0.1)
 for k, (i, x) in enumerate((("B06", -0.35), ("B10", 0.45))):
     c = cs[i]; y = 6.45; z = LD.slope_h(x, y)
-    c.place((x, y, z - anim.KNEEL_DROP * c.H), rot_z=180)
+    c.place((x, y, z - anim.KNEEL_DROP * c.H * c.drop_k), rot_z=180)
     up = anim.merge(anim.KNEEL, {"upperarm.R": (95, 0, 8), "forearm.R": (35, 0, 0), "upperarm.L": (60, 0, -6), "forearm.L": (50, 0, 0), "spine": (14, 0, 0), "head": (-10, 0, 0)})
     dn = anim.merge(up, {"upperarm.R": (62, 0, 8), "forearm.R": (62, 0, 0)})
     t = k * 0.25

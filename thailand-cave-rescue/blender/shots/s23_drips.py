@@ -9,7 +9,7 @@ sc = core.reset(); core.set_range(DUR); F = core.secs
 LD.build()
 b = human.cast(["B03"], dirt=0.45, pale=0.1)["B03"]
 x, y = 3.8, 6.3; z = LD.slope_h(x, y)
-b.place((x, y, z - anim.KNEEL_DROP * b.H * 1.9), rot_z=-40)
+b.place((x, y, z - anim.KNEEL_DROP * b.H * b.drop_k * 1.9), rot_z=-40)
 look_up = anim.merge(anim.HUDDLE, {"neck": (-26, 0, 0), "head": (-24, 0, 0), "chest": (-4, 0, 0), "upperarm.L": (18, 0, -10), "upperarm.R": (18, 0, 10), "forearm.L": (35, 0, 0), "forearm.R": (35, 0, 0)})
 swallow = anim.merge(look_up, {"neck": (-6, 0, 0), "head": (-4, 0, 0)})
 anim.pose(b, 0, look_up); anim.pose(b, 3.3, look_up); anim.pose(b, 4.0, swallow); anim.pose(b, DUR, swallow)

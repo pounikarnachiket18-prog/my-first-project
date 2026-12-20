@@ -65,7 +65,7 @@ def hold(ch, t0, t1, p, drop=0.0, loc=None):
     for t in (t0, t1):
         pose(ch, t, p, loc={"hips": (0, 0, 0)})
     if drop:
-        ch.arm.location.z -= drop * ch.H
+        ch.arm.location.z -= drop * ch.H * getattr(ch, "drop_k", 1.0)
         # (caller sets armature location; drop applied once)
 
 def heading(d):
@@ -262,12 +262,12 @@ def sit_down(ch, t0, t1, p, drop, hold_until=None, from_pose=None):
     loc = ch.arm.location.copy()
     ch.arm.keyframe_insert("location", frame=f0)
     pose(ch, t0, from_pose or STAND)
-    ch.arm.location = (loc.x, loc.y, loc.z - drop * ch.H); ch.arm.keyframe_insert("location", frame=f1)
+    ch.arm.location = (loc.x, loc.y, loc.z - drop * ch.H * getattr(ch, "drop_k", 1.0)); ch.arm.keyframe_insert("location", frame=f1)
     pose(ch, t1, p)
     if hold_until: pose(ch, hold_until, p)
 
 
 def seat(ch, loc, face_deg, p, drop, t0, t1):
     """Place a character already seated/huddled at loc (ground point) for the whole shot."""
-    ch.place((loc[0], loc[1], loc[2] - drop * ch.H), rot_z=face_deg)
+    ch.place((loc[0], loc[1], loc[2] - drop * ch.H * getattr(ch, "drop_k", 1.0)), rot_z=face_deg)
     hold(ch, t0, t1, p)

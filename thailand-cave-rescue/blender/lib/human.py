@@ -56,6 +56,7 @@ class Character:
         self.dirt = dirt; self.pale = pale; self.lod = lod
         self.kind = spec["kind"]; self.outfit = outfit or {"boy": "kit", "coach": "coach", "adult": "adult", "diver": "wetsuit"}[self.kind]
         self.col = col or bpy.context.collection
+        self.drop_k = 1.0
         self.parts = {}
         rnd = random.Random(hash(self.name) & 0xffff)
         self.rnd = rnd
@@ -672,7 +673,11 @@ def make_beam(length, half_angle, color, strength, col=None, name="Beam"):
 
 
 def cast(ids, dirt=0.0, pale=0.0, lod=1, outfit_override=None):
-    """Build named characters from the bible: ids like 'B01', 'EK', 'HARRIS', 'SEAL'."""
+    """Build named characters from the bible: ids like 'B01', 'EK', 'HARRIS', 'SEAL'.
+    Realistic MakeHuman bodies by default (CHAR_STYLE=proc for the old procedural ones)."""
+    if os.environ.get("CHAR_STYLE", "mh") == "mh":
+        from . import mhuman
+        return mhuman.cast(ids, dirt=dirt, pale=pale, lod=lod, outfit_override=outfit_override)
     out = {}
     for i in ids:
         base = i.split("#")[0]
