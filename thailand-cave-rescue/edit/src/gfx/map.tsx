@@ -68,6 +68,10 @@ export const MapGfx: React.FC<GP> = ({t0, dur}) => {
           {l.t}
         </div>
       ))}
+      {/* close-up context: Myanmar is just across the border from the cave */}
+      <div style={{position: 'absolute', left: X(P(99.55, 20.72)[0]), top: Y(P(99.55, 20.72)[1]), transform: 'translate(-50%,-50%)', fontFamily: F.hi, fontWeight: 300, fontSize: 30, color: C.faint, whiteSpace: 'nowrap', opacity: rise(f, tPin + 24, 16)}}>
+        म्यांमार
+      </div>
       {/* Bangkok reference, fades as we push in */}
       <div style={{position: 'absolute', left: bkx, top: bky, opacity: lerp(f, [8, 20, 55, 75], [0, 1, 1, 0])}}>
         <div style={{position: 'absolute', width: 10, height: 10, borderRadius: 5, background: C.ink, transform: 'translate(-50%,-50%)'}} />

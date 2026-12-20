@@ -8,3 +8,7 @@ blender/bench/*.png
 __pycache__/
 *.pyc
 reference/sheet_*.jpg
+audio/stems/
+audio/mix.wav
+audio/vo_user/
+audio/_t.wav
