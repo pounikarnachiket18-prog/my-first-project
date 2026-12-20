@@ -18,7 +18,9 @@ for k, c in enumerate(ds.values()):
     c.arm.location.z = DB.WATER_Z - 1.4; c.arm.keyframe_insert("location", index=2, frame=F(DUR))
     up = anim.merge(anim.STAND, {"upperarm.L": (35, 0, -20), "upperarm.R": (35, 0, 20), "forearm.L": (40, 0, 0), "forearm.R": (40, 0, 0), "head": (-10, 0, 0)})
     anim.hold(c, 0, DUR, up)
-    c.add_lamp_lights(energy=350, spot=34, beam_len=3.0, beam_strength=0.04, color=(0.92, 0.98, 1.0))
+    c.add_lamp_lights(energy=350, spot=34, beams=False, beam_len=3.0, beam_strength=0.04, color=(0.92, 0.98, 1.0))
+    for o in c.objects():
+        if o.type == 'LIGHT': o.data.specular_factor = 0.0     # lamps sit just above the water: their highlights read as glowing domes
     M.add_ring_ripple(bpy.data.objects["Sump"].data.materials[0], center=(x, y), t0=t0 + 0.5, speed=0.45, k=35, amp=0.07, decay=0.6)
 cam = core.camera((0, 0, 0), lens=35)
 core.key_cam(cam, 0.0, loc=(0.3, 3.5, DB.WATER_Z + 0.2), look=(0.0, 7.0, DB.WATER_Z + 0.35))

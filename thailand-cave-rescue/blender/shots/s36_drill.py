@@ -19,15 +19,16 @@ def hfn(x, y):
 W.terrain(hfn, size=(700, 700), center=(RX, RY), res=220)
 rz = hfn(RX, RY)
 tr = W.forest(hfn, 900, (RX - 260, RX + 260, RY - 220, RY + 260), seed=8, scale=(8, 15), max_slope=2.5,
-              avoid=lambda x, y: math.hypot(x - RX, y - RY) < 38)
-# photoreal jungle ring round the clearing (what the orbiting camera sees closely)
-tr += W.jungle(hfn, (RX - 40, RX + 40, RY - 40, RY + 40), seed=361, trees=int(os.environ.get("HERO_TREES", 12)), shrubs=0, ferns=0, rocks=0,
-               avoid=lambda x, y: math.hypot(x - RX, y - RY) < 18 or math.hypot(x - RX, y - RY) > 40, tree_scale=(3.0, 4.2))
+              avoid=lambda x, y: math.hypot(x - RX, y - RY) < 23)
+# photoreal undergrowth round the clearing (Poly Haven trees read as bare twigs from the air, so canopy stays the forest trees)
 W.jungle(hfn, (RX - 40, RX + 40, RY - 40, RY + 40), seed=362, trees=0, shrubs=90, ferns=140, grass=300, rocks=10,
          avoid=lambda x, y: math.hypot(x - RX, y - RY) < 14.5 or math.hypot(x - RX, y - RY) > 40)
 W.sway(tr, amp=0.8)
-bpy.ops.mesh.primitive_circle_add(vertices=40, radius=15, fill_type='NGON', location=(RX, RY, rz + 0.15)); cl = bpy.context.object
-for v in cl.data.vertices: v.co.z = hfn(RX + v.co.x, RY + v.co.y) - rz + 0.15
+bpy.ops.mesh.primitive_circle_add(vertices=64, radius=15, fill_type='NGON', location=(RX, RY, rz + 0.15)); cl = bpy.context.object
+from mathutils import noise as _nz
+for v in cl.data.vertices:
+    if v.co.length > 0.1: v.co.xy *= 1.0 + 0.32 * _nz.noise(Vector((v.co.x * 0.12, v.co.y * 0.12, 3.0)))
+    v.co.z = hfn(RX + v.co.x, RY + v.co.y) - rz + 0.15
 cl.data.materials.append(M.mud((0.16, 0.11, 0.07), wet=0.4, name="ClearingMud"))
 rig = W.drill_rig((RX, RY, rz), height=9.0, name="Rig")
 crew = W.crowd((RX + 3, RY - 4, rz), (6, 5), 14, seed=36, helmets=True, hfn=hfn, name="Crew")

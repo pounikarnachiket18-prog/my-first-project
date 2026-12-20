@@ -555,7 +555,7 @@ class Character:
         for c in mk.users_collection: c.objects.unlink(mk)
         self.col.objects.link(mk)
         bev = mk.modifiers.new("b", 'BEVEL'); bev.width = 0.3; bev.segments = 4
-        mk.data.materials.append(M.plain((0.6, 0.75, 0.8), rough=0.02, transmission=0.9, alpha=0.35, name="MaskGlass"))
+        mk.data.materials.append(M.plain((0.25, 0.3, 0.32), rough=0.03, coat=1.0, alpha=0.3, name="MaskGlass2"))
         sy = self._surface_y(0, 0.05 * rz)
         self._attach(mk, "head", Matrix.Translation(hc + Vector((0, sy - 0.012 * H, 0.03 * rz))) @ Matrix.Diagonal((rx * 1.25, 0.03 * H, rz * 0.62, 1)))
         # side-mount tanks
@@ -630,6 +630,13 @@ class Character:
             # cylinder's local +Z points forward after the 90deg X rotation -> spot points along -Z by default; flip
             lo.rotation_euler = (math.radians(180), 0, 0)
             lights.append(lo)
+            # glowing lens on the lamp's front face (local +Z)
+            r_ = 0.022 * self.H * 0.6 * 0.85
+            bm_ = bmesh.new(); bmesh.ops.create_circle(bm_, cap_ends=True, segments=16, radius=r_)
+            lm = bpy.data.meshes.new(lp.name + "_lens"); bm_.to_mesh(lm); bm_.free()
+            lm.materials.append(M.emission(color, 18.0, name="LampLens"))
+            lens = bpy.data.objects.new(lp.name + "_lens", lm); self.col.objects.link(lens)
+            lens.parent = lp; lens.location = (0, 0, 0.025 * self.H * 0.6 + 0.001)
             sp = bpy.data.lights.new(lp.name + "_S", 'POINT'); sp.energy = energy * 0.012; sp.color = color
             sp.shadow_soft_size = 0.3
             so = bpy.data.objects.new(lp.name + "_S", sp); self.col.objects.link(so)
