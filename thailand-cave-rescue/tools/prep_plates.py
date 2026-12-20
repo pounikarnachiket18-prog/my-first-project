@@ -1,4 +1,4 @@
-"""Turn finished Blender frame sequences (renders/SXX, 1280x720 @12fps) into edit plates
+"""Turn finished Blender frame sequences (renders/SXX, 960x540 @12fps) into edit plates
 (edit/public/shots/SXX.mp4, 1920x1080 @30fps, motion-interpolated, +1 s held tail).
 
 Only shots whose frame count is complete are converted; a plate is rebuilt if any frame is newer.
@@ -26,8 +26,8 @@ for sid in ids:
     dst = os.path.join(OUT, sid + ".mp4")
     if os.path.exists(dst) and os.path.getmtime(dst) > max(os.path.getmtime(p) for p in frames):
         continue
-    vf = ("minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
-          "scale=1920:1080:flags=lanczos,unsharp=5:5:0.4,tpad=stop_mode=clone:stop_duration=1")
+    vf = ("hqdn3d=1.5:1.5:4:4,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
+          "scale=1920:1080:flags=lanczos,unsharp=5:5:0.7:3:3:0.0,tpad=stop_mode=clone:stop_duration=1")
     print(f"{sid}: {len(nums)} frames -> plate", flush=True)
     subprocess.run(["nice", "-n", "15", "ffmpeg", "-loglevel", "error", "-y", "-framerate", "12", "-i", os.path.join(src, "f_%04d.jpg"),
                     "-vf", vf, "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-pix_fmt", "yuv420p", dst + ".tmp.mp4"], check=True)

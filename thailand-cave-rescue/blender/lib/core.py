@@ -5,7 +5,7 @@ from mathutils import Vector, Euler
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RENDERS = os.path.join(ROOT, "renders")
 RENDER_FPS = 12          # rendered, then motion-interpolated to 30 in post
-RES = (1280, 720)
+RES = tuple(int(v) for v in os.environ.get("R_RES", "960x540").split("x"))   # rendered small, upscaled to 1080p in prep_plates
 
 def reset(fps=RENDER_FPS):
     bpy.ops.wm.read_factory_settings(use_empty=True)
