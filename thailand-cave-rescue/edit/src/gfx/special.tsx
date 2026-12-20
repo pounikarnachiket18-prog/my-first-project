@@ -21,7 +21,6 @@ export const Title: React.FC<GP> = ({dur}) => {
   const f = useCurrentFrame();
   const p = rise(f, 4, 34);
   const disp = lerp(f, [4, 44], [26, 0]);
-  const caust = `radial-gradient(circle at ${30 + f * 0.9}% 40%, #fff6e6 0%, ${C.ink} 18%, #cfc6b8 40%, ${C.ink} 65%)`;
   return (
     <AbsoluteFill style={{background: '#000', alignItems: 'center', justifyContent: 'center'}}>
       <svg width="0" height="0" style={{position: 'absolute'}}>
@@ -32,9 +31,17 @@ export const Title: React.FC<GP> = ({dur}) => {
       </svg>
       <div style={{textAlign: 'center', opacity: life(f, dur, 1, 10)}}>
         <div style={{fontFamily: F.lat, fontWeight: 500, fontSize: 24, letterSpacing: 14, color: C.amber, opacity: rise(f, 16, 18), marginBottom: 18}}>THAILAND · 2018</div>
-        <div style={{fontFamily: F.title, fontSize: 200, lineHeight: 1.15, background: caust, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', filter: 'url(#ripple)', ...wipe(p)}}>
-          थाम लुआंग
-        </div>
+        <svg width={1400} height={260} style={{display: 'block', margin: '0 auto', overflow: 'visible', ...wipe(p)}}>
+          <defs>
+            <radialGradient id="caust" cx={`${20 + f * 0.9}%`} cy="40%" r="60%">
+              <stop offset="0" stopColor="#fff6e6" />
+              <stop offset="0.3" stopColor={C.ink} />
+              <stop offset="0.6" stopColor="#cfc6b8" />
+              <stop offset="1" stopColor={C.ink} />
+            </radialGradient>
+          </defs>
+          <text x={700} y={190} textAnchor="middle" fontFamily="Tiro" fontSize={200} fill="url(#caust)" filter="url(#ripple)">थाम लुआंग</text>
+        </svg>
         <div style={{fontFamily: F.hi, fontWeight: 300, fontSize: 48, color: C.dim, marginTop: 6, opacity: rise(f, 24, 20)}}>गुफा का रेस्क्यू</div>
       </div>
     </AbsoluteFill>
