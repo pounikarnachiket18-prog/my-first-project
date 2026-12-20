@@ -160,6 +160,9 @@ def jungle(hfn, region, seed=1, trees=14, shrubs=60, ferns=80, grass=0, rocks=10
             o = ph.place(rnd.choice(lst), (x, y, z - sink * s_), rnd.random() * 6.283, s_, col=col,
                          tilt=(rnd.uniform(-tilt, tilt), rnd.uniform(-tilt, tilt)))
             if lst is T: trees_out.append(o)
+            elif lst is not R:
+                try: o.visible_shadow = False        # ground cover: shadow casting costs more than it shows
+                except Exception: pass
     return trees_out
 
 
