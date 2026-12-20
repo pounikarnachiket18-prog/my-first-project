@@ -966,7 +966,7 @@ def default_colors(who):
     if who == "bapurao":
         return {"top": W("khaki", (0.27, 0.21, 0.115)), "bottom": W("khaki_dark", (0.12, 0.095, 0.055))}
     if who == "nilesh":
-        return {"top": W("shirt_check", (0.05, 0.09, 0.2), pattern="check", color2=(0.25, 0.27, 0.3), scale=60),
+        return {"top": W("shirt_check", (0.05, 0.09, 0.2), pattern="check", color2=(0.13, 0.15, 0.2), scale=170),
                 "bottom": W("jeans", (0.03, 0.04, 0.07))}
     if who == "prakash":
         return {"top": W("shirt_ochre", (0.32, 0.17, 0.04)), "bottom": W("trouser_grey", (0.06, 0.06, 0.06))}
