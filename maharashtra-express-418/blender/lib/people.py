@@ -838,18 +838,21 @@ def _side(spec, side):
     return out
 
 
-def hand(side="R", curl=0.35, thumb=0.3, spread=0.0, axis="X"):
-    """Finger pose: curl 0 = flat, 1 = fist (per joint ~ 30/45/40 deg).  Returns a spec dict."""
+def hand(side="R", curl=0.35, thumb=0.3, spread=0.0, axis="Z"):
+    """Finger pose: curl 0 = flat, 1 = fist (per joint ~ 30/45/40 deg).  Returns a spec dict.
+    The finger bones' local Z runs along the knuckle line, so flexion is a negative local-Z turn (measured:
+    fingertips then move toward the palm on both hands); local X is the sideways splay."""
+    sg = -1.0 if axis == "Z" else 1.0
     out = {}
     for f in range(2, 6):
         k = curl * (1.0 + 0.12 * (f - 2))
         for j, base in ((1, 32), (2, 48), (3, 38)):
-            ops = [("local", axis, base * k)]
+            ops = [("local", axis, sg * base * k)]
             if j == 1 and spread:
-                ops.append(("local", "Z", spread * (f - 3.5) * 6))
+                ops.append(("local", "X", spread * (f - 3.5) * 6))
             out[f"finger{f}-{j}.{side}"] = ops
     for j, base in ((1, 18), (2, 25), (3, 25)):
-        out[f"finger1-{j}.{side}"] = [("local", axis, base * thumb)]
+        out[f"finger1-{j}.{side}"] = [("local", axis, sg * base * thumb)]
     return out
 
 
@@ -1024,6 +1027,15 @@ def person(who, loc=(0, 0, 0), yaw=0.0, pose_spec=None, coll=None, skin_tone=Non
 
 
 # ----------------------------------------------------------------------------- IK helpers
+def palm_dir(side, hand_dir, want):
+    """The `palm` argument for ik_arm (with the default palm_axis) that turns the palm to face `want` (world).
+    Measured from the knuckle line: the right palm faces the vector passed, the left faces its opposite."""
+    d = Vector(hand_dir).normalized()
+    w = Vector(want)
+    w = (w - d * w.dot(d)).normalized()
+    return tuple(w if side == "R" else -w)
+
+
 def ik_arm(rig, spec, side, target_world, pole=(0.0, 1.0, -0.4), hand_dir=None, palm=None, palm_axis=(0, 0, 1),
            palm_target=True):
     """Two-bone IK for the arm: returns spec with upperarm01/lowerarm01 aims so that the wrist reaches
