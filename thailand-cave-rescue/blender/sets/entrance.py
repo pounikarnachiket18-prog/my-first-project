@@ -36,7 +36,7 @@ def build(trees=260, night=False, wet=False, sky=True):
     W.terrain(hill, size=(220, 120), center=(0, 62), res=60)
     def avoid(x, y): return abs(x) < 6 and y > -40 or y > -3
     near = (lambda x, y: avoid(x, y) or (abs(x) < 42 and y > -42)) if P else avoid
-    tr = W.forest(ground_h, trees if not P else trees // 2, (-60, 60, -90, -4), seed=21, scale=(7, 13), avoid=near)
+    tr = W.forest(ground_h, trees if not P else trees // 2, (-60, 60, -90, -4), seed=21, scale=(7, 13), avoid=near, sub=3)
     if P:
         clear = lambda x, y: (abs(x) < 3.2 and y < -1) or y > -1.2
         tr += W.jungle(ground_h, (-40, 40, -48, -1), seed=23, trees=0, shrubs=140, ferns=260, grass=380, rocks=24,

@@ -9,6 +9,11 @@ DUR = 5.1
 sc = core.reset(); core.set_range(DUR); F = core.secs
 d = CP.build(night=False, rain=False, crowd_n=180, dur=DUR, trees=220, ambulances=3)
 G = EN.ground_h
+# the camera looks away from the cliff here, so the forest edge behind the camp is in frame: real (Poly Haven) trees there,
+# the simple canopy trees only further back
+for o in [o for o in bpy.data.objects if o.name.startswith("Tree") and -110 < o.location.y < -40 and abs(o.location.x) < 70]:
+    bpy.data.objects.remove(o, do_unlink=True)
+W.jungle(G, (-60, 60, -95, -42), seed=520, trees=46, shrubs=40, ferns=60, rocks=0, tree_scale=(2.6, 3.8))
 for k, a in enumerate(d["ambulances"]):
     x0, y0 = a.location.x, a.location.y
     for t, dy in ((0, 0), (DUR, -4 - k)):

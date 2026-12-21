@@ -62,20 +62,21 @@ def terrain(hfn, size=(1600, 1600), center=(0, 0), res=220, mat=None, name="Terr
 
 
 # ---------------------------------------------------------------- vegetation
-def _tree_mesh(kind, seed):
+def _tree_mesh(kind, seed, sub=2):
     rnd = random.Random(seed)
-    name = f"Tree_{kind}_{seed}"
+    name = f"Tree_{kind}_{seed}_{sub}"
     if name in bpy.data.meshes: return bpy.data.meshes[name]
     bm = bmesh.new()
     if kind == "broad":
         H = rnd.uniform(0.35, 0.5)
         _cyl(bm, (0, 0, 0), (0, 0, H + 0.1), 0.04, 7)
-        for k in range(rnd.randint(6, 9)):
-            a = rnd.random() * 6.28; rr = rnd.uniform(0.0, 0.32)
-            c = Vector((math.cos(a) * rr, math.sin(a) * rr, H + 0.18 + rnd.uniform(-0.08, 0.2) - rr * 0.3))
-            r = rnd.uniform(0.2, 0.34)
-            m = Matrix.Translation(c) @ Matrix.Diagonal((1, 1, 0.7, 1))
-            bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r, matrix=m)
+        # a crown of many small, flattened leaf clumps (not a few big balls): broken silhouette, sky gaps, layered depth
+        for k in range(rnd.randint(13, 18)):
+            a = rnd.random() * 6.28; rr = rnd.uniform(0.0, 0.36) ** 0.8
+            c = Vector((math.cos(a) * rr, math.sin(a) * rr, H + 0.16 + rnd.uniform(-0.1, 0.24) - rr * 0.35))
+            r = rnd.uniform(0.12, 0.22)
+            m = Matrix.Translation(c) @ Matrix.Rotation(rnd.uniform(-0.4, 0.4), 4, 'X') @ Matrix.Diagonal((1.15, 1.0, 0.62, 1))
+            bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r, matrix=m)
     elif kind == "tall":
         H = rnd.uniform(0.9, 1.2)
         _cyl(bm, (0, 0, 0), (0, 0, H), 0.03, 7)
@@ -89,10 +90,11 @@ def _tree_mesh(kind, seed):
             top = Vector((0, 0, rnd.uniform(0.7, 1.0))) + lean
             _cyl(bm, (0, 0, 0), top, 0.012, 5)
             bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.12, matrix=Matrix.Translation(top) @ Matrix.Diagonal((1.3, 1.3, 0.5, 1)))
-    off = Vector((seed, seed * 2, 0))
+    off = Vector((seed, seed * 2, 0)); bm.normal_update()
     for v in bm.verts:
         if v.co.z > 0.25:
             v.co += Vector((noise.noise(v.co * 6 + off), noise.noise(v.co * 6 + off + Vector((3, 0, 0))), noise.noise(v.co * 6 + off + Vector((0, 3, 0))))) * 0.06
+            if kind == "broad": v.co += v.normal * (noise.noise(v.co * 22 + off) * 0.045 + noise.noise(v.co * 55 + off) * 0.018 * (sub - 1))   # leafy lumps on each clump
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for p in me.polygons:
         p.use_smooth = True
@@ -103,10 +105,10 @@ def _tree_mesh(kind, seed):
     return me
 
 
-def forest(hfn, count, region, seed=1, scale=(8, 16), max_slope=0.9, avoid=None, kinds=("broad", "broad", "broad", "broad", "broad"), name="Tree"):
+def forest(hfn, count, region, seed=1, scale=(8, 16), max_slope=0.9, avoid=None, kinds=("broad", "broad", "broad", "broad", "broad"), name="Tree", sub=2):
     """Scatter linked-duplicate trees over terrain height fn within region (x0, x1, y0, y1)."""
     rnd = random.Random(seed)
-    meshes = [_tree_mesh(k, seed * 10 + i) for i, k in enumerate(kinds)]
+    meshes = [_tree_mesh(k, seed * 10 + i, sub) for i, k in enumerate(kinds)]
     obs = []
     tries = 0
     while len(obs) < count and tries < count * 6:
