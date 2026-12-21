@@ -177,6 +177,7 @@ def rock_face_wall(cliff, x_range=(-36, 36), z_range=(-1, 30), step=(11, 9), sca
     src = ph.pick("rock_face_01", ()) + ph.pick("rock_face_02", ())
     for o in src:
         o.data.materials[0] = ph.tinted(o.data.materials[0], sat=sat, mult=tint) if o.data.materials[0] and "_t" not in o.data.materials[0].name else o.data.materials[0]
+    if os.environ.get("R_FARROCKS") == "1": src = [ph.far_lod(o, 0.3) for o in src]  # 30k-poly scans x ~40 cost ~25 s a frame in wide camp shots
     inv = cliff.matrix_world.inverted(); out = []
     z = z_range[0]
     while z < z_range[1]:

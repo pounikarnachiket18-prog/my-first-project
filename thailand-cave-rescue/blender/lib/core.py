@@ -1,5 +1,5 @@
 """Scene, render, camera and light helpers shared by every shot."""
-import bpy, math, os, sys, random
+import bpy, math, os, sys, random, time
 from mathutils import Vector, Euler
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -190,6 +190,9 @@ def render(shot_id, preview=None, frames=None):
         pf = tuple(E["R_HIDE"].split(","))
         for o in sc.objects:
             if o.name.startswith(pf) or any(c.name.startswith(pf) for c in o.users_collection): o.hide_render = True
+    if "R_SHADOWS" in E:                      # keep shadows on only the N strongest lights (EEVEE shadow cost scales with lights x geometry)
+        L = sorted((o for o in sc.objects if o.type == 'LIGHT' and o.data.type != 'SUN'), key=lambda o: -o.data.energy)
+        for o in L[int(E["R_SHADOWS"]):]: o.data.use_shadow = False
     if E.get("R_STATS"):                      # print the heaviest objects and the light count, render nothing
         dg = bpy.context.evaluated_depsgraph_get(); rows = []
         for o in sc.objects:
@@ -208,7 +211,7 @@ def render(shot_id, preview=None, frames=None):
         for t in preview:
             sc.frame_set(secs(t))
             sc.render.filepath = os.path.join(pd, f"{shot_id}_{t:05.2f}.jpg")
-            bpy.ops.render.render(write_still=True)
+            t0 = time.time(); bpy.ops.render.render(write_still=True); print("PREVIEW_TIME", shot_id, t, round(time.time() - t0, 1))
         return
     rng = list(frames or range(sc.frame_start, sc.frame_end + 1))
     wk = os.environ.get("RENDER_WORKER")          # e.g. "0/2": this process renders every 2nd frame

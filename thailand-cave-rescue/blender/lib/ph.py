@@ -223,7 +223,7 @@ def far_lod(src, ratio=0.12):
     if os.path.exists(cf):          # decimating a 500k-poly tree takes a minute: done once, then loaded
         with bpy.data.libraries.load(cf, link=False) as (src_, dst_):
             dst_.meshes = [n for n in src_.meshes if n == key]
-        o.data = dst_.meshes[0]
+        o.data = dst_.meshes[0]; _same_mats(o, src)
         return o
     o.data = src.data.copy()
     d = o.modifiers.new("dec", 'DECIMATE'); d.ratio = ratio; d.use_collapse_triangulate = True
@@ -236,7 +236,13 @@ def far_lod(src, ratio=0.12):
     print("far_lod", key, len(src.data.polygons), "->", len(me.polygons))
     try: bpy.data.libraries.write(cf + ".tmp", {me}, fake_user=True); os.replace(cf + ".tmp", cf)
     except Exception as e: print("far_lod cache write failed", e)
+    _same_mats(o, src)
     return o
+
+def _same_mats(o, src):
+    """The cached mesh carries the material it was saved with: use the source's current (possibly tinted) materials instead."""
+    for i, m in enumerate(src.data.materials):
+        if i < len(o.data.materials): o.data.materials[i] = m
 
 def place(src, loc, rot_z=0.0, scale=1.0, col=None, name=None, tilt=(0.0, 0.0)):
     o = bpy.data.objects.new(name or src.name + "_i", src.data)
