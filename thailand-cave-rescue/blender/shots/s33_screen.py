@@ -28,12 +28,12 @@ for k, o in enumerate(fam[::2]):
     z = o.location.z
     for t, dz in ((0.6, 0), (1.0, 0.12), (1.4, 0), (1.8, 0.1), (2.3, 0), (4.0, 0)):
         o.location.z = z + dz; o.keyframe_insert("location", index=2, frame=F(t + k * 0.05))
-for o in fam:   # read as silhouettes against the screen
-    for i, m in enumerate(o.data.materials):
-        o.data.materials[i] = M.plain((0.02, 0.02, 0.022), rough=0.7, name="SilDark")
+# night: the camp floods are dimmed so the screen's blue glow is what lights the families (no flat grey figures)
+for o in bpy.data.objects:
+    if o.type == 'LIGHT' and o.name.startswith(("Flood", "SkyGlow")): o.data.energy *= 0.3
 cam = core.camera((0, 0, 0), lens=50, dof=12.0, fstop=4)
-core.key_cam(cam, 0.0, loc=(sx + 1.2, sy - 13.5, z0 + 2.0), look=(sx, sy + 1.0, z0 + 1.3), focus=14.0)
-core.key_cam(cam, DUR, loc=(sx + 0.9, sy - 10.5, z0 + 1.9), look=(sx, sy + 1.0, z0 + 1.3), focus=11.0)
+core.key_cam(cam, 0.0, loc=(sx + 1.7, sy - 13.5, z0 + 2.0), look=(sx, sy + 1.0, z0 + 1.3), focus=14.0)
+core.key_cam(cam, DUR, loc=(sx + 1.4, sy - 10.5, z0 + 1.9), look=(sx, sy + 1.0, z0 + 1.3), focus=11.0)
 core.smooth_all(cam)
 CP.finish(night=True)
 mode, pts = core.args()
