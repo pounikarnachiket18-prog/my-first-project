@@ -99,7 +99,8 @@ def camera(loc, look_at=None, lens=35, rot=None, dof=None, fstop=2.8, name="Cam"
 
 def aim(obj, target):
     d = Vector(target) - obj.location
-    obj.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    # compatible with the current rotation, so keys either side of +-180 deg yaw don't interpolate the long way round
+    obj.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler('XYZ', obj.rotation_euler)
 
 def key_cam(cam, t, loc=None, look=None, lens=None, focus=None):
     f = secs(t)
