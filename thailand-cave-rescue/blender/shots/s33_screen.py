@@ -22,7 +22,7 @@ glow = core.light('AREA', (sx, sy + 1.1, z0 + 1.45), 160, color=(0.6, 0.75, 1.0)
 for t, e in ((0, 160), (1.5, 210), (2.0, 140), (3.5, 190), (5.0, 150), (DUR, 170)):
     glow.data.energy = e; glow.data.keyframe_insert("energy", frame=F(t))
 fam = W.crowd((sx, sy - 2.2, z0), (1.6, 1.2), 14, seed=44, hfn=EN.ground_h, name="Fam")
-for o in fam: o.rotation_euler.z = math.radians(random.Random(o.name).uniform(-25, 25))
+for o in fam: o.rotation_euler.z = math.radians(180 + random.Random(o.name).uniform(-25, 25))   # facing the screen, backs to camera
 # cheer: a few heads bob up
 for k, o in enumerate(fam[::2]):
     z = o.location.z
