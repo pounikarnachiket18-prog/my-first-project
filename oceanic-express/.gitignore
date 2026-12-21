@@ -1,0 +1,8 @@
+assets/polyhaven/
+blender/lib/__pycache__/
+*.exr
+*.blend
+*.blend1
+node_modules/
+renders/frames/
+reference/original_video.mp4
