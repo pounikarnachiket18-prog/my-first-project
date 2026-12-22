@@ -949,6 +949,7 @@ STYLE = {
     "nilesh": ("young_man", "shirt_trousers", "short"),
     "prakash": ("lean_man", "shirt_trousers", "short"),
     "sameer": ("young_man", "kurta_pyjama", "short"),
+    "postman": ("lean_man", "khaki", "short"),
 }
 
 
@@ -965,6 +966,8 @@ def default_colors(who):
                 "cap": W("cap_white", (0.65, 0.65, 0.63))}
     if who == "bapurao":
         return {"top": W("khaki", (0.27, 0.21, 0.115)), "bottom": W("khaki_dark", (0.12, 0.095, 0.055))}
+    if who == "postman":   # lighter, greener khaki than Bapurao's railway issue
+        return {"top": W("khaki_post", (0.2, 0.16, 0.075)), "bottom": W("khaki_post_dark", (0.11, 0.09, 0.05))}
     if who == "nilesh":
         return {"top": W("shirt_check", (0.05, 0.09, 0.2), pattern="check", color2=(0.13, 0.15, 0.2), scale=170),
                 "bottom": W("jeans", (0.03, 0.04, 0.07))}

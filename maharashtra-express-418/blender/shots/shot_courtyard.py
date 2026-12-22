@@ -34,7 +34,7 @@ tod = "monsoon" if shot.startswith("7") else "gold"
 CAMS = {  # rough camera ground positions (house-local) for the scatter density
     "7.1": (-0.08, -0.3), "7.2": (0.13, -1.4), "7.3": (-0.02, -2.9), "8.1": (0.75, -7.2), "8.2": (0.13, -1.4),
     "8.3": (0.47, -3.2), "8.4": (0.7, -2.6), "8.5": (0.45, -3.75), "8.6": (-0.17, -1.5), "8.7": (-0.9, -2.5),
-    "9.3": (-0.8, -4.6), "9.4": (0.05, -6.9)}
+    "9.3": (-0.8, -4.6), "9.4": (0.05, -6.9), "6.5": (0.45, -2.75)}
 cl = CAMS[shot]
 S = K.build(time_of_day=tod, cam_xy=(hx + cl[0], hy + cl[1]), with_train=False, door_open=0.85, diya_lit=False,
             fog=shot.startswith("9"))
@@ -102,7 +102,7 @@ if tod == "monsoon":
     soft("verandah_bounce", H(0.0, -4.6, VZ + 0.5), H(0.0, -1.5, VZ + 1.0), 45, 3.5, (0.78, 0.84, 0.92))
 else:
     soft("verandah_bounce", H(0.0, -4.6, VZ + 0.5), H(0.0, -1.5, VZ + 1.0), 70, 3.5, (1.0, 0.8, 0.6))
-    if shot in ("8.3", "8.4", "8.5", "8.6", "8.7"):   # a low patch of morning sun reaching in under the roof
+    if shot in ("8.3", "8.4", "8.5", "8.6", "8.7", "6.5"):   # a low patch of morning sun reaching in under the roof
         soft("sun_patch", H(1.4, -4.4, VZ + 1.1), H(-0.05, -2.1, VZ + 0.75), 55 if shot == "8.5" else 110, 0.9, (1.0, 0.72, 0.45))
 MA, PA = (0.33, BY + 0.02), (-0.45, BY + 0.02)       # mother / father seat positions
 
@@ -223,6 +223,32 @@ elif shot == "8.7":
         "kneel", curl_R=0.2, extra={"spine04": [("rot", "X", 14)], "head": [("rot", "X", 14)]}),
         ik=[IK("R", Vector(STICK_HAND) + Vector((0.0, -0.005, 0.045)), (0.0, -0.6, -0.6), (1.0, 0.05, -0.25), (0, 0, -1))])
     cam(H(PA[0] + 0.3, -2.95, VZ + 0.82), tuple(Vector(STICK_HAND) + Vector((0, 0, 0.02))), 55, 2.2)
+elif shot == "6.5":
+    # the moment of hand-over: the form low over her lap, her hands finding its two sides by touch,
+    # the postman's fingers just letting go of the near edge
+    import math
+    F = Vector(H(MA[0] + 0.01, -2.26, SEAT + 0.2))
+    tilt = math.radians(32)
+    mo = core.image_mat("money_order", os.path.join(core.ASSETS, "decals", "money_order.png"), rough=0.75, alpha=False)
+    form = core.prim("plane", "money_order", loc=tuple(F), rot=(tilt, 0, 0), scale=(0.105, 0.07, 1), mat=mo, coll=coll)
+    bend = form.modifiers.new("bend", "SIMPLE_DEFORM")   # a soft curl along the width
+    bend.deform_method, bend.deform_axis, bend.angle = "BEND", "Y", math.radians(-14)
+    sub = form.modifiers.new("sub", "SUBSURF")
+    sub.levels = sub.render_levels = 3
+    sub.subdivision_type = "SIMPLE"
+    fy, fz = Vector((0, math.cos(tilt), math.sin(tilt))), Vector((0, -math.sin(tilt), math.cos(tilt)))
+    sides = [F + Vector((sx * 0.128, 0, 0)) + fy * 0.045 for sx in (-1, 1)]
+    near = F - fy * 0.07 + Vector((-0.07, 0, 0))
+    spec = people.preset("stand", curl_R=0.25, extra={"spine04": [("rot", "X", 34)], "spine02": [("rot", "X", 18)],
+                                                       "head": [("rot", "X", 10)]})
+    people.person("postman", loc=H(MA[0] - 0.24, -2.68, VZ), yaw=196, pose_spec=spec,
+                  ik=None)   # stands just out of frame: the narration carries the hand-over
+    mother(spec_extra={"head": [("rot", "X", 22)], "spine04": [("rot", "X", 12)]}, curl=0.3,
+           ik=[IK("R", sides[0] - fz * 0.03, (-0.6, 0.3, -0.6), (0.05, -0.85, -0.5), (1, 0, 0.3)),
+               IK("L", sides[1] - fz * 0.03, (0.6, 0.3, -0.6), (-0.05, -0.85, -0.5), (-1, 0, 0.3))])
+    father(ik=[STICK_IK])
+    soft("form_fill", tuple(F + Vector((0.6, -0.9, 0.9))), tuple(F), 14, 0.6, (1.0, 0.8, 0.6))
+    cam(tuple(F + Vector((0.12, -0.5, 0.3))), tuple(F + Vector((-0.005, 0.0, 0.0))), 55, 3.5)
 elif shot in ("9.3", "9.4"):
     # sunrise: they stand at the courtyard edge facing the line (backs to us); Aditya a step behind
     cy = -9.9   # just inside the gate, the line beyond
