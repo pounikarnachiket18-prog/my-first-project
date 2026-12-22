@@ -6,7 +6,7 @@ Film: 65 s. Keep 64-65 s silent so the loop stays clean. Tone: calm, curious, do
 
 | Time | Line |
 |---|---|
-| 0-5 s | ये लोग नदी से मछली निकाल रहे हैं... हम इसी नदी से बिजली निकालेंगे! |
+| 0-5 s | न कोयला, न डीज़ल... ये गाँव सिर्फ़ पानी से रोशन होगा! |
 | 5-12 s | शुरुआत होती है तीन बड़े पत्थरों से। नदी के बीच, एक के बाद एक। |
 | 12-16 s | लेकिन पानी रुकता नहीं। हर दरार से रास्ता बना लेता है। |
 | 16-21 s | तो दरारें छोटे पत्थरों और मिट्टी से भरीं। पानी चढ़ने लगा... |
@@ -24,7 +24,7 @@ Film: 65 s. Keep 64-65 s silent so the loop stays clean. Tone: calm, curious, do
 
 | Time | Line |
 |---|---|
-| 0-5 s | They're pulling fish out of this river... We're going to pull out electricity! |
+| 0-5 s | No coal, no diesel... this village will be lit by water alone! |
 | 5-12 s | It begins with three big boulders, set across the river, one after another. |
 | 12-16 s | But water doesn't stop. It finds a way through every gap. |
 | 16-21 s | So the gaps are packed with small stones and clay. The water starts to rise... |
@@ -41,4 +41,4 @@ Film: 65 s. Keep 64-65 s silent so the loop stays clean. Tone: calm, curious, do
 ## Other opening hooks (0-5 s)
 
 - इस नदी में सिर्फ़ मछली नहीं... पूरे गाँव की बिजली है! / This river doesn't just hold fish... it holds a whole village's electricity!
-- न कोयला, न डीज़ल... ये गाँव सिर्फ़ पानी से रोशन होगा! / No coal, no diesel... this village will be lit by water alone!
+- ये लोग नदी से मछली निकाल रहे हैं... हम इसी नदी से बिजली निकालेंगे! / They're pulling fish out of this river... We're going to pull out electricity!
