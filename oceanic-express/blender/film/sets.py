@@ -78,9 +78,9 @@ def ocean(size=64, rep=6, res=13, wave=1.0, seed=3):
     ch = t.math('MULTIPLY', t.ramp(t.math('DIVIDE', dist, rad.outputs[0]), 1.0, .35), t.ramp(t.noise(P, .9, 10, .75), .36, .56)); f = t.math('MAXIMUM', f, ch)
     t.set(out.inputs[0], t.n('ShaderNodeMixShader', {0: f, 1: wa, 2: t.n('ShaderNodeBsdfPrincipled', {'Base Color': (.62, .70, .72), 'Roughness': .8})})); me.materials.append(m); fl = MB(); fl.add([(-9000, -9000, -1.6), (9000, -9000, -1.6), (9000, 9000, -1.6), (-9000, 9000, -1.6)], [(0, 1, 2, 3)], m); fl.obj('SeaFar'); o.location = (-size*(rep-1)/2, -size*(rep-1)/2, 0)
     # the same swell, coarser, carries on to the horizon; its shader hides it under the detailed centre
-    n2, half = 40, size*rep/2-3; o2 = link(bpy.data.objects.new("OpenSeaFar", bpy.data.meshes.new("seafar"))); o2.data.from_pydata([(0, 0, 0)], [], []); q2 = o2.modifiers.new("Ocean", 'OCEAN')
+    n2, half, big = 14, size*rep/2-3, 230; o2 = link(bpy.data.objects.new("OpenSeaFar", bpy.data.meshes.new("seafar"))); o2.data.from_pydata([(0, 0, 0)], [], []); q2 = o2.modifiers.new("Ocean", 'OCEAN')
     for a in ('geometry_mode', 'spatial_size', 'wave_scale', 'choppiness', 'wind_velocity', 'wave_alignment', 'wave_direction', 'random_seed', 'use_foam', 'foam_layer_name', 'foam_coverage', 'use_normals'): setattr(q2, a, getattr(q, a))
-    q2.repeat_x = q2.repeat_y = n2; q2.resolution = q2.viewport_resolution = 6; o2.location = (-size*(n2-1)/2, -size*(n2-1)/2, 0)
+    q2.repeat_x = q2.repeat_y = n2; q2.resolution = q2.viewport_resolution = 9; q2.spatial_size = big; a = .55; c = -big*(n2-1)/2; o2.rotation_euler.z = a; o2.location = (c*(math.cos(a)-math.sin(a)), c*(math.cos(a)+math.sin(a)), 0)   # larger, turned tile: no visible repeats
     m2 = m.copy(); m2.name = "SeaWaterFar"; o2.data.materials.append(m2); t2 = NT(m2.node_tree); xy = t2.n('ShaderNodeSeparateXYZ', {0: t2.n('ShaderNodeNewGeometry').outputs['Position']}); inside = t2.math('LESS_THAN', t2.math('MAXIMUM', t2.math('ABSOLUTE', xy.outputs[0]), t2.math('ABSOLUTE', xy.outputs[1])), float(half))
     out2 = [n for n in m2.node_tree.nodes if n.type == 'OUTPUT_MATERIAL'][0]; old = out2.inputs[0].links[0].from_socket; t2.set(out2.inputs[0], t2.n('ShaderNodeMixShader', {0: inside, 1: old, 2: t2.n('ShaderNodeBsdfTransparent')}))
     return o, Both(q, q2), m.node_tree.nodes
