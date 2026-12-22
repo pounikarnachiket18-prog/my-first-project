@@ -12,24 +12,32 @@ Deep turquoise, warm ivory, brass, mahogany. Water: green-teal, never fluorescen
 | Heritage car, classic (214) | built | Short single-truck body, 2 doorways a side |
 | Story states | built | Switches for glass, doors, seats, wheels, trolley pole and lamps; continuous `age` and `algae` |
 | Interior | built (basic) | Slatted reversible seats, brass poles, leather straps, globe lamps. Needs detailing for the 62 s close view |
-| Stainless "newer" car | planned | Fluted steel body in separable panels, for shot 8 |
-| Work barge | planned | Shots 1 and 5 |
+| Stainless "newer" car (4400) | built | Same body in fluted steel with a blue band; `shatter()` in `film/shots.py` cuts it into panels that fall apart in scene 8 |
+| Livery | built | Teal lower body, ivory windows, brass, faded oxide-red fascia band (the narration calls the cars red) |
 
-## Freshwater life (`blender/lib/fish.py`)
+## Setting
+The sea off Delaware, following the narration. The three approval stills were made before this decision and show a freshwater version; the film replaces it.
+
+## Marine life (`blender/lib/fish.py`)
 | Species | Status | Role in the story |
 |---|---|---|
-| European perch | built | Settles inside the cars (the narrator's "sea bass" beat) |
-| Roach | built | Schools, heart finale |
-| Common carp | built | The lone fish on bare sand; foreground |
-| Wels catfish | built | Predator pass (the "shark" and "tuna" beats) |
+| Black sea bass | built | The lone fish; settles inside the cars |
+| Cunner (golden) | built | Colour contrast; the heart |
+| Scup | built | Silver schools |
+| Bluefin tuna | built | The hunters |
+| Sandbar shark | built | The threat over bare sand |
+| Perch, roach, carp, catfish | built, unused | From the freshwater approval stills |
 
-12 tail-beat phases x 3 body curvatures per species. Placement is tested against tram, bed and neighbouring fish.
+12 tail-beat phases x 3 body curvatures per species. Heading, body bend and tail beat follow each fish's own path.
 
-## Riverbed and growth (`riverbed.py`, `growth.py`)
-Built: silt and gravel bed with scour around the tram, eelgrass, pondweed, algae tufts, zebra mussels, river sponge. Rocks, driftwood and ground textures are Poly Haven scans (CC0), fetched by `scripts/fetch_polyhaven.py`.
+## Growth and sea floor (`growth.py`, `riverbed.py`)
+Built: blue mussels, sponges, plumose anemones, sea whips, bryozoan tufts, eelgrass, shells, sand with scour around the cars. Rock and ground textures are Poly Haven scans (CC0), fetched by `scripts/fetch_polyhaven.py`.
 
-## Water (`water.py`)
-Built: absorbing water body, refracted-light caustics that animate and loop, light shafts driven by the same caustic field, depth-tested suspended matter. Planned: bubbles, silt clouds, surface splash.
+## People (`blender/lib/people.py`)
+Built: 12 passengers of varied age, build, ethnicity, hair and clothing, from MakeHuman's CC0 body, skins and wardrobe through the MPFB add-on. `assets/characters/passengers.blend` is generated, not stored in git. Rebuilding it needs MPFB plus the makehuman_system_assets, suits01, hats01, shirts01, pants01 and skins01 packs.
 
-## Planned
-Workshop, barge and river surface, 8-storey building, passengers (varied bodies, faces, clothing), heart choreography.
+## Sets (`blender/film/sets.py`)
+Built: dusk yard (9 tracks), workshop, open sea and barge, eight-storey building, sandy sea floor.
+
+## Effects (`water.py`, `fx.py`)
+Built: absorbing water, looping refracted-light caustics, light shafts, suspended matter, bubbles, silt, surface splash, wash-down, breaking glass. All are functions of time, so any frame renders on its own.

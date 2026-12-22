@@ -8,6 +8,8 @@ for w in W:
     if w['w'] == "floor" and O[-1]['w'] == "sea": O[-1].update(w="seafloor", e=w['e']); continue
     O.append(dict(w=fix.get(w['w'], w['w']), s=w['s'], e=w['e']))
 import itertools
+for a, b in zip(O, O[1:]):
+    if a['w'][-1] in '.?!': b['w'] = b['w'][0].upper()+b['w'][1:]
 C, c = [], []                                   # clauses, by punctuation or a real pause
 for i, w in enumerate(O):
     c.append(w)
