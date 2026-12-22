@@ -632,7 +632,7 @@ class World:
         el = math.radians(lerp(52, 7, k**.8)); az = math.radians(lerp(-38, -62, k)) if w.cut is None else math.radians(58)   # sun from front-left (downstream side)
         d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); setp(s, 'rotation_euler', d.to_track_quat('Z', 'Y').to_euler())
         s.data.energy = lerp(4.3, .95, float(ss(0, .85, k))); s.data.color = tuple(lerp(np.array([1., .93, .82]), np.array([1., .50, .30]), k))
-        w.wmix.inputs[0].default_value = k; w.bg.inputs[1].default_value = lerp(1.0, .95, k); w.amb.inputs[0].default_value = (*lerp(np.array([.50, .66, .95]), np.array([.34, .36, .52]), k), 1); w.amb.inputs[1].default_value = lerp(1.05, 1.15, k)
+        w.wmix.inputs[0].default_value = k; w.bg.inputs[1].default_value = lerp(1.0, .95, k); w.amb.inputs[0].default_value = (*lerp(np.array([.50, .66, .95]), np.array([.34, .36, .52]), k), 1); w.amb.inputs[1].default_value = lerp(1.05, 1.45, k)
         set_haze(lerp(45, 30, k), lerp(900, 850, k), tuple(lerp(np.array([.50, .66, .84]), np.array([.44, .28, .24]), k)), 1.)
         w.lamps_upd(t)
 
