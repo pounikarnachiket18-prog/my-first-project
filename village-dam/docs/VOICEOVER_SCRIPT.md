@@ -6,7 +6,7 @@ Film: 65 s. Keep 64-65 s silent so the loop stays clean. Tone: calm, curious, do
 
 | Time | Line |
 |---|---|
-| 0-5 s | क्या एक छोटी सी नदी, पूरे गाँव का अंधेरा मिटा सकती है? |
+| 0-5 s | ये नदी पहले एक दीवार तोड़ेगी... और फिर पूरे गाँव को रोशन करेगी। |
 | 5-12 s | शुरुआत होती है तीन बड़े पत्थरों से। नदी के बीच, एक के बाद एक। |
 | 12-16 s | लेकिन पानी रुकता नहीं। हर दरार से रास्ता बना लेता है। |
 | 16-21 s | तो दरारें छोटे पत्थरों और मिट्टी से भरीं। पानी चढ़ने लगा... |
@@ -24,7 +24,7 @@ Film: 65 s. Keep 64-65 s silent so the loop stays clean. Tone: calm, curious, do
 
 | Time | Line |
 |---|---|
-| 0-5 s | Can one small river end the darkness of an entire village? |
+| 0-5 s | First, this river will destroy a wall. Then, it will light up an entire village. |
 | 5-12 s | It begins with three big boulders, set across the river, one after another. |
 | 12-16 s | But water doesn't stop. It finds a way through every gap. |
 | 16-21 s | So the gaps are packed with small stones and clay. The water starts to rise... |
@@ -37,3 +37,8 @@ Film: 65 s. Keep 64-65 s silent so the loop stays clean. Tone: calm, curious, do
 | 47-49 s | One drop... at full speed. |
 | 49-56 s | Water turns the wheel. The wheel turns the generator. And that spin becomes... electricity. |
 | 56-64 s | Evening falls... and one by one, every home lights up. Same river. Same water. Only now, the village shines. |
+
+## Other opening hooks (0-5 s)
+
+- रुकिए! इस बहते पानी में, पूरे गाँव की बिजली छुपी है। / Wait! A whole village's electricity is hidden in this water.
+- इस गाँव में बिजली नहीं है। लेकिन जवाब... इसी नदी में है। / This village has no electricity. But the answer... is in this river.
