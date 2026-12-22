@@ -96,7 +96,7 @@ def shot_stadium():
     stadium(); global MATCH; MATCH=__import__('live').Match(c); sky(33,205,(.86,.84,.80),15000,strength=.11,sun_e=6.2); cam((-110,-395,190),(0,70,30),25)
 
 def shot_match():
-    shot_stadium(); c=bpy.context.scene.camera; c.location=(4.2,-28,2.5); c.data.lens=60; aim(c,(-.7,4,2.9))
+    shot_stadium(); c=bpy.context.scene.camera; c.location=(-4.3,-28.5,2.7); c.data.lens=58; aim(c,(-.75,4,5.3))
 # ---------------- Bandra-Worli Sea Link
 def sealink(c):
     con=stone("sl_conc",(.62,.60,.55),.25,.22); road=mat("sl_road",(.07,.07,.07),.85); wt=mat("stay",(.82,.80,.70),.45); wl=mat("ln",(.8,.8,.8),.6)

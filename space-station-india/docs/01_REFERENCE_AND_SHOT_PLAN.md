@@ -65,6 +65,7 @@ Traffic rules: every vehicle follows a real mapped road, keeps left and obeys ma
 ## 4. Known approximations
 - Most buildings have real footprints but no recorded height, so heights are estimated per city from footprint size.
 - Tower positions along the Sea Link, India Gate's secondary dimensions, the Zero Mile pillar height and horse placement, Deekshabhoomi, Raisina Hill, the chhatri and the Atal Bridge are modelled from general knowledge, not survey drawings.
+- Close foreground lawns and bare soil (outside the stadium, riverfront, Deekshabhoomi, India Gate) are still soft; they need real grass and ground detail before final render.
 - The match is one repeating delivery of about 7 seconds (run-up, release, shot, chase); the shot order in the edit hides the repeat.
 - Junction signals are simulated only around the low cameras. Vehicles do not change lanes or brake for each other.
 - Stadium seat colours (orange, with blue accents) are not confirmed by a source.

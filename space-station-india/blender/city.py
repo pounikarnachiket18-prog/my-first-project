@@ -224,8 +224,8 @@ class City:
             me=bpy.data.meshes.new(n); me.from_pydata([tuple(v) for v in V],[],F); me.materials.append(m)
             for nm,ar in(("u",[x[0] for x in UV]),("v",[x[1] for x in UV]),("wd",W)): me.attributes.new(nm,"FLOAT","POINT").data.foreach_set("value",np.array(ar,np.float32))
             V.clear(); F.clear(); UV.clear(); W.clear(); return link(bpy.data.objects.new(n,me))
-        for q,c,wd in rs:
-            for L in lines(q): rib(L,wd/2,-wd/2,.03+.004*order.index(c) if c in order else .03,wd)
+        for k,(q,c,wd) in enumerate(rs):      # tiny height steps: overlapping ends must never be coplanar (renders black)
+            for L in lines(q): rib(L,wd/2,-wd/2,.03+.004*(order.index(c) if c in order else 0)+.0037*(k%11)/11,wd)
         m=mat("asphalt",(.05,.05,.052),.82); n=NT(m); b=n.n["Principled BSDF"]; A=lambda k:n.add("ShaderNodeAttribute",attribute_name=k).outputs["Fac"]; u,v,w=A("u"),A("v"),A("wd"); p=n.add("ShaderNodeTexCoord").outputs["Object"]; N=lambda sc,d=8:n.add("ShaderNodeTexNoise",inp={"Vector":p,"Scale":sc,"Detail":d}).outputs[0]; ab=n.m("ABSOLUTE",u)
         col=n.mix(N(.12),(.060,.058,.056),(.105,.10,.094)); col=n.mix(n.m("MULTIPLY",n.m("GREATER_THAN",N(.35,3),.60),.35),col,(.035,.035,.037)); col=n.mix(n.m("MULTIPLY",N(9.,2),.35),col,(.15,.145,.135)); col=n.mix(n.m("MULTIPLY",n.m("GREATER_THAN",ab,n.m("SUBTRACT",n.m("DIVIDE",w,2),.7)),.55),col,(.24,.185,.12))
         big=n.m("GREATER_THAN",w,7.9); lane=n.m("ABSOLUTE",n.m("SUBTRACT",n.m("FRACT",n.m("ADD",n.m("DIVIDE",u,3.4),n.m("FRACT",n.m("DIVIDE",w,6.8)))),0)); ed=n.m("LESS_THAN",n.m("ABSOLUTE",n.m("SUBTRACT",ab,n.m("SUBTRACT",n.m("DIVIDE",w,2),.45))),.075); dash=n.m("MULTIPLY",n.m("LESS_THAN",lane,.042),n.m("LESS_THAN",n.m("FRACT",n.m("DIVIDE",v,9.)),.36)); ins=n.m("LESS_THAN",ab,n.m("SUBTRACT",n.m("DIVIDE",w,2),1.2))
