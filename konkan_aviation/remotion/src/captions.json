@@ -1,237 +1,172 @@
 [
  {
   "from": 0.0,
-  "to": 0.96,
-  "text": "His plane\ntook off"
+  "to": 0.82,
+  "text": "Iska plane"
  },
  {
-  "from": 0.96,
-  "to": 2.0,
-  "text": "without him."
+  "from": 0.82,
+  "to": 1.74,
+  "text": "pilot ke bina"
  },
  {
-  "from": 2.0,
-  "to": 2.75,
-  "text": "He'd spun\nthe prop"
+  "from": 1.74,
+  "to": 2.5,
+  "text": "hi udd gaya!"
  },
  {
-  "from": 2.75,
-  "to": 3.42,
-  "text": "by hand,"
+  "from": 2.5,
+  "to": 3.92,
+  "text": "Haath se\npropeller"
  },
  {
-  "from": 3.42,
-  "to": 4.04,
-  "text": "and the brakes"
+  "from": 3.92,
+  "to": 4.6,
+  "text": "ghumaya…"
  },
  {
-  "from": 4.04,
-  "to": 5.08,
-  "text": "didn't hold."
+  "from": 4.6,
+  "to": 5.76,
+  "text": "aur brakes ne"
  },
  {
-  "from": 5.08,
-  "to": 5.92,
-  "text": "Now it\nwas headed"
+  "from": 5.76,
+  "to": 6.72,
+  "text": "dhoka de diya."
  },
  {
-  "from": 5.92,
-  "to": 6.62,
-  "text": "straight for"
+  "from": 6.72,
+  "to": 8.08,
+  "text": "Plane seedha"
  },
  {
-  "from": 6.62,
-  "to": 8.0,
-  "text": "the control tower."
+  "from": 8.08,
+  "to": 8.8,
+  "text": "control tower"
  },
  {
-  "from": 8.0,
-  "to": 9.29,
-  "text": "It just missed,"
+  "from": 8.8,
+  "to": 9.45,
+  "text": "ki taraf…"
  },
  {
-  "from": 9.29,
-  "to": 9.96,
-  "text": "then climbed"
+  "from": 9.45,
+  "to": 10.62,
+  "text": "bas baal-baal\nbacha,"
  },
  {
-  "from": 9.96,
-  "to": 10.58,
-  "text": "in circles"
+  "from": 10.62,
+  "to": 11.86,
+  "text": "aur upar\nchadhne laga."
  },
  {
-  "from": 10.58,
-  "to": 11.62,
-  "text": "over Sydney."
+  "from": 12.25,
+  "to": 13.0,
+  "text": "Air Force ne ise"
  },
  {
-  "from": 11.62,
-  "to": 12.29,
-  "text": "The Air Force"
+  "from": 13.0,
+  "to": 13.74,
+  "text": "girane ke liye"
  },
  {
-  "from": 12.29,
-  "to": 12.96,
-  "text": "sent up a plane"
+  "from": 13.74,
+  "to": 15.02,
+  "text": "ek plane bheja."
  },
  {
-  "from": 12.96,
-  "to": 14.04,
-  "text": "to shoot it down."
+  "from": 15.45,
+  "to": 16.96,
+  "text": "Par gunner ko\nrukna pada…"
  },
  {
-  "from": 14.04,
-  "to": 14.71,
-  "text": "But the gunner"
+  "from": 17.15,
+  "to": 17.79,
+  "text": "jab tak neeche"
  },
  {
-  "from": 14.71,
-  "to": 15.38,
-  "text": "had to wait"
+  "from": 17.79,
+  "to": 19.04,
+  "text": "sirf paani na ho."
  },
  {
-  "from": 15.38,
-  "to": 16.0,
-  "text": "until there was"
+  "from": 20.88,
+  "to": 22.12,
+  "text": "Phir usne\nfire kiya!"
  },
  {
-  "from": 16.0,
-  "to": 16.62,
-  "text": "nothing below"
+  "from": 22.12,
+  "to": 23.32,
+  "text": "Par itni\noonchai par"
  },
  {
-  "from": 16.62,
-  "to": 17.71,
-  "text": "them but water."
+  "from": 23.32,
+  "to": 24.24,
+  "text": "thand zero se"
  },
  {
-  "from": 17.71,
-  "to": 18.62,
-  "text": "While he waited,"
+  "from": 24.24,
+  "to": 25.05,
+  "text": "neeche thi."
  },
  {
-  "from": 18.62,
-  "to": 19.29,
-  "text": "the little plane"
+  "from": 25.05,
+  "to": 26.64,
+  "text": "Reload karne gaya…"
  },
  {
-  "from": 19.29,
-  "to": 20.67,
-  "text": "kept climbing."
+  "from": 26.64,
+  "to": 27.19,
+  "text": "toh haath hi"
  },
  {
-  "from": 20.67,
-  "to": 21.29,
-  "text": "By the time"
+  "from": 27.19,
+  "to": 27.95,
+  "text": "jam gaye."
  },
  {
-  "from": 21.29,
-  "to": 21.92,
-  "text": "he fired,"
+  "from": 27.95,
+  "to": 28.79,
+  "text": "Phir jet aaya,"
  },
  {
-  "from": 21.92,
-  "to": 23.0,
-  "text": "it was\nbelow freezing"
+  "from": 28.79,
+  "to": 30.1,
+  "text": "right wing\npar hit…"
  },
  {
-  "from": 23.0,
-  "to": 24.5,
-  "text": "in his\nopen cockpit."
+  "from": 30.45,
+  "to": 31.56,
+  "text": "aur guns jam!"
  },
  {
-  "from": 24.5,
-  "to": 25.12,
-  "text": "And when\nhe tried"
+  "from": 32.01,
+  "to": 33.72,
+  "text": "Ab do\nNavy fighters."
  },
  {
-  "from": 25.12,
-  "to": 25.75,
-  "text": "to reload,"
+  "from": 33.72,
+  "to": 35.0,
+  "text": "Pehle ek ka fire…"
  },
  {
-  "from": 25.75,
-  "to": 26.46,
-  "text": "his hands were"
+  "from": 35.0,
+  "to": 36.8,
+  "text": "phir doosre ka."
  },
  {
-  "from": 26.46,
-  "to": 27.5,
-  "text": "too cold."
+  "from": 36.8,
+  "to": 38.57,
+  "text": "Itna sab\nhone ke baad…"
  },
  {
-  "from": 27.5,
-  "to": 28.42,
-  "text": "A jet swept in"
+  "from": 38.75,
+  "to": 40.17,
+  "text": "plane samundar\nmein gira."
  },
  {
-  "from": 28.42,
-  "to": 29.08,
-  "text": "and hit the little"
- },
- {
-  "from": 29.08,
-  "to": 30.54,
-  "text": "plane's right wing."
- },
- {
-  "from": 30.54,
-  "to": 31.21,
-  "text": "Then the jet's"
- },
- {
-  "from": 31.21,
-  "to": 32.42,
-  "text": "guns jammed."
- },
- {
-  "from": 32.42,
-  "to": 33.17,
-  "text": "Two Navy fighters"
- },
- {
-  "from": 33.17,
-  "to": 34.12,
-  "text": "closed in."
- },
- {
-  "from": 34.12,
-  "to": 34.75,
-  "text": "First one"
- },
- {
-  "from": 34.75,
-  "to": 35.46,
-  "text": "opened fire,"
- },
- {
-  "from": 35.46,
-  "to": 36.38,
-  "text": "then the other."
- },
- {
-  "from": 36.38,
-  "to": 37.54,
-  "text": "And after\nall that,"
- },
- {
-  "from": 37.54,
-  "to": 38.17,
-  "text": "the little plane"
- },
- {
-  "from": 38.17,
-  "to": 38.96,
-  "text": "spiraled down"
- },
- {
-  "from": 38.96,
-  "to": 39.83,
-  "text": "and hit the sea"
- },
- {
-  "from": 39.83,
-  "to": 41.5,
-  "text": "in one piece."
+  "from": 40.35,
+  "to": 41.43,
+  "text": "Ek hi piece mein!"
  }
 ]
