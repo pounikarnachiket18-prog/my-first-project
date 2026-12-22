@@ -37,7 +37,7 @@ def bed(pads=(), size=46, n=620, center=(0, 0), sand=False):
     alg = t.math('MULTIPLY', t.ramp(t.noise(P, 1.3, 9, .72),   .52, .68), .55 if not sand else .10); c = t.mix(alg, c, (.055, .075, .022)); c = t.mix(1., c, (.92, .86, .74), 'MULTIPLY')
     b = t.n('ShaderNodeBump', {'Height': t.math('ADD', t.math('MULTIPLY', hh, t.math('SUBTRACT', 1.1, silt)), t.math('MULTIPLY', fine, .06)), 'Strength': .9, 'Distance': .045})
     t.set(out.inputs[0], t.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': .82, 'Specular IOR Level': .2, 'Normal': b}))
-    me.materials.append(m); o = bpy.data.objects.new("Riverbed", me); bpy.context.scene.collection.objects.link(o); return o
+    me.materials.append(m); far = MB(); far.add([(-375, -375, -1.1), (375, -375, -1.1), (375, 375, -1.1), (-375, 375, -1.1)], [(0, 1, 2, 3)], m); far.obj('FarBed'); o = bpy.data.objects.new("Riverbed", me); bpy.context.scene.collection.objects.link(o); return o
 
 def scan(asset):
     """Imports a scanned asset once; returns its meshes re-origined at the base, with an algae/silt overlay."""

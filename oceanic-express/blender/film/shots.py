@@ -15,12 +15,12 @@ def splash_scene(name, f0, f1, cam, pushes, lens=25, waves=1.05):
     s.ticks.append(tick)
     def sp(rgb, z, cam, t):
         for i, h in hit.items():
-            for j, (dt, y, up, n) in enumerate(((0, -14.2, 9.5, 24000), (.42, -13., 13.5, 30000))):
+            for j, (dt, y, up, n) in enumerate(((0, -14.2, 9.5, 60000), (.42, -13., 13.5, 80000))):
                 if 0 < t-h-dt < 3.2: P_, r, a = fx.spray(t-h-dt, (X[i], y, .1), n, i*7+j, up, 5.4, (0, -1.6), life=3.1); q = R(i*9+j).random(len(P_)); sh = np.clip(.30+.055*P_[:, 2]+.42*q, .2, 1)[:, None]; rgb = fx.splat(rgb, z, cam, P_, r, sh*np.array([.86, .78, .80]), a)
         return rgb
     s.fx.append(sp); s.camera(*cam, lens); return s, X
 def s01a(): return splash_scene("s01a", 0, 40, ([(0, (7.5, -25, 1.9)), (1.33, (6.0, -21.5, 2.3))], [(0, (-1.2, -9, 3.4)), (1.33, (-.8, -12, 3.6))]), [(8, -2.35), (5, -3.6), (10, -.6)], 24)[0]
-def s05(): return splash_scene("s05", 881, 1036, ([(29.4, (-27, -40, 31)), (30.7, (-17, -33, 14)), (31.9, (-9.5, -24, 3.0)), (34.5, (-7.0, -22.5, 2.5))], [(29.4, (0, 0, 0)), (30.7, (1, -3, 1.5)), (31.9, (.6, -9, 3.2)), (34.5, (.2, -12, 3.6))]), [(8, 29.75), (6, 30.5), (10, 31.5)], 25)[0]
+def s05(): return splash_scene("s05", 881, 1036, ([(29.4, (-27, -40, 31)), (30.7, (-17, -33, 14)), (31.9, (-9.5, -24, 3.0)), (34.5, (-7.0, -22.5, 2.5))], [(29.4, (0, 0, 0)), (30.7, (1, -3, 1.5)), (31.9, (.6, -9, 3.2)), (34.5, (.2, -12, 3.6))]), [(8, 29.75), (10, 30.6), (7, 31.6)], 25)[0]
 
 def s01b():
     """Cars drift down and settle one on another: a housing block, lit from within once the fish arrive."""
@@ -33,12 +33,13 @@ def s01b():
     def fall(t, T, end, yaw, tilt, roll, dx, v=3.3):
         k = max(T-t, 0); z = end[2]+v*k+1.2*(1-math.exp(-k)); w = 1-math.exp(-(k*.95)**2); b = .05*math.exp(-3*(t-T))*abs(math.sin(9*(t-T))) if t > T else 0
         return (end[0]+dx*w*(k/(k+1.2))*1.6, end[1]+1.1*w*math.sin(k*.8), z+b), (roll*w*math.sin(k*.9+1), tilt*w*math.cos(k*.55), yaw+w*.55*math.sin(k*.5))
+    def dive(t): u = t-1.25; e = max(u-1.5, 0); return np.array([.9-.35*u+2.3*e*e, -9.2+.9*u, 13.2-2.3*u])       # passes the lens, then sails out of frame above the sand
     near = inst(stash(tram.build("near", number="1907", age=.3, **STRIP)[0]), (0, 0, 60)); far = [(inst(col, (0, 0, 60)), (x, y, -.5), T, r.uniform(-1, 1), r.uniform(-.8, .8)) for x, y, T in ((-11, 15, 3.4), (10, 19, 4.3), (-4, 27, 2.2), (15, 31, 5.0), (-17, 34, 3.0), (5, 38, 6.4), (-9.5, 6.5, 8.6), (11.5, 9, 10.2), (20, 22, 7.7))]
     def tick(t):
         for e, g, T, end, yaw, tilt, roll, dx in cars:
             e.location, e.rotation_euler = fall(t, T, end, yaw, tilt, roll, dx); k = ss(9.6, 10.15, t-.13*land.index(T)); g.hide_render = k <= 0; g.color = (k*(.94+.06*math.sin(t*3+T)), 0, 0, 1)
         for e, end, T, yaw, tilt in far: e.location, e.rotation_euler = fall(t, T, end, yaw, tilt, .4, 2)
-        u = t-1.25; near.location = (.9-.35*u, -9.2+.9*u, 13.2-3.4*u); near.rotation_euler = (-.25+.10*u, 1.02-.05*u, -.35+.12*u)   # first car dives past the lens
+        u = t-1.25; near.location = dive(t); near.rotation_euler = (-.25+.10*u, 1.02-.05*u, -.35+.12*u)   # first car dives past the lens
     s.ticks.append(tick); r = R(9)
     for i in range(46):                                     # sea bass and scup move in, one window each
         lv = r.integers(5); x = r.uniform(-2.9, 2.9); y = r.uniform(-.75, .05) if i < 34 else r.uniform(-2.6, -1.7); end = np.array([x, y, -.52+lv*H+r.uniform(1.55, 2.35)]); a = r.uniform(8.9, 10.7); st = end+np.array([r.choice([-1, 1])*r.uniform(6, 9), -r.uniform(2, 5), r.uniform(-1, 2)]); d = r.choice([-1, 1]); f = r.random(3)*6.28
@@ -49,7 +50,7 @@ def s01b():
         fog = s.sea.fog
         for i, (e, g, T, end, *_ ) in enumerate(cars): P_, rr, a = fx.silt(t-T+.1, (end[0], end[1], end[2]+.5), 4.4, 0, 2600 if i == 0 else 700, i, h=1.5 if i == 0 else .5); rgb = fx.splat(rgb, z, cam, P_, rr, (.36, .33, .23), a*(1 if i == 0 else .5), fog)
         for i, (e, end, T, *_ ) in enumerate(far): P_, rr, a = fx.silt(t-T+.1, (end[0], end[1], .1), 4.4, 0, 900, 20+i); rgb = fx.splat(rgb, z, cam, P_, rr*1.4, (.36, .33, .23), a, fog)
-        src = lambda q: np.array([.9-.35*(q-1.25), -9.2+.9*(q-1.25), 13.2-3.4*(q-1.25)]); P_, rr = fx.bubbles(t, src, 1500, 1, .2, 3.6, 1.9); rgb = fx.splat(rgb, z, cam, P_, rr, (.75, .95, .92), .30, fog); rgb = fx.rings(rgb, z, cam, P_[:520], rr[:520], 1.5)
+        src = dive; P_, rr = fx.bubbles(t, src, 1500, 1, .2, 3.6, 1.9); rgb = fx.splat(rgb, z, cam, P_, rr, (.75, .95, .92), .30, fog); rgb = fx.rings(rgb, z, cam, P_[:520], rr[:520], 1.5)
         for i, c in enumerate(cars): P_, rr = fx.bubbles(t, lambda q, c=c: np.array(fall(q, *c[2:8])[0])+[0, 0, 2], 420, 30+i, max(1.2, c[2]-4), c[2]+1.0, 2.2); rgb = fx.splat(rgb, z, cam, P_, rr, (.75, .95, .92), .35, fog)
         b = max(0, 1-(t-1.27)/.5); rgb = rgb*(1-.75*b)+b*.75*np.array([.55, .85, .85]); return rgb
     s.fx.append(f); s.camera([(1.27, (0, -18, 9.6)), (3.4, (0, -17.5, 7.0)), (5.2, (-1.6, -17, 6.0)), (8.5, (-1.0, -17.5, 8.0)), (11.7, (1.2, -16.0, 8.4))], [(1.27, (0, 0, 13.2)), (3.4, (0, 0, 8.6)), (5.2, (0, 0, 6.2)), (8.5, (0, 0, 8.7)), (11.7, (0, 0, 8.8))], 26); return s
@@ -132,7 +133,7 @@ def s06():
     s.ticks.append(tick)
     for i in range(5): s.fish.append(Fish('scup', cruise((-9+i, -9+.6*i, 3+.5*i), (7+i, -7, 5), 34, 43, .4, i), 1.3, i))
     def f(rgb, z, cam, t):
-        P_, r, a = fx.silt(t-T+.12, (*C, .1), 6.6, ang, 5200, 1, 6.5, 2.4, 1.8); rgb = fx.splat(rgb, z, cam, P_, r*1.7, (.38, .35, .25), a*1.15, s.sea.fog); P_, r = fx.bubbles(t, lambda q: pos(q)[0]+[0, 0, 2], 2600, 2, 33.6, 39.2, 2.6, 2.2); rgb = fx.splat(rgb, z, cam, P_, r*1.5, (.75, .95, .92), .5, s.sea.fog); return rgb
+        P_, r, a = fx.silt(t-T+.12, (*C, .1), 6.6, ang, 5200, 1, 6.5, 2.4, 1.8); rgb = fx.splat(rgb, z, cam, P_, r*1.5, (.33, .29, .19), a*.30, s.sea.fog); P_, r = fx.bubbles(t, lambda q: pos(q)[0]+[0, 0, 2], 2600, 2, 33.6, 39.2, 2.6, 2.2); rgb = fx.splat(rgb, z, cam, P_, r*.8, (.75, .95, .92), .5, s.sea.fog); return rgb
     s.fx.append(f); s.camera([(34.5, (-1.3, -28.0, 13.5)), (38, (-.8, -28.5, 11.4)), (42, (-.9, -26.5, 10.0))], [(34.5, (.2, 0, 13.4)), (38, (.2, 0, 12.0)), (42, (.2, 0, 11.4))], 25)
     s.meta['points'] = dict(base=(BLD[0]+5.9, BLD[1]-4.4, .1), top=(BLD[0]+5.9, BLD[1]-4.4, 24.4)); return s
 
@@ -154,9 +155,11 @@ def s07():
     def late(f, a, b, off): return lambda t: f(t)+np.array(off)*(1-ss(a, b, t))
     for i in range(56):                                     # residents inside and at the doorways
         u, v, z = r.uniform(-5, 5.6), r.uniform(-.55, .55), r.uniform(1.25, 2.4); am, w, ph = r.uniform(.3, 1.0), r.uniform(.3, .6), r.random()*6.28; f = lambda t, u=u, v=v, z=z, am=am, w=w, ph=ph: WL(u+am*math.sin(w*t+ph), v+.12*math.sin(1.3*w*t+ph*2), z+.08*math.sin(t+ph)); q = r.uniform(43.8, 47); s.fish.append(Fish('seabass' if i % 5 else 'cunner', late(f, q, q+2.5, (-14, -6, 2)) if 0 else f, r.uniform(.8, 1.15), i)); s.fish[-1].birth = q
+    for i in range(18):                                     # the bass that have made the doorway home
+        u, v, z = 4.72+r.uniform(-1.15, 1.0), r.uniform(-.75, .95), 1.15+1.25*(i+.5)/18; ph = r.random()*6.28; q = r.uniform(44.5, 46.5); s.fish.append(Fish('seabass', lambda t, u=u, v=v, z=z, ph=ph: WL(u+.16*math.sin(.6*t+ph), v+.05*math.sin(.8*t+ph), z+.05*math.sin(1.1*t+ph)), r.uniform(.85, 1.15), 400+i, face=ANG+(math.pi if i % 2 else 0)+r.uniform(-.45, .45))); s.fish[-1].birth = q
     s.fish += school('scup', 70, lambda t: (-1.4+.45*(t-46), .5, 4.9-.2*math.sin(t*.4)), (2.4, 1.8, .55), 1, avoid=av); s.fish += school('cunner', 34, lambda t: (.6-.25*(t-46), -1.2, 4.0), (1.7, 1.2, .5), 2, (1., 1.6), avoid=av)
     for i in range(16): s.fish.append(Fish('cunner', (lambda t, a=r.uniform(-5, 5), z=r.uniform(.8, 2.6), p=r.random()*6, o=r.uniform(1.75, 2.3): WL(a+.8*math.sin(.4*t+p), -o+.15*math.sin(.9*t+p), z+.1*math.sin(t+p))), r.uniform(.9, 1.4), 200+i))
-    for i in range(6): o = np.array([-1.3*i+r.normal(0, .3), .45*r.normal(), .40*r.normal()]); s.fish.append(Fish("tuna", cruise(np.array([-9.5, -2.7, 2.9])+o, np.array([8.5, -4.3, 3.0])+o, 50.2, 53.0, .15, i), r.uniform(.85, 1.1), 300+i))
+    for i in range(6): o = np.array([-1.3*i+r.normal(0, .3), .45*r.normal(), .40*r.normal()]); s.fish.append(Fish("tuna", cruise(np.array([-9.5, -1.6, 3.9])+o, np.array([8.5, -3.6, 3.7])+o, 50.2, 53.0, .15, i), r.uniform(.8, .98), 300+i))
     wake = [q for q in s.fish if hasattr(q, 'birth')]; oth = [q for q in s.fish if not hasattr(q, 'birth')]
     def appear(t):
         for q in wake: q.o.hide_render = False; k = ss(q.birth, q.birth+.8, t); p = np.array(q.o.location); q.o.location = p+(1-k)*np.array([sn, -c, .15])*-0+(1-k)*(WL(-9.5, 0, 1.8)-WL(0, 0, 1.8))*1.; q.o.hide_render = bool(k <= 0)
@@ -223,7 +226,7 @@ def s08():
     for i in range(34): s.fish.append(Fish('seabass' if i % 4 else 'cunner', (lambda t, u=r.uniform(-5, 5.6), v=r.uniform(-.5, .5), z=r.uniform(1.3, 2.4), p=r.random()*6, a=r.uniform(.3, .9): W(u+a*math.sin(.45*t+p), v, z+.08*math.sin(t+p))), r.uniform(.9, 1.2), i))
     s.fish += school('scup', 9, lambda t: (-9+1.1*(t-52), 6, 4.4), (1.2, .8, .3), 5)
     def f(rgb, z, cam, t):
-        P_, rr, a = fx.silt(t-T+.1, (*C8, .1), 6.6, A8, 3600, 1, 4.5); rgb = fx.splat(rgb, z, cam, P_, rr, (.38, .35, .25), a, s.sea.fog); P_, rr, a = fx.silt(t-57.8, (*C8, .1), 6.6, A8, 4200, 2, 4., 1.5, 3.2); rgb = fx.splat(rgb, z, cam, P_, rr, (.38, .35, .25), a*.4, s.sea.fog)
+        P_, rr, a = fx.silt(t-T+.1, (*C8, .1), 6.6, A8, 3600, 1, 4.5); rgb = fx.splat(rgb, z, cam, P_, rr, (.33, .29, .19), a*.45, s.sea.fog); P_, rr, a = fx.silt(t-57.8, (*C8, .1), 6.6, A8, 4200, 2, 4., 1.5, 3.2); rgb = fx.splat(rgb, z, cam, P_, rr, (.38, .35, .25), a*.28, s.sea.fog)
         P_, rr = fx.bubbles(t, lambda q: np.array([*C8, 2.5+2.7*max(T-q, 0)]), 700, 3, 52.4, 55.4, 2.4); rgb = fx.splat(rgb, z, cam, P_, rr, (.75, .95, .92), .5, s.sea.fog)
         g = math.exp(-((t-55.35)/.16)**2); return fx.splat(rgb, z*0+1e3, cam, np.array([[C8[0]-3.2*math.cos(A8)+1.3*math.sin(A8), C8[1]-3.2*math.sin(A8)-1.3*math.cos(A8), 2.75]]*3), np.array([.10, .35, 1.0]), (1.6, 1.9, 1.8), np.array([3., .5, .10])*g) if g > .02 else rgb
     s.fx.append(f); s.camera([(52.5, (1.0, -12.5, 3.6)), (56.5, (.2, -11.6, 3.5)), (58.7, (.5, -11.0, 3.3)), (60.2, (5.2, -9.4, 2.1)), (62.4, (6.0, -8.2, 1.9))], [(52.5, (-2.0, 0, 3.3)), (56.5, (-2.2, 0, 2.2)), (58.7, (-1.9, 0, 1.9)), (60.2, (8.0, 0, 2.3)), (62.4, (8.9, 0, 2.4))], 25); return s

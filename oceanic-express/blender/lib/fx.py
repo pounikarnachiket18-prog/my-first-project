@@ -39,7 +39,7 @@ def spray(t, c, n=26000, seed=0, up=11., spread=5., jet=(0, 0), life=2.6, dur=.4
     v = np.stack([np.cos(a)*s*spread+jet[0], np.sin(a)*s*spread+jet[1], up*np.where(kind < .62, r.uniform(.25, .85, n), r.uniform(.3, 1.15, n))*(1-.35*b/dur)], 1)*r.uniform(.6, 1.05, (n, 1)); ta = t-b; g = ta > 0
     clump = np.sin(a*7+seed)*.18+np.sin(a*13+2*seed)*.12+r.uniform(.55, 1.15, J)[ji]; v *= clump[:, None]
     p0 = np.stack([c[0]+np.cos(a)*base[0]*.5*s, c[1]+np.sin(a)*base[1]*.5*s, np.full(n, c[2])], 1); dr = 1.1; e = (1-np.exp(-dr*np.maximum(ta, 0)))/dr; P = p0+v*e[:, None]; P[:, 2] -= 9.8*(np.maximum(ta, 0)-e)/dr
-    P += .10*np.sin(P[:, [1, 2, 0]]*2.3+seed)*np.minimum(np.maximum(ta, 0), 1)[:, None]; big = r.random(n) < .14; rad = np.where(big, r.uniform(.12, .42, n)*(1+1.6*np.maximum(ta, 0)), r.uniform(.012, .035, n)); al = np.where(big, .030, .75)*np.clip((life-ta)/.9, 0, 1); g &= (P[:, 2] > c[2]-.4) & (ta < life); return P[g], rad[g], al[g]
+    P += .10*np.sin(P[:, [1, 2, 0]]*2.3+seed)*np.minimum(np.maximum(ta, 0), 1)[:, None]; big = r.random(n) < .035; rad = np.where(big, r.uniform(.12, .42, n)*(1+1.6*np.maximum(ta, 0)), .005+.016*r.random(n)**2); al = np.where(big, .010, .42)*np.where(kind < .62, 1, .6)*r.uniform(.25, 1, J)[ji]*np.clip((life-ta)/.9, 0, 1); g &= (P[:, 2] > c[2]-.4) & (ta < life); return P[g], rad[g], al[g]
 
 def silt(t, c, L, ang, n=2600, seed=0, life=5.5, h=1.3, W=1.6):
     """Bed sediment pushed out from under a settling hull, billowing and slowly clearing."""

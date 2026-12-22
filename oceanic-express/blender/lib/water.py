@@ -36,7 +36,7 @@ def water_body(caustic_png, clarity=1., sun=15., glow=1., sun_tint=(1., .80, .62
     ab = t.n('ShaderNodeVolumeAbsorption', {'Color': tuple(1-a/a.max()), 'Density': float(a.max())})
     em = t.n('ShaderNodeEmission', {'Color': tuple(col*a/(col*a).max()), 'Strength': float((col*a).max())})
     t.set(out.inputs[1], t.n('ShaderNodeAddShader', {0: ab, 1: em}))
-    b = MB(); b.box((0, 0, SURF/2-3), (160, 160, SURF+6), m); o = b.obj("WaterBody"); o.visible_shadow = True
+    b = MB(); b.box((0, 0, SURF/2-3), (760, 760, SURF+6), m); o = b.obj("WaterBody"); o.visible_shadow = True
     m, t, out = new_mat("WaterSurface"); uv = t.n('ShaderNodeNewGeometry').outputs['Position']
     mp = t.n('ShaderNodeMapping', {'Vector': uv, 'Scale': (1/TILE,)*3}); im = t.img(caustic_png, mp, True).outputs[0]
     k = t.math('MULTIPLY', im, 6.); lp = t.n('ShaderNodeLightPath')
@@ -49,7 +49,7 @@ def water_body(caustic_png, clarity=1., sun=15., glow=1., sun_tint=(1., .80, .62
     e = t.n('ShaderNodeEmission', {0: (.50, .88, .82), 1: t.math('MULTIPLY', t.math('ADD', pat, .16), win)})
     kk = t.math('ADD', t.math('MULTIPLY', k, .55), .45); tr = t.n('ShaderNodeBsdfTransparent', {0: t.n('ShaderNodeCombineColor', {0: kk, 1: kk, 2: kk})})
     t.set(out.inputs[0], t.n('ShaderNodeMixShader', {0: lp.outputs['Is Camera Ray'], 1: tr, 2: e}))
-    b = MB(); b.add([(-79, -79, SURF-.02), (79, -79, SURF-.02), (79, 79, SURF-.02), (-79, 79, SURF-.02)], [(0, 1, 2, 3)], m); b.obj("WaterSurface")
+    b = MB(); b.add([(-379, -379, SURF-.02), (379, -379, SURF-.02), (379, 379, SURF-.02), (-379, 379, SURF-.02)], [(0, 1, 2, 3)], m); b.obj("WaterSurface")
     l = bpy.data.lights.new("Sun", 'SUN'); l.energy = sun; l.color = sun_tint; l.angle = math.radians(.6); lo = bpy.data.objects.new("Sun", l)
     lo.rotation_euler = Vector(SUN).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(lo)
     w = bpy.data.worlds.new("w"); sc.world = w
