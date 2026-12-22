@@ -51,6 +51,9 @@ def surface(x, y, top=400.0):
     return None, None
 
 
+WF_PTS = []
+
+
 def waterfall(x, y, width=6.0, name="waterfall"):
     """A fall of water down the steepest descent from (x, y): a ribbon a little proud of the rock, streaked and
     see-through at its edges, with spray at its foot. Returns (top, foot)."""
@@ -113,6 +116,7 @@ def waterfall(x, y, width=6.0, name="waterfall"):
     nt.links.new(mul.outputs[0], vol.inputs["Density"])
     nt.links.new(vol.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
     mist.data.materials.append(mm)
+    WF_PTS[:] = pts
     print("WATERFALL", name, "top", tuple(round(v, 1) for v in pts[0]), "foot", tuple(round(v, 1) for v in foot), "n", m)
     return pts[0], foot
 
@@ -127,7 +131,7 @@ def waterfall_mat():
     b.inputs["Subsurface Weight"].default_value = 0.3
     uv = nt.nodes.new("ShaderNodeUVMap")
     mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (14.0, 1.2, 1.0)          # streaks run down the fall
+    mp.inputs["Scale"].default_value = (6.0, 0.5, 1.0)           # soft streaks run down the fall
     fr = bpy.context.scene.frame_current
     mp.inputs["Location"].default_value = (0.0, fr * 0.04, 0.0)  # scroll per frame for an animated loop
     nt.links.new(uv.outputs["UV"], mp.inputs["Vector"])
@@ -137,8 +141,9 @@ def waterfall_mat():
     nz.inputs["Roughness"].default_value = 0.7
     nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.42
-    ramp.color_ramp.elements[1].position = 0.62
+    ramp.color_ramp.elements[0].position = 0.3
+    ramp.color_ramp.elements[0].color = (0.25, 0.25, 0.25, 1)    # never fully clear: a veil of spray
+    ramp.color_ramp.elements[1].position = 0.7
     nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
     # fade the two long edges
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -148,7 +153,7 @@ def waterfall_mat():
     edge.inputs[1].default_value = 0.5
     nt.links.new(sep.outputs["X"], edge.inputs[0])
     es = nt.nodes.new("ShaderNodeMapRange")
-    es.inputs["From Min"].default_value, es.inputs["From Max"].default_value = 0.0, 0.25
+    es.inputs["From Min"].default_value, es.inputs["From Max"].default_value = 0.0, 0.45
     nt.links.new(edge.outputs[0], es.inputs["Value"])
     mul = nt.nodes.new("ShaderNodeMath")
     mul.operation = "MULTIPLY"
@@ -164,6 +169,17 @@ if shot == "ov":
     for o in [o for o in bpy.data.objects if o.type == "VOLUME" or "fog" in o.name.lower()]:
         o.hide_render = True
     bpy.context.scene.view_settings.exposure = 0.0
+if shot == "3.5b" and WF_PTS:
+    # frame the tallest tier: the biggest drop over ~25 m of the traced path, camera level with it, in front
+    zs = [q.z for q in WF_PTS]
+    best = max(range(len(zs) - 25), key=lambda i: zs[i] - zs[i + 25])
+    a, b = WF_PTS[best], WF_PTS[best + 25]
+    mid = (a + b) / 2
+    out_dir = Vector((b.x - a.x, b.y - a.y, 0)).normalized()
+    CAM = mid + out_dir * float(os.environ.get("DIST", "330")) + Vector((-60, 0, -25))
+    TGT = mid
+    os.environ.setdefault("LENS", "50")
+    print("TIER", tuple(round(v, 1) for v in a), tuple(round(v, 1) for v in b))
 if shot != "ov":
     bpy.context.scene.view_settings.exposure = float(os.environ.get("EXPOSURE", "0.6"))
 cam = core.camera(loc=tuple(CAM), target=tuple(TGT), lens=float(os.environ.get("LENS", "24")), fstop=11.0)

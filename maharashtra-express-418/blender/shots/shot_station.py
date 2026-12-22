@@ -22,6 +22,7 @@ SHOTS = {
     "1.1": ("night", None, 0.0, "clock", 0.0, 70, 2.8),
     "2.6": ("night", (25.9, 1.95), 1.74, (-70.0, 0.75, 1.6), 0.0, 38, 2.8),
     "5.2": ("morning", None, 0.0, "memorial", 0.0, 50, 2.0),
+    "3.5": ("morning", (-14.0, 4.0), 1.3, (-20.0, 5.0, 2.0), 0.0, 35, 2.0),   # rain off the shelter eave (camera reset below)
     "2.5": ("night", (12.0, 0.0), 0.34, (-150.0, -3.6, 2.2), 0.0, 135, 2.8),   # rail level between the rails, down the line   # plaque macro, rack focus done in the edit (two focus renders)
 }
 tod, cxy, cz, key, tdz, lens, fstop = SHOTS[shot]
@@ -149,6 +150,63 @@ if shot in ("2.6", "3.1"):
                                                          "head": [("rot", "X", 5)]})
         a = people.person("aditya", loc=(8.6, 2.85, PZ), yaw=205, pose_spec=ap)
         people.chai_glass(a["rig"], a["coll"], "R")
+if shot == "3.5":
+    import bpy, math
+    import random
+    from mathutils import Vector
+    from lib import sky
+    rnd = random.Random(35)
+    for o in [o for o in bpy.data.objects if o.type == "LIGHT" and o.data.type == "SUN"]:
+        bpy.data.objects.remove(o)
+    for o in [o for o in bpy.data.objects if "fog" in o.name.lower()]:
+        bpy.data.objects.remove(o)
+    sky.monsoon()
+    sky.fog_volume(density=0.02, color=(0.82, 0.84, 0.86), size=(400, 300, 30), loc=(0, 20, 8))
+    bpy.context.view_layer.update()
+    SHM = bpy.data.objects["shelter"].matrix_world
+    L, D = 9.0, 3.2
+    slope = math.atan2(0.5, D)
+    ye, ze = -D / 2 - 0.5 + (D + 1) * math.cos(slope), 3.2 - (D + 1) * math.sin(slope)
+    water = core.new_mat("rain_strand")[0]
+    wb = core.bsdf_of(water)
+    wb.inputs["Base Color"].default_value = (0.9, 0.93, 0.95, 1)
+    wb.inputs["Transmission Weight"].default_value = 0.85
+    wb.inputs["Roughness"].default_value = 0.12
+    wb.inputs["IOR"].default_value = 1.33
+    x = L / 2 + 0.3
+    k = 0
+    while x > -L / 2 - 0.3:
+        top = SHM @ Vector((x, ye + 0.02, ze - 0.01))
+        brk = rnd.uniform(0.45, 1.3)                       # where the strand breaks into drops
+        ln = top.z - SHM.translation.z - brk
+        r = rnd.uniform(0.004, 0.0075)
+        st = core.prim("cyl", f"strand{k}", loc=(top.x, top.y, top.z - ln / 2), scale=(r, r, ln / 2), mat=water, vertices=10)
+        st.rotation_euler = (rnd.uniform(-0.02, 0.02), rnd.uniform(-0.02, 0.02), 0)
+        z = top.z - ln
+        while z > SHM.translation.z + 0.03:
+            dl = rnd.uniform(0.02, 0.06)
+            core.prim("sphere", f"drop{k}_{z:.2f}", loc=(top.x + rnd.uniform(-0.01, 0.01), top.y + rnd.uniform(-0.01, 0.01), z),
+                      scale=(r * 0.9, r * 0.9, dl), mat=water, segments=8, ring_count=6)
+            z -= dl * 2 + rnd.uniform(0.03, 0.12)
+        for j in range(3):                                 # splash crown at the foot
+            a = rnd.uniform(0, 6.28)
+            core.prim("sphere", f"spl{k}_{j}", loc=(top.x + math.cos(a) * 0.025, top.y + math.sin(a) * 0.025, SHM.translation.z + 0.012),
+                      scale=(0.004, 0.004, 0.008), mat=water, segments=8, ring_count=6)
+        x -= 0.135
+        k += 1
+    # the platform there is wet: a thin reflective sheet of water
+    pud = core.new_mat("platform_wet")[0]
+    pb = core.bsdf_of(pud)
+    pb.inputs["Base Color"].default_value = (0.03, 0.03, 0.03, 1)
+    pb.inputs["Roughness"].default_value = 0.04
+    pb.inputs["Alpha"].default_value = 0.6
+    wet = core.prim("plane", "wet_sheet", loc=tuple(SHM @ Vector((0, ye + 0.3, 0.004))), scale=(L / 2 + 1, 1.2, 1), mat=pud)
+    wet.rotation_euler = (0, 0, bpy.data.objects["shelter"].rotation_euler[2])
+    eye = SHM @ Vector((float(os.environ.get("EYE_X", "2.9")), ye - 0.42, 1.3))    # between the back posts and the eave
+    tgt = SHM @ Vector((-3.5, ye + 0.25, 1.45))
+    cam = core.camera(loc=tuple(eye), target=tuple(tgt), lens=35, fstop=2.8)
+    cam.data.dof.focus_distance = (SHM @ Vector((1.2, ye, 1.4)) - eye).length
+    bpy.context.scene.view_settings.exposure = 0.4
 if shot == "2.5":
     import bpy, math
     # the headlight far down the line (HL_X sets how far: render -260 and -150 and cross-fade/zoom in the edit)
