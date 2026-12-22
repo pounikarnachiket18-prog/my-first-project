@@ -56,7 +56,11 @@ def animate_owner(f0, f1):
     from choreo import FPS, owner_xy, ypos
     r = Rig("OWNER"); r.o.rotation_mode = 'XYZ'; names = [n for n in r.order if any(n.startswith(q) for q in ("spine", "neck", "head", "thigh", "calf", "foot", "ball", "upper", "lower", "hand"))]
     for f in range(f0, f1 + 1):
-        t = f / FPS; w = float(np.clip((1.12 - t) / .34, 0, 1)); w = w * w * (3 - 2 * w); ph = min(t, 1.05) * 1.62 + .12; D = run_dirs(ph, w); P, Q = r.solve(D); r.key(Q, f, names); lo = min((P[n] @ Vector((0, r.b[n].length, 0))).z for n in ("ball_l", "ball_r")); lo = min(lo, min(P[n].translation.z for n in ("foot_l", "foot_r")) - .07)
+        t = f / FPS; w = float(np.clip((1.30 - t) / .36, 0, 1)); w = w * w * (3 - 2 * w); ph = min(t, 1.2) * 1.62 + .12; D = run_dirs(ph, w)
+        q = float(np.clip((t - 1.12) / .28, 0, 1)); q = q * q * (3 - 2 * q)      # hands go to his head
+        for side, sg in (("l", 1), ("r", -1)):
+            for n, v in (("upperarm", fwd(100, 42, sg)), ("lowerarm", Vector((-.75 * sg, .25, .62))), ("hand", Vector((-.85 * sg, .2, .45)))): D[f"{n}_{side}"] = Vector(D[f"{n}_{side}"]).normalized().lerp(v.normalized(), q)
+        P, Q = r.solve(D); r.key(Q, f, names); lo = min((P[n] @ Vector((0, r.b[n].length, 0))).z for n in ("ball_l", "ball_r")); lo = min(lo, min(P[n].translation.z for n in ("foot_l", "foot_r")) - .07)
         x, y = owner_xy(t); pl = ypos(t); h0 = math.atan2(2.6, 3.6); h1 = math.atan2(pl[0] - x, pl[1] - y); h = h0 * w + h1 * (1 - w); hop = .05 * w * abs(math.sin(2 * math.pi * ph)); r.o.location = (x, y, -lo + .012 + hop); r.o.rotation_euler = (0, 0, math.pi - h); r.o.keyframe_insert("location", frame=f); r.o.keyframe_insert("rotation_euler", frame=f)
 
 def stand(name, loc, h, pose=0):

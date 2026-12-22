@@ -22,7 +22,7 @@ const Captions: React.FC = () => {
 export const Film: React.FC = () => {
   const f = useCurrentFrame();
   // opening exposure flash, as in the reference
-  const flash = interpolate(f, [0, 2, 7], [0.82, 0.55, 0], {extrapolateRight: 'clamp'});
+  const flash = interpolate(f, [0, 1, 3], [0.82, 0.45, 0], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
       <OffthreadVideo src={staticFile('film.mp4')} muted style={{width: '100%', height: '100%'}} />
