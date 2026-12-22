@@ -15,16 +15,17 @@ def far_mat():
 def sea_mat(name="sea", near=False):
     k = M(name, (.01, .09, .15), .12); p, uv = mapuv(k); w = k.tex(GEN + "water_map.png", True, uv, ext='EXTEND').outputs[0]; s = k.node("SeparateColor", {0: w})
     d = k.math('ADD', s.outputs[0], k.math('MULTIPLY', k.math('SUBTRACT', k.noise(.0016, 5, p), .5), .35)); cn = k.noise(.004, 5, k.scale(p, (1, .35, 1)))
-    c = k.ramp(d, [(0., (.12, .30, .27)), (.16, (.035, .22, .25)), (.45, (.008, .115, .175)), (.85, (.004, .062, .115)), (1., (.003, .050, .100))]); c = k.mix(1., c, k.mix(cn, (.72, .8, .85, 1), (1.3, 1.22, 1.15, 1)), 'MULTIPLY')
+    ps = k.node('SeparateXYZ', {0: p}); out_ = k.math('MAXIMUM', k.math('DIVIDE', k.math('SUBTRACT', -5900., ps.outputs[1]), 500., clamp=True), k.math('DIVIDE', k.math('SUBTRACT', ps.outputs[0], 9000.), 400., clamp=True), clamp=True); d = k.math('MAXIMUM', d, out_)
+    c = k.ramp(d, [(0., (.12, .30, .27)), (.16, (.035, .22, .25)), (.45, (.007, .125, .19)), (.85, (.004, .072, .130)), (1., (.003, .058, .115))]); c = k.mix(1., c, k.mix(cn, (.72, .8, .85, 1), (1.3, 1.22, 1.15, 1)), 'MULTIPLY'); c = k.mix(1., c, k.mix(k.math('MULTIPLY', k.math('SUBTRACT', k.noise(.013, 7, k.scale(p, (1, .6, 1)), .68), .3), 2.4, clamp=True), (.52, .62, .70, 1), (1.55, 1.42, 1.32, 1)), 'MULTIPLY')
     if near:
         from choreo import ypos, SPLASH
         o_ = ypos(SPLASH + .3); vd = k.n.new("ShaderNodeVectorMath"); vd.operation = 'DISTANCE'; k.link(p, vd.inputs[0]); vd.inputs[1].default_value = (o_[0], o_[1], SEA); nf = k.math('SUBTRACT', 1.15, k.math('DIVIDE', vd.outputs[1], 215.), clamp=True); c = k.mix(k.math('MULTIPLY', nf, .75), c, (.0035, .036, .072, 1))
-    fo = k.math('MULTIPLY', s.outputs[1], k.math('GREATER_THAN', k.noise(.10, 5, p, .7), .47)); c = k.mix(fo, c, (.75, .80, .80, 1))
+    fo = k.math('MULTIPLY', k.math('MULTIPLY', s.outputs[1], k.math('SUBTRACT', 1., out_)), k.math('GREATER_THAN', k.noise(.10, 5, p, .7), .47)); c = k.mix(fo, c, (.75, .80, .80, 1))
     if near: c = foam_nodes(k, p, c)
     k.base(c); dist = k.node("CameraData").outputs["View Distance"]; k.rough(k.math('ADD', .10, k.math('MULTIPLY', k.math('DIVIDE', dist, 2600.), .30), clamp=True)); k.set("IOR", 1.33); k.set("Specular IOR Level", .42)
     pt = p
     h = k.math('ADD', k.math('MULTIPLY', k.noise(.018, 5, k.scale(pt, (1, .55, 1)), .62), 3.2), k.math('MULTIPLY', k.noise(.12, 5, k.scale(pt, (1, .5, 1)), .6), .75))
-    if near: h = k.math('ADD', k.math('MULTIPLY', h, k.math('SUBTRACT', 1., k.math('MULTIPLY', nf, .8))), k.math('MULTIPLY', k.noise(.9, 6, k.scale(pt, (1, .6, 1)), .62), .14))
+    if near: h = k.math('ADD', k.math('MULTIPLY', h, k.math('SUBTRACT', 1., k.math('MULTIPLY', nf, .8))), k.math('MULTIPLY', k.noise(.9, 6, k.scale(pt, (1, .6, 1)), .62), .30))
     k.bump(h, .55, 1.); return k.haze(HZ * .9).m
 def foam_nodes(k, p, c):
     """Impact foam ring: grows with the FOAM_R value, fades with FOAM_A; both keyed by the scene script."""
@@ -49,7 +50,7 @@ def houses(lib):
     """Konkan tiled houses and small-town RCC blocks, front to -Y, origin at ground."""
     k = M("tile", (.42, .13, .06), .8); oi = k.node("ObjectInfo"); w = k.math('SINE', k.math('MULTIPLY', k.node("SeparateXYZ", {0: k.coord()}).outputs[0], 14.), 0.); k.base(k.ramp(oi.outputs["Random"], [(0, (.30, .085, .042)), (.35, (.44, .135, .06)), (.6, (.36, .15, .085)), (.8, (.24, .10, .07)), (1, (.50, .20, .10))])); k.bump(w, .4, .05); tile = k.haze(HZ).m
     def wallm(nm, st): q = M(nm, rough=.85); r = q.node("ObjectInfo"); q.base(q.ramp(r.outputs["Random"], st)); return q.haze(HZ).m
-    w1 = wallm("wall1", [(0, (.62, .55, .42)), (.3, (.70, .66, .58)), (.5, (.42, .52, .55)), (.7, (.62, .42, .26)), (1, (.72, .62, .30))]); w2 = wallm("wall2", [(0, (.55, .50, .42)), (.25, (.62, .58, .50)), (.5, (.50, .40, .32)), (.75, (.58, .54, .44)), (1, (.46, .50, .50))])
+    w1 = wallm("wall1", [(0, (.62, .55, .42)), (.3, (.70, .66, .58)), (.5, (.42, .52, .55)), (.7, (.62, .42, .26)), (1, (.72, .62, .30))]); w2 = wallm("wall2", [(0, (.72, .60, .42)), (.25, (.78, .70, .56)), (.5, (.62, .40, .26)), (.75, (.74, .62, .38)), (1, (.46, .56, .58))])
     dk = plain("hwin", (.05, .06, .065), .4); fl = plain("slab", (.42, .34, .27), .9); tin = plain("tin", (.45, .47, .48), .5)
     hc = coll("HOUSES", lib); bc = coll("BLOCKS", lib)
     def hip(b, w, d, z, r, o=.9): b.add([(-w / 2 - o, -d / 2 - o, z), (w / 2 + o, -d / 2 - o, z), (w / 2 + o, d / 2 + o, z), (-w / 2 - o, d / 2 + o, z), (-(w - d) / 2 - .3, 0, z + r), ((w - d) / 2 + .3, 0, z + r)], [(0, 1, 5, 4), (1, 2, 5), (2, 3, 4, 5), (3, 0, 4), (3, 2, 1, 0)])
@@ -66,7 +67,7 @@ def houses(lib):
             for x in np.linspace(-w / 2 + 1.6, w / 2 - 1.6, 4): b.box((x, -d / 2, 1.7 + q * 3.2), (1.5, .12, 1.4)); b.box((x, d / 2, 1.7 + q * 3.2), (1.5, .12, 1.4))
             for y in np.linspace(-d / 2 + 2, d / 2 - 2, 3): b.box((w / 2, y, 1.7 + q * 3.2), (.12, 1.4, 1.4)); b.box((-w / 2, y, 1.7 + q * 3.2), (.12, 1.4, 1.4))
         b.done()
-        if i in (0, 2, 3, 4): b = Batch(f"b{i}t", tile, c, False); hip(b, w - 1, d - 1, h + .9, 2.6, .3); b.done()
+        if i in (0, 2, 3, 4): b = Batch(f"b{i}t", tile, c, False); hip(b, w, d, h + .9, 3.0, .7); b.done()
         else: b = Batch(f"b{i}k", dk if i == 1 else tin, c); b.tube((-w * .25, d * .2, h), (-w * .25, d * .2, h + 1.6), .8, n=12); b.done()
     return hc, bc
 
@@ -109,9 +110,11 @@ def build(detail=True, patch=False):
     grid("far", fx, fy, H, far_mat(), C)
     # sea
     from choreo import ypos, SPLASH
-    o = ypos(SPLASH + .3); sm = sea_mat(); W = 70000.; q = 254.
+    o = ypos(SPLASH + .3); sm = sea_mat(); W = 70000.; q = 250.
     if patch: ex = [-W, o[0] - q, o[0] + q, W]; ey = [-W, o[1] - q, o[1] + q, W]; mesh("seaplane", [(x, y, SEA) for y in ey for x in ex], [(j * 4 + i, j * 4 + i + 1, (j + 1) * 4 + i + 1, (j + 1) * 4 + i) for j in range(3) for i in range(3) if not (i == 1 and j == 1)], sm, C, smooth=False)
     else: mesh("seaplane", [(-W, -W, SEA), (W, -W, SEA), (W, W, SEA), (-W, W, SEA)], [(0, 1, 2, 3)], sm, C, smooth=False)
+    if patch:      # sloping skirt closes the gap where a wave trough meets the inner edge of the flat sea
+        c4 = [(-1, -1), (1, -1), (1, 1), (-1, 1)]; mesh("seaskirt", [(o[0] + x * q, o[1] + y * q, SEA) for x, y in c4] + [(o[0] + x * (q - 14), o[1] + y * (q - 14), SEA - 2.6) for x, y in c4], [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)], sm, C, smooth=False)
     if patch: ocean(C, o)
     if detail:
         hc, bc = houses(lib); H_ = g["house"]; B_ = g["block"]; T_ = g["tree"]; P_ = g["palm"]; rr = np.random.default_rng(1); n = len(H_); instance("ihouse", H_[:, :3] - [0, 0, .2], rr.uniform(.85, 1.2, n), H_[:, 3], hc, C, rr.integers(0, 4, n)); n = len(B_); instance("iblock", B_[:, :3] - [0, 0, .2], rr.uniform(.85, 1.1, n), B_[:, 3], bc, C, rr.integers(0, 6, n))
@@ -121,7 +124,7 @@ def build(detail=True, patch=False):
 
 def ocean(C, o):
     """Displaced sea around the ditching point: tileable Ocean modifier, 2x2 tiles of 256 m."""
-    me = bpy.data.meshes.new("seapatch"); ob = bpy.data.objects.new("seapatch", me); C.objects.link(ob); m = ob.modifiers.new("oc", 'OCEAN'); m.geometry_mode = 'GENERATE'; m.repeat_x = 2; m.repeat_y = 2; m.spatial_size = 256; m.size = 1.; m.resolution = 15; m.viewport_resolution = 15; m.wave_scale = .62; m.wind_velocity = 7.5; m.wave_alignment = .35; m.choppiness = 1.05; m.wave_scale_min = .3; m.random_seed = 4; m.depth = 200
+    me = bpy.data.meshes.new("seapatch"); ob = bpy.data.objects.new("seapatch", me); C.objects.link(ob); m = ob.modifiers.new("oc", 'OCEAN'); m.geometry_mode = 'GENERATE'; m.repeat_x = 2; m.repeat_y = 2; m.spatial_size = 256; m.size = 1.; m.resolution = 15; m.viewport_resolution = 15; m.wave_scale = .85; m.wind_velocity = 7.5; m.wave_alignment = .35; m.choppiness = 1.05; m.wave_scale_min = .3; m.random_seed = 4; m.depth = 200
     m.time = 0; m.keyframe_insert("time", frame=0); m.time = 60; m.keyframe_insert("time", frame=1800)
     for fc in fcurves(ob): 
         for k in fc.keyframe_points: k.interpolation = 'LINEAR'

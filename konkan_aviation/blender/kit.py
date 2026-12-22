@@ -84,7 +84,7 @@ class Batch:
         return o
 
 # ---------------------------------------------------------------- materials
-HAZE = (0.47, 0.62, 0.86)
+HAZE = (0.42, 0.60, 0.92)
 def img(path, data=False):
     i = bpy.data.images.load(path, check_existing=True)
     if data: i.colorspace_settings.name = 'Non-Color'
@@ -233,7 +233,7 @@ def parent_all(col, root):
 def setup_render(w=720, h=1280, spp=32, exposure=.5, cpu=4):
     s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
     s.render.resolution_x = w; s.render.resolution_y = h; s.render.resolution_percentage = 100; s.render.fps = 30
-    c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.adaptive_min_samples = 8
+    c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .05; c.adaptive_min_samples = 6
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 24; c.transmission_bounces = 2
     c.sample_clamp_indirect = 4; c.caustics_reflective = False; c.caustics_refractive = False

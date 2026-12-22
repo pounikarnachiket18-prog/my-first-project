@@ -74,10 +74,10 @@ def chase(name="CHASE", interior=True):
             for p, q in zip(pts, pts[1:]): b.box(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2 + .005), (abs(p[0] - q[0]) + .004, .085, .036))
         b.done()
         # crates, webbing, wires, seat pack
-        b = Batch(name + "_crates", crate, C, False); b.box((-1.02, -.20, -.08), (.34, .30, .36), Matrix.Rotation(.05, 3, 'Z')); b.done()
+        b = Batch(name + "_crates", crate, C, False); b.box((-1.02, -.20, .16), (.34, .30, .36), Matrix.Rotation(.05, 3, 'Z')); b.done()
         b = Batch(name + "_packs", web, C)
-        b.box((-1.02, -.352, -.08), (.045, .012, .37)); b.box((-1.12, -.356, -.08), (.03, .012, .37)); b.box((-.92, -.348, -.08), (.03, .012, .37)); b.box((-1.02, -.2, .103), (.045, .31, .012)); b.box((-1.12, -.2, .103), (.03, .31, .012))
-        b.box((-1.92, -.18, -.12), (.36, .30, .17)); b.box((-2.12, -.22, -.0), (.2, .36, .2)); b.box((-1.55, .02, -.30), (.42, .42, .16)); b.done()
+        b.box((-1.02, -.352, .16), (.045, .012, .37)); b.box((-1.12, -.356, .16), (.03, .012, .37)); b.box((-.92, -.348, .16), (.03, .012, .37)); b.box((-1.02, -.2, .343), (.045, .31, .012)); b.box((-1.12, -.2, .343), (.03, .31, .012))
+        b.box((-1.92, -.18, .12), (.36, .30, .17)); b.box((-2.10, -.20, .20), (.2, .36, .2)); b.box((-1.55, .02, -.02), (.42, .42, .5)); b.done()
         b = Batch(name + "_wire", red, C, True); b.path([(x, .49, -.02 + .03 * math.sin(x * 5)) for x in np.linspace(-2.2, -.8, 16)], .006, 5); b.done()
         b = Batch(name + "_gauge", dark, C)
         for i in range(3): b.tube((.54, -.25 + i * .25, .32), (.52, -.25 + i * .25, .32), .07, n=18)
@@ -110,7 +110,7 @@ def chase(name="CHASE", interior=True):
 
 def jet(name="JET"):
     C = coll(name); root = empty(name + "_root", C); wm = metal_paint(name + "w", GEN + "jet_wing.png", GEN + "jet_wing_h.png", .35, .4)
-    k = M(name + "_body", (.42, .46, .50), .4, .35); n0 = k.noise(3, 5, k.coord()); k.base(k.mix(n0, (.36, .40, .45, 1), (.52, .56, .60, 1))); body = k.m
+    k = M(name + "_body", (.6, .63, .66), .4, .1); n0 = k.noise(3, 5, k.coord()); k.base(k.mix(n0, (.55, .58, .62, 1), (.70, .73, .75, 1))); body = k.m
     dark = M(name + "_dk", (.008, .008, .01), .6).m; gl = glass(name + "_glass", (.5, .6, .65), .5); saf = M(name + "_saf", (.78, .13, .015), .4).m
     keys = [(6.6, .04, -.10, .02, 2), (6.4, .22, -.33, .16, 2), (5.6, .46, -.58, .40, 2), (4.2, .62, -.72, .60, 2.1), (2.0, .68, -.74, .70, 2.1), (-1, .66, -.70, .70, 2), (-4, .42, -.36, .60, 2), (-6.4, .10, .18, .48, 2)]
     xs = np.linspace(6.6, -6.4, 60)[::-1]; V = loft(interp_sections(keys, xs), 40); F = ring_faces(60, 40) + [tuple(range(40))[::-1]]; fixn(mesh(name + "_fus", V, F, body, C))

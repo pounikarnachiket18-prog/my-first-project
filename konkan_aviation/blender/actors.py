@@ -79,7 +79,7 @@ def helmet(name, rig, C, pilot=False):
     hb = rig.b["head"]; c = Vector((0, hb.head_local.y - .012, hb.head_local.z + .115)); out = []
     b = Batch(name + "_helm", lea, C); n, m = 40, 22; V = []; F = []
     for j in range(m + 1):
-        ph = math.pi * .74 * j / m
+        ph = math.pi * .80 * j / m
         for i in range(n):
             t = 2 * math.pi * i / n; x = .094 * math.sin(ph) * math.cos(t); y = .119 * math.sin(ph) * math.sin(t); z = .128 * math.cos(ph)
             if y < -.052 and z < .035: x *= 1.0; y = max(y, -.075); z = max(z, .030)      # open at the face
@@ -112,7 +112,7 @@ def strap(name, pts, w, rig, target, C, mat, bone="spine_02"):
 
 def scarf(C, rig, root_loc):
     """Neck wrap plus two loose tails streaming aft; the Wave modifiers run on scene time."""
-    k = M("scarf", (.50, .42, .27), .9, Sheen_Weight=.3); uv = k.coord("UV"); s = k.node("SeparateXYZ", {0: uv}); band = k.math('MULTIPLY', k.math('GREATER_THAN', s.outputs[0], .90), k.math('GREATER_THAN', k.math('FRACT', k.math('MULTIPLY', s.outputs[0], 28.)), .45)); k.base(k.mix(band, k.mix(k.noise(30, 4, k.coord()), (.40, .32, .19, 1), (.58, .49, .32, 1)), (.45, .05, .02, 1))); nb = rig.b["neck_01"]; z = nb.head_local.z + .035; y = nb.head_local.y
+    k = M("scarf", (.50, .42, .27), .9, Sheen_Weight=.3); uv = k.coord("UV"); s = k.node("SeparateXYZ", {0: uv}); band = k.math('MULTIPLY', k.math('GREATER_THAN', s.outputs[0], .90), k.math('GREATER_THAN', k.math('FRACT', k.math('MULTIPLY', s.outputs[0], 28.)), .45)); k.base(k.mix(band, k.mix(k.noise(30, 4, k.coord()), (.40, .32, .19, 1), (.58, .49, .32, 1)), (.45, .05, .02, 1))); nb = rig.b["neck_01"]; z = nb.head_local.z + .066; y = nb.head_local.y
     b = Batch("scarf_neck", k.m, C)
     for i in range(3): b.path([Vector(((.088 + .010 * i) * math.cos(t), y + .004 + (.090 + .008 * i) * math.sin(t), z - .022 * i + .012 * math.sin(2 * t + i))) for t in np.linspace(0, 2 * math.pi, 25)], .020, 8)
     o = b.done(); head_bind(o, rig, "neck_01"); outs = []
@@ -139,17 +139,19 @@ def gun(C):
 def flash_mat():
     m = bpy.data.materials.get("flash")
     if m: return m
-    k = M("flash"); g = k.node("TexGradient", gradient_type='SPHERICAL') ; k.link(k.coord("Object"), g.inputs[0]); e = k.node("Emission", {"Strength": 26.}); n = k.noise(4, 4, k.coord()); a = k.math('MULTIPLY', k.math('POWER', g.outputs[1], 1.2), k.math('ADD', .4, n), clamp=True); k.link(k.ramp(a, [(0, (1, .20, .02)), (.35, (1, .5, .12)), (.7, (1, .85, .5))]), e.inputs[0]); t = k.node("BsdfTransparent"); mx = k.node("MixShader"); k.link(k.math('MULTIPLY', a, 2.2, clamp=True), mx.inputs[0]); k.link(t.outputs[0], mx.inputs[1]); k.link(e.outputs[0], mx.inputs[2]); k.link(mx.outputs[0], k.out.inputs[0]); return k.m
+    k = M("flash"); g = k.node("TexGradient", gradient_type='SPHERICAL') ; k.link(k.coord("Object"), g.inputs[0]); e = k.node("Emission", {"Strength": 7.}); n = k.noise(4, 4, k.coord()); a = k.math('MULTIPLY', k.math('POWER', g.outputs[1], 1.2), k.math('ADD', .4, n), clamp=True); k.link(k.ramp(a, [(0, (1, .20, .02)), (.35, (1, .5, .12)), (.7, (1, .85, .5))]), e.inputs[0]); t = k.node("BsdfTransparent"); mx = k.node("MixShader"); k.link(k.math('MULTIPLY', a, 2.2, clamp=True), mx.inputs[0]); k.link(t.outputs[0], mx.inputs[1]); k.link(e.outputs[0], mx.inputs[2]); k.link(mx.outputs[0], k.out.inputs[0]); return k.m
 def flash(name, C, parent, loc, size, windows, f0, f1, rate=2, axis='X', seed=1, stretch=2.4):
     """Star of crossed cards scaled up on alternating frames inside the firing windows."""
     b = Batch(name, flash_mat(), C, False); 
-    for i in range(4): R = Matrix.Rotation(i * math.pi / 4, 3, 'X'); b.add([R @ Vector(p) for p in ((-1, 0, -1), (1, 0, -1), (1, 0, 1), (-1, 0, 1))], [(0, 1, 2, 3)])
-    b.add([(0, -1, -1), (0, 1, -1), (0, 1, 1), (0, -1, 1)], [(0, 1, 2, 3)]); o = b.done(); o.parent = parent; o.location = loc; o.visible_shadow = False; g = np.random.default_rng(seed)
+    gs = np.random.default_rng(seed + 50)
+    for i in range(16):      # thin spikes, no round glow ball
+        d = Vector(gs.normal(0, 1, 3)).normalized(); w = d.cross(Vector(gs.normal(0, 1, 3))).normalized() * .085; L = gs.uniform(.45, 1.); b.add([w, -w, d * L], [(0, 1, 2)])
+    b.ball((0, 0, 0), .20, 10, 6); o = b.done(); o.parent = parent; o.location = loc; o.visible_shadow = False; g = np.random.default_rng(seed)
     for f in range(f0, f1 + 1):
         t = f / 30; on = any(a <= t <= z for a, z in windows) and (f + seed) % (rate + 1) != 0; s = size * g.uniform(.6, 1.15) if on else 0.0001; o.scale = (s * stretch, s, s); o.rotation_euler = (g.uniform(0, 3), 0, 0); o.keyframe_insert("scale", frame=f); o.keyframe_insert("rotation_euler", frame=f)
     return o
 
-SEAT = Vector((-1.50, -.06, 0)); PEL = .10      # gunner hips in chase coordinates
+SEAT = Vector((-1.50, -.06, 0)); PEL = .37      # gunner hips in chase coordinates
 def animate_gunner(root, f0, f1):
     from choreo import FPS, FIRE_GUNNER, curve, smooth, ypos, chase
     C = coll("GUNNER_KIT"); r = Rig("GUNNER"); r.o.parent = root; r.o.rotation_mode = 'XYZ'; r.o.rotation_euler = (0, 0, math.pi); base = SEAT + Vector((0, 0, PEL - r.R["pelvis"].translation.z)); r.o.location = base; helmet("gh", r, C); web = bpy.data.materials["webbing"]; cloth = [o for o in bpy.data.collections["GUNNER"].all_objects if "casualsuit" in o.name][0]
@@ -162,24 +164,24 @@ def animate_gunner(root, f0, f1):
         strap(f"strap{sd}", [(sd * .10, -.10, zt - .16), (sd * .105, -.02, zt - .005), (sd * .10, .09, zt - .05), (sd * .085, bk, zt - .20), (sd * .10, bk, zt - .36), (sd * .135, .10, zw - .02)], .043, r, cloth, C, web); b = Batch(f"adj{sd}", bpy.data.materials["buckle"], C); q = Vector((sd * .092, .163, zt - .245)); [b.tube(q + Vector(a), q + Vector(e), .004, n=6) for a, e in (((-.028, 0, -.016), (.028, 0, -.016)), ((-.028, 0, .016), (.028, 0, .016)), ((-.028, 0, -.016), (-.028, 0, .016)), ((.028, 0, -.016), (.028, 0, .016)))]; o = b.done(); head_bind(o, r, "spine_03"); m = o.modifiers.new("sw", 'SHRINKWRAP'); m.target = cloth; m.wrap_method = 'NEAREST_SURFACEPOINT'; m.wrap_mode = 'OUTSIDE'; m.offset = .013
     strap("belt", [(.17 * math.cos(t), .02 + .15 * math.sin(t), zw - .03) for t in np.linspace(-.5, math.pi + .5, 9)], .05, r, cloth, C, web); tails = scarf(C, r, base)
     for o in tails: o.parent = root; o.rotation_mode = 'XYZ'
-    G = gun(C); G.parent = root; G.rotation_mode = 'QUATERNION'; G.scale = (.82,) * 3; fl = flash("gunflash", C, G, (1.02, 0, .03), .16, [FIRE_GUNNER], f0, f1, seed=3, stretch=1.8); fl.location.x = 1.12
+    G = gun(C); G.parent = root; G.rotation_mode = 'QUATERNION'; G.scale = (.74,) * 3; fl = flash("gunflash", C, G, (1.02, 0, .03), .27, [FIRE_GUNNER], f0, f1, seed=2, stretch=1.8); fl.location.x = 1.12
     names = [n for n in r.order if n.startswith(("spine", "neck", "head", "upper", "lower", "hand", "thigh", "calf", "index", "middle", "ring", "pinky"))]
     # keys: t, gun up amount, gun x, y, z (grip, chase coords), barrel azimuth (0=+Y left, + toward nose), barrel elevation, head yaw, head pitch, reload reach, lean
     K = smooth(curve([(13, 0, -1.30, .20, .30, 25, 5, 4, 14, 0, 6), (17.6, 0, -1.30, .20, .30, 25, 5, 2, 12, 0, 6), (18.5, .8, -1.25, .22, .50, 24, 46, 6, 14, 0, 5), (20.6, .9, -1.235, .22, .54, 22, 50, 8, 15, 0, 4), (21.2, 1, -1.225, .24, .60, 20, 40, 9, 16, 0, 3), (22.1, 1, -1.225, .24, .60, 20, 40, 9, 16, 0, 3), (22.5, 1, -1.22, .22, .57, 24, 48, 26, -2, 0, 5), (23.6, 1, -1.22, .22, .57, 24, 50, 30, -6, .1, 6), (24.3, 1, -1.21, .20, .60, 26, 54, 28, -8, .5, 6), (24.9, 1, -1.20, .19, .62, 28, 56, 26, -6, 1, 5), (28.5, 1, -1.20, .19, .62, 28, 56, 22, -4, 1, 5)]), .22)
     for f in range(f0, f1 + 1):
         t = f / FPS; up, gx, gy, gz, ga, ge, hy, hp, rl, ln = K(t); w = lambda q, p: math.sin(2 * math.pi * q * t + p); fire = FIRE_GUNNER[0] <= t <= FIRE_GUNNER[1]; rec = .012 * ((f % 3) - 1) if fire else 0; shiver = .004 * w(7.3, 0) * rl + .003 * w(9.1, 1) * rl
-        gp = Vector((gx + .010 * w(.31, 1), gy - rec, gz + .010 * w(.43, 0) - abs(rec) * .5 + shiver)); a = (ga + 1.2 * w(.37, 2)) * D2R; e = (ge + 1.5 * w(.29, 0) + rec * 60) * D2R; bd = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); zup = Vector((0, 0, 1)); yy = zup.cross(bd).normalized(); zz = bd.cross(yy); GM = Matrix((bd, yy, zz)).transposed(); G.location = gp; q = GM.to_quaternion(); q = -q if q.dot(G.rotation_quaternion) < 0 else q; G.rotation_quaternion = q; G.keyframe_insert("location", frame=f); G.keyframe_insert("rotation_quaternion", frame=f)
+        gp = Vector((gx - .10 + .010 * w(.31, 1), gy - rec, gz + .24 + .010 * w(.43, 0) - abs(rec) * .5 + shiver)); a = (ga + 1.2 * w(.37, 2)) * D2R; e = (ge + 1.5 * w(.29, 0) + rec * 60) * D2R; bd = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e))); zup = Vector((0, 0, 1)); yy = zup.cross(bd).normalized(); zz = bd.cross(yy); GM = Matrix((bd, yy, zz)).transposed(); G.location = gp; q = GM.to_quaternion(); q = -q if q.dot(G.rotation_quaternion) < 0 else q; G.rotation_quaternion = q; G.keyframe_insert("location", frame=f); G.keyframe_insert("rotation_quaternion", frame=f)
         loc = lambda v: Matrix.Rotation(-math.pi, 3, 'Z') @ (Vector(v) - base)       # chase -> armature
         dl = lambda v: Matrix.Rotation(-math.pi, 3, 'Z') @ Vector(v)
         D = spine(ln + 2.0 * w(.27, 0), 2.0 * w(.19, 1)); tx = (4 + 3 * w(.23, 1)) * D2R
         for side, sg in (("l", 1), ("r", -1)): D[f"thigh_{side}"] = fwd(62, 14, sg); D[f"calf_{side}"] = fwd(6, 2, sg)
         yw = -(hy + 3 * w(.21, 0)) * D2R; pt = (hp + 1.5 * w(.33, 1)) * D2R; up_ = Vector((-math.sin(yw) * -math.sin(pt), math.cos(yw) * math.sin(pt), math.cos(pt))); D["neck_01"] = up_ * .5 + Vector((0, -.1, .6)); D["head"] = up_; P, _ = r.solve(D)
-        gr = loc(gp + GM @ Vector((-.03, .0, -.06))); fore = loc(gp + GM @ Vector((.30, 0, -.03))); mag = loc(gp + GM @ Vector((.13 + .02 * w(1.9, 0), -.11, .07 + .025 * w(1.3, 1)))); rest_l = loc(SEAT + Vector((-.16, .36, .37))); rest_r = loc(SEAT + Vector((.20, .33, .36)))
+        gr = loc(gp + GM @ Vector((-.03, .0, -.06))); fore = loc(gp + GM @ Vector((.30, 0, -.03))); mag = loc(gp + GM @ Vector((.13 + .02 * w(1.9, 0), -.11, .07 + .025 * w(1.3, 1)))); rest_l = loc(SEAT + Vector((-.16, .40, .47))); rest_r = loc(SEAT + Vector((.20, .38, .46)))
         # armature left hand is chase -X (aft): it takes the grip once the gun is up; the right (forward) hand steadies it, then tries the magazine
         tl = rest_l.lerp(gr, min(1, up * 1.15)); fr = rest_r.lerp(fore, min(1, up * 1.15)); tr = fr.lerp(mag, rl); tr += Vector((.004 * w(8.3, 0), .004 * w(7.7, 2), .02 * w(1.1, 0) + .004 * w(9.3, 1))) * rl
         for side, tg, pole in (("l", tl, (.9, .35, -.6)), ("r", tr, (-.9, .25, -.55))): u_, l_ = r.ik(P, side, tg, pole); D[f"upperarm_{side}"] = u_; D[f"lowerarm_{side}"] = l_; hd = (l_ + dl(bd) * .35 * up).normalized(); D[f"hand_{side}"] = hd; curl(P, r, side, 26 + 10 * up - 14 * rl * (side == "r"), D, hd, dl(-zz) if side == "l" else dl(yy))
         P, Q = r.solve(D, {"head": yw * .9, "neck_01": yw * .35}); r.key(Q, f, names)
-        nk = P["neck_01"].translation; nw = base + Matrix.Rotation(math.pi, 3, 'Z') @ (nk + Vector((.06, .055, .02)))
+        nk = P["neck_01"].translation; nw = base + Matrix.Rotation(math.pi, 3, 'Z') @ (nk + Vector((.06, .055, .045)))
         for i, o in enumerate(tails): o.location = nw + Vector((-.02, .02 * i, -.012 * i)); o.rotation_euler = ((8 + 5 * w(.6, i)) * D2R, (-8 + 5 * w(.8, i * 2) + 6 * i) * D2R, math.pi + (6 * w(.5, 1 + i) + 10 - 8 * i) * D2R); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
     return r
 

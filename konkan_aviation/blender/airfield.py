@@ -71,7 +71,7 @@ def hangar(name, loc, w, d, h, rise, wall, roof, trim, C, m, rot=0., door=.42, l
         b = Batch(name + "_lamps", m.lamp, c, False)
         for i in range(3):
             for j in (-1, 0, 1): b.box((j * dw * .33, 3 + i * 6, h * .84), (2.2, .3, .1))
-        b.done()
+        b.done(); la = bpy.data.lights.new(name + '_area', 'AREA'); la.energy = 900; la.shape = 'RECTANGLE'; la.size = w * .5; la.size_y = d * .6; la.color = (1, .95, .85); lo = bpy.data.objects.new(name + '_area', la); c.objects.link(lo); lo.location = (0, d * .45, h * .8)
     parent_all(c, r); r.location = loc; r.rotation_mode = 'XYZ'; r.rotation_euler = (0, 0, rot); return c, r
 
 def hut(name, loc, w, d, h, wall, roof, C, m, rot=0., sign=None, flat=False):
