@@ -1,21 +1,24 @@
 import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, Easing} from 'remotion';
 import '@fontsource/fraunces/600.css';
-import captions from './captions.json';
+import '@fontsource/martel/devanagari-800.css';
+import english from './captions.json';
+import hindi from './captions.hi.json';
 import marker from './marker.json';
 
 const IVORY = '#FBF3DF', BRASS = '#F2C46A';
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
 /** Narration, word by word: said words settle to soft ivory, the spoken word carries the brass. */
-const Captions: React.FC = () => {
+const Captions: React.FC<{lang: 'en' | 'hi'}> = ({lang}) => {
+  const captions = lang === 'hi' ? hindi : english;
   const t = useCurrentFrame() / 30;
   const p = captions.find((c) => t >= c.start - 0.04 && t < c.end);
   if (!p) return null;
   const inn = interpolate(t, [p.start - 0.04, p.start + 0.12], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
   const out = interpolate(t, [p.end - 0.1, p.end], [1, 0], clamp);
   return (
-    <div style={{position: 'absolute', top: 262, left: 90, right: 90, textAlign: 'center', fontFamily: 'Fraunces', fontWeight: 600, fontSize: 72, lineHeight: 1.16, letterSpacing: '-0.01em', opacity: inn * out, transform: `translateY(${(1 - inn) * 14}px)`, textShadow: '0 2px 5px rgba(0,18,22,.75), 0 0 34px rgba(0,22,28,.65)', textWrap: 'balance'}}>
+    <div style={{position: 'absolute', top: 262, left: 90, right: 90, textAlign: 'center', fontFamily: lang === 'hi' ? 'Martel' : 'Fraunces', fontWeight: lang === 'hi' ? 800 : 600, fontSize: lang === 'hi' ? 70 : 72, lineHeight: lang === 'hi' ? 1.45 : 1.16, letterSpacing: lang === 'hi' ? 0 : '-0.01em', opacity: inn * out, transform: `translateY(${(1 - inn) * 14}px)`, textShadow: '0 2px 5px rgba(0,18,22,.75), 0 0 34px rgba(0,22,28,.65)', textWrap: 'balance'}}>
       {p.words.map((w, i) => {
         const next = p.words[i + 1]?.s ?? p.end;
         const on = interpolate(t, [w.s - 0.05, w.s + 0.06], [0, 1], clamp);
@@ -45,14 +48,14 @@ const DepthRule: React.FC = () => {
   );
 };
 
-export const Film: React.FC = () => {
+export const Film: React.FC<{lang?: 'en' | 'hi'}> = ({lang = 'en'}) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
       <Img src={staticFile(`plates/p_${String(f).padStart(5, '0')}.jpg`)} style={{width: '100%', height: '100%'}} />
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,20,26,.30) 0%, rgba(0,20,26,.16) 22%, transparent 34%)'}} />
       <DepthRule />
-      <Captions />
+      <Captions lang={lang} />
     </AbsoluteFill>
   );
 };
