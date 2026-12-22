@@ -5,5 +5,5 @@ exec 9>"$OUT/.lock"; flock -n 9 || { echo "already running"; exit 1; }
 run() { for s in "$@"; do python3 shots.py $s --pct 150 --spp 6 --step $STEP --threads 2 --out "$OUT" 9>&- 2>&1 | grep --line-buffered -E "BUILD|FRAME|DONE|Error|line [0-9]" | grep --line-buffered -v WARN >> "$OUT/$s.log"; done; }
 STEP=2; run s00a & run s00b & wait %1 %2; echo "NEW YORK DONE"
 for STEP in 4 2 1; do
-[ $STEP = 2 ] && { run s01a & run s05 & wait; echo "FAST SCENES step 2 DONE"; }   # too quick for flow interpolation
- run s00a s01a s01b s03 s08 s11 s04 s05 & run s00b s07 s10a s10b s06 s02 & wait; echo "PASS step $STEP DONE"; done
+# s01a and s05 move too fast for flow interpolation, so the first pass renders them twice as densely
+ { run s00a s01a s01b s03 s08 s11 s04 s05; [ $STEP = 4 ] && { STEP=2; run s05; }; } & { run s00b s07 s10a s10b s06 s02; [ $STEP = 4 ] && { STEP=2; run s01a; }; } & wait; echo "PASS step $STEP DONE"; done
