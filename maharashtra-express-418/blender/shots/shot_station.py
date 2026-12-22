@@ -21,6 +21,7 @@ SHOTS = {
     "3.1": ("morning", (14.6, 4.1), 1.45, (9.0, 3.45, 0.84 + 1.05), 0.0, 50, 3.2),
     "1.1": ("night", None, 0.0, "clock", 0.0, 70, 2.8),
     "2.6": ("night", (25.9, 1.95), 1.74, (-70.0, 0.75, 1.6), 0.0, 38, 2.8),
+    "5.2": ("morning", None, 0.0, "memorial", 0.0, 50, 2.0),   # plaque macro, rack focus done in the edit (two focus renders)
 }
 tod, cxy, cz, key, tdz, lens, fstop = SHOTS[shot]
 core.reset(res=res, samples=samples)
@@ -28,7 +29,51 @@ t0 = time.time()
 S = ST.build(time_of_day=tod, cam_xy=cxy or (2.0, 3.0), trees=cxy is not None, grass=cxy is not None,
              aspect=os.environ.get("ASPECT", "green"))   # 2.3: render ASPECT=red and green, cross-fade in the edit
 print("BUILD_S", round(time.time() - t0, 1), flush=True)
-if cxy is None:  # macro: camera straight out from the clock dial
+if shot == "5.2":  # macro on the plaque: camera out along the slab's face normal, a little to the side
+    import bpy
+    from mathutils import Vector
+    bpy.context.view_layer.update()
+    Mm = bpy.data.objects["memorial"].matrix_world
+    R3 = Mm.to_3x3()
+    nrm = (R3 @ Vector((0, -1, -0.14))).normalized()
+    side = (R3 @ Vector((1, 0, 0))).normalized()
+    ctr = Mm @ Vector((0, -0.02, 1.05))
+    camp = ctr + nrm * 0.95 + side * 0.62 + Vector((0, 0, 0.1))
+    # warm low morning light raking across the face so the gilt letters catch
+    ld = bpy.data.lights.new("plaque_rake", "AREA")
+    ld.energy, ld.size, ld.color = 30, 0.5, (1.0, 0.78, 0.5)
+    lo = bpy.data.objects.new("plaque_rake", ld)
+    bpy.context.scene.collection.objects.link(lo)
+    lo.location = ctr - side * 1.1 + nrm * 0.5 + Vector((0, 0, 0.5))
+    core.look_at(lo, tuple(ctr))
+    # a fresh marigold garland draped across the top of the slab
+    mg = [core.simple("marigold_o", (0.85, 0.28, 0.02), rough=0.7), core.simple("marigold_y", (0.9, 0.55, 0.03), rough=0.7)]
+    top = Mm @ Vector((0, 0.0, 1.05 + 0.34))
+    import random
+    rnd = random.Random(7)
+    for m_ in mg:   # petal crinkle
+        nt_ = m_.node_tree
+        bp = nt_.nodes.new("ShaderNodeBump")
+        nzz = nt_.nodes.new("ShaderNodeTexNoise")
+        nzz.inputs["Scale"].default_value = 260.0
+        bp.inputs["Strength"].default_value = 0.8
+        nt_.links.new(nzz.outputs["Fac"], bp.inputs["Height"])
+        nt_.links.new(bp.outputs["Normal"], core.bsdf_of(m_).inputs["Normal"])
+    n_fl = 30
+    for k in range(n_fl):
+        u = k / (n_fl - 1)
+        x = (u - 0.5) * 1.04
+        sag = 0.07 * (1 - (2 * u - 1) ** 2)
+        p_ = top + side * x + nrm * 0.05 + Vector((0, 0, 0.01 - sag))
+        fl = core.prim("sphere", f"marigold{k}", loc=tuple(p_), scale=(0.021, 0.021, 0.018), mat=mg[(k // 2) % 2],
+                       segments=16, ring_count=10)
+        fl.rotation_euler = (rnd.uniform(0, 3.1), rnd.uniform(0, 3.1), 0)
+        for pg in fl.data.polygons:
+            pg.use_smooth = True
+    cxy = (camp.x, camp.y)
+    S["_cam_z"] = camp.z
+    S["memorial"] = (ctr.x + side.x * float(os.environ.get("FOCUS_X", "0.08")), ctr.y + side.y * float(os.environ.get("FOCUS_X", "0.08")), ctr.z + 0.03)
+elif cxy is None:  # macro: camera straight out from the clock dial
     import math
     cl = S["clock"]
     p, t, l = S["path"].at(ST.s_at_x(S["path"], cl[0]))

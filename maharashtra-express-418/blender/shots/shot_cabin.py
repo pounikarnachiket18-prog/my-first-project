@@ -4,7 +4,8 @@
   3.2  morning: Bapurao's weathered hands on a points lever, pulling it over.
 Cabin-local frame: desk along +X against the front window wall (y = +1.0), lever frame at the back (y = -0.9).
 usage: python3 shot_cabin.py -- <shot> <out.png> [w h samples]"""
-import math, os, sys, time
+import math
+import os, os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lib import core, konkan, people  # noqa: E402
 import bpy  # noqa: E402
@@ -75,9 +76,17 @@ page.node_tree.links.new(rmp.outputs["Color"], pb.inputs["Base Color"])
 pb.inputs["Roughness"].default_value = 0.85
 REG = Vector((0.1, 0.9, DH))
 box("register_cover", REG + Vector((0, 0, 0.012)), (0.62, 0.42, 0.024), cover, bevel=0.004)
+spread = core.image_mat("register_spread", os.path.join(core.ASSETS, "decals", "register_spread.png"), rough=0.85, alpha=False)
 for sd in (-1, 1):
     pg = box(f"register_pages{sd}", REG + Vector((sd * 0.152, 0, 0.03)), (0.3, 0.4, 0.012), page)
     pg.rotation_euler = (0, math.radians(-sd * 3), 0)
+    # the handwritten entries (tools/make_register.py): each page shows its half of the spread
+    sh = core.prim("plane", f"register_sheet{sd}", loc=tuple(REG + Vector((sd * 0.152, 0, 0.0366))),
+                   rot=(0, math.radians(-sd * 3), 0), scale=(0.149, 0.199, 1), mat=spread, coll=coll)
+    uvl = sh.data.uv_layers.active.data
+    for lp in sh.data.loops:
+        u, v = uvl[lp.index].uv
+        uvl[lp.index].uv = (u * 0.5 + (0.0 if sd < 0 else 0.5), v)
 core.prim("cyl", "register_spine", loc=tuple(REG + Vector((0, 0, 0.026))), rot=(math.pi / 2, 0, 0), scale=(0.007, 0.007, 0.2),
           mat=cover, coll=coll, vertices=12)
 pen = core.prim("cyl", "pen", loc=tuple(REG + Vector((0.24, -0.05, 0.043))), rot=(math.pi / 2, 0, math.radians(20)),
@@ -163,6 +172,12 @@ if shot == "2.2":
     cam = Vector((-0.42, 0.3, DH + 0.5))
     core.camera(loc=tuple(cam), target=tuple(REG + Vector((0.09, 0.06, 0.03))), lens=35, fstop=2.4)
     bpy.context.scene.camera.data.dof.focus_distance = (REG - cam).length
+elif shot == "3.3":
+    # next morning: low across the left page, the entries receding — every line ends "किमी 418 — तीन हॉर्न"
+    cam = REG + Vector((-0.06, -0.34, 0.2))
+    tgt = REG + Vector((-0.1, 0.0, 0.036))
+    core.camera(loc=tuple(cam), target=tuple(tgt), lens=50, fstop=2.8)
+    bpy.context.scene.camera.data.dof.focus_distance = (tgt - cam).length
 elif shot == "3.2":
     # lever 2 (points) pulled over: both hands on it, the catch squeezed
     levers[2].rotation_euler = (math.radians(-18), 0, 0)
