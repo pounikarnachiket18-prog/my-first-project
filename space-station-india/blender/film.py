@@ -8,7 +8,7 @@ L=lambda a,b,k:a+(b-a)*k
 E=lambda k:(lambda k:k*k*(3-2*k))(min(1,max(0,k)))
 V=Vector
 def lv(a,b,k): return V(a).lerp(V(b),k)
-def world_soft(): sc=bpy.context.scene; sc.cycles.volume_bounces=3; sc.cycles.max_bounces=8; sc.cycles.transparent_max_bounces=24
+def world_soft(): sc=bpy.context.scene; BI=os.environ.get("BIAS"); sc.cycles.volume_bounces=2; sc.cycles.volume_biased=bool(BI); sc.cycles.volume_step_rate=float(BI or 1); sc.cycles.max_bounces=8; sc.cycles.transparent_max_bounces=24
 def earthshine(e=.35): fl=bpy.data.lights.new("earthshine","SUN"); fl.energy=e; fl.color=(.55,.75,1); fl.angle=2.5; fo=link(bpy.data.objects.new("earthshine",fl)); fo.rotation_euler=(math.pi,0,0)
 def flash(p,col=(1,.75,.45),r=.3): l=bpy.data.lights.new("fl","POINT"); l.color=col; l.shadow_soft_size=r; l.energy=0; o=link(bpy.data.objects.new("fl",l)); o.location=p; return l
 class Fly:
@@ -201,26 +201,26 @@ def shot_nemo():
 # ===================================================== CITIES
 def city(name): import landmarks as LM; getattr(LM,"shot_"+name)(); world_soft(); return LM,bpy.context.scene.camera
 def shot_marine():
-    LM,c=city("marine_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("mods",F_MOD)],glow=5.); fly=Fly(f,W(95,175,240),W(-205,78,560),2.6,trail("t",420,5,17,fire=9.,Lf=75),sag=10,spin=1.6)
+    LM,c=city("marine_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("mods",F_MOD)],glow=5.); fly=Fly(f,W(95,175,240),W(-205,78,560),2.6,trail("t",420,5,17,fire=3.5,Lf=75),sag=10,spin=1.6)
     def up(t): LM.CITY.drive(t+3); fly.update(t); k=t/2.6; c.location=p0+h*16*k+V((0,0,3*k)); aim(c,p0+f0*200+V((-h.y*-1,-h.x,0))*L(6,-10,E(k))+V((0,0,L(24,20,k))),L(1.5,-1.5,k))
     return up,[c,f],0.
 def shot_sealink():
-    LM,c=city("sealink"); p0=c.location.copy(); d0=(c.rotation_quaternion@V((0,0,-1))); I=V((-212,838,.3)); f,=frag_only([("mods",F_MOD)],glow=6.); TH=.95; s0=I+(I-p0).normalized()*330+V((-150,130,330)); fly=Fly(f,s0,I,TH,trail("t",380,5,16,fire=9.,Lf=75),spin=2.2)
+    LM,c=city("sealink"); p0=c.location.copy(); d0=(c.rotation_quaternion@V((0,0,-1))); I=V((-212,838,.3)); f,=frag_only([("mods",F_MOD)],glow=6.); TH=.95; s0=I+(I-p0).normalized()*330+V((-150,130,330)); fly=Fly(f,s0,I,TH,trail("t",380,5,16,fire=3.5,Lf=75),spin=2.2)
     P=Plume("spray",I,H=112,R=30,S=105,col=(.96,.97,.98),dens=.09,fire=2.5,tau=.8,skirt=10,sharp=1.5); ej=Ejecta(I,240,46,.55,"foil",3,1.3); ej.w.r; m=ej.w.par.children[0].data.materials; m.clear(); m.append(mat("drop",(.85,.9,.93),.2))
     def up(t):
         a=t-TH; LM.CITY.drive(t); fly.update(t); f.hide_render=a>.02; P.update(a); ej.update(a); k=t/3.2; c.location=p0+V((14,22,-10))*k+(shake(t,.9*math.exp(-max(0,a-.35)*2.2)) if a>.35 else V((0,0,0))); aim(c,p0+d0*500+V((L(-150,-122,E(k*1.6)),0,L(60,8,E(k*2)))))
     return up,[c,f],0.
 def shot_river():
-    LM,c=city("riverfront"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("truss",F_TRUSS)],glow=5.); fly=Fly(f,W(-120,250,300),W(70,150,560),1.6,trail("t",460,6,18,fire=9.,Lf=80),spin=1.4); h=V((f0.x,f0.y,0)).normalized()
+    LM,c=city("riverfront"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("truss",F_TRUSS)],glow=5.); fly=Fly(f,W(-120,250,300),W(70,150,560),1.6,trail("t",460,6,18,fire=3.5,Lf=80),spin=1.4); h=V((f0.x,f0.y,0)).normalized()
     def up(t): LM.CITY.drive(t); fly.update(t); k=t/1.6; c.location=p0+h*34*k; aim(c,c.location+f0*300+V((0,0,L(34,26,k))),L(-2,1,k))
     return up,[c,f],0.
 def shot_match():
-    LM,c=city("match"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("truss",F_TRUSS)],glow=6.); fly=Fly(f,W(-190,268,560),W(120,172,470),2.75,trail("t",520,7,20,fire=9.,Lf=90),spin=1.1)
+    LM,c=city("match"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("truss",F_TRUSS)],glow=6.); fly=Fly(f,W(-190,268,560),W(120,172,470),2.75,trail("t",520,7,20,fire=3.5,Lf=90),spin=1.1)
     def up(t): LM.CITY.drive(t); LM.MATCH.update(t+.95); fly.update(t); k=t/2.6; c.location=p0+V((.4,2.2,.1))*k; aim(c,c.location+f0*34+V((0,0,L(-.4,2.6,E((t-.9)/1.5)))),0)
     return up,[c,f],0.
 def shot_stadium():
     """one take: fragment over the live stadium, tracked down to open ground outside, dust takes the lens"""
-    LM,c=city("stadium"); I=V((62,-292,.2)); f,=frag_only([("truss",F_TRUSS)],glow=7.); TH=2.05; s0=V((250,560,520)); fly=Fly(f,s0,I,TH,trail("t",520,7,21,fire=9.,Lf=90),sag=42,spin=1.3); P=Plume("imp",I,H=150,R=58,S=330,tau=1.25,skirt=20,wind=(-.10,-.16),fire=70.); ej=Ejecta(I,340,50,1.1,"rock",2); FL=flash(I+V((0,0,9)),(1,.6,.3),6.)
+    LM,c=city("stadium"); I=V((62,-292,.2)); f,=frag_only([("truss",F_TRUSS)],glow=7.); TH=2.05; s0=V((250,560,520)); fly=Fly(f,s0,I,TH,trail("t",520,7,21,fire=9.,Lf=90),sag=42,spin=1.3); P=Plume("imp",I,H=150,R=58,S=330,tau=1.25,skirt=20,wind=(-.10,-.16),fire=3.2); ej=Ejecta(I,340,50,1.1,"rock",2); FL=flash(I+V((0,0,9)),(1,.6,.3),6.)
     q=LM.B(); ck=mat("crater",(.055,.045,.035),.95); LM.ering("crater",[(.1,.1,-2.6),(9,8,-2.1),(15,13,1.0),(17,15,1.7),(24,21,.25),(30,26,-.1)],ck,60,loc=tuple(I)); cr=bpy.data.objects["crater"]
     def up(t):
         a=t-TH; LM.CITY.drive(t); LM.MATCH.update(t+3.6); fly.update(t); f.hide_render=a>.02; cr.hide_render=a<.03; P.update(a); ej.update(a); FL.energy=4.0e6*math.exp(-a*5) if a>0 else 0
@@ -228,20 +228,20 @@ def shot_stadium():
         w=E(t/TH); A=V((10,-10,60)).lerp(V((tr.x*.6,tr.y,tr.z*.75)),.38); B_=V((36,-225,42)); aim(c,A.lerp(B_,w) if t<TH else B_.lerp(V((46,-268,46)),E(a/2)),L(-3,2,k))
     return up,[c,f],0.
 def shot_pune():
-    LM,c=city("pune_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; n=V((-h.y,h.x,0)); g=p0+h*150+n*47; g.z=float(LM.CITY.z(g.x,g.y))+.5; w,=frag_only([("wing",F_WING)],soot=.45,glow=4.); TH=1.75; fly=Fly(w,g-h*-140+n*70+V((0,0,250)),g+V((0,0,2.)),TH,trail("t",300,4,12,dens=.08,fire=7.,Lf=45),spin=2.0,axis=(.5,.8,.2)); P=Plume("d",g,H=52,R=22,S=78,tau=1.1,skirt=7,fire=18.); ej=Ejecta(g+V((0,0,1)),300,30,.8,"cell",4); print("WING",tuple(g))
+    LM,c=city("pune_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; n=V((-h.y,h.x,0)); g=p0+h*150+n*47; g.z=float(LM.CITY.z(g.x,g.y))+.5; w,=frag_only([("wing",F_WING)],soot=.45,glow=4.); TH=1.75; fly=Fly(w,g-h*-140+n*70+V((0,0,250)),g+V((0,0,2.)),TH,trail("t",300,4,12,dens=.08,fire=3.0,Lf=45),spin=2.0,axis=(.5,.8,.2)); P=Plume("d",g,H=52,R=22,S=78,tau=1.1,skirt=7,fire=2.4); ej=Ejecta(g+V((0,0,1)),300,30,.8,"cell",4); print("WING",tuple(g))
     def up(t):
         a=t-TH; LM.CITY.drive(t+1.2); fly.update(t); P.update(a); ej.update(a); k=t/3.4; b=E(t/TH); c.location=p0+h*20*k+V((0,0,4*k))+(shake(t,.35*math.exp(-(a-.3)*2.4)) if a>.3 else V((0,0,0))); aim(c,c.location+f0*150+n*L(8,20,b)+V((0,0,L(46,14,b))),L(-2,1,k))
     return up,[c,w],0.
 def shot_zeromile():
-    LM,c=city("nagpur"); p0=c.location.copy(); f,=frag_only([("rus",F_RUS)],glow=6.); W=lambda r,u,f_:camrel(c,r,u,f_); fly=Fly(f,W(230,300,430),W(-170,215,470),2.2,trail("t",560,6,19,fire=9.,Lf=85),spin=.9); g,=[f.copy()]; link(g); g["fr"]=1; g.name="far"; fl2=Fly(g,W(-60,560,900),W(-420,330,1200),2.2,trail("t2",620,5,19,fire=8.,Lf=80),spin=1.5)
+    LM,c=city("nagpur"); p0=c.location.copy(); f,=frag_only([("rus",F_RUS)],glow=6.); W=lambda r,u,f_:camrel(c,r,u,f_); fly=Fly(f,W(230,300,430),W(-170,215,470),2.2,trail("t",560,6,19,fire=3.5,Lf=85),spin=.9); g,=[f.copy()]; link(g); g["fr"]=1; g.name="far"; fl2=Fly(g,W(-60,560,900),W(-420,330,1200),2.2,trail("t2",620,5,19,fire=3.2,Lf=80),spin=1.5)
     def up(t): LM.CITY.drive(t); fly.update(t); fl2.update(t); k=t/2.2; c.location=p0+V((-.8,.5,-.25))*k; aim(c,V((L(1.2,.6,k),L(0,-.6,k),L(5.0,9.2,E(k)))),L(-1.5,1.5,k))
     return up,[c,f,g],0.
 def shot_deeksha():
-    LM,c=city("deeksha"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); I=camrel(c,120,0,1150); I.z=0; P=Plume("d",I,H=230,R=60,S=230,tau=1.6,skirt=18,fire=30.); T=trail("t",900,6,30,dens=.05); T.put(I+V((0,0,8)),(-.35,.2,-1),900)
+    LM,c=city("deeksha"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); I=camrel(c,120,0,1150); I.z=0; P=Plume("d",I,H=230,R=60,S=230,tau=1.6,skirt=18,fire=2.0); T=trail("t",900,6,30,dens=.05); T.put(I+V((0,0,8)),(-.35,.2,-1),900)
     def up(t): LM.CITY.drive(t); P.update(t+1.0); T.k.outputs[0].default_value=.8; k=t/1.4; c.location=p0+V((9,22,2))*k; aim(c,c.location+f0*250+V((0,0,30)),0)
     return up,[c],0.
 def shot_delhi():
-    LM,c=city("delhi"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f_:camrel(c,r,u,f_); I=W(-88,0,330); I.z=.2; f,=frag_only([("lab",F_LAB)],glow=6.); TH=1.45; fly=Fly(f,I+V((-330,-120,330)),I,TH,trail("t",420,5,17,fire=9.,Lf=70),spin=1.8); P=Plume("d",I,H=88,R=30,S=125,tau=1.25,skirt=9,fire=45.,col=(.86,.76,.62)); ej=Ejecta(I,280,40,.9,"rock",6); FL=flash(I+V((0,0,8)),(1,.6,.3),5.); LM.CITY.crisp((1366,-62),330); print("LAWN",tuple(I))
+    LM,c=city("delhi"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f_:camrel(c,r,u,f_); I=W(-88,0,330); I.z=.2; f,=frag_only([("lab",F_LAB)],glow=6.); TH=1.45; fly=Fly(f,I+V((-330,-120,330)),I,TH,trail("t",420,5,17,fire=3.5,Lf=70),spin=1.8); P=Plume("d",I,H=88,R=30,S=125,tau=1.25,skirt=9,fire=3.0,col=(.86,.76,.62)); ej=Ejecta(I,280,40,.9,"rock",6); FL=flash(I+V((0,0,8)),(1,.6,.3),5.); LM.CITY.crisp((1366,-62),330); print("LAWN",tuple(I))
     def up(t):
         a=t-TH; LM.CITY.drive(t); fly.update(t); f.hide_render=a>.02; P.update(a); ej.update(a); FL.energy=1.6e6*math.exp(-a*5) if a>0 else 0; k=t/3.8; c.location=p0+V((-8,4,L(0,16,E(k))))+(shake(t,.55*math.exp(-(a-.5)*2.2)) if a>.5 else V((0,0,0))); aim(c,p0+f0*200+V((0,0,L(38,14,E(t/1.6))))+V((-10,-26,0))*E(t/1.6),L(-2,1,k))
     return up,[c,f],0.
@@ -266,7 +266,7 @@ if __name__=="__main__":
     a=[x for x in sys.argv[1:]]; O="/home/user/data/film"
     if "--out" in a: i=a.index("--out"); O=a[i+1]; del a[i:i+2]
     sh,W,SPP=a[0],int(a[1]),int(a[2]); s0,s1=SHOTS[sh]; F0,F1=round(s0*FPS),round(s1*FPS); N=F1-F0; R=range(N)
-    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{119,201,285,N-1} if sh=="dock" else set(range(0,N,2))|{N-1})   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
+    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{N-1}|set(dict(dock=(119,201,285),strike=range(20,36),stadium=range(47,64),sealink=range(21,32),pune=range(41,50),delhi=range(34,44)).get(sh,())))   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
     elif len(a)>3: R=[int(x) for x in a[3].split(",")] if "," in a[3] else range(int(a[3].split("-")[0]),min(N,int(a[3].split("-")[-1])+1))
     O=f"{O}/{sh}"; os.makedirs(O,exist_ok=True); R=[f for f in R if not os.path.exists(f"{O}/{f:04d}.png")]
     if not R: print("NOTHING TO DO",sh); sys.exit()

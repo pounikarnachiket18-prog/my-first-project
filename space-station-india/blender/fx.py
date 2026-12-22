@@ -71,11 +71,12 @@ class Plume:
         pr=n.add("ShaderNodeCombineXYZ",inp={0:n.m("MULTIPLY",x,n.m("SUBTRACT",1,n.m("MULTIPLY",.25,s_))),1:n.m("MULTIPLY",y,n.m("SUBTRACT",1,n.m("MULTIPLY",.25,s_))),2:n.m("SUBTRACT",z,n.m("MULTIPLY",V("rise"),.25))}).outputs[0]; n2=noise(n,pr,1/(skirt*1.6),7,.6)
         dr=n.add("ShaderNodeCombineXYZ",inp={0:n.m("DIVIDE",x,rn),1:n.m("DIVIDE",y,rn),2:0}).outputs[0]; q=n.m("DIVIDE",r,n.m("MULTIPLY",V("s"),n.m("ADD",.42,n.m("MULTIPLY",noise(n,dr,2.3,5,.6),.95)))); sh=n.m("MULTIPLY",skirt,n.m("ADD",.35,n.m("MULTIPLY",n.m("POWER",n.m("MINIMUM",q,1),2.),1.5))); b=n.m("ADD",n.m("SUBTRACT",1,n.m("DIVIDE",z,sh)),n.m("MULTIPLY",n.m("SUBTRACT",n2,.5),4.2)); b=n.m("SUBTRACT",b,n.m("ADD",n.m("MULTIPLY",ss(n,.55,1.10,q),4),n.m("MULTIPLY",ss(n,1.1,2.,n.m("DIVIDE",z,n.m("MULTIPLY",skirt,2.2))),6)))
         d=n.m("MAXIMUM",n.m("MULTIPLY",a,2.2,clamp=True),n.m("MULTIPLY",n.m("MULTIPLY",b,1.8,clamp=True),.62)); v=n.add("ShaderNodeVolumePrincipled"); v.inputs["Color"].default_value=(*col,1); v.inputs["Anisotropy"].default_value=.3; n.l(n.m("MULTIPLY",n.m("MULTIPLY",d,dens),V("k")),v.inputs["Density"])
-        if fire: e=n.m("MULTIPLY",n.m("MULTIPLY",n.m("MULTIPLY",a,1.4,clamp=True),ss(n,.45,.68,nz)),n.m("SUBTRACT",1,n.m("DIVIDE",z,H*.62),clamp=True)); v.inputs["Emission Color"].default_value=(1,.34,.06,1); n.l(n.m("MULTIPLY",e,V("f")),v.inputs["Emission Strength"])
+        if fire: e=n.m("MULTIPLY",n.m("MULTIPLY",n.m("MULTIPLY",a,1.4,clamp=True),ss(n,.45,.68,nz)),n.m("SUBTRACT",1,n.m("DIVIDE",z,H*.62),clamp=True)); v.inputs["Emission Color"].default_value=(1,.20,.022,1); n.l(n.m("MULTIPLY",e,V("f")),v.inputs["Emission Strength"])
         n.l(v.outputs[0],out.inputs["Volume"]); s.update(-1)
     def update(s,t):
         s.o.hide_render=t<=0; t=max(t,.01); g=1-math.exp(-t/s.tau); q=lambda k,x:setattr(s.v[k].outputs[0],"default_value",x)
-        q("h",max(3,s.H*g)); q("r",s.R*(.30+.70*(1-math.exp(-t/(s.tau*.8))))); q("s",max(4,s.S*.97*(1-math.exp(-t/(s.tau*1.25))))); q("rise",s.H*.55*g+3*t); q("f",s.fire*math.exp(-t*4.6)*min(1,t*12)); q("k",min(1,t*8)*1/(1+.05*t))
+        q("h",max(3,s.H*g)); q("r",s.R*(.30+.70*(1-math.exp(-t/(s.tau*.8))))); q("s",max(4,s.S*.97*(1-math.exp(-t/(s.tau*1.25))))); q("rise",s.H*.55*g+3*t); w=min(s.S,max(1.12*s.S*.97*(1-math.exp(-t/(s.tau*1.25)))*1.05,s.R*1.9*(.30+.70*(1-math.exp(-t/(s.tau*.8)))))+3); hh=min(s.H*1.25,max(s.H*g*1.22,16.)+4); s.o.data.vertices.foreach_set("co",np.array([(x*w,y*w,z) for z in(-.6,hh) for x,y in((-1,-1),(1,-1),(1,1),(-1,1))],np.float32).ravel()); s.o.data.update()   # tight box: far fewer volume steps
+        q("f",s.fire*math.exp(-t*2.6)*min(1,t*12)); q("k",min(1,t*8)*1/(1+.05*t))
 class Plasma:
     """re-entry sheath: glowing bow layer hugging the body and a streaming ionised wake (emission only)"""
     def __init__(s,name,a,b,L,k=1.):
