@@ -21,7 +21,8 @@ SHOTS = {
     "3.1": ("morning", (14.6, 4.1), 1.45, (9.0, 3.45, 0.84 + 1.05), 0.0, 50, 3.2),
     "1.1": ("night", None, 0.0, "clock", 0.0, 70, 2.8),
     "2.6": ("night", (25.9, 1.95), 1.74, (-70.0, 0.75, 1.6), 0.0, 38, 2.8),
-    "5.2": ("morning", None, 0.0, "memorial", 0.0, 50, 2.0),   # plaque macro, rack focus done in the edit (two focus renders)
+    "5.2": ("morning", None, 0.0, "memorial", 0.0, 50, 2.0),
+    "2.5": ("night", (12.0, 0.0), 0.34, (-150.0, -3.6, 2.2), 0.0, 135, 2.8),   # rail level between the rails, down the line   # plaque macro, rack focus done in the edit (two focus renders)
 }
 tod, cxy, cz, key, tdz, lens, fstop = SHOTS[shot]
 core.reset(res=res, samples=samples)
@@ -73,6 +74,8 @@ if shot == "5.2":  # macro on the plaque: camera out along the slab's face norma
     cxy = (camp.x, camp.y)
     S["_cam_z"] = camp.z
     S["memorial"] = (ctr.x + side.x * float(os.environ.get("FOCUS_X", "0.08")), ctr.y + side.y * float(os.environ.get("FOCUS_X", "0.08")), ctr.z + 0.03)
+elif shot == "2.5":
+    S["_cam_z"] = 0.44          # rail top is ~0.18 above the path: a hand's height over the rails
 elif cxy is None:  # macro: camera straight out from the clock dial
     import math
     cl = S["clock"]
@@ -146,6 +149,24 @@ if shot in ("2.6", "3.1"):
                                                          "head": [("rot", "X", 5)]})
         a = people.person("aditya", loc=(8.6, 2.85, PZ), yaw=205, pose_spec=ap)
         people.chai_glass(a["rig"], a["coll"], "R")
+if shot == "2.5":
+    import bpy, math
+    # the headlight far down the line (HL_X sets how far: render -260 and -150 and cross-fade/zoom in the edit)
+    hx = float(os.environ.get("HL_X", "-200"))
+    p, t, l = S["path"].at(ST.s_at_x(S["path"], hx))
+    for k, dy in enumerate((-0.45, 0.45)):
+        q = p + l * dy
+        core.prim("sphere", f"hl{k}", loc=(q[0], q[1], p[2] + 3.3), scale=(0.18, 0.18, 0.18),
+                  mat=core.emission("headlamp_far", (1.0, 0.92, 0.75), 600.0))
+    ld = bpy.data.lights.new("headlight_beam", "SPOT")
+    ld.energy, ld.spot_size, ld.spot_blend, ld.color = 3.0e5, math.radians(14), 0.5, (1.0, 0.92, 0.78)
+    lo = bpy.data.objects.new("headlight_beam", ld)
+    core.link(lo)
+    lo.location = (p[0] + t[0], p[1] + t[1], p[2] + 3.3)
+    core.look_at(lo, (12.0, 0.0, 0.6))
+    cam.data.dof.focus_distance = 40.0   # the near rails go soft; the lamps and the far rails hold
+    core.look_at(cam, (p[0], p[1], p[2] + 2.6))        # lamps a little above centre
+    bpy.context.scene.view_settings.exposure = float(os.environ.get("EXPOSURE", "-1.3"))
 t0 = time.time()
 core.render(out)
 print("RENDER_S", round(time.time() - t0, 1), flush=True)
