@@ -94,7 +94,8 @@ class City:
         g=220 if s.relief else 2; xs=np.linspace(-s.H,s.H,g); X,Y=np.meshgrid(xs,xs); Z=s.z(X,Y); vv=np.stack([X,Y,Z],-1).reshape(-1,3); i=np.arange(g*g).reshape(g,g); F=np.stack([i[:-1,:-1],i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,4)
         me=bpy.data.meshes.new("ground"); me.from_pydata(vv.tolist(),[],F.tolist()); m=mat("ground",rough=.92); n=NT(m); b=n.n["Principled BSDF"]; pos=n.add("ShaderNodeNewGeometry").outputs["Position"]
         uv=n.add("ShaderNodeMapping",inp={"Vector":pos,"Location":(.5,.5,0),"Scale":(1/(2*s.H),1/(2*s.H),0)}).outputs[0]; t=n.img(fn+".png",uv).outputs[0]; wm=n.img(fn+"_w.png",uv,"Non-Color").outputs[0]
-        g1=n.add("ShaderNodeTexNoise",inp={"Vector":pos,"Scale":.22,"Detail":14,"Roughness":.80}).outputs[0]; g1=n.m("ADD",.35,n.m("MULTIPLY",g1,1.25)); g1=n.m("ADD",n.m("MULTIPLY",g1,n.m("SUBTRACT",1,wm)),n.m("MULTIPLY",wm,1.)); gv=n.add("ShaderNodeCombineXYZ",inp={0:g1,1:g1,2:g1}).outputs[0]; t=n.mix(1.,t,gv,"MULTIPLY"); n.l(t,b.inputs["Base Color"]); n.l(n.m("SUBTRACT",.93,n.m("MULTIPLY",wm,.84)),b.inputs["Roughness"])
+        g1=n.add("ShaderNodeTexNoise",inp={"Vector":pos,"Scale":.22,"Detail":14,"Roughness":.80}).outputs[0]; g1=n.m("ADD",.35,n.m("MULTIPLY",g1,1.25)); g1=n.m("ADD",n.m("MULTIPLY",g1,n.m("SUBTRACT",1,wm)),n.m("MULTIPLY",wm,1.)); gv=n.add("ShaderNodeCombineXYZ",inp={0:g1,1:g1,2:g1}).outputs[0]; t=n.mix(1.,t,gv,"MULTIPLY"); land=n.m("SUBTRACT",1,wm); N_=lambda sc,d,r=.65:n.add("ShaderNodeTexNoise",inp={"Vector":pos,"Scale":sc,"Detail":d,"Roughness":r}).outputs[0]
+        sat=n.add("ShaderNodeSeparateColor",mode="HSV",inp={0:t}); green=n.m("MULTIPLY",n.m("SUBTRACT",sat.outputs[1],.18),3.2,clamp=True); pt_=n.m("MULTIPLY",n.m("SUBTRACT",N_(.09,9,.72),.47),5.,clamp=True); t=n.mix(n.m("MULTIPLY",n.m("MULTIPLY",pt_,land),.42),t,n.mix(green,(.21,.165,.105),(.060,.092,.026))); tf=n.m("ADD",.55,n.m("MULTIPLY",N_(1.7,8,.75),.9)); tf=n.mix(land,(1,1,1),n.add("ShaderNodeCombineXYZ",inp={0:tf,1:tf,2:tf}).outputs[0]); t=n.mix(1.,t,tf,"MULTIPLY"); t=n.mix(n.m("MULTIPLY",land,n.m("SUBTRACT",1,green)),t,n.mix(1.,t,(.86,.70,.53),"MULTIPLY")); n.l(t,b.inputs["Base Color"]); n.l(n.m("SUBTRACT",.93,n.m("MULTIPLY",wm,.84)),b.inputs["Roughness"])
         w1=n.add("ShaderNodeTexNoise",inp={"Vector":pos,"Scale":.045,"Detail":7,"Roughness":.62,"Distortion":.4}).outputs[0]; bp=n.add("ShaderNodeBump",inp={"Strength":n.m("MULTIPLY",wm,.55),"Distance":2.2,"Height":w1}); n.l(bp.outputs[0],b.inputs["Normal"]); me.materials.append(m); link(bpy.data.objects.new("ground",me))
         # far apron so the horizon never shows an edge
         am=mat("apron",s.med,.95); ap=bpy.data.meshes.new("apron"); q=160000; ap.from_pydata([(-q,-q,-14),(q,-q,-14),(q,q,-14),(-q,q,-14)],[],[(0,1,2,3)]); ap.materials.append(am); s.apron=link(bpy.data.objects.new("apron",ap))
@@ -270,8 +271,19 @@ class City:
             if o and p:
                 p=p+[(0,0,-500,0,.01)]*(len(o.data.vertices)//4-len(p)); o.data.vertices.foreach_set("co",s.quads(p).astype(np.float32).ravel()); o.data.update()
 
+HZ=None
+def haze_materials():
+    """same aerial haze as the compositor version, but inside every surface shader: exact behind smoke, fire and edges"""
+    hz,hd,hm=HZ; k=0
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.get("hz"): continue
+        n=NT(m); o=next((x for x in n.n if x.type=="OUTPUT_MATERIAL" and x.is_active_output),None)
+        if not o or not o.inputs["Surface"].links: continue
+        src=o.inputs["Surface"].links[0].from_socket; z=n.add("ShaderNodeCameraData").outputs["View Distance"]; e=n.m("SUBTRACT",n.m("DIVIDE",z,-hd),n.m("POWER",n.m("DIVIDE",n.m("MINIMUM",z,6e4),6500.),3.)); f=n.m("MULTIPLY",n.m("SUBTRACT",1.,n.m("EXPONENT",e)),hm); f=n.m("MULTIPLY",f,n.add("ShaderNodeLightPath").outputs["Is Camera Ray"]); em=n.add("ShaderNodeEmission",inp={"Color":(*hz,1)}); mx=n.add("ShaderNodeMixShader"); n.l(f,mx.inputs[0]); n.l(src,mx.inputs[1]); n.l(em.outputs[0],mx.inputs[2]); n.l(mx.outputs[0],o.inputs["Surface"]); m["hz"]=1; m.cycles.emission_sampling="NONE"; k+=1
+    bpy.context.scene.compositing_node_group=None; print("HAZE",k)
 def sky(sun_el,sun_az,haze,haze_d,strength=.11,sun_e=3.6,sun_col=(1,.93,.82),dust=2.,hmax=1.,hfall=9.):
     """Physical sky + matching sun + depth haze in the compositor. sun_az: compass-ish math angle (deg from +X, CCW)."""
+    global HZ; HZ=(haze,haze_d,hmax)
     sc=bpy.context.scene; w=sc.world; n=NT(w); bg=n.n.get("Background") or n.add("ShaderNodeBackground"); o=n.n.get("World Output") or n.add("ShaderNodeOutputWorld"); n.l(bg.outputs[0],o.inputs[0]); st=n.add("ShaderNodeTexSky")
     for a,v in(("sky_type","MULTIPLE_SCATTERING"),("sun_disc",False),("sun_elevation",math.radians(sun_el)),("sun_rotation",math.radians(90-sun_az)),("aerosol_density",dust),("altitude",50)):
         try: setattr(st,a,v)
@@ -288,4 +300,9 @@ def sky(sun_el,sun_az,haze,haze_d,strength=.11,sun_e=3.6,sun_col=(1,.93,.82),dus
             if hasattr(v,"links"): L(v,q.inputs[i])
             else: q.inputs[i].default_value=v
         return q.outputs[0]
-    z=rl.outputs["Depth"]; fac=M("MULTIPLY",M("SUBTRACT",1.0,M("EXPONENT",M("SUBTRACT",M("DIVIDE",z,-haze_d),M("POWER",M("DIVIDE",M("MINIMUM",z,6e4),6500.),3.)),0)),hmax); fac=M("MULTIPLY",fac,M("LESS_THAN",z,2.4e5)); mx=N("ShaderNodeMix"); mx.data_type="RGBA"; L(fac,mx.inputs[0]); L(rl.outputs["Image"],mx.inputs[6]); mx.inputs[7].default_value=(*haze,1); L(mx.outputs[2],go.inputs[0]); return S
+    z=rl.outputs["Depth"]; fac=M("MULTIPLY",M("SUBTRACT",1.0,M("EXPONENT",M("SUBTRACT",M("DIVIDE",z,-haze_d),M("POWER",M("DIVIDE",M("MINIMUM",z,6e4),6500.),3.)),0)),hmax); fac=M("MULTIPLY",fac,M("LESS_THAN",z,2.4e5))
+    # soft far edge (no aliased dots on the horizon), and no far haze painted over nearer smoke
+    di=N("CompositorNodeDilateErode"); L(M("MULTIPLY",M("GREATER_THAN",z,9000.),M("LESS_THAN",z,2.4e5)),di.inputs[0]); di.inputs["Size"].default_value=2; bl=N("CompositorNodeBlur"); L(di.outputs[0],bl.inputs[0]); bl.inputs["Size"].default_value=(1.5,1.5); fac=M("MAXIMUM",fac,bl.outputs[0])
+    vl.cycles.use_pass_volume_direct=True; sc.view_layers.update(); vo=next((o for o in rl.outputs if o.name in("Volume Direct","VolumeDir")),None); print("VOLPASS",vo and vo.name)
+    if vo: b2=N("CompositorNodeBlur"); L(vo,b2.inputs[0]); b2.inputs["Size"].default_value=(5,5); bw=N("CompositorNodeRGBToBW"); L(b2.outputs[0],bw.inputs[0]); sm=M("MINIMUM",M("MULTIPLY",bw.outputs[0],60.),1.); fac=M("MULTIPLY",fac,M("SUBTRACT",1.0,sm))
+    mx=N("ShaderNodeMix"); mx.data_type="RGBA"; L(fac,mx.inputs[0]); L(rl.outputs["Image"],mx.inputs[6]); mx.inputs[7].default_value=(*haze,1); L(mx.outputs[2],go.inputs[0]); return S
