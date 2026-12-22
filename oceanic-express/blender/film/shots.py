@@ -19,12 +19,20 @@ def splash_scene(name, f0, f1, cam, pushes, lens=25, waves=1.05):
                 if 0 < t-h-dt < 3.2: P_, r, a = fx.spray(t-h-dt, (X[i], y, .1), n, i*7+j, up, 5.4, (0, -1.6), life=3.1); q = R(i*9+j).random(len(P_)); sh = np.clip(.30+.055*P_[:, 2]+.42*q, .2, 1)[:, None]; rgb = fx.splat(rgb, z, cam, P_, r, sh*np.array([.86, .78, .80]), a)
         return rgb
     s.fx.append(sp); s.camera(*cam, lens); return s, X
-def s01a(): return splash_scene("s01a", 0, 40, ([(0, (7.5, -25, 1.9)), (1.33, (6.0, -21.5, 2.3))], [(0, (-1.2, -9, 3.4)), (1.33, (-.8, -12, 3.6))]), [(8, -2.35), (5, -3.6), (10, -.6)], 24)[0]
+def s00a():
+    """Opening: a New York avenue in the trolley years, trams both ways, the elevated railway crossing overhead."""
+    import newyork; reset(); s = Shot("s00a", 0, 51); g, s.look = air((.62, .56, .46), 30, 330, .62, 1.15); s.meta['grade'] = g; s.ticks.append(newyork.avenue())
+    s.camera([(0, (3.6, -15.5, 7.4)), (1.73, (3.0, -11.5, 4.6))], [(0, (-1.0, 22, 4.6)), (1.73, (-.8, 22, 6.2))], 25); return s
+def s00b():
+    """Trams crossing the Brooklyn Bridge."""
+    import newyork; reset(); s = Shot("s00b", 52, 95); g, s.look = air((.60, .58, .52), 60, 900, .62, 1.0); s.meta['grade'] = g; s.ticks.append(newyork.bridge())
+    s.camera([(1.73, (-10.5, -9, 5.6)), (3.2, (-9.6, -5, 4.0))], [(1.73, (-1.5, 60, 15)), (3.2, (-1.2, 60, 18))], 23); return s
+def s01a(): return splash_scene("s01a", 96, 151, ([(3.2, (7.5, -25, 1.9)), (5.0, (5.6, -20.5, 2.4))], [(3.2, (-1.2, -9, 3.4)), (5.0, (-.7, -12, 3.6))]), [(8, .85), (5, -.4), (9, 1.85)], 24)[0]
 def s05(): return splash_scene("s05", 881, 1036, ([(29.4, (-27, -40, 31)), (30.7, (-17, -33, 14)), (31.9, (-9.5, -24, 3.0)), (34.5, (-7.0, -22.5, 2.5))], [(29.4, (0, 0, 0)), (30.7, (1, -3, 1.5)), (31.9, (.6, -9, 3.2)), (34.5, (.2, -12, 3.6))]), [(8, 29.75), (10, 30.6), (7, 31.6)], 25)[0]
 
 def s01b():
     """Cars drift down and settle one on another: a housing block, lit from within once the fish arrive."""
-    reset(); s = Shot("s01b", 38, 351); s.sea = Sea(2.0, 26, 17, 1.1); H = 3.42; pads = [(0, 0, 4.6, 1.3, 0, -.02)]; land = [5.25, 6.3, 7.3, 8.2, 9.05]; seafloor(pads, 200, 0, 14, cam=(0, -17), size=80)
+    reset(); s = Shot("s01b", 148, 351); s.sea = Sea(2.0, 26, 17, 1.1); H = 3.42; pads = [(0, 0, 4.6, 1.3, 0, -.02)]; land = [5.25, 6.3, 7.3, 8.2, 9.05]; seafloor(pads, 200, 0, 14, cam=(0, -17), size=80)
     col = stash(tram.build("house", 'classic', "214", age=.35, **STRIP)[0]); m, t, out = new_mat("Homely"); P = t.n('ShaderNodeTexCoord').outputs['Object']; em = t.n('ShaderNodeSeparateColor', {0: t.n('ShaderNodeObjectInfo').outputs['Color']}).outputs[0]
     t.set(out.inputs[0], t.n('ShaderNodeEmission', {0: t.mix(t.noise(P, .9, 3), (1, .30, .045), (1, .50, .14)), 1: t.math('MULTIPLY', em, t.ramp(t.n('ShaderNodeSeparateXYZ', {0: P}).outputs[2], .8, 2.9, 1.0, 2.1))})); q = MB(); q.box((0, .35, 1.85), (6.9, .02, 1.95), m); g0 = q.obj("glow"); gm = g0.data; bpy.data.objects.remove(g0)
     r = R(4); cars = []
@@ -52,7 +60,7 @@ def s01b():
         for i, (e, end, T, *_ ) in enumerate(far): P_, rr, a = fx.silt(t-T+.1, (end[0], end[1], .1), 4.4, 0, 900, 20+i); rgb = fx.splat(rgb, z, cam, P_, rr*1.4, (.36, .33, .23), a, fog)
         src = dive; P_, rr = fx.bubbles(t, src, 1500, 1, .2, 3.6, 1.9); rgb = fx.splat(rgb, z, cam, P_, rr, (.75, .95, .92), .30, fog); rgb = fx.rings(rgb, z, cam, P_[:520], rr[:520], 1.5)
         for i, c in enumerate(cars): P_, rr = fx.bubbles(t, lambda q, c=c: np.array(fall(q, *c[2:8])[0])+[0, 0, 2], 420, 30+i, max(1.2, c[2]-4), c[2]+1.0, 2.2); rgb = fx.splat(rgb, z, cam, P_, rr, (.75, .95, .92), .35, fog)
-        b = max(0, 1-(t-1.27)/.5); rgb = rgb*(1-.75*b)+b*.75*np.array([.55, .85, .85]); return rgb
+        b = max(0, 1-(t-4.93)/.4); rgb = rgb*(1-.75*b)+b*.75*np.array([.55, .85, .85]); return rgb
     s.fx.append(f); s.camera([(1.27, (0, -18, 9.6)), (3.4, (0, -17.5, 7.0)), (5.2, (-1.6, -17, 6.0)), (8.5, (-1.0, -17.5, 8.0)), (11.7, (1.2, -16.0, 8.4))], [(1.27, (0, 0, 13.2)), (3.4, (0, 0, 8.6)), (5.2, (0, 0, 6.2)), (8.5, (0, 0, 8.7)), (11.7, (0, 0, 8.8))], 26); return s
 
 def s02():

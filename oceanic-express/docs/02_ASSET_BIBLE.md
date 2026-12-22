@@ -41,3 +41,7 @@ Built: dusk yard (9 tracks), workshop, open sea and barge, eight-storey building
 
 ## Effects (`water.py`, `fx.py`)
 Built: absorbing water, looping refracted-light caustics, light shafts, suspended matter, bubbles, silt, surface splash, wash-down, breaking glass. All are functions of time, so any frame renders on its own.
+
+## 1920s New York (opening, 0.0-3.2 s)
+`blender/film/newyork.py`, modelled from scratch: six brick/stone street blocks (recessed windows, shopfronts, awnings, cornices, fire escapes, roof tanks), elevated railway, trolley wires and poles, crook lamps, three closed motorcars, distant setback towers, and a suspension bridge with Gothic granite towers, stays, trusses and tram tracks.
+Poly Haven CC0 textures: brick_wall_001, brick_wall_006, brick_wall_11, granite_wall, concrete_pavement; sky kloofendal_48d_partly_cloudy_puresky. The street is a representative composite, not a survey of one real avenue.

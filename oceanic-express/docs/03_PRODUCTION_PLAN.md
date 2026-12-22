@@ -27,3 +27,6 @@ Estimate from those figures: 720x1280 at 24 samples is about 45 s a frame, so 2,
 - Photoreal close-up human faces are the hardest item. The crowd shot (62.3-66.5 s) is best staged with varied people in partial light and backs of heads.
 - Splash and silt are planned as layered particle and volume effects, not a full fluid simulation.
 
+
+## Opening revised at the client's request
+0-51 s00a avenue, 52-95 s00b bridge, 96-147 s01a barge splash, 148-350 s01b underwater. Narration timing is unchanged.
