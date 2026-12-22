@@ -16,9 +16,9 @@ add light shafts, particles and grade -> numbered frames -> Remotion assembles t
 ## Rendering limits (measured on this machine: 4 CPU cores, no GPU)
 | Measured | Result |
 |---|---|
-| Shot A, 1080x1920, 72 samples | 177 s |
+| Shot A, 1080x1920, 72 samples | 182 s |
 | Shot B, 1080x1920, 56 samples | 178 s |
-| Shot C, 1080x1920, 56 samples | 227 s |
+| Shot C, 1080x1920, 56 samples | 229 s |
 
 Estimate from those figures: 720x1280 at 24 samples is about 45 s a frame, so 2,136 frames is roughly 27 hours of continuous rendering.
 1080x1920 at the still quality above would be over 100 hours. Work must be saved to the repository as it goes, because this machine is temporary.
