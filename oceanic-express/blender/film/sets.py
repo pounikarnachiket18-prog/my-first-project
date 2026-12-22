@@ -60,6 +60,13 @@ def yard(rows=(-15.2, -11.4, -7.6, -3.8, 0, 3.8, 7.6, 11.4, 15.2), depth=7):
             if k.name.endswith(suf): S.append((k.node_tree.nodes['Emission'].inputs[1], v, 0 if k.name.startswith('hero') else .12 if 'fleetA' in k.name else .24))
     return S, sp
 
+class Both:
+    """Near and far sea share one clock."""
+    def __init__(self, *q): self.q = q
+    def __setattr__(self, k, v):
+        if k == 'q': object.__setattr__(self, k, v)
+        else: [setattr(x, k, v) for x in self.q]
+
 def ocean(size=64, rep=6, res=13, wave=1.0, seed=3):
     me = bpy.data.meshes.new("sea"); me.from_pydata([(0, 0, 0)], [], []); o = link(bpy.data.objects.new("OpenSea", me)); q = o.modifiers.new("Ocean", 'OCEAN'); q.geometry_mode = 'GENERATE'; q.repeat_x = q.repeat_y = rep; q.spatial_size = size; q.resolution = q.viewport_resolution = res
     q.wave_scale = wave; q.choppiness = 1.15; q.wind_velocity = 8.5; q.wave_alignment = .35; q.wave_direction = .6; q.random_seed = seed; q.use_foam = True; q.foam_layer_name = "foam"; q.foam_coverage = .22; q.use_normals = False
@@ -69,7 +76,14 @@ def ocean(size=64, rep=6, res=13, wave=1.0, seed=3):
     # churned water: a foam patch that spreads around the entry point, driven per frame
     c = t.n('ShaderNodeCombineXYZ'); c.name = 'FOAMC'; dist = t.n('ShaderNodeVectorMath', {0: P, 1: c.outputs[0]}, operation='DISTANCE').outputs[1]; rad = t.n('ShaderNodeValue'); rad.name = 'FOAMR'; rad.outputs[0].default_value = .01
     ch = t.math('MULTIPLY', t.ramp(t.math('DIVIDE', dist, rad.outputs[0]), 1.0, .35), t.ramp(t.noise(P, .9, 10, .75), .36, .56)); f = t.math('MAXIMUM', f, ch)
-    t.set(out.inputs[0], t.n('ShaderNodeMixShader', {0: f, 1: wa, 2: t.n('ShaderNodeBsdfPrincipled', {'Base Color': (.62, .70, .72), 'Roughness': .8})})); me.materials.append(m); fl = MB(); fl.add([(-1800, -1800, -.9), (1800, -1800, -.9), (1800, 1800, -.9), (-1800, 1800, -.9)], [(0, 1, 2, 3)], m); fl.obj('SeaFar'); o.location = (-size*(rep-1)/2, -size*(rep-1)/2, 0); return o, q, m.node_tree.nodes
+    t.set(out.inputs[0], t.n('ShaderNodeMixShader', {0: f, 1: wa, 2: t.n('ShaderNodeBsdfPrincipled', {'Base Color': (.62, .70, .72), 'Roughness': .8})})); me.materials.append(m); fl = MB(); fl.add([(-9000, -9000, -1.6), (9000, -9000, -1.6), (9000, 9000, -1.6), (-9000, 9000, -1.6)], [(0, 1, 2, 3)], m); fl.obj('SeaFar'); o.location = (-size*(rep-1)/2, -size*(rep-1)/2, 0)
+    # the same swell, coarser, carries on to the horizon; its shader hides it under the detailed centre
+    n2, half = 40, size*rep/2-3; o2 = link(bpy.data.objects.new("OpenSeaFar", bpy.data.meshes.new("seafar"))); o2.data.from_pydata([(0, 0, 0)], [], []); q2 = o2.modifiers.new("Ocean", 'OCEAN')
+    for a in ('geometry_mode', 'spatial_size', 'wave_scale', 'choppiness', 'wind_velocity', 'wave_alignment', 'wave_direction', 'random_seed', 'use_foam', 'foam_layer_name', 'foam_coverage', 'use_normals'): setattr(q2, a, getattr(q, a))
+    q2.repeat_x = q2.repeat_y = n2; q2.resolution = q2.viewport_resolution = 6; o2.location = (-size*(n2-1)/2, -size*(n2-1)/2, 0)
+    m2 = m.copy(); m2.name = "SeaWaterFar"; o2.data.materials.append(m2); t2 = NT(m2.node_tree); xy = t2.n('ShaderNodeSeparateXYZ', {0: t2.n('ShaderNodeNewGeometry').outputs['Position']}); inside = t2.math('LESS_THAN', t2.math('MAXIMUM', t2.math('ABSOLUTE', xy.outputs[0]), t2.math('ABSOLUTE', xy.outputs[1])), float(half))
+    out2 = [n for n in m2.node_tree.nodes if n.type == 'OUTPUT_MATERIAL'][0]; old = out2.inputs[0].links[0].from_socket; t2.set(out2.inputs[0], t2.n('ShaderNodeMixShader', {0: inside, 1: old, 2: t2.n('ShaderNodeBsdfTransparent')}))
+    return o, Both(q, q2), m.node_tree.nodes
 def barge(L=60, W=17, deck=2.3):
     ir = tram.aged("BargeSteel", (.035, .040, .042), .65, .3, ) ; wd = simple("Fender", (.03, .022, .015), .9); m, t, out = new_mat("BargeDeck"); P = t.n('ShaderNodeNewGeometry').outputs['Position']; v = t.n('ShaderNodeMapping', {'Vector': P, 'Scale': (.45,)*3}); b = PH+"/brown_planks_09/"
     t.set(out.inputs[0], t.n('ShaderNodeBsdfPrincipled', {'Base Color': t.mix(.55, t.img(b+"Diffuse.jpg", v).outputs[0], (.16, .13, .10), 'MULTIPLY'), 'Roughness': t.ramp(t.noise(P, .5, 5), .4, .6, .25, .85), 'Normal': t.n('ShaderNodeBump', {'Height': t.img(b+"Displacement.jpg", v, True).outputs[0], 'Strength': .7, 'Distance': .03})}))
