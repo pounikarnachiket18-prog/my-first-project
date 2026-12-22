@@ -195,7 +195,7 @@ class World:
         return np.where(w.wy > 0, up, w.wzb + dn), L
 
     def upd_water(w, t):
-        fr = min(t * FPS, NF - 1.001); i0 = int(fr); k_ = fr - i0; c = [w.wj, w.wi]
+        fr = min(t * FPS, NF - 1.001); f_ = max(fr + PRE * FPS, 0); i0 = int(f_); k_ = f_ - i0; c = [w.wj, w.wi]
         def rd(a): return np.asarray(a[i0], float) * (1 - k_) + np.asarray(a[i0 + 1], float) * k_ if k_ > 1e-3 else np.asarray(a[i0], float)
         sm = lambda a: map_coordinates(a, c, order=1, mode='nearest')
         inside = (np.abs(w.wx) < 14.9)
@@ -315,7 +315,7 @@ class World:
         # jet
         j = jet(t); hit = t >= JET_HIT; show(w.jet, j > .01)
         if j > .01:
-            v = 2.5 + 7.5 * j; land = .75; L = min(1., (t - VALVE_OPEN[0] - .1) / .35)
+            v = 2.5 + 7.5 * j; land = .75; L = min(1., (t - JET_ON) / .25)
             tw = (NOZ_Y - WHEEL[1] - .15) / v; tl = math.sqrt(2 * max(PIPE_Z - land, .1) / 9.81)
             blend = float(ss(JET_HIT - .1, JET_HIT + .05, t)); T = lerp(tl, tw, blend) * L; u = np.linspace(0, 1, w.jn) * T
             cy = NOZ_Y + .05 - v * u; cz = PIPE_Z - 4.9 * u * u; a = np.linspace(0, 2 * np.pi, w.jm, endpoint=False); A_, U = np.meshgrid(a, u); PH = U * v - v * t
@@ -323,8 +323,8 @@ class World:
             X = np.stack([PIPE_X + r_ * np.cos(A_), np.repeat(cy[:, None], w.jm, 1), cz[:, None] + r_ * np.sin(A_)], -1)
             w.jet.data.vertices.foreach_set('co', X.astype(np.float32).ravel()); set_attr(w.jet.data, 'st', np.stack([np.cos(A_).ravel() * .8 + np.sin(A_).ravel() * .5, PH.ravel() * 1.2, np.clip(.35 + U.ravel() * 1.2, 0, 1)], 1), 'FLOAT_VECTOR'); w.jet.data.update()
         if w.tb:
-            tb = w.tb; a = wheel_angle(t); k1 = float(ss(47.75, 48.75, t)); k2 = float(ss(50.9, 51.6, t)); k3 = float(ss(51.5, 52.5, t))
-            for n, k, t0 in (('bearings', k1, 47.75), ('runner', k1, 47.75)): show(tb[n], t > t0); tb[n].location.z = (WHEEL[2] if n == 'runner' else 0) + 5.5 * (1 - k)
+            tb = w.tb; a = wheel_angle(t); k1 = float(ss(44.9, 45.75, t)); k2 = float(ss(50.9, 51.6, t)); k3 = float(ss(51.5, 52.5, t))
+            for n, k, t0 in (('bearings', k1, 44.9), ('runner', k1, 44.9)): show(tb[n], t > t0); tb[n].location.z = (WHEEL[2] if n == 'runner' else 0) + 5.5 * (1 - k)
             tb['bearings'].location.z = 0 - 2.6 * (1 - k1); setp(tb['runner'], 'rotation_euler', (-a, 0, 0))
             show(tb['coupling'], t > 50.9); tb['coupling'].location.x = PIPE_X + 1.75 + 2.8 * (1 - k2); setp(tb['coupling'], 'rotation_euler', (-a, 0, 0))
             for n in ('gen', 'cab', 'needle', 'pilot'): show(tb[n], t > 51.5); tb[n].location.z = (WHEEL[2] - WHEEL[2] if n != 'needle' else 2.82) + 5. * (1 - k3)
@@ -365,7 +365,7 @@ class World:
             setp(a, 'hide_render', not on); setp(b, 'hide_render', not on)
             if not on: continue
             if not op and -84 < y0 < -62 and abs(x0) < 5: x0 = 5.6 if x0 > -.6 else -5.8
-            y = 9.5 - 2.5 * t if op else y0 - 1.0 * (t - 60); x = float(xc(y)) + (.9 + .35 * math.sin(.7 * t) if op else x0 + .3 * math.sin(.6 * t + ph)); z = float(zbed(y)) + (1.13 if op else 1.0) + .035 * math.sin(2.1 * t + ph)
+            y = 9.5 - 2.5 * t if op else y0 - 1.0 * (t - 60); x = float(xc(y)) + (.9 + 1.7 * float(ss(.8, -1.1, t)) + .35 * math.sin(.7 * t) if op else x0 + .3 * math.sin(.6 * t + ph)); z = float(zbed(y)) + (1.13 if op else 1.0) + .035 * math.sin(2.1 * t + ph)
             r = (.05 * math.sin(2.3 * t + ph), .05 * math.sin(1.9 * t + ph), .25 * t + ph); 
             for o in (a, b): setp(o, 'location', (x, y, z)); setp(o, 'rotation_euler', r)
             k = 1. if op else float(ss(56.9, 57.6, t)); setp(b, 'color', (k, k, k, 1))
@@ -515,7 +515,6 @@ class World:
         def cont(n, t0, t1, *a): burst(n, t0, t1 - t0, *a)
         n = 15000; P = np.stack([4.9 + q.normal(size=n) * .55, -16.0 + q.normal(size=n) * .4, q.uniform(.9, 1.3, n)], 1); cont(n, 37.5, 65, lambda n: P, lambda n: np.stack([q.normal(size=n) * .9 - .7, q.uniform(-2.6, .4, n), q.uniform(1., 3.8, n)], 1), (.010, .045), .85, .9)
         # jet plunging / striking the wheel
-        n = 900; P2 = np.stack([PIPE_X + q.normal(size=n) * .25, -12.7 + q.normal(size=n) * .4, np.full(n, .95)], 1); cont(n, 46.3, 49.0, lambda n: P2, lambda n: np.stack([q.normal(size=n) * 1.1, q.uniform(-3.2, 0, n), q.uniform(1.2, 3.8, n)], 1), (.015, .06), .9, .9)
         n = 10500; a = q.uniform(-.1, 1.15, n); P3_ = np.stack([PIPE_X + q.choice([-1, 1], n) * q.uniform(.1, .34, n), WHEEL[1] - 1.2 * np.sin(a), WHEEL[2] - 1.2 * np.cos(a)], 1); sp = q.uniform(2., 6., n); cont(n, 49.0, 65, lambda n: P3_, lambda n: np.stack([np.sign(P3_[:, 0] - PIPE_X) * q.uniform(.3, 2.2, n), -np.cos(a) * sp * .75, np.sin(a) * sp * .8 + q.uniform(-1.0, 1.2, n)], 1), (.008, .036), .95, .9)
         w.E = E
 

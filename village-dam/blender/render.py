@@ -6,7 +6,9 @@ ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out');
 a = ap.parse_args()
 from common import *; from shots import SHOTS, cam; import world, mesh
 S = SHOTS[a.shot]; t0 = time.time(); W = world.World(cut=S.get('cut'), village=a.shot in 'I' , t0=S['t'][0], t1=S['t'][1]); sc = W.sc
-c = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', c); sc.collection.objects.link(co); sc.camera = co; c.sensor_fit = 'VERTICAL'; c.angle = math.radians(S['fov']); c.clip_end = 2000; c.clip_start = .05
+RD = None
+if S.get('ride'): import ride; RD = ride.Ride(W, world.M)
+c = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', c); sc.collection.objects.link(co); sc.camera = co; c.sensor_fit = 'VERTICAL'; c.angle = math.radians(S['fov']); c.clip_end = 2000; c.clip_start = .02 if S.get('ride') else .05
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x = a.w; r.resolution_y = a.w * 16 // 9; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.compression = 20
 if a.threads: r.threads_mode = 'FIXED'; r.threads = a.threads
 y = sc.cycles; y.samples = a.spp; y.use_adaptive_sampling = a.spp > 12; y.adaptive_threshold = .04; y.adaptive_min_samples = 8; y.use_denoising = True; y.denoiser = 'OPENIMAGEDENOISE'; y.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; y.denoising_prefilter = 'FAST'; y.denoising_quality = 'BALANCED'
@@ -20,16 +22,16 @@ OF = 24; NO = int(DUR * OF)   # output frame rate
 f0, f1 = round(S['t'][0] * OF), round(S['t'][1] * OF)
 if a.times: fr = [round(float(x) * OF) for x in a.times.split(',')]
 elif a.frames: fr = list(range(*[int(x) for x in a.frames.split(':')]))
-else: fr = list(range(max(f0 - 8, 0), min(f1 + 8, NO)))
+else: fr = list(range(f0 - (24 if f0 == 0 else 8), min(f1 + 8, NO)))
 T0 = time.time()
 for f in fr:
     p = f'{a.out}/{a.shot}_{f:04d}.png'
     if os.path.exists(p) and not a.times: continue
     if time.time() - T0 > a.budget: break
-    t = f / OF; t1 = time.time(); W.update(t); P, T = cam(a.shot, t)
+    t = f / OF; t1 = time.time(); W.update(t); RD and RD.update(t); P, T = cam(a.shot, t)
     if a.cam: q = [float(x) for x in a.cam.split(',')]; P, T = q[:3], q[3:]
     co.location = P; co.rotation_euler = (Vector(T) - Vector(P)).to_track_quat('-Z', 'Y').to_euler()
     if 'fov2' in S: c.angle = math.radians(lerp(S['fov'], S['fov2'][2], float(ss(S['fov2'][0], S['fov2'][1], t))))
     if S.get('uw'): mesh.set_haze(0.2, 7.5, (.012, .20, .27), 1.)
-    y.seed = f; r.filepath = p + '.tmp.png'; tu = time.time() - t1; bpy.ops.render.render(write_still=True); os.replace(p + '.tmp.png', p); print(f, round(tu, 2), round(time.time() - t1, 2), flush=True)
+    y.seed = f + 100; r.filepath = p + '.tmp.png'; tu = time.time() - t1; bpy.ops.render.render(write_still=True); os.replace(p + '.tmp.png', p); print(f, round(tu, 2), round(time.time() - t1, 2), flush=True)
 if a.save: bpy.ops.wm.save_as_mainfile(filepath=a.save)

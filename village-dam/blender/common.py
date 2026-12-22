@@ -150,11 +150,13 @@ def con_prog(i, t): return float(np.clip((t - CON_T0 - i * CON_DT) / (CON_DT * 1
 CHAN_T = (25.2, 26.7)
 SPILL_ON = 36.2
 PIPE_X, PIPE_Z, PIPE_R = -2.0, 1.55, .5
-VALVE_OPEN = (45.6, 47.0)
+VALVE_OPEN = (45.85, 47.1)
+JET_ON = 48.78        # the drop's-eye shot (46.7-49.2) carries the water from the valve to the wheel
+PRE = 1.2             # seconds of river before t = 0, dissolved into the ending so the film loops
 WHEEL = (-2.0, -11.7, 2.38)     # turbine shaft centre
 WHEEL_R = 1.15                  # jet pitch radius
 NOZ_Y = -8.95
-def jet(t): return key(t, [(VALVE_OPEN[0] + .1, 0), (VALVE_OPEN[1], 1)])
+def jet(t): return key(t, [(JET_ON, 0), (JET_ON + .45, 1)])
 JET_HIT = 49.0
 def wheel_speed(t): return 2.9 * ss(49.0, 51.2, t)       # rad/s
 def wheel_angle(t):

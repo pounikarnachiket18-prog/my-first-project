@@ -32,7 +32,7 @@ def bottom(t):
         for i in range(CON_N):
             p = con_prog(i, t)
             if p > 0: b = np.where((Y > con_toe(i)) & (Y < 1) & (X < 10), np.maximum(b, i + p), b)
-    if t > 48.2:
+    if t > 45.6:
         for (px, py, wx, wy) in ((-3.45, WHEEL[1], .5, .8), (-.55, WHEEL[1], .5, .8), (1.75, WHEEL[1], 1.6, 1.1)):
             b = np.where((np.abs(X - px) < wx) & (np.abs(Y - py) < wy), np.maximum(b, 1.5), b)
     st = np.zeros_like(b, bool)
@@ -51,9 +51,10 @@ u = np.zeros((NY, NX + 1)); v = np.zeros((NY + 1, NX)); v[:] = -2.2
 foam = np.zeros((NY, NX)); ua = np.zeros((2, NY, NX, 2))
 PER = 0.8
 NW = 90                                          # warm-up frames
-eta_o = np.lib.format.open_memmap(OUT + '/eta.npy', 'w+', np.float32, (NF, NY, NX))
-foam_o = np.lib.format.open_memmap(OUT + '/foam.npy', 'w+', np.uint8, (NF, NY, NX))
-uv_o = np.lib.format.open_memmap(OUT + '/uv.npy', 'w+', np.float16, (NF, NY, NX, 4))
+PF = round(PRE * FPS)
+eta_o = np.lib.format.open_memmap(OUT + '/eta.npy', 'w+', np.float32, (NF + PF, NY, NX))
+foam_o = np.lib.format.open_memmap(OUT + '/foam.npy', 'w+', np.uint8, (NF + PF, NY, NX))
+uv_o = np.lib.format.open_memmap(OUT + '/uv.npy', 'w+', np.float16, (NF + PF, NY, NX, 4))
 for fr in range(-NW, NF):
     t = max(fr, 0) / FPS; bn = bottom(t)
     # displaced water when solids move: keep volume where wet
@@ -134,10 +135,10 @@ for fr in range(-NW, NF):
         for c in range(2): ua[p, :, :, c] = samp(ua[p, :, :, c], j2, i2)
         ua[p, :, :, 0] -= uc / FPS; ua[p, :, :, 1] -= vc / FPS
         if (fr + NW + p * int(PER * FPS / 2)) % int(PER * FPS) == 0: ua[p] = 0
-    if fr >= 0:
+    if fr >= -PF:
         # wet/dry: dry cells sink below the ground; extend wet level by a cell so shoreline intersects cleanly
         BT = np.minimum(lerp(B0, B1_, float(ss(CHAN_T[0] - .3, CHAN_T[0] + .9, t))), b)
         w = (h > .03).astype(float); wg = gaussian_filter(w, .8); e = gaussian_filter(np.where(h > .03, eta, 0), .8) / np.maximum(wg, 1e-3)
         z = np.where(w > 0, eta, np.where((wg > .12) & (b < BT + .25), np.minimum(e, b + .02), BT - .7))
-        eta_o[fr] = z; foam_o[fr] = np.clip(foam, 0, 1) * 255; uv_o[fr] = np.concatenate([ua[0], ua[1]], -1)
-        if fr % 150 == 0: print(fr, 'L', round(L, 2), 'maxsp', round(sp.max(), 2), 'dn depth', round(float(h[int(24 / DX), int(15 / DX)]), 2), 'up', round(float(eta[int(44 / DX), int(15 / DX)]), 2), flush=True)
+        eta_o[fr + PF] = z; foam_o[fr + PF] = np.clip(foam, 0, 1) * 255; uv_o[fr + PF] = np.concatenate([ua[0], ua[1]], -1)
+        if fr >= 0 and fr % 300 == 0: print(fr, 'L', round(L, 2), 'maxsp', round(sp.max(), 2), 'dn depth', round(float(h[int(24 / DX), int(15 / DX)]), 2), 'up', round(float(eta[int(44 / DX), int(15 / DX)]), 2), flush=True)
