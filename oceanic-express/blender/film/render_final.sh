@@ -6,4 +6,4 @@ run() { for s in "$@"; do python3 shots.py $s --pct 150 --spp 6 --step $STEP --t
 STEP=2; run s00a & run s00b & wait %1 %2; echo "NEW YORK DONE"
 for STEP in 4 2 1; do
 [ $STEP = 2 ] && { run s01a & run s05 & wait; echo "FAST SCENES step 2 DONE"; }   # too quick for flow interpolation
- run s00a s01a s01b s03 s08 s11 & run s00b s07 s10a s10b s06 s04 s02 s05 & wait; echo "PASS step $STEP DONE"; done
+ run s00a s01a s01b s03 s08 s11 s04 s05 & run s00b s07 s10a s10b s06 s02 & wait; echo "PASS step $STEP DONE"; done
