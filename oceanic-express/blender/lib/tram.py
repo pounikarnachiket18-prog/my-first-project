@@ -112,12 +112,12 @@ def aged(name, col, rough, metal=0., coat=0., age=0., algae=0., wood=False, scal
     b = t.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': r, 'Metallic': met, 'Normal': bump, 'Coat Weight': coat, 'Coat Roughness': .06})
     t.set(out.inputs[0], b); return m
 
-def materials(tag, age=0., algae=0., lit=0.):
+def materials(tag, age=0., algae=0., lit=0., style='heritage'):
     A = dict(age=age, algae=algae)
     M = dict(
         teal=aged(tag+"PaintTurquoise", (.004, .125, .135), .28, coat=.8, **A),
         ivory=aged(tag+"PaintIvory", (.74, .62, .40), .32, coat=.6, **A),
-        deep=aged(tag+"PaintDeepTeal", (.004, .055, .062), .3, coat=.7, **A),
+        deep=aged(tag+"PaintFadedRed", (.235, .026, .018), .3, coat=.7, **A),
         roof=aged(tag+"RoofCanvas", (.42, .40, .34), .7, **A),
         brass=aged(tag+"Brass", (.72, .44, .13), .24, 1., **A),
         steel=aged(tag+"Steel", (.38, .37, .35), .38, 1., **A),
@@ -138,6 +138,13 @@ def materials(tag, age=0., algae=0., lit=0.):
         tr = t.n('ShaderNodeBsdfTransparent', {0: (.86, .93, .90)})
         t.set(out.inputs[0], t.n('ShaderNodeMixShader', {0: t.math('MULTIPLY', f, 1.6, clamp=True), 1: tr, 2: g}))
     M['glass'] = m
+    if style == 'steel':                                    # the newer fleet: bare fluted stainless with a blue band
+        for k in ('teal', 'ivory', 'cream', 'roof'):
+            m, t, out = new_mat(tag+"Stainless_"+k); co = t.n('ShaderNodeTexCoord').outputs['Object']; z = t.n('ShaderNodeSeparateXYZ', {0: co}).outputs[2]
+            fl = t.math('ABSOLUTE', t.math('SINE', t.math('MULTIPLY', z, 42.))); sp = t.noise(t.n('ShaderNodeMapping', {'Vector': co, 'Scale': (.6, 9, 40)}).outputs[0], 3, 5)
+            bp = t.n('ShaderNodeBump', {'Height': fl if k != 'cream' else sp, 'Strength': .9 if k in ('teal', 'roof') else .12, 'Distance': .02})
+            t.set(out.inputs[0], t.n('ShaderNodeBsdfPrincipled', {'Base Color': t.mix(sp, (.66, .68, .69), (.88, .89, .89)), 'Metallic': .55, 'Roughness': .24, 'Normal': bp})); M[k] = m
+        M['deep'] = simple(tag+"BlueBand", (.012, .07, .24), .3); M['gold'] = M['brass'] = M['wood'] = simple(tag+"Trim", (.55, .56, .57), .25, 1.)
     def lamp(n, col, s):
         m, t, out = new_mat(tag+n); t.set(out.inputs[0], t.n('ShaderNodeEmission', {0: col, 1: s})) if s else \
             t.set(out.inputs[0], t.n('ShaderNodeBsdfPrincipled', {'Base Color': (.6, .6, .5), 'Roughness': .15})); return m
@@ -279,15 +286,17 @@ def interior(mb, M, B, seats, kind):
     for x in ((-3.9, -1.0, 1.0, 3.9) if kind == 'long' else (-2.1, 2.1)):
         for y in (-.42, .42): mb.tube([(x, y, FLOOR), (x, y, EAVE+.24)], .019, M['brass'], 10)
     if seats:
-        xs = [x for x in np.arange(-B.xs+1.6, B.xs-1.5, .78) if kind != 'long' or abs(x) > 1.05]
-        for x in xs:
-            for s in (-1, 1):
-                y = s*.80
-                for k in range(6): mb.box((x-.17+.07*k, y, FLOOR+.44+.004*abs(k-3)), (.055, .72, .02), M['slat'])
-                for k in range(5): mb.box((x-.24-.018*k, y, FLOOR+.53+.075*k), (.018, .72, .058), M['slat'])
-                for e in (-.36, .36):
-                    mb.tube([(x+.2, y+e, FLOOR+.42), (x-.2, y+e, FLOOR+.42), (x-.25, y+e, FLOOR+.5), (x-.34, y+e, FLOOR+.93)], .014, M['brass'], 8)
-                    mb.tube([(x+.12, y+e, FLOOR+.42), (x+.14, y+e, FLOOR)], .016, M['iron'], 8); mb.tube([(x-.14, y+e, FLOOR+.42), (x-.16, y+e, FLOOR)], .016, M['iron'], 8)
+        for x, y in seat_spots(B, kind): seat(mb, M, x, y)
+
+def seat_spots(B, kind):
+    return [(x, sd*.80) for x in np.arange(-B.xs+1.6, B.xs-1.5, .78) if kind != 'long' or abs(x) > 1.05 for sd in (-1, 1)]
+def seat(mb, M, x, y):
+    """Reversible slatted bench on brass frames."""
+    for k in range(6): mb.box((x-.17+.07*k, y, FLOOR+.44+.004*abs(k-3)), (.055, .72, .02), M['slat'])
+    for k in range(5): mb.box((x-.24-.018*k, y, FLOOR+.53+.075*k), (.018, .72, .058), M['slat'])
+    for e in (-.36, .36):
+        mb.tube([(x+.2, y+e, FLOOR+.42), (x-.2, y+e, FLOOR+.42), (x-.25, y+e, FLOOR+.5), (x-.34, y+e, FLOOR+.93)], .014, M['brass'], 8)
+        mb.tube([(x+.12, y+e, FLOOR+.42), (x+.14, y+e, FLOOR)], .016, M['iron'], 8); mb.tube([(x-.14, y+e, FLOOR+.42), (x-.16, y+e, FLOOR)], .016, M['iron'], 8)
 
 def text(body, size, loc, rot, m, col, ext=.004, space=1.12):
     c = bpy.data.curves.new("txt", 'FONT'); c.body = body; c.size = size; c.extrude = ext; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.space_character = space
@@ -303,15 +312,24 @@ def wrap(B, body, size, s0, z0, m, col, off=.003):
     if not me.materials: me.materials.append(m)
     q = bpy.data.objects.new("number", me); col.objects.link(q); return q
 
-def build(name="tram", kind='long', number="1907", age=0., algae=0., lit=0., glass=True, doors=True, seats=True, trucks=True, polefit=True, open_doors=0.):
+def build(name="tram", kind='long', number="1907", age=0., algae=0., lit=0., glass=True, doors=True, seats=True, trucks=True, polefit=True, open_doors=0., split=False, glow=False, style='heritage'):
     """Returns a collection holding the whole vehicle, all parented to an empty called <name>_root."""
     B = Body() if kind == 'long' else Body(xs=3.35, nose=1.05)
-    M = materials(name+"_", age, algae, lit); col = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(col)
+    M = materials(name+"_", age, algae, lit, style); col = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(col)
     W, D, F = openings(B, kind)
     wl = [rrect(c, w, SILL, HEAD, .05, rt=.16) for c, w in W]; dl = [rrect(c, w, DOOR0, HEAD+.05, .03, rt=.12) for c, w in D]
     fl = [rrect(c, w, SILL-.02, HEAD, .06, rt=.12) for c, w in F]
     col.objects.link(wall(B, M, wl+dl+fl))
-    t = MB()
+    t = MB(); parts = []
+    def part(kind, c):
+        """Own object per removable part when split, else the shared fittings mesh."""
+        if not split: return t
+        q = MB(); parts.append((kind, c, q)); return q
+    if glow:
+        m, tt, out = new_mat(name+"_Glow"); P = tt.n('ShaderNodeTexCoord').outputs['Object']; g = tt.ramp(tt.n('ShaderNodeSeparateXYZ', {0: P}).outputs[2], .8, 2.7, .45, 1.1)
+        em = tt.n('ShaderNodeEmission', {0: tt.mix(tt.noise(P, 1.1, 3), (1, .40, .10), (1, .62, .26)), 1: 0.}); em.name = 'GLOW'; tt.set(out.inputs[0], em); M['glow'] = m; gm = MB()
+        for L in wl+dl+fl: pane(gm, B, L, -.16, m)
+        go = gm.obj("windowglow", col=col); go.hide_render = True; M['glowobj'] = go
     for L in wl+fl: sweep(t, B, L, .045, -.05, .014, M['wood'])
     for L in dl: sweep(t, B, L, .05, -.06, .016, M['brass'])
     ds = sorted((c-w/2-.03, c+w/2+.03) for c, w in D)
@@ -340,22 +358,23 @@ def build(name="tram", kind='long', number="1907", age=0., algae=0., lit=0., gla
     for L in wl:
         c = L[:, 0].mean(); w = np.ptp(L[:, 0])
         if glass:
-            pane(t, B, L, -.03, M['glass']); sweep(t, B, np.array([(c-w/2, 2.38), (c, 2.38), (c+w/2, 2.38)]), .035, -.045, -.01, M['wood'], False)
+            q = part('glass', c); pane(q, B, L, -.03, M['glass']); sweep(q, B, np.array([(c-w/2, 2.38), (c, 2.38), (c+w/2, 2.38)]), .035, -.045, -.01, M['wood'], False)
     for L in fl:
-        if glass: pane(t, B, L, -.03, M['glass'])
+        if glass: pane(part('glass', L[:, 0].mean()), B, L, -.03, M['glass'])
     if doors:
         for c, w in D:
             for k in (-1, 1):                                    # two folding leaves
+                q_ = part('door', c + k*w/4)
                 lw = w/2-.02; lc = c + k*(w/4) ; sgn = open_doors
                 if sgn: lc = c + k*(w/4 + w*.42*sgn)
                 o = -.045 if not sgn else -.10
                 P = rrect(lc, lw, DOOR0+.02, HEAD+.03, .02, rt=.05); G = rrect(lc, lw-.13, 1.42, HEAD-.06, .04, rt=.05)
-                sweep(t, B, G, .05, o-.02, o+.022, M['wood'])
-                sweep(t, B, rrect(lc, lw-.05, DOOR0+.045, HEAD+.005, .02), .055, o-.02, o+.018, M['teal'])
-                S = np.linspace(lc-lw/2+.03, lc+lw/2-.03, 5); sweep(t, B, np.c_[S, np.full(5, 1.10)], .60, o-.012, o+.010, M['teal'], False)
-                if glass: pane(t, B, G, o, M['glass'])
-                sweep(t, B, rrect(lc, lw-.18, .90, 1.30, .04), .01, o, o+.014, M['gold'])
-                q = lc - k*(lw/2-.05); H = np.linspace(1.15, 1.75, 5); t.tube(B.map(np.full(5, q), H, o+np.array([.02, .06, .06, .06, .02])), .012, M['brass'], 8)
+                sweep(q_, B, G, .05, o-.02, o+.022, M['wood'])
+                sweep(q_, B, rrect(lc, lw-.05, DOOR0+.045, HEAD+.005, .02), .055, o-.02, o+.018, M['teal'])
+                S = np.linspace(lc-lw/2+.03, lc+lw/2-.03, 5); sweep(q_, B, np.c_[S, np.full(5, 1.10)], .60, o-.012, o+.010, M['teal'], False)
+                if glass: pane(q_, B, G, o, M['glass'])
+                sweep(q_, B, rrect(lc, lw-.18, .90, 1.30, .04), .01, o, o+.014, M['gold'])
+                q = lc - k*(lw/2-.05); H = np.linspace(1.15, 1.75, 5); q_.tube(B.map(np.full(5, q), H, o+np.array([.02, .06, .06, .06, .02])), .012, M['brass'], 8)
     for c, w in D:                                                 # steps and grab rails
         p, n = B.map(c, .5), B.nrm(c); a = math.atan2(n[1], n[0]); R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
         t.box(p + np.array([*n*.10, -.06]), (.30, w+.1, .035), M['slat'], R); t.box(p + np.array([*n*.255, -.06]), (.015, w+.1, .05), M['brass'], R)
@@ -401,8 +420,15 @@ def build(name="tram", kind='long', number="1907", age=0., algae=0., lit=0., gla
         o = tr.obj("undercarriage", col=col)
     roof(t, B, M, kind)
     if polefit: pole(t, M, B, not lit)
-    i = MB(); interior(i, M, B, seats, kind); i.obj("interior", col=col)
-    t.obj("fittings", col=col)
+    i = MB(); interior(i, M, B, seats and not split, kind); i.obj("interior", col=col)
+    if split and seats:
+        for x, y in seat_spots(B, kind): q = MB(); seat(q, M, 0, 0); parts.append(('seat', (x, y), q))
+    t.obj("fittings", col=col); M['parts'] = []
+    for kind_, c, q in parts:
+        o = q.obj(kind_, col=col); M['parts'].append((kind_, c, o))
+        if kind_ == 'seat': o.location = (c[0], c[1], 0)
+        else:                                               # re-origin at the part centre so it can tumble
+            V = np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get("co", V); V = V.reshape(-1, 3); k = V.mean(0); o.data.vertices.foreach_set("co", (V-k).ravel()); o.data.update(); o.location = k
     root = bpy.data.objects.new(name+"_root", None); col.objects.link(root)
     for o in col.objects:
         if o is not root: o.parent = root

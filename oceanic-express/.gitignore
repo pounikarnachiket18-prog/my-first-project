@@ -6,3 +6,7 @@ blender/lib/__pycache__/
 node_modules/
 renders/frames/
 reference/original_video.mp4
+assets/characters/
+remotion/public/plates
+remotion/public/plates/
+renders/plates/

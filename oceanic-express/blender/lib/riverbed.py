@@ -7,10 +7,11 @@ def vnoise(x, y, seed=0):
     r = np.random.default_rng(seed).random((64, 64)); xi, yi = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = x-xi, y-yi
     s = lambda t: t*t*(3-2*t); g = lambda a, b: r[(yi+b) % 64, (xi+a) % 64]; u, v = s(fx), s(fy)
     return (g(0, 0)*(1-u)+g(1, 0)*u)*(1-v) + (g(0, 1)*(1-u)+g(1, 1)*u)*v - .5
+AMP = [1.0]            # overall relief; the sea floor uses less
 def height(x, y, pads=()):
     """Bed elevation. pads = [(x, y, half-length, half-width, angle, depth)]: scour and silt banked around a sunk tram."""
     x, y = np.asarray(x, float), np.asarray(y, float)
-    h = 1.1*vnoise(x*.09+3, y*.09+7, 1) + .40*vnoise(x*.28, y*.28, 2) + .10*vnoise(x*.9, y*.9, 3) + .035*vnoise(x*2.7, y*2.7, 4)
+    h = AMP[0]*1.1*vnoise(x*.09+3, y*.09+7, 1) + AMP[0]*.40*vnoise(x*.28, y*.28, 2) + .10*vnoise(x*.9, y*.9, 3) + .035*vnoise(x*2.7, y*2.7, 4)
     rp = np.sin((x*.9+y*.45)*5.2 + 5*vnoise(x*.35, y*.35, 5)); h = h + .018*rp*np.clip(.5+2*vnoise(x*.2, y*.2, 6), 0, 1)
     for px, py, L, W, a, d in pads:
         c, s = math.cos(a), math.sin(a); u, v = (x-px)*c+(y-py)*s, -(x-px)*s+(y-py)*c
@@ -18,7 +19,7 @@ def height(x, y, pads=()):
         h = h*(1-k) + d*k + .16*np.exp(-((e-.25)/.5)**2)*(1+1.6*vnoise(x*.8, y*.8, 8))
     return h
 
-def bed(pads=(), size=46, n=620, center=(0, 0)):
+def bed(pads=(), size=46, n=620, center=(0, 0), sand=False):
     a = np.linspace(-1, 1, n); a = np.sign(a)*np.abs(a)**1.5*size/2*1.6; X, Y = np.meshgrid(a+center[0], a+center[1]); Z = height(X, Y, pads)
     i = np.arange(n*n).reshape(n, n); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
     me = bpy.data.meshes.new("bed"); me.from_pydata(np.stack([X, Y, Z], -1).reshape(-1, 3), [], F); me.polygons.foreach_set("use_smooth", [True]*len(F))
@@ -28,12 +29,12 @@ def bed(pads=(), size=46, n=620, center=(0, 0)):
         return [t.img(b+"Diffuse.jpg", v).outputs[0], t.img(b+"Displacement.jpg", v, True).outputs[0], t.img(b+"nor_gl.jpg", v, True).outputs[0]]
     G, S = layer("ganges_river_pebbles", .42, .4), layer("sandy_gravel_02", .36, 1.1); R = layer("river_small_rocks", .5, 2.)
     n1 = t.noise(P, .33, 5, .6); n2 = t.noise(P, 1.9, 6, .62)
-    f = t.math('ADD', t.math('ADD', n1, t.math('MULTIPLY', t.math('SUBTRACT', n2, .5), .45)), t.math('MULTIPLY', t.math('SUBTRACT', G[1], .5), .25)); f1 = t.ramp(f, .46, .60)
-    f2 = t.ramp(t.math('ADD', t.noise(t.n('ShaderNodeMapping', {'Vector': P, 'Location': (9, 4, 0)}), .4, 5), t.math('MULTIPLY', R[1], .1)), .56, .66)
+    f = t.math('ADD', t.math('ADD', n1, t.math('MULTIPLY', t.math('SUBTRACT', n2, .5), .45)), t.math('MULTIPLY', t.math('SUBTRACT', G[1], .5), .25)); f1 = t.ramp(f, .46, .60) if not sand else t.ramp(f, .72, .84)
+    f2 = t.ramp(t.math('ADD', t.noise(t.n('ShaderNodeMapping', {'Vector': P, 'Location': (9, 4, 0)}), .4, 5), t.math('MULTIPLY', R[1], .1)), .56, .66) if not sand else 0.
     c = t.mix(f2, t.mix(f1, S[0], G[0]), R[0]); hh = t.mix(f2, t.mix(f1, S[1], G[1]), R[1])
     silt = t.math('MULTIPLY', t.ramp(t.noise(P, .8, 8, .7), .40, .66), .72); fine = t.noise(P, 90, 4, .7)
-    c = t.mix(silt, c, t.mix(fine, (.15, .125, .078), (.27, .225, .145)))
-    alg = t.math('MULTIPLY', t.ramp(t.noise(P, 1.3, 9, .72), .52, .68), .55); c = t.mix(alg, c, (.055, .075, .022)); c = t.mix(1., c, (.92, .86, .74), 'MULTIPLY')
+    c = t.mix(silt, c, t.mix(fine, (.15, .125, .078) if not sand else (.31, .275, .215), (.27, .225, .145) if not sand else (.47, .42, .335)))
+    alg = t.math('MULTIPLY', t.ramp(t.noise(P, 1.3, 9, .72),   .52, .68), .55 if not sand else .10); c = t.mix(alg, c, (.055, .075, .022)); c = t.mix(1., c, (.92, .86, .74), 'MULTIPLY')
     b = t.n('ShaderNodeBump', {'Height': t.math('ADD', t.math('MULTIPLY', hh, t.math('SUBTRACT', 1.1, silt)), t.math('MULTIPLY', fine, .06)), 'Strength': .9, 'Distance': .045})
     t.set(out.inputs[0], t.n('ShaderNodeBsdfPrincipled', {'Base Color': c, 'Roughness': .82, 'Specular IOR Level': .2, 'Normal': b}))
     me.materials.append(m); o = bpy.data.objects.new("Riverbed", me); bpy.context.scene.collection.objects.link(o); return o

@@ -32,7 +32,7 @@ def water_body(caustic_png, clarity=1., sun=15., glow=1., sun_tint=(1., .80, .62
     """Homogeneous absorbing + in-scattering water (analytic, noise-free) under a caustic-casting surface sheet."""
     import bpy; from core import MB, new_mat, NT; from mathutils import Vector
     sc = bpy.context.scene
-    m, t, out = new_mat("WaterBody"); a = np.array([.135, .044, .056])/clarity; col = np.array([.0085, .066, .068])*glow
+    m, t, out = new_mat("WaterBody"); a = np.array([.078, .040, .046])/clarity; col = np.array([.0050, .046, .056])*glow
     ab = t.n('ShaderNodeVolumeAbsorption', {'Color': tuple(1-a/a.max()), 'Density': float(a.max())})
     em = t.n('ShaderNodeEmission', {'Color': tuple(col*a/(col*a).max()), 'Strength': float((col*a).max())})
     t.set(out.inputs[1], t.n('ShaderNodeAddShader', {0: ab, 1: em}))
@@ -47,7 +47,7 @@ def water_body(caustic_png, clarity=1., sun=15., glow=1., sun_tint=(1., .80, .62
     inc = t.n('ShaderNodeSeparateXYZ', {0: t.n('ShaderNodeNewGeometry').outputs['Incoming']}).outputs[2]
     win = t.ramp(t.math('ABSOLUTE', inc), .30, .80, .22, 2.6)                          # Snell's window brightening
     e = t.n('ShaderNodeEmission', {0: (.50, .88, .82), 1: t.math('MULTIPLY', t.math('ADD', pat, .16), win)})
-    kk = t.math('ADD', t.math('MULTIPLY', k, .74), .26); tr = t.n('ShaderNodeBsdfTransparent', {0: t.n('ShaderNodeCombineColor', {0: kk, 1: kk, 2: kk})})
+    kk = t.math('ADD', t.math('MULTIPLY', k, .55), .45); tr = t.n('ShaderNodeBsdfTransparent', {0: t.n('ShaderNodeCombineColor', {0: kk, 1: kk, 2: kk})})
     t.set(out.inputs[0], t.n('ShaderNodeMixShader', {0: lp.outputs['Is Camera Ray'], 1: tr, 2: e}))
     b = MB(); b.add([(-79, -79, SURF-.02), (79, -79, SURF-.02), (79, 79, SURF-.02), (-79, 79, SURF-.02)], [(0, 1, 2, 3)], m); b.obj("WaterSurface")
     l = bpy.data.lights.new("Sun", 'SUN'); l.energy = sun; l.color = sun_tint; l.angle = math.radians(.6); lo = bpy.data.objects.new("Sun", l)
@@ -68,14 +68,14 @@ def read_exr(path):
     g = lambda e: next(v for k, v in out.items() if k.endswith(e))
     return np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B')], -1), next(v for k, v in out.items() if 'Depth' in k)
 
-def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=110, far=34., seed=0, particles=1.):
+def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=110, far=34., seed=0, particles=0.):
     """Single-scatter march through the caustic field: sun shafts that agree with the caustics on the bed."""
     import cv2
     H, W = z.shape; h, w = H//2, W//2; zz = cv2.resize(np.minimum(z, 1e3), (w, h), interpolation=cv2.INTER_NEAREST)
     R, C, ty = np.array(cam['R']), np.array(cam['loc']), cam['tan']
     y, x = np.mgrid[0:h, 0:w]; dx = ((x+.5)/w*2-1)*ty*W/H; dy = (1-(y+.5)/h*2)*ty
     D = dx[..., None]*R[:, 0] + dy[..., None]*R[:, 1] - R[:, 2]; ln = np.linalg.norm(D, axis=-1)
-    T = np.minimum(zz, far); a = np.array([.135, .044, .056])/clarity
+    T = np.minimum(zz, far); a = np.array([.078, .040, .046])/clarity
     up = D[..., 2]; T = np.where(up > 1e-4, np.minimum(T, (SURF-C[2])/np.maximum(up, 1e-4)), T)
     dl = D/ln[..., None]; mu = -(dl @ SUN); g = .55; ph = (1-g*g)/(1+g*g-2*g*mu)**1.5*.35 + .25
     soft = [blur(caus, s) for s in (5, 11)]; n = len(caus); acc = np.zeros((h, w, 3), np.float32)
@@ -90,7 +90,7 @@ def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=110, far=34., seed=0, p
         k = np.clip(hgt/SURF, 0, 1); s = s0*(1-k)+s1*k; s = np.maximum(s-.55, 0)**1.5
         L = np.exp(-hgt[..., None]*ext*.75)*np.exp(-(d*ln)[..., None]*ext)
         amb = np.clip(P[..., 2]/SURF, 0, 1)**1.9*.24
-        acc += (L*(s*ph*1.9 + amb)[..., None]*dd[..., None]*np.array([.62, 1., .95])*.034*gain).astype(np.float32)
+        acc += (L*(s*ph*1.9 + amb)[..., None]*dd[..., None]*np.array([.50, .95, 1.])*.024*gain).astype(np.float32)
     acc = cv2.GaussianBlur(acc, (0, 0), 1.6); out = rgb + cv2.resize(acc, (W, H), interpolation=cv2.INTER_LINEAR)
     # suspended matter: a few soft, depth-tested motes placed in world space
     N = int(520*particles); r = rng.random((N, 4)); d = 1.2 + 11*r[:, 0]**.8; sx, sy = r[:, 1]*W, r[:, 2]*H
@@ -103,7 +103,7 @@ def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=110, far=34., seed=0, p
         yy, xx = np.mgrid[y0:y1, x0:x1]; lum[y0:y1, x0:x1] += .16*math.exp(-.09*d[i])*(.4+.6*r[i, 3])*np.exp(-((yy-Y)**2+(xx-X)**2)/(2*rad*rad))/max(rad, 1)**.6
     return out + lum[..., None]*np.array([.75, 1., .92])
 
-def grade(x, exposure=1., contrast=1.24, sat=.90, vignette=.22, grain=.010, warm=0., seed=0):
+def grade(x, exposure=1., contrast=1.26, sat=1.04, vignette=.22, grain=.010, warm=0., seed=0):
     import cv2
     x = np.maximum(x*exposure, 0).astype(np.float32); H, W = x.shape[:2]
     b = cv2.GaussianBlur(np.maximum(x-.75, 0), (0, 0), H/110) + .5*cv2.GaussianBlur(np.maximum(x-.75, 0), (0, 0), H/32); x = x + .16*b

@@ -1,0 +1,2 @@
+{"name":"oceanic-express","version":"1.0.0","private":true,"scripts":{"studio":"remotion studio src/index.ts","render":"remotion render src/index.ts Film ../renders/video/picture.mp4 --muted"},
+"dependencies":{"@fontsource/fraunces":"5.2.9","@remotion/cli":"4.0.469","react":"19.0.0","react-dom":"19.0.0","remotion":"4.0.469"},"devDependencies":{"@types/react":"19.0.0","typescript":"5.6.3"}}

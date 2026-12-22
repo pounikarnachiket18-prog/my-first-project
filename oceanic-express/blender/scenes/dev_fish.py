@@ -2,7 +2,7 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 from core import *; import fish
 sc = reset()
-for i, sp in enumerate(fish.SP):
+for i, sp in enumerate(('seabass', 'cunner', 'scup', 'tuna', 'shark')):
     if '--paint' in sys.argv: fish.paint(sp)
     M = fish.mats(sp); s = .55/fish.SP[sp]['L']
     for k in (0, 1):
