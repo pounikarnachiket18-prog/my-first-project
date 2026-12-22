@@ -141,6 +141,45 @@ if os.environ.get("DEBUG_CAM"):
     core.look_at(c, (hx + 0.6, hy - 0.4, gz + 1.4))
     c.data.lens = 28
     c.data.dof.use_dof = False
+if shot == "6.3":
+    # dawn, from the open door of a passing coach: the couple at the courtyard edge, she raises her hand to the train
+    import bpy
+    from mathutils import Vector
+    path = K.make_path()
+    S_EYE = float(os.environ.get("S_EYE", "396.0"))
+    S = K.build(time_of_day="blue", cam_xy=tuple(path.at(S_EYE)[0][:2]), with_train=False, door_open=0.85, diya_lit=True,
+                stone_range=(S_EYE - 40, S_EYE + 60))
+
+    def gzat(x, y):
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        o = Vector((x, y, 60.0))
+        for _ in range(12):
+            hit, loc, nrm, idx, ob, _m = bpy.context.scene.ray_cast(dg, o, Vector((0, 0, -1)))
+            if not hit:
+                return 0.0
+            if "fog" in ob.name.lower() or ob.display_type in ("BOUNDS", "WIRE"):
+                o = loc + Vector((0, 0, -0.001))
+                continue
+            return loc.z
+        return 0.0
+
+    mx, my = hx + 0.4, hy - 12.6
+    mz = gzat(mx, my)
+    wave = (mx - 0.36, my - 0.14, mz + 1.62)        # her right hand up beside her head, palm to the train
+    people.person("vatsalabai", loc=(mx, my, mz), yaw=-8, ik=[("R", wave, (-0.6, 0.4, -0.5), (-0.15, -0.1, 1.0),
+                  {"palm": people.palm_dir("R", (-0.15, -0.1, 1.0), (0.0, -1.0, 0.0))})],
+                  pose_spec=people.preset("stand", curl_R=0.1, extra={"head": [("rot", "X", -6)]}))
+    fx, fy = hx - 0.42, hy - 12.4
+    people.person("ganpatrao", loc=(fx, fy, gzat(fx, fy)), yaw=6, pose_spec=people.preset("stoop"), with_cane=True)
+    p, t, l = path.at(S_EYE)
+    eye = Vector((p[0] + l[0] * 1.75, p[1] + l[1] * 1.75, p[2] + 3.0))   # coach door, house side of the line
+    tgt = Vector(((mx + fx) / 2, (my + fy) / 2, mz + 0.9))
+    c = core.camera(loc=tuple(eye), target=tuple(tgt), lens=float(os.environ.get("LENS", "75")), fstop=5.6)
+    c.data.dof.focus_distance = (tgt - eye).length
+    bpy.context.scene.view_settings.exposure = float(os.environ.get("EXPOSURE", "1.3"))
+    # lamplight from the open door behind them: a warm rim on their backs and shoulders
+    warm_point("door_spill", (hx + 0.0, hy - 9.0, mz + 1.6), 60.0, radius=0.4)
 print("BUILD_S", round(time.time() - t0, 1))
 t0 = time.time()
 core.render(out)
