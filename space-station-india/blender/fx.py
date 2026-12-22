@@ -96,7 +96,7 @@ class Swarm:
 def shard(kind="metal"):
     bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); r=np.random.default_rng(5)
     for v in bm.verts: v.co=Vector((v.co.x*(1+r.uniform(-.4,.4)),v.co.y*(.6+r.uniform(-.3,.3)),v.co.z*(.05 if kind!="rock" else .8)*(1+r.uniform(-.4,.6))))
-    me=bpy.data.meshes.new("shard"); bm.to_mesh(me); bm.free(); m=dict(metal=lambda:mat("sh_m",(.5,.5,.5),.3,.8),cell=lambda:mat("sh_c",(.035,.018,.05),.2,.3),foil=lambda:mat("sh_f",(.7,.42,.12),.25,.9),rock=lambda:mat("sh_r",(.16,.125,.09),.95),hot=lambda:mat("sh_h",(.1,.03,.01),.6,0,(1,.35,.06),14.))[kind](); me.materials.append(m); return link(bpy.data.objects.new("shard_"+kind,me))
+    me=bpy.data.meshes.new("shard"); bm.to_mesh(me); bm.free(); m=dict(metal=lambda:mat("sh_m",(.5,.5,.5),.3,.8),cell=lambda:mat("sh_c",(.020,.014,.030),.2,.3),foil=lambda:mat("sh_f",(.7,.42,.12),.25,.9),rock=lambda:mat("sh_r",(.16,.125,.09),.95),hot=lambda:mat("sh_h",(.1,.03,.01),.6,0,(1,.35,.06),14.))[kind](); me.materials.append(m); return link(bpy.data.objects.new("shard_"+kind,me))
 class Ejecta:
     def __init__(s,c,N=260,v=42,size=.9,kind="rock",seed=1,up=1.):
         s.c=np.array(c,float); s.w=Swarm("ej"+kind,shard(kind),N,size,seed); r=s.w.r; a=r.uniform(0,6.283,N); e=r.uniform(.35,1.45,N); m=v*r.uniform(.3,1,N)**.8; s.v=np.stack([m*np.cos(e)*np.cos(a),m*np.cos(e)*np.sin(a),m*np.sin(e)*up],1)

@@ -8,7 +8,7 @@ ES=1/20; RE=6371000*ES
 def reset(w=720,h=1280,spp=64,exposure=0.0):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s=bpy.context.scene; s.render.engine="CYCLES"; c=s.cycles
-    c.device="CPU"; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.03
+    c.device="CPU"; c.samples=spp; c.use_adaptive_sampling=True; c.adaptive_threshold=.05
     c.use_denoising=True
     try: c.denoiser="OPENIMAGEDENOISE"
     except Exception as e: print("denoiser",e)

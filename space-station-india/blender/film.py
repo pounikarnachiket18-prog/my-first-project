@@ -37,8 +37,10 @@ def shot_dock():
     def up(t): d,p,q,l,r=st(t); ship.rotation_mode="QUATERNION"; ship.matrix_world=Matrix.Translation((xf-.02-d,cy,cz))@Matrix.Rotation(math.pi/2,4,'Y'); hit=max(0,1-abs(t-(T2+.72*(T3-T2)))/.35); c.location=p+shake(t,.018*hit); c.data.lens=l; aim(c,q,r)
     return up,[c,ship],0.
 def shot_hero():
-    space(V((-.62,.30,.40)),15.,71.,-50,rot=.13); xf,cy,cz=ida(); ship=crew_ship(); ship.matrix_world=Matrix.Translation((xf-.02,cy,cz))@Matrix.Rotation(math.pi/2,4,'Y'); c=cam((0,0,0),(1,0,0),30)
-    def up(t): k=t/5.2; a=math.radians(L(-128,-108,k)); c.location=(L(92,86,k)*math.cos(a),L(92,86,k)*math.sin(a),L(-30,8,E(k))); aim(c,(0,0,L(2,-8,k)),L(-10,4,k))
+    """the whole station from above, truss up the frame, India sliding underneath"""
+    space(V((-.50,-.62,.60)),18.,75.,-50,rot=.45); xf,cy,cz=ida(); ship=crew_ship(); ship.matrix_world=Matrix.Translation((xf-.02,cy,cz))@Matrix.Rotation(math.pi/2,4,'Y'); c=cam((0,0,0),(1,0,0),27)
+    def up(t):
+        k=t/5.2; c.location=lv((-46,-34,112),(-22,-16,100),k); d=(V((2,0,-4))-c.location).normalized(); u=V((math.sin(math.radians(L(-24,-8,k))),math.cos(math.radians(L(-24,-8,k))),0)); r=d.cross(u).normalized(); u=r.cross(d); c.rotation_mode="QUATERNION"; c.rotation_quaternion=Matrix((r,u,-d)).transposed().to_quaternion()
     return up,[c],0.
 ARR=("S4_Array_1A","S4_1A","IROSA_Deployed_S41A")
 def slices(o,nx,nz):
@@ -63,7 +65,7 @@ def drop(keys):
 def shot_strike():
     """debris hits the starboard forward solar wing: beacons, vibration, the blankets shred"""
     R=space(V((-.30,-.62,.60)),14.,70.,-35); wing=fragment("wing",ARR,soot=.05); home=V(wing["home"]); drop(ARR); pan=cutwing(wing,7,2); bpy.data.objects.remove(wing); hit=V((-24.5,home.y,1.8)); TH=.95
-    sw=Swarm("cells",shard("cell"),520,.42,2); r=sw.w0=sw.r; vel=r.normal(size=(520,3))*np.array([5.5,7.5,5])+np.array([-3,3,1.5]); p0=np.array(hit)+r.normal(size=(520,3))*np.array([1.6,.2,1.6]); fo=Swarm("foil",shard("foil"),160,.30,3); vf=fo.r.normal(size=(160,3))*np.array([6,9,6]); hs=Swarm("sparks",shard("hot"),150,.10,4); vs=hs.r.normal(size=(150,3))*np.array([13,17,13])
+    sw=Swarm("cells",shard("cell"),520,.24,2); r=sw.w0=sw.r; vel=r.normal(size=(520,3))*np.array([5.5,7.5,5])+np.array([-3,3,1.5]); p0=np.array(hit)+r.normal(size=(520,3))*np.array([1.6,.2,1.6]); fo=Swarm("foil",shard("foil"),160,.17,3); vf=fo.r.normal(size=(160,3))*np.array([6,9,6]); hs=Swarm("sparks",shard("hot"),150,.10,4); vs=hs.r.normal(size=(150,3))*np.array([13,17,13])
     F=flash(hit+V((0,-1.2,0)),(1,.8,.55)); red=[]; em=mat("beacon",(.3,.01,.01),.3,0,(1,.03,.02),1.)
     for p in((-3.2,20,3.0),(-3.0,27,3.0),(-2.8,34.5,3.0),(-6,5,-2.4),(2.4,24,3.2)): red.append(flash(p,(1,.05,.03),.2)); b=bpy.data.meshes.new("b"); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=.17); bm.to_mesh(b); bm.free(); b.materials.append(em); q=link(bpy.data.objects.new("b",b)); q.location=p
     c=cam((0,0,0),(1,0,0),27); rr=np.random.default_rng(9); pv=[(V((ct.x*.10+(home.x-hit.x)*.1+rr.normal(0,.7),rr.normal(1.2,1.6),ct.z*.22+rr.normal(0,.6))),V(rr.normal(size=3).tolist()).normalized(),rr.uniform(.15,.75)) for _,ct,_ in pan]
