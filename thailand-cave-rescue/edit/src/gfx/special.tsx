@@ -426,7 +426,7 @@ export const Dedication: React.FC<GP> = ({t0, dur}) => {
   const f = useCurrentFrame();
   const a = Math.max(0, saidF(t0, 'N50', 'समन') - 10);
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 380, textAlign: 'center', opacity: life(f - a, dur - a, 30, 12), textShadow: shadow}}>
+    <div style={{position: 'absolute', left: 1000, right: 60, top: 400, textAlign: 'center', opacity: life(f - a, dur - a, 30, 12), textShadow: shadow}}>
       <div style={{fontFamily: F.hi, fontWeight: 300, fontSize: 40, color: C.dim}}>याद में</div>
       <div style={{fontFamily: F.title, fontSize: 110, color: C.ink, marginTop: 6}}>समन कुनान</div>
       <div style={{height: 1, width: 260, background: C.amber, margin: '22px auto 16px', opacity: 0.8}} />
