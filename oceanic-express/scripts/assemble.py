@@ -1,7 +1,7 @@
-"""Rendered scene frames → one continuous plate sequence (cuts, dissolve, rising-water wipe).  usage: assemble.py FRAMES_DIR PLATES_DIR WIDTH HEIGHT"""
+"""Rendered scene frames → one continuous plate sequence (cuts, dissolve, rising-water wipe).  usage: assemble.py FRAMES_DIR PLATES_DIR WIDTH HEIGHT [FRAME_COUNT]"""
 import cv2, numpy as np, os, sys, glob, bisect
 from concurrent.futures import ThreadPoolExecutor
-src, dst, W, H = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); os.makedirs(dst, exist_ok=True); N = 2136
+src, dst, W, H = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); os.makedirs(dst, exist_ok=True); N = int(sys.argv[5]) if len(sys.argv) > 5 else 2136
 CUTS = [(0, "s00a"), (52, "s00b"), (96, "s01a"), (148, "s01b"), (351, "s02"), (540, "s03"), (689, "s04"), (881, "s05"), (1035, "s06"), (1246, "s07"), (1577, "s08"), (1870, "s10a"), (2020, "s10b"), (2062, "s11")]
 IDX = {s: sorted(int(os.path.basename(p)[2:7]) for p in glob.glob(f"{src}/{s}/f_?????.jpg")) for _, s in CUTS}
 def get(s, f):
@@ -20,6 +20,6 @@ def one(f):
     if 144 <= f < 148: k = (f-143)/5; im = im*(1-k*.55)+np.array([225, 222, 215])*k*.55
     cv2.imwrite(f"{dst}/p_{f:05d}.jpg", np.clip(im, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 94])
 if __name__ == "__main__":
-    miss = [s for s in IDX if not IDX[s]]; assert not miss, f"no frames for {miss}"
+    miss = [s for c, s in CUTS if c < N and not IDX[s]]; assert not miss, f"no frames for {miss}"
     with ThreadPoolExecutor(4) as e: list(e.map(one, range(N)))
     print("plates", len(glob.glob(dst+"/p_*.jpg")))
