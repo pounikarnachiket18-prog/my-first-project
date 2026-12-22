@@ -1,13 +1,15 @@
 from paint_livery import *
 SIL=(176,180,184); GREY=(150,156,164)
 def emblem(s=512):
-    """Fictional badge: navy ring, sun over sea waves. Not a national roundel."""
-    k=4*s; im=Image.new("RGBA",(k,k),(0,0,0,0)); d=ImageDraw.Draw(im)
-    d.ellipse([0,0,k-1,k-1],fill=(18,40,92,255)); m=k*.09; d.ellipse([m,m,k-m,k-m],fill=(236,234,224,255))
-    d.pieslice([k*.29,k*.24,k*.71,k*.66],180,360,fill=(232,96,22,255))
-    for i,c in enumerate(((18,40,92,255),(10,104,58,255))):
-        z=k*(.50+i*.15); pts=[(x,z+k*.028*math.sin((x/k)*math.pi*7+i)) for x in np.linspace(k*.2,k*.8,120)]
-        d.line(pts,fill=c,width=int(k*.065),joint="curve")
+    """Fictional club badge: solid teal kite, amber sun over two waves. Deliberately not round and without
+    concentric rings, so it cannot read as a national roundel when small or motion-blurred."""
+    k=4*s; im=Image.new("RGBA",(k,k),(0,0,0,0)); d=ImageDraw.Draw(im); c=k/2
+    kite=lambda r:[(c,c-r),(c+r*.86,c),(c,c+r),(c-r*.86,c)]
+    d.polygon(kite(k*.5),fill=(244,190,60,255)); d.polygon(kite(k*.445),fill=(10,92,98,255))
+    d.pieslice([k*.34,k*.27,k*.66,k*.59],180,360,fill=(244,190,60,255))
+    for i,w in enumerate((.25,.17)):
+        z=k*(.53+i*.12); pts=[(x,z+k*.024*math.sin((x/k)*math.pi*9+i)) for x in np.linspace(c-k*w,c+k*w,400)]
+        for x,y in pts: d.ellipse([x-k*.025,y-k*.025,x+k*.025,y+k*.025],fill=(244,190,60,255))
     return im.resize((s,s),Image.LANCZOS)
 EMB=emblem()
 def rivets(d,hd,p0,p1,n,r=3):
