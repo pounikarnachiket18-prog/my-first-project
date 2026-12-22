@@ -7,9 +7,9 @@ add light shafts, particles and grade -> numbered frames -> Remotion assembles t
 ## Stages
 1. Reference analysis: done (`01_REFERENCE_ANALYSIS.md`)
 2. Asset bible: done (`02_ASSET_BIBLE.md`); planned items are built with their scenes
-3. Three-shot approval: **waiting for the user's approval**
-4. Remaining assets: barge, workshop, stainless car, 8-storey building, passengers, splash, bubbles, silt
-5. Low-resolution moving preview of the full 71.2 s against the original audio, for approval
+3. Three-shot approval: done; sea setting and red band chosen
+4. Remaining assets and all eleven scenes: built
+5. **In progress:** low-resolution moving preview of the full 71.2 s against the original audio, for approval
 6. Final render, shot by shot, resumable
 7. Assembly, audio check, QC report
 
@@ -26,4 +26,4 @@ Estimate from those figures: 720x1280 at 24 samples is about 45 s a frame, so 2,
 ## Known limits
 - Photoreal close-up human faces are the hardest item. The crowd shot (62.3-66.5 s) is best staged with varied people in partial light and backs of heads.
 - Splash and silt are planned as layered particle and volume effects, not a full fluid simulation.
-- Fish in the stills are posed; moving tail-beats are built into the library but have not been rendered as motion yet.
+
