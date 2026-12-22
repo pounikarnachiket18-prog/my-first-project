@@ -109,7 +109,7 @@ def build(time_of_day="blue", cam_xy=(150.0, -200.0), trees=True, clouds=True, f
     if time_of_day == "blue":
         predawn()
     elif time_of_day == "gold":
-        sky.gold(elev=5, azimuth=-150, sun_energy=3.4)
+        sky.gold(elev=float(os.environ.get("SUN_ELEV", "6")), azimuth=float(os.environ.get("SUN_AZ", "-25")), sun_energy=3.4)
     elif time_of_day == "monsoon":
         sky.monsoon()
     if clouds:

@@ -27,8 +27,12 @@ t0 = time.time()
 E = lambda k, d: [float(v) for v in os.environ.get(k, d).split(",")]   # noqa: E731
 
 tod = {"1.2": "blue", "3.5b": "monsoon", "9.7": "gold", "ov": "gold"}[shot]
-CAM = Vector(E("CAM", {"1.2": "-330,-170,370", "3.5b": "140,60,170", "9.7": "-40,-420,190", "ov": "0,-700,520"}[shot]))
-TGT = Vector(E("TGT", {"1.2": "160,190,150", "3.5b": "170,200,180", "9.7": "60,200,120", "ov": "0,150,100"}[shot]))
+if shot == "9.7":   # sunrise up the valley, raking along the face
+    os.environ.setdefault("SUN_AZ", "-8")
+    os.environ.setdefault("SUN_ELEV", "4")
+    os.environ.setdefault("LENS", "30")
+CAM = Vector(E("CAM", {"1.2": "-330,-170,370", "3.5b": "140,60,170", "9.7": "-620,-60,210", "ov": "0,-700,520"}[shot]))
+TGT = Vector(E("TGT", {"1.2": "160,190,150", "3.5b": "170,200,180", "9.7": "400,120,150", "ov": "0,150,100"}[shot]))
 S = SY.build(time_of_day=tod, trees=os.environ.get("TREES", "1") == "1", clouds=(shot != "ov"))
 
 
