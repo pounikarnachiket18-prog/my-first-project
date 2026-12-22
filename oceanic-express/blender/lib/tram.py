@@ -294,6 +294,15 @@ def text(body, size, loc, rot, m, col, ext=.004, space=1.12):
     c.font = bpy.data.fonts.load("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf", check_existing=True)
     o = bpy.data.objects.new("txt", c); o.location = loc; o.rotation_euler = rot; o.data.materials.append(m); col.objects.link(o); return o
 
+def wrap(B, body, size, s0, z0, m, col, off=.003):
+    """Signwriting that follows the curved nose."""
+    o = text(body, size, (0, 0, 0), (0, 0, 0), m, col, 0., 1.1); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o)
+    V = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
+    me.vertices.foreach_set("co", B.map(s0+V[:, 0], z0+V[:, 1], np.full(len(V), off)).ravel()); me.update()
+    if not me.materials: me.materials.append(m)
+    q = bpy.data.objects.new("number", me); col.objects.link(q); return q
+
 def build(name="tram", kind='long', number="1907", age=0., algae=0., lit=0., glass=True, doors=True, seats=True, trucks=True, polefit=True, open_doors=0.):
     """Returns a collection holding the whole vehicle, all parented to an empty called <name>_root."""
     B = Body() if kind == 'long' else Body(xs=3.35, nose=1.05)
@@ -364,12 +373,12 @@ def build(name="tram", kind='long', number="1907", age=0., algae=0., lit=0., gla
         for y in (-.72, .72):
             q = B.map(c+y*sg*1.08, 2.93); n = B.nrm(c+y*sg*1.08)
             t.lathe([(.055, 0), (.055, .05*sg), (.045, .055*sg)], q, 'x', M['brass'], 18); t.lathe([(.045, .05*sg), (0, .07*sg)], q, 'x', M['tail'], 14)
-        t.box((sg*(B.xs+.50), 0, EAVE+.40), (.26, 1.30, .30), M['deep']); t.box((sg*(B.xs+.62), 0, EAVE+.40), (.03, 1.20, .22), M['sign'])
-        for dz in (-.13, .13): t.box((sg*(B.xs+.64), 0, EAVE+.40+dz), (.03, 1.30, .025), M['brass'])
-        for dy in (-.64, .64): t.box((sg*(B.xs+.64), dy, EAVE+.40), (.03, .025, .28), M['brass'])
+        t.box((sg*(B.xs+.50), 0, EAVE+.50), (.26, 1.30, .30), M['deep']); t.box((sg*(B.xs+.62), 0, EAVE+.50), (.03, 1.20, .22), M['sign'])
+        for dz in (-.13, .13): t.box((sg*(B.xs+.64), 0, EAVE+.50+dz), (.03, 1.30, .025), M['brass'])
+        for dy in (-.64, .64): t.box((sg*(B.xs+.64), dy, EAVE+.50), (.03, .025, .28), M['brass'])
         r = (math.pi/2, 0, sg*math.pi/2)
-        text("OCEANIC EXPRESS", .125, (sg*(B.xs+.645), 0, EAVE+.40), r, M['rubber'], col, .003, 1.05)
-        text(number, .20, (x+sg*.012, -.62*sg, 1.22), r, M['gold'], col); 
+        text("OCEANIC EXPRESS", .125, (sg*(B.xs+.6365), 0, EAVE+.50), r, M['rubber'], col, .003, 1.05)
+        wrap(B, number, .20, c-.62, 1.22, M['gold'], col)
         t.tube([(sg*(B.xs+.6), 0, .5), (sg*(B.xs+B.nose+.38), 0, .5)], .045, M['iron']); t.box((sg*(B.xs+B.nose+.40), 0, .5), (.14, .20, .16), M['iron'])
         if trucks:
             for y in np.linspace(-.85, .85, 9): t.tube([(sg*(B.xs+.75), y, .42), (sg*(B.xs+1.05), y, .12)], .014, M['iron'], 6)

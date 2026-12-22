@@ -65,8 +65,8 @@ def colonise(objs, seed=0, mussels=2600, sponges=60, tufts=220, amount=1., zmin=
         n = Vector(n + r.normal(0, jitter, 3)).normalized(); return (n.to_track_quat('Z', 'Y') @ Quaternion((0, 0, 1), r.random()*6.28)).to_euler()
     C = bpy.data.collections.new("growth"); bpy.context.scene.collection.children.link(C)
     def inst(me, p, rot, s): o = bpy.data.objects.new("g", me); o.location = p; o.rotation_euler = rot; o.scale = s if hasattr(s, '__len__') else (s,)*3; C.objects.link(o)
-    MM = [mussel(f"mus{k}", k) for k in range(4)]; p, n = pick(int(mussels*7*amount), lambda N: .35+.65*np.clip(N[:, 2], -.3, 1)); ok = (patch(p, 1.15, 0)+.55*patch(p, 4.2, 1) > .24) & (p[:, 2] > zmin); p, n = p[ok][:int(mussels*amount)], n[ok]
-    for a, b in zip(p, n): inst(MM[r.integers(4)], a, orient(b, .55), r.uniform(.020, .046))
+    MM = [mussel(f"mus{k}", k) for k in range(4)]; p, n = pick(int(mussels*9*amount), lambda N: .35+.65*np.clip(N[:, 2], -.3, 1)); ok = (patch(p, 1.15, 0)+.55*patch(p, 4.2, 1) > .27) & (p[:, 2] > zmin); p, n = p[ok][:int(mussels*amount)], n[ok]
+    for a, b in zip(p, n): inst(MM[r.integers(4)], a, orient(b, .55), r.uniform(.028, .062))
     SS = [sponge(f"sp{k}", k, k > 2) for k in range(6)]; p, n = pick(int(sponges*8*amount), lambda N: np.clip(N[:, 2]+.25, 0, 1)); ok = (patch(p, .8, 3) > .12) & (p[:, 2] > zmin+.2); p, n = p[ok][:int(sponges*amount)], n[ok]
     for a, b in zip(p, n): s = r.uniform(.05, .17); inst(SS[r.integers(6)], a, orient(b*.6+np.array([0, 0, .4]), .12), (s, s, s*r.uniform(.8, 1.2)))
     g = leaf_mat("Cladophora", (.020, .045, .007), (.085, .115, .020)); G = [ribbon_clump(f"alg{k}", 80+k, g, 30, (.05, .24), .0045, lean, spread=.05) for k in range(5)]

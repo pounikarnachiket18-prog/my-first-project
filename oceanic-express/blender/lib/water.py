@@ -68,7 +68,7 @@ def read_exr(path):
     g = lambda e: next(v for k, v in out.items() if k.endswith(e))
     return np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B')], -1), next(v for k, v in out.items() if 'Depth' in k)
 
-def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=40, far=34., seed=0, particles=1.):
+def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=110, far=34., seed=0, particles=1.):
     """Single-scatter march through the caustic field: sun shafts that agree with the caustics on the bed."""
     import cv2
     H, W = z.shape; h, w = H//2, W//2; zz = cv2.resize(np.minimum(z, 1e3), (w, h), interpolation=cv2.INTER_NEAREST)
@@ -79,10 +79,10 @@ def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=40, far=34., seed=0, pa
     up = D[..., 2]; T = np.where(up > 1e-4, np.minimum(T, (SURF-C[2])/np.maximum(up, 1e-4)), T)
     dl = D/ln[..., None]; mu = -(dl @ SUN); g = .55; ph = (1-g*g)/(1+g*g-2*g*mu)**1.5*.35 + .25
     soft = [blur(caus, s) for s in (5, 11)]; n = len(caus); acc = np.zeros((h, w, 3), np.float32)
-    rng = np.random.default_rng(seed); jit = rng.random((h, w)); jit = cv2.GaussianBlur(jit, (0, 0), .6)
+    rng = np.random.default_rng(seed); jit = rng.random((h, w))
     ext = a[None, None]
     for i in range(steps):
-        f = (i + jit)/steps; d = T*f**1.5; dd = T*1.5*np.sqrt(np.maximum(f, 1e-3))/steps*ln
+        f = (i + jit)/steps; d = T*f; dd = T/steps*ln
         P = C + D*d[..., None]; hgt = SURF - P[..., 2]; q = P[..., :2] - SUN[:2]/SUN[2]*(-hgt)[..., None]*-1
         u = (q[..., 0]/TILE*.28 % 1)*n; v = ((1 - q[..., 1]/TILE*.28) % 1)*n
         s0 = cv2.remap(soft[0], u.astype(np.float32), v.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
@@ -91,7 +91,7 @@ def shafts(rgb, z, cam, caus, clarity=1., gain=1., steps=40, far=34., seed=0, pa
         L = np.exp(-hgt[..., None]*ext*.75)*np.exp(-(d*ln)[..., None]*ext)
         amb = np.clip(P[..., 2]/SURF, 0, 1)**1.9*.24
         acc += (L*(s*ph*1.9 + amb)[..., None]*dd[..., None]*np.array([.62, 1., .95])*.034*gain).astype(np.float32)
-    acc = cv2.GaussianBlur(cv2.bilateralFilter(acc, 7, .05, 5), (0, 0), 1.2); out = rgb + cv2.resize(acc, (W, H), interpolation=cv2.INTER_LINEAR)
+    acc = cv2.GaussianBlur(acc, (0, 0), 1.6); out = rgb + cv2.resize(acc, (W, H), interpolation=cv2.INTER_LINEAR)
     # suspended matter: a few soft, depth-tested motes placed in world space
     N = int(520*particles); r = rng.random((N, 4)); d = 1.2 + 11*r[:, 0]**.8; sx, sy = r[:, 1]*W, r[:, 2]*H
     lum = np.zeros((H, W), np.float32)

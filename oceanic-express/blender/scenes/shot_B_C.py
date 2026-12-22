@@ -33,16 +33,16 @@ if which == 'B':
 else:
     ang = math.radians(-63); cx, cy = 1.25-6.5*math.cos(ang), -1.5-6.5*math.sin(ang); pads = [(cx, cy, 6.5, 1.3, ang, -.02)]; cl = (-.75, -8.6, 1.25); tg = (.10, 0, 2.15); fo = 7.2
     # stripped as in the story (no seats, doors, glass, running gear), then aged and colonised
-    col, root, M, B = tram.build("sunk", number="1907", age=.55, algae=.62, lit=0, glass=False, doors=False, seats=False, trucks=False, polefit=False)
+    col, root, M, B = tram.build("sunk", number="1907", age=.55, algae=.74, lit=0, glass=False, doors=False, seats=False, trucks=False, polefit=False)
     root.location = (cx, cy, -.52); root.rotation_euler = (math.radians(3.2), math.radians(1.0), ang); bpy.context.view_layer.update()
     rb.bed(pads); R, A, Bm, rock = rb.dress(5, 15, pads=pads, cam=cl[:2], rocks=70, stones=620, grass=210, weeds=70, clear=[(-.6, -6., 1.3)])
-    bvh = growth.colonise(list(col.objects), 2, mussels=3000, sponges=70, tufts=300, zmin=.05)
+    bvh = growth.colonise(list(col.objects), 2, mussels=7500, sponges=110, tufts=300, zmin=.05)
     for me, e in rb.scan("dead_tree_trunk_02")[:1]: s = 3.4/max(e); rb.put(me, (-2.7, -1.6, float(rb.height(-2.7, -1.6, pads))-.05), 1.0, s, (0, .04))
     for x, y, s in ((-2.35, -4.5, .8), (1.25, -5.3, .5), (.7, -4.4, .28), (2.9, -2.6, 1.1)): rock(x, y, s)
     for x, y, k, s in ((-2.2, -5.0, 0, .9), (-2.5, -4.6, 3, 1.), (.75, -6.0, 5, .7), (1.25, -4.8, 1, 1.), (-1.9, -4.0, 4, .9), (1.6, -4.2, 2, 1.1)): rb.put(A[k], (x, y, float(rb.height(x, y, pads))), .2, s)
     for x, y, k, s in ((1.9, -3.7, 0, 1.), (-2.6, -3.7, 3, 1.)): rb.put(Bm[k], (x, y, float(rb.height(x, y, pads))), k, s)
     swim('carp', (-1.15, -4.3, .95), .2, .02); swim('carp', (-.35, -3.4, .62), .45, -.03, .9); swim('catfish', (.45, -5.0, .42), 2.95, .02, .8)
-    for p, y, k in (((-.55, -5.4, 1.75), 2.9, .9), ((-.25, -5.0, 1.55), 3.1, .8), ((-.8, -5.0, 1.42), 2.8, 1.)): swim('perch', p, y, .03, k)
+    for p, y, k in (((-.55, -5.4, 1.75), 2.9, .9), ((-.15, -4.8, 1.62), .35, .8), ((-.8, -5.0, 1.42), 2.8, 1.)): swim('perch', p, y, .03, k)
     c, s = math.cos(ang), math.sin(ang)
     W = lambda u, v, z: (cx+u*c-v*s, cy+u*s+v*c, z)                 # tram-local → world
     for k in range(26): swim('perch' if k % 3 else 'roach', W(r.uniform(-5, 5.6), r.uniform(-.6, .6), r.uniform(.7, 1.7)), ang+r.choice([0, math.pi])+r.normal(0, .5), r.normal(0, .1), .9)
