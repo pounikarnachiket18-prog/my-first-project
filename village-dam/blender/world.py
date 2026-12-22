@@ -1,6 +1,6 @@
 import bpy, os, numpy as np, math
 from mathutils import Vector, Matrix, Euler
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates, median_filter, grey_dilation, gaussian_filter1d
 from common import *
 from mesh import *
 from materials import build_materials, M
@@ -194,12 +194,19 @@ class World:
         dn = key(t, [(0, 1.1), (18.9, 1.1), (20.4, -.5), (21.7, -.5), (22.8, 1.0), (23.8, 1.0), (25.2, -.5), (36.5, -.5), (39.0, .95), (65, .95)])
         return np.where(w.wy > 0, up, w.wzb + dn), L
 
+    def calm(w, e, t):
+        """remove one-cell water spikes against boulders; soften the backwater wave travelling upstream"""
+        m = median_filter(e, 5); up = e - m > .16; e = np.where(grey_dilation(up, (3, 3)) & (e > m), m, e)
+        if t < 19:
+            k = ss(2.5, 5., SY0 + SDX * np.arange(e.shape[0]))[:, None]; e = lerp(e, gaussian_filter1d(e, 6., axis=0, mode='nearest'), k)
+        return e
+
     def upd_water(w, t):
         fr = min(t * FPS, NF - 1.001); f_ = max(fr + PRE * FPS, 0); i0 = int(f_); k_ = f_ - i0; c = [w.wj, w.wi]
         def rd(a): return np.asarray(a[i0], float) * (1 - k_) + np.asarray(a[i0 + 1], float) * k_ if k_ > 1e-3 else np.asarray(a[i0], float)
         sm = lambda a: map_coordinates(a, c, order=1, mode='nearest')
         inside = (np.abs(w.wx) < 14.9)
-        far, L = w.far_level(t); zs = sm(rd(w.eta)); zs = np.where(inside, zs, np.where(w.wy > 1, L, far)); z = lerp(far, zs, w.win)
+        far, L = w.far_level(t); zs = sm(w.calm(rd(w.eta), t)); zs = np.where(inside, zs, np.where(w.wy > 1, L, far)); z = lerp(far, zs, w.win)
         if w.cut is not None: z = np.where(w.wy > 1.0, L - .03, np.where(w.wy > con_toe(0) if t > 30.7 else w.wy > -.7, w.wt - .7, z))
         fo = sm(rd(w.foam) / 255) * inside * w.win
         q = rd(w.uv); D = [sm(q[:, :, i]) * inside for i in range(4)]
