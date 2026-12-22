@@ -66,7 +66,9 @@ class Ride:
         # hero drop: teardrop along +y (tail trails)
         mb = MB(); u = np.linspace(-1, 1, 17); r = np.sqrt(np.maximum(1 - u * u, 0)) * (1 - .32 * np.maximum(u, 0)) ; mb.tube([(0, k * (1.0 if k < 0 else 1.55), 0) for k in u], np.maximum(r, .003), M['hero'], 24); w.drop = mb.obj('hero')
         q = np.random.RandomState(5); w.nb = 520; w.q = q.rand(w.nb, 5); 
-        import bmesh; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.); w.bv = np.array([v.co[:] for v in bm.verts]); F = np.array([[v.index for v in f.verts] for f in bm.faces]); m = len(w.bv); bm.free()
+        import bmesh; bm = bmesh.new(); bm.from_mesh(W.wat.data)       # open the water sheet where the pipe passes through it (vertex order is kept)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(abs(v.co.x - X) < 1.15 and -6.6 < v.co.y < 2.1 for v in f.verts)], context='FACES_ONLY'); nv = len(W.wat.data.vertices); bm.to_mesh(W.wat.data); assert len(W.wat.data.vertices) == nv; bm.free()
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.); w.bv = np.array([v.co[:] for v in bm.verts]); F = np.array([[v.index for v in f.verts] for f in bm.faces]); m = len(w.bv); bm.free()
         w.bub = raw_mesh('bub', np.zeros((w.nb * m, 3)), (F[None] + np.arange(w.nb)[:, None, None] * m).reshape(-1, 3), M['drops'], True)
         l = bpy.data.lights.new('rl', 'POINT'); l.color = (.75, .95, 1); l.shadow_soft_size = .3; w.li = bpy.data.objects.new('rl', l); W.sc.collection.objects.link(w.li)
     def update(w, t):

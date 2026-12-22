@@ -14,6 +14,7 @@ def fr(s, f):
         miss.append(p); return np.zeros((H, W, 3), np.float32)
     if im.shape[0] != H: im = np.clip(cv2.resize(im.astype(np.float32), (W, H), interpolation=cv2.INTER_LANCZOS4), 0, 255)
     im = im.astype(np.float32)
+    if s == 'I' and f > 1350: g = 1 - .20 * min((f - 1350) / 90, 1); im = 255 * (im / 255) ** g      # lift the dusk scenes for phone screens
     if a.step == 1: b = cv2.GaussianBlur(im, (0, 0), 1.3); im = np.clip(im + .38 * (im - b), 0, 255)
     return im
 sm = lambda u: u * u * (3 - 2 * u)

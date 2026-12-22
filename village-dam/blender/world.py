@@ -313,12 +313,12 @@ class World:
     def upd_machine(w, t):
         p = w.pp
         def show(o, v): setp(o, 'hide_render', not v)
-        sp = float(ss(40.7, 42.1, t)); show(p['pipe'], t > 40.7); p['pipe'].location.y = -7.6 * (1 - sp); show(p['collar'], t > 41.9); k = float(ss(41.9, 42.35, t)); p['collar'].location.y = -.7 * (1 - k)
+        sp = float(ss(40.4, 42.1, t)); show(p['pipe'], t > 40.4); p['pipe'].location.y = -19. * (1 - sp); show(p['collar'], t > 41.9); k = float(ss(41.9, 42.35, t)); p['collar'].location.y = -.7 * (1 - k)
         show(p['saddle'], t > 40.4); p['saddle'].location.z = -1.4 * (1 - float(ss(40.4, 41.0, t)))
-        k = float(ss(42.2, 43.0, t)); dz = 4.2 * (1 - k)
+        k = float(ss(42.2, 43.0, t)); dz = 6.6 * (1 - k)
         for n in ('valve', 'stem', 'wheel'): show(p[n], t > 42.2)
         p['valve'].location.z = dz; op = float(ss(*VALVE_OPEN, t)); h0 = Vector((PIPE_X, -7.55, PIPE_Z + 2.6)); setp(p['wheel'], 'location', h0 + Vector((0, 0, dz))); setp(p['wheel'], 'rotation_euler', (0, 0, op * 4.2 * math.pi)); p['stem'].location.z = dz + .38 * op
-        k = float(ss(42.9, 43.6, t)); show(p['nozzle'], t > 42.9); p['nozzle'].location.y = -2.2 * (1 - k)
+        show(p['nozzle'], t > 42.2); p['nozzle'].location.z = dz
         # jet
         j = jet(t); hit = t >= JET_HIT; show(w.jet, j > .01)
         if j > .01:
@@ -333,7 +333,7 @@ class World:
             tb = w.tb; a = wheel_angle(t); k1 = float(ss(44.9, 45.75, t)); k2 = float(ss(50.9, 51.6, t)); k3 = float(ss(51.5, 52.5, t))
             for n, k, t0 in (('bearings', k1, 44.9), ('runner', k1, 44.9)): show(tb[n], t > t0); tb[n].location.z = (WHEEL[2] if n == 'runner' else 0) + 5.5 * (1 - k)
             tb['bearings'].location.z = 0 - 2.6 * (1 - k1); setp(tb['runner'], 'rotation_euler', (-a, 0, 0))
-            show(tb['coupling'], t > 50.9); tb['coupling'].location.x = PIPE_X + 1.75 + 2.8 * (1 - k2); setp(tb['coupling'], 'rotation_euler', (-a, 0, 0))
+            show(tb['coupling'], t > 50.9); tb['coupling'].location.x = PIPE_X + 1.75 + 7. * (1 - k2); setp(tb['coupling'], 'rotation_euler', (-a, 0, 0))
             for n in ('gen', 'cab', 'needle', 'pilot'): show(tb[n], t > 51.5); tb[n].location.z = (WHEEL[2] - WHEEL[2] if n != 'needle' else 2.82) + 5. * (1 - k3)
             setp(tb['needle'], 'rotation_euler', (0, math.radians(lerp(-78, 52, float(ss(52.6, 54.2, t))) + 2.5 * math.sin(t * 9) * float(ss(53.8, 54.2, t))), 0)); tb['pilot'].color = (float(ss(53.3, 53.5, t)), 0, 0, 1)
             show(w.cable, t > 52.6); k4 = float(ss(52.5, 53.1, t)); show(tb['garland'], t > 52.5); tb['garland'].location.z = 1.3 * (1 - k4)
