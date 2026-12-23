@@ -5,7 +5,8 @@
   "t1": 4.45,
   "cls": "B",
   "title": "The hook",
-  "src": "shots_d"
+  "src": "shots_d",
+  "x": 11
  },
  {
   "id": "1B",
@@ -13,7 +14,8 @@
   "t1": 5.75,
   "cls": "C",
   "title": "First bus",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 12
  },
  {
   "id": "5C",
@@ -21,7 +23,8 @@
   "t1": 9.95,
   "cls": "C",
   "title": "The street (SHOWCASE)",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 12
  },
  {
   "id": "Y1",
@@ -29,7 +32,8 @@
   "t1": 12.35,
   "cls": "C",
   "title": "Calendar back to 1985",
-  "src": "shots_d"
+  "src": "shots_d",
+  "x": 12
  },
  {
   "id": "1A",
@@ -37,7 +41,8 @@
   "t1": 14.5,
   "cls": "C",
   "title": "Town wakes",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 12
  },
  {
   "id": "2C",
@@ -45,7 +50,8 @@
   "t1": 17.85,
   "cls": "A/C",
   "title": "One room (LOOK-DEV 2)",
-  "src": "04_museum"
+  "src": "04_museum",
+  "x": 12
  },
  {
   "id": "1C",
@@ -53,7 +59,8 @@
   "t1": 19.45,
   "cls": "C",
   "title": "Museum door",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 12
  },
  {
   "id": "4D",
@@ -61,7 +68,8 @@
   "t1": 22.1,
   "cls": "A",
   "title": "29 December 1972",
-  "src": "04_museum"
+  "src": "04_museum",
+  "x": 12
  },
  {
   "id": "2B",
@@ -69,7 +77,8 @@
   "t1": 25.45,
   "cls": "A/C",
   "title": "Clippings",
-  "src": "04_museum"
+  "src": "04_museum",
+  "x": 12
  },
  {
   "id": "2A",
@@ -77,7 +86,8 @@
   "t1": 27.7,
   "cls": "C",
   "title": "The man (BENCHMARK)",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 18
  },
  {
   "id": "3A",
@@ -85,7 +95,8 @@
   "t1": 30.45,
   "cls": "B",
   "title": "Another century (claimed)",
-  "src": "03_story"
+  "src": "03_story",
+  "x": 12
  },
  {
   "id": "3B",
@@ -93,7 +104,8 @@
   "t1": 33.4,
   "cls": "B",
   "title": "The machine (claimed)",
-  "src": "03_story"
+  "src": "03_story",
+  "x": 12
  },
  {
   "id": "3C",
@@ -101,7 +113,8 @@
   "t1": 36.5,
   "cls": "B",
   "title": "Separation",
-  "src": "03_story"
+  "src": "03_story",
+  "x": 18
  },
  {
   "id": "3D",
@@ -109,7 +122,8 @@
   "t1": 40.15,
   "cls": "B",
   "title": "Alone",
-  "src": "03_story"
+  "src": "03_story",
+  "x": 18
  },
  {
   "id": "4A",
@@ -117,7 +131,8 @@
   "t1": 42.8,
   "cls": "B",
   "title": "Books, 1930s",
-  "src": "04_past"
+  "src": "04_past",
+  "x": 8
  },
  {
   "id": "4B",
@@ -125,7 +140,8 @@
   "t1": 43.75,
   "cls": "A",
   "title": "War, 1941-45",
-  "src": "04_past"
+  "src": "04_past",
+  "x": 12
  },
  {
   "id": "4C",
@@ -133,7 +149,8 @@
   "t1": 45.25,
   "cls": "A",
   "title": "Oil town, 1950s",
-  "src": "04_past"
+  "src": "04_past",
+  "x": 12
  },
  {
   "id": "4E",
@@ -141,7 +158,8 @@
   "t1": 47.4,
   "cls": "A",
   "title": "The collector, 1979",
-  "src": "04_museum"
+  "src": "04_museum",
+  "x": 12
  },
  {
   "id": "Y2",
@@ -149,7 +167,8 @@
   "t1": 49.0,
   "cls": "C",
   "title": "Calendar to 1979",
-  "src": "shots_d"
+  "src": "shots_d",
+  "x": 12
  },
  {
   "id": "5B",
@@ -157,7 +176,8 @@
   "t1": 51.1,
   "cls": "C",
   "title": "Kiosk",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 12
  },
  {
   "id": "Y3",
@@ -165,7 +185,8 @@
   "t1": 52.65,
   "cls": "C",
   "title": "Calendar to 1985",
-  "src": "shots_d"
+  "src": "shots_d",
+  "x": 9
  },
  {
   "id": "5A",
@@ -173,7 +194,8 @@
   "t1": 53.7,
   "cls": "C",
   "title": "Inside the PAZ",
-  "src": "05_bus"
+  "src": "05_bus",
+  "x": 11
  },
  {
   "id": "2D",
@@ -181,7 +203,8 @@
   "t1": 54.95,
   "cls": "C",
   "title": "Pupils",
-  "src": "shots_b"
+  "src": "shots_b",
+  "x": 10
  },
  {
   "id": "5D",
@@ -189,7 +212,8 @@
   "t1": 56.15,
   "cls": "C",
   "title": "Grocer's",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 12
  },
  {
   "id": "5E",
@@ -197,7 +221,8 @@
   "t1": 60.9,
   "cls": "B",
   "title": "A meeting (claimed, Moscow)",
-  "src": "05_moscow"
+  "src": "05_moscow",
+  "x": 12
  },
  {
   "id": "6A",
@@ -205,7 +230,8 @@
   "t1": 63.55,
   "cls": "B",
   "title": "The time ribbon (claimed)",
-  "src": "06_ribbon"
+  "src": "06_ribbon",
+  "x": 12
  },
  {
   "id": "6B",
@@ -213,7 +239,8 @@
   "t1": 65.5,
   "cls": "B",
   "title": "Unrolling",
-  "src": "06_ribbon"
+  "src": "06_ribbon",
+  "x": 12
  },
  {
   "id": "6C",
@@ -221,7 +248,8 @@
   "t1": 67.25,
   "cls": "B",
   "title": "Where it goes blank",
-  "src": "06_ribbon"
+  "src": "06_ribbon",
+  "x": 12
  },
  {
   "id": "6D",
@@ -229,7 +257,8 @@
   "t1": 69.65,
   "cls": "B",
   "title": "What is left",
-  "src": "04_museum"
+  "src": "04_museum",
+  "x": 18
  },
  {
   "id": "Y4",
@@ -237,7 +266,8 @@
   "t1": 71.75,
   "cls": "C",
   "title": "Calendar to 1991",
-  "src": "shots_d"
+  "src": "shots_d",
+  "x": 16
  },
  {
   "id": "7A",
@@ -245,7 +275,8 @@
   "t1": 73.6,
   "cls": "C",
   "title": "Empty room",
-  "src": "04_museum"
+  "src": "04_museum",
+  "x": 13
  },
  {
   "id": "7B",
@@ -253,7 +284,8 @@
   "t1": 75.1,
   "cls": "C",
   "title": "Empty street",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 12
  },
  {
   "id": "7C",
@@ -261,7 +293,8 @@
   "t1": 78.5,
   "cls": "C",
   "title": "He passes",
-  "src": "05_street"
+  "src": "05_street",
+  "x": 0
  },
  {
   "id": "END",
@@ -269,6 +302,7 @@
   "t1": 80.0,
   "cls": "-",
   "title": "Black",
-  "src": "remotion"
+  "src": "remotion",
+  "x": 0
  }
 ]

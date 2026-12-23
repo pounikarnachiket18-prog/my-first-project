@@ -4,16 +4,16 @@ _Generated from `docs/build_plan.py`; edit there, not here._
 
 Evidence class: **A** documented locally, **B** attributed claim, **C** cinematic reconstruction.
 
-Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. No move starts or stops without easing. Lock-offs are deliberate. **The first plan below was slow. The film now uses the faster mystery moves in `blender/lib/moves.py`: 57 cuts with rushes, whip pans, crash zooms, orbits and tilts. Where the two differ, `moves.py` wins.**
+Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. **The film uses the slow glides in `blender/lib/moves.py`: one unbroken constant-speed move per shot, no whip pans, no tilt, and a dissolve into every next shot. Where the older per-shot plan below differs, moves.py wins.**
 
 
 ### H0 The hook (4.45 s)
 - **Camera:** See moves.py; height -; angle -; - mm
-- **Subject / move:** The hook; Fast, see moves.py (-)
+- **Subject / move:** The hook; Slow glide, see moves.py (-)
 - **Focus:** -
 - **Depth:** -
 - **Light:** -
-- **Out:** Straight cut
+- **Out:** Dissolve
 
 ### 1B First bus (1.3 s)
 - **Camera:** Kerb, 1.2 m from wheel; height 0.25 m; angle +3 deg; 28 mm
@@ -33,11 +33,11 @@ Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal
 
 ### Y1 Calendar back to 1985 (2.4 s)
 - **Camera:** See moves.py; height -; angle -; - mm
-- **Subject / move:** Calendar back to 1985; Fast, see moves.py (-)
+- **Subject / move:** Calendar back to 1985; Slow glide, see moves.py (-)
 - **Focus:** -
 - **Depth:** -
 - **Light:** -
-- **Out:** Straight cut
+- **Out:** Dissolve
 
 ### 1A Town wakes (2.15 s)
 - **Camera:** Above road axis, y -20 m; height 14 to 5 m; angle -18 to -4 deg; 24 mm
@@ -153,11 +153,11 @@ Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal
 
 ### Y2 Calendar to 1979 (1.6 s)
 - **Camera:** See moves.py; height -; angle -; - mm
-- **Subject / move:** Calendar to 1979; Fast, see moves.py (-)
+- **Subject / move:** Calendar to 1979; Slow glide, see moves.py (-)
 - **Focus:** -
 - **Depth:** -
 - **Light:** -
-- **Out:** Straight cut
+- **Out:** Dissolve
 
 ### 5B Kiosk (2.1 s)
 - **Camera:** Kiosk side; height 1.5 m; angle level; 65 mm
@@ -169,11 +169,11 @@ Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal
 
 ### Y3 Calendar to 1985 (1.55 s)
 - **Camera:** See moves.py; height -; angle -; - mm
-- **Subject / move:** Calendar to 1985; Fast, see moves.py (-)
+- **Subject / move:** Calendar to 1985; Slow glide, see moves.py (-)
 - **Focus:** -
 - **Depth:** -
 - **Light:** -
-- **Out:** Straight cut
+- **Out:** Dissolve
 
 ### 5A Inside the PAZ (1.05 s)
 - **Camera:** Aisle; height 1.4 m; angle level; 28 mm
@@ -185,11 +185,11 @@ Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal
 
 ### 2D Pupils (1.25 s)
 - **Camera:** See moves.py; height -; angle -; - mm
-- **Subject / move:** Pupils; Fast, see moves.py (-)
+- **Subject / move:** Pupils; Slow glide, see moves.py (-)
 - **Focus:** -
 - **Depth:** -
 - **Light:** -
-- **Out:** Straight cut
+- **Out:** Dissolve
 
 ### 5D Grocer's (1.2 s)
 - **Camera:** Doorway; height 1.5 m; angle level; 50 mm
@@ -241,11 +241,11 @@ Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal
 
 ### Y4 Calendar to 1991 (2.1 s)
 - **Camera:** See moves.py; height -; angle -; - mm
-- **Subject / move:** Calendar to 1991; Fast, see moves.py (-)
+- **Subject / move:** Calendar to 1991; Slow glide, see moves.py (-)
 - **Focus:** -
 - **Depth:** -
 - **Light:** -
-- **Out:** Straight cut
+- **Out:** Dissolve
 
 ### 7A Empty room (1.85 s)
 - **Camera:** As 2C; height 1.70 m; angle -9 deg; 37 mm

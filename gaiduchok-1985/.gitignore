@@ -12,3 +12,4 @@ remotion/public/audio/
 renders/preview/
 renders/cut/
 audio/vo/*.wav
+renders/cut_fast/

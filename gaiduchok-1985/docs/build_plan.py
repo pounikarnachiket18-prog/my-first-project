@@ -30,12 +30,12 @@ S = [x.split('|') for x in '''
 7A|94|99|C|Empty room|The desk, lamp still on, chair empty|As 2C|1.70 m|-9 deg|37|Absence|Slow pull back|0.12 m/s|f/2.8 on lamp|FG lamp / BG shelves|Lamp only|Mirror of 2C|Lamp to street lamp|04_museum
 7B|99|104|C|Empty street|Same framing as 2A at blue dusk; first snow or last leaves, nobody|As 2A|1.45 m|+4 deg|35|The road|Pull back|0.2 m/s|f/5.6|FG leaves / BG lit Palace|Street lamps, blue hour|The question stays|Hold|05_street
 7C|104|107|C|He passes|Far away a hat and a briefcase cross under a lamp, then the lamp goes out|As 7B|1.45 m|+4 deg|85|Tiny figure|Lock-off|none|f/4|FG dark / BG lamp|One lamp|No answer|Lamp out = cut to black|05_street
-H0|0|4|B|The hook|A man in a hat walks out of a tear of light (picture of the claim)|See moves.py|-|-|-|The hook|Fast, see moves.py|-|-|-|-|-|Straight cut|shots_d
-2D|0|4|C|Pupils|Two pupils cross on the way to school|See moves.py|-|-|-|Pupils|Fast, see moves.py|-|-|-|-|-|Straight cut|shots_b
-Y1|0|4|C|Calendar back to 1985|Pages fly back from 2026 to 1985; year only, no day or month claimed|See moves.py|-|-|-|Calendar back to 1985|Fast, see moves.py|-|-|-|-|-|Straight cut|shots_d
-Y2|0|4|C|Calendar to 1979|Pages turn 1941 to 1979; year only, no day or month claimed|See moves.py|-|-|-|Calendar to 1979|Fast, see moves.py|-|-|-|-|-|Straight cut|shots_d
-Y3|0|4|C|Calendar to 1985|Pages turn 1979 to 1985; year only, no day or month claimed|See moves.py|-|-|-|Calendar to 1985|Fast, see moves.py|-|-|-|-|-|Straight cut|shots_d
-Y4|0|4|C|Calendar to 1991|Pages turn 1985 to 1991; year only, no day or month claimed|See moves.py|-|-|-|Calendar to 1991|Fast, see moves.py|-|-|-|-|-|Straight cut|shots_d
+H0|0|4|B|The hook|A man in a hat walks out of a tear of light (picture of the claim)|See moves.py|-|-|-|The hook|Slow glide, see moves.py|-|-|-|-|-|Dissolve|shots_d
+2D|0|4|C|Pupils|Two pupils cross on the way to school|See moves.py|-|-|-|Pupils|Slow glide, see moves.py|-|-|-|-|-|Dissolve|shots_b
+Y1|0|4|C|Calendar back to 1985|Pages fly back from 2026 to 1985; year only, no day or month claimed|See moves.py|-|-|-|Calendar back to 1985|Slow glide, see moves.py|-|-|-|-|-|Dissolve|shots_d
+Y2|0|4|C|Calendar to 1979|Pages turn 1941 to 1979; year only, no day or month claimed|See moves.py|-|-|-|Calendar to 1979|Slow glide, see moves.py|-|-|-|-|-|Dissolve|shots_d
+Y3|0|4|C|Calendar to 1985|Pages turn 1979 to 1985; year only, no day or month claimed|See moves.py|-|-|-|Calendar to 1985|Slow glide, see moves.py|-|-|-|-|-|Dissolve|shots_d
+Y4|0|4|C|Calendar to 1991|Pages turn 1985 to 1991; year only, no day or month claimed|See moves.py|-|-|-|Calendar to 1991|Slow glide, see moves.py|-|-|-|-|-|Dissolve|shots_d
 END|107|110|-|Black|Black screen, the last sound fades|-|-|-|-|None|None|-|-|-|-|Let the question ring|End|remotion
 '''.strip().split('\n')]
 R = {r[0]: dict(zip(K, r)) for r in S}
@@ -67,7 +67,7 @@ EDIT = '''
 54.95 56.15 5D .4   2.3
 56.15 60.9  5E -    -
 60.9  63.55 6A 0    4
-63.55 65.5  6B .4   4
+63.55 65.5  6B 1.6  2.4
 65.5  67.25 6C 0    3
 67.25 69.65 6D 0    3
 69.65 71.75 Y4 -    -
@@ -80,12 +80,15 @@ Q = []
 for e in EDIT:
     a, b, k, p, q = e.split(); r = dict(R[k]); D0 = float(r['t1']) - float(r['t0']); a, b = float(a), float(b); r['t0'], r['t1'] = a, b; r['D'] = round(b - a, 3) if p == '-' else D0; r['win'] = [0, r['D']] if p == '-' else [float(p), float(q)]; Q.append(r)
 R = Q
+LONG = {'H0', '2A', '3C', '3D', '6D', 'Y4', '7A'}                          # chapter changes melt more slowly
+for r, n in zip(R, R[1:]): r['x'] = 0 if n['id'] == 'END' else round(min(18 if r['id'] in LONG else 12, .36 * 24 * (n['t1'] - n['t0'])))      # dissolve into the next shot, in frames
+R[-1]['x'] = 0
 for a, b in zip(R, R[1:]): assert a['t1'] == b['t0'], (a['id'], b['id'])
-json.dump(R, open(D + 'shots.json', 'w'), ensure_ascii=False, indent=1); json.dump([{k: r[k] for k in ('id', 't0', 't1', 'cls', 'title', 'src')} for r in R], open(D + '../remotion/src/shots.json', 'w'), indent=1)
+json.dump(R, open(D + 'shots.json', 'w'), ensure_ascii=False, indent=1); json.dump([{k: r[k] for k in ('id', 't0', 't1', 'cls', 'title', 'src', 'x')} for r in R], open(D + '../remotion/src/shots.json', 'w'), indent=1)
 hd = '_Generated from `docs/build_plan.py`; edit there, not here._\n\nEvidence class: **A** documented locally, **B** attributed claim, **C** cinematic reconstruction.\n'
 o = ['# 06 Scene breakdown\n', hd, f'{len(R)} shots, {R[-1]["t1"]:.0f} s, 24 fps, 1080x1920. Timed to the final narration recording. Calendars appear where the narration says a year.\n\n| Shot | Time | Class | Action | Purpose |\n|---|---|---|---|---|']
 for r in R: o.append(f'| {r["id"]} {r["title"]} | {r["t0"]:g}-{r["t1"]:g} | {r["cls"]} | {r["action"]} | {r["purpose"]} |')
 open(D + '06_scene_breakdown.md', 'w').write('\n'.join(o) + '\n')
-o = ['# 08 Camera plan\n', hd, 'Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. No move starts or stops without easing. Lock-offs are deliberate. **The first plan below was slow. The film now uses the faster mystery moves in `blender/lib/moves.py`: 57 cuts with rushes, whip pans, crash zooms, orbits and tilts. Where the two differ, `moves.py` wins.**\n']
+o = ['# 08 Camera plan\n', hd, 'Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. **The film uses the slow glides in `blender/lib/moves.py`: one unbroken constant-speed move per shot, no whip pans, no tilt, and a dissolve into every next shot. Where the older per-shot plan below differs, moves.py wins.**\n']
 for r in R[:-1]: o.append(f'\n### {r["id"]} {r["title"]} ({r["t1"]-r["t0"]:g} s)\n- **Camera:** {r["pos"]}; height {r["h"]}; angle {r["angle"]}; {r["lens"]} mm\n- **Subject / move:** {r["subj"]}; {r["move"]} ({r["speed"]})\n- **Focus:** {r["focus"]}\n- **Depth:** {r["fgbg"]}\n- **Light:** {r["light"]}\n- **Out:** {r["trans"]}')
 open(D + '08_camera_plan.md', 'w').write('\n'.join(o) + '\n')

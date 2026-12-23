@@ -9,7 +9,7 @@ bp = lambda x, a, b, o=2: sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos')
 lp = lambda x, a, o=2: sosfilt(butter(o, a, 'low', fs=SR, output='sos'), x)
 hp = lambda x, a, o=2: sosfilt(butter(o, a, 'high', fs=SR, output='sos'), x)
 noise = lambda d: rng.normal(0, 1, int(d * SR + 1e-4)); tm = lambda d: np.arange(int(d * SR + 1e-4)) / SR
-sys.path.insert(0, H + '/../blender/lib'); import moves as MV
+sys.path.insert(0, H + '/../blender/lib'); 
 
 
 CUR = [None]                                                                        # the shot a foley or vehicle sound belongs to
@@ -86,15 +86,9 @@ def heart(t0, t1, r0, r1, g):
     t = t0
     while t < t1: q = (t - t0) / (t1 - t0); [add(X, t + o, np.sin(2 * np.pi * np.cumsum(58 * np.exp(-tm(.22) * 9) + 38) / SR) * np.exp(-tm(.22) * 17) * np.clip(tm(.22) / .006, 0, 1), g * a * (.6 + .4 * q)) for o, a in ((0, 1), (.21, .65))]; t += r0 + (r1 - r0) * q
 rk = np.random.default_rng(3); CUR[0] = None; quiet = ('6D', '7A')                 # the emptied wall and the empty room keep their silence
-for k, L_ in MV.MOVES.items():
-    for i, c in enumerate(L_):
-        ct = P(k, c['u0'] * R[k]['D']); CUR[0] = None
-        if not S[k][0] - .01 <= ct < Z(k) - .1: continue
-        soft = .45 if k in quiet else 1; fast = max(abs(c['wi']), abs(L_[i - 1]['wo'] if i else 0)) > 0
-        whoosh(ct + .10, .55 if fast else .42, (.16 if fast else .09) * soft * rk.uniform(.85, 1.15))
-        if c['e'] == 'slam': end = L_[i + 1]['u0'] if i + 1 < len(L_) else 1; whoosh(min(Z(k), P(k, end * R[k]['D'])) - .05, .9, .12)
-for k, g in (('H0', .30), ('5C', .24), ('Y1', .18), ('1A', .34), ('2A', .30), ('2C', .30), ('3A', .34), ('4A', .28), ('4B', .32), ('5A', .28), ('5E', .34), ('6A', .30), ('7A', .20), ('7B', .24)): add(X, A(k) + .03, hit, g); slam(A(k) + .02, .22 * g / .3)
-for k, i in (('2A', 1), ('2B', 2), ('2C', 2), ('4E', 2), ('5C', 1), ('5E', 1)): add(X, P(k, MV.cuts(k)[i] * R[k]['D']) + .02, hit, .20)
+for r_ in R.values():                                                               # a soft breath of air under every dissolve
+    if r_['x']: CUR[0] = None; whoosh(r_['t1'] + r_['x'] / 48 + .25, 1.3, .05 * (.45 if r_['id'] in quiet else 1) * rk.uniform(.85, 1.15))
+for k, g in (('H0', .30), ('5C', .24), ('Y1', .18), ('1A', .34), ('2A', .30), ('2C', .30), ('3A', .34), ('4A', .28), ('4B', .32), ('5A', .28), ('5E', .34), ('6A', .30), ('7A', .20), ('7B', .24)): add(X, A(k) + .10, hit, g * .5)
 suck(tx, 1.6, .22); add(X, tx, hit, .62); slam(tx, .5); suck(P('6D', .02), .9, .10); add(X, P('6D', .04), hit, .24); suck(P('7C', 2.12), 1.1, .12); add(X, P('7C', 2.12), hit, .38); slam(P('7C', 2.12), .3)
 heart(P('3A', 2.2), tx - .15, .92, .52, .62); heart(P('5E', .4), Z('5E'), .9, .8, .34); heart(P('6C', .5), P('6D', .7), .95, .85, .40); heart(P('7B', 2.4), P('7C', 2.0), .95, .62, .42)
 
@@ -102,7 +96,7 @@ def flick(t, g, p):                                                             
     n = int(.20 * SR); q = np.arange(n) / SR; x = bp(noise(.20), 1400, 9000)[:n] * (np.exp(-q * 60) + .55 * np.exp(-((q - .09) / .03) ** 2)) + lp(noise(.20), 500)[:n] * np.exp(-q * 45) * .9; add(F, t, x, g, p)
 sys.path.insert(0, H); from calendar_times import FLIPS
 for k, L_ in FLIPS.items(): A(k); [flick(S[k][0] + t + .10, .20, .35 * (-1) ** i) for i, t in enumerate(L_)]; e = S[k][0] + L_[-1] + .34; add(X, e, hit, .22); slam(e, .20)
-CUR[0] = None; add(X, P('H0', 2.10), hit, .22); suck(P('H0', 3.30), .8, .2); add(X, P('H0', 3.30), hit, .36); slam(P('H0', 3.30), .28); heart(.2, P('H0', 3.2), .8, .5, .5)
+CUR[0] = None; heart(.2, P('H0', 3.2), .8, .5, .5)
 
 # ---- the machine: transformer hum, spinning rings, a rising whine, arcs when it fails
 def machine(t0, t1, p0, p1, g):
