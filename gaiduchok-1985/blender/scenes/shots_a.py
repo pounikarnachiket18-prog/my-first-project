@@ -33,7 +33,7 @@ def s2B():
     for q in (-1, 1): b.tube(st, (q * .004, .09, 0), (q * -.004, -.075, 0), .0045, .0015, 8); [b.tube(st, (q * .016 + .015 * math.cos(k * .7), .105 + .02 * math.sin(k * .7), 0), (q * .016 + .015 * math.cos(k * .7 + .7), .105 + .02 * math.sin(k * .7 + .7), 0), .003, n=8) for k in range(9)]
     e = bpy.data.objects.new('sc', None); c.objects.link(e); [setattr(o, 'parent', e) for o in b.flush()]; e.location = (-.13, -.83, .80); e.rotation_euler.z = -.75; area(c, (-.9, -1.3, 1.9), (0, -.65, .8), 5, (.6, .75, 1), .8, .8)
     def pose(u, t):
-        k = E((u - .05) / .5); lift = E((u - .72) / .25); x, y = L(-.13, .015, k), L(-.55, -.66, k); z = .812 + .075 * (1 - k) ** 1.5; p.stand(nod=16, lean=24)
+        k = E((u - .05) / .5); lift = E((u - .72) / .25); x, y = L(-.13, .015, k), L(-.55, -.66, k); z = R4.build.top + .09 * (1 - k) ** 1.5; p.stand(nod=16, lean=24)
         a.location = (x, y, z); a.rotation_euler = (.25 * (1 - k), 0, L(-.5, .06, k)); p.reach('R', (x - .10, y + .165 + .05 * lift, z + .035 + .06 * lift), fwd=(.42, -1, -.28), curl=14, thumb=14); p.reach('L', (.25, -.50 + .006 * math.sin(t * 2), .85), fwd=(-.55, -1, -.18), curl=10)
         x = L(-.10, .10, E(u)); S.camera(sc, (x - .02, -1.62, 1.62), (x * .6 + .02, -.60, .82), 78, 1.30, 5.6)
     return sc, pose, 'room'
@@ -81,7 +81,7 @@ def s4E():
         b.box(T.flat(col, .75), x - .125, x + .125, y - .085, y + .085, z, z + h, w); b.box(T.flat((.60, .53, .39), .85), x - .117, x + .117, y - .087, y + .08, z + .003, z + h - .003, w, (x, y)); F.append(b.flush()); N.append(z + h)
     a = sheet(c, 'cut', .15, .19, 9)
     def pose(u, t):
-        n = int(20 * E((u - .06) / .84)); [hide(o, i >= n) for i, q in enumerate(F) for o in q]; s = (t * 1.15) % 1; d = int(t * 1.15); k = E(s / .55); x = L(-.12, .03, k); y = L(-.52, -.66, k); z = .814 + .05 * (1 - k); a.location = (x, y, z); a.rotation_euler.z = L(-.4, .1 * (-1) ** d, k)
+        n = int(20 * E((u - .06) / .84)); [hide(o, i >= n) for i, q in enumerate(F) for o in q]; s = (t * 1.15) % 1; d = int(t * 1.15); k = E(s / .55); x = L(-.12, .03, k); y = L(-.52, -.66, k); z = R4.build.top + .06 * (1 - k); a.location = (x, y, z); a.rotation_euler.z = L(-.4, .1 * (-1) ** d, k)
         p.stand(nod=16, lean=24); p.reach('R', (x - .10, y + .165, z + .035), fwd=(.42, -1, -.28), curl=14, thumb=14); p.reach('L', (.25, -.44, .85), fwd=(-.3, -1, -.18), curl=10); w = 2 * math.pi * u * 2.5; R4.build.sun.energy = 7 * max(0, math.sin(w)) ; q = .5 + .5 * math.sin(w); [setattr(l, 'energy', e * (.25 + 1.3 * q)) for l, e in zip(R4.build.wins, (34, 60))]; R4.build.lamp.energy = 17 * (1.1 - .75 * q); S.camera(sc, (.05, -1.95, 1.80), (.03, -.58, .86), 60, 1.6, 5.6)
     return sc, pose, 'room'
 

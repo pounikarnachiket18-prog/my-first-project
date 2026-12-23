@@ -43,6 +43,6 @@ for r in R:
     if r['id'][0] != g: g = r['id'][0]; q = [x for x in R if x['id'][0] == g]; o.append(f'\n## {NAMES[g]} ({q[0]["t0"]:g}-{q[-1]["t1"]:g} s)\n\n| Shot | Time | Class | Action | Purpose |\n|---|---|---|---|---|')
     o.append(f'| {r["id"]} {r["title"]} | {r["t0"]:g}-{r["t1"]:g} | {r["cls"]} | {r["action"]} | {r["purpose"]} |')
 open(D + '06_scene_breakdown.md', 'w').write('\n'.join(o) + '\n')
-o = ['# 08 Camera plan\n', hd, 'Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. No move starts or stops without easing. Lock-offs are deliberate.\n']
+o = ['# 08 Camera plan\n', hd, 'Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. No move starts or stops without easing. Lock-offs are deliberate. **The first plan below was slow. The film now uses the faster mystery moves in `blender/lib/moves.py`: 56 cuts with rushes, whip pans, crash zooms, orbits and tilts. Where the two differ, `moves.py` wins.**\n']
 for r in R[:-1]: o.append(f'\n### {r["id"]} {r["title"]} ({r["t1"]-r["t0"]:g} s)\n- **Camera:** {r["pos"]}; height {r["h"]}; angle {r["angle"]}; {r["lens"]} mm\n- **Subject / move:** {r["subj"]}; {r["move"]} ({r["speed"]})\n- **Focus:** {r["focus"]}\n- **Depth:** {r["fgbg"]}\n- **Light:** {r["light"]}\n- **Out:** {r["trans"]}')
 open(D + '08_camera_plan.md', 'w').write('\n'.join(o) + '\n')

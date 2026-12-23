@@ -1,20 +1,15 @@
 # 09 Sound design plan
 
-Status: planned. No audio has been produced yet.
+Status: effects mix built by `audio/build_audio.py`, timed to the camera cuts. The voice in it is a temporary computer voice and must be replaced.
 
 ## Stems (48 kHz, 24-bit WAV, all start at 0)
-`01_narration`, `02_music`, `03_environment`, `04_foley`, `05_vehicles`, `06_transitions`, `07_effects`
+`01_narration`, `03_environment`, `04_foley`, `05_vehicles`, `06_transitions`
 
-## Score (original)
-| Scene | Instruments | Idea |
-|---|---|---|
-| 1 | Wind-like pad, single felt piano notes | Town theme, three notes |
-| 2 | Felt piano, soft clock pulse | His theme: the same three notes, completed |
-| 3 | Glass tones, rising air | Theme reversed; stops dead at the separation |
-| 4 | Cello, small strings | Theme grows older each era |
-| 5 | Almost none | The town is the music |
-| 6 | Solo violin over room tone | Theme with a missing last note |
-| 7 | Three piano notes | Last note never arrives |
+## No music
+The film has no score. Tension comes from sound effects and silence:
+- a whoosh on each fast camera cut, a deep hit or slam on the key ones, and a rising "suck" of air before some of them
+- a heartbeat, a loud clock and wind, by scene
+- total silence when the children are pulled apart, and in the empty room (6D)
 
 ## Benchmark street (2A), front to back
 1. His leather soles on damp grit, timed to the walk cycle
@@ -25,7 +20,7 @@ Status: planned. No audio has been produced yet.
 6. Crows overhead; dry leaves; a loudspeaker murmur far down the street, unintelligible
 
 ## Mix
-Narration at -16 LUFS short-term, music 14 dB below it, street 12 dB below. Master at -14 LUFS integrated, -1 dBTP. At least three silences: before "लड़का" (scene 3), the end of 6D, and before "तो वो कौन था".
+Narration at -16 LUFS short-term, street and effects about 12 dB below. Master at -14 LUFS integrated, -1 dBTP. At least three silences: before "लड़का" (scene 3), the end of 6D, and before "तो वो कौन था".
 
 ## Sources
-Music and most effects are synthesised for this film. Any recorded effect must be CC0 or CC-BY and listed in `assets_licences.md`. No Soviet songs or archive recordings.
+Most effects are synthesised for this film. Any recorded effect must be CC0 or CC-BY and listed in `assets_licences.md`. No Soviet songs or archive recordings.

@@ -45,7 +45,11 @@ def build(man=True, desk=True, mood='eve', clips=17, full=True):
             if ph: b.box(gry, x0, x0 + w * .38, h * .48, h * .80, .0005, .0008)
             for k in range(int((h * (.42 if ph else .74)) / .0065)): b.box(ink, x0, x0 + w * (.38 if rnd.random() < .85 else .22), h * .06 + k * .0065, h * .06 + k * .0065 + .0022, .0005, .0007)
         b.T = Matrix.Identity(4)
-    for i in range(clips): clip(rnd.uniform(-.68, .60), rnd.uniform(-.92, -.52), rnd.uniform(.08, .17), rnd.uniform(.09, .2), rnd.uniform(-.5, .5), .7905 + i * .0011)
+    lay = []  # a clipping only lies higher where it really overlaps another one
+    for i in range(clips):
+        q = [rnd.uniform(-.68, .60), rnd.uniform(-.92, -.52), rnd.uniform(.08, .17), rnd.uniform(.09, .2), rnd.uniform(-.5, .5)]; r0 = math.hypot(q[2], q[3]) / 2; C_, S_ = math.cos(q[4]), math.sin(q[4]); cx = q[0] + (q[2] * C_ - q[3] * S_) / 2; cy = q[1] + (q[2] * S_ + q[3] * C_) / 2; k = 1 + max([l for x, y, r, l in lay if math.hypot(x - cx, y - cy) < r + r0], default=-1)
+        lay.append((cx, cy, r0, k)); clip(*q, .7905 + k * .0009)
+    build.top = .7905 + (1 + max([l for x, y, r, l in lay if math.hypot(x + .05, y + .66) < r + .2], default=-1)) * .0009
     for i in range(7): z = .79 + i * .034; b.box(T.flat(rnd.choice(((.30, .20, .10), (.20, .06, .04), (.10, .14, .13), (.36, .28, .16))), .75), .80, 1.08, -.88, -.56, z, z + .030, rnd.uniform(-.06, .06)); b.box(pc[1], .815, 1.075, -.87, -.57, z + .004, z + .026, 0)
     lathe_ = lathe if desk else (lambda *a, **k: None)
     lathe_(c, [(.0001, 0), (.035, 0), (.036, .07), (.028, .085), (.028, .1), (.0001, .1)], (-.80, -.55, .787), T.flat((.55, .50, .38), .3)); b.tube(dw, (-.80, -.55, .85), (-.77, -.50, 1.0), .005)

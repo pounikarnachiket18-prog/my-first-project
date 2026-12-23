@@ -42,12 +42,16 @@ def s3A():
 def pair(c): return kid(c, 'a', 'boy', 'grey', hair='short04'), kid(c, 'g', 'girl', 'beige', hair='bob02')
 
 
+G = (30, 15, 30, 15)  # clasp: finger curl, thumb (boy, then girl)
+
+
 def s3B():
     sc, c = fresh('mach'); b = T.Batch(c, 'm'); dk = T.flat((.045, .05, .055), .35, .3); b.quad(dk, (-3, .9, 0), (3, .9, 0), (3, .9, 3), (-3, .9, 3)); [b.box(T.flat((.10, .11, .12), .3, .6), x, x + .05, .84, .9, 0, 3) for x in (-1.1, -.55, 0, .55, 1.1)]; b.quad(dk, (-3, -3, 0), (3, -3, 0), (3, .9, 0), (-3, .9, 0)); b.flush(); a, g = pair(c); world(sc, (.4, .6, .8), .05); LT = [area(c, (0, -1.2, 1.6), (0, 0, .8), 14, (.72, .92, 1), .1, 1.2) for _ in range(3)]
     def pose(u, t):
         sh = .004 * math.sin(t * 31) * E((t - 2.4) / 1.2); k = E(t / 1.7); m = (0 + sh, -.20, .74 + sh)
         for p, x, r in ((a, .34, 8), (g, -.34, -8)): p.arm.location = (x, 0, 0); p.arm.rotation_euler.z = math.radians(r); p.stand(nod=8, turn=-r * 2)
-        a.reach('R', (m[0] + .062 + .11 * (1 - k), m[1] - .005, m[2] + .045 + .02 * (1 - k)), fwd=(-.9, -.1, -.28), palm=(-.2, .25, -1), curl=8 + 40 * k, thumb=30); g.reach('L', (m[0] - .062 - .11 * (1 - k), m[1] + .005, m[2] - .018 - .02 * (1 - k)), fwd=(.95, -.1, .02), palm=(-.1, .15, 1), curl=8 + 38 * k, thumb=30)
+        op = 1 - k; a.reach('R', (m[0] + .070 + .11 * op, m[1] - .020, m[2] + .020 + .02 * op), fwd=(-1, .06, -.16), palm=(0, 1, -.35), curl=8 + G[0] * k, thumb=G[1])  # palm to palm, like a handshake
+        g.reach('L', (m[0] - .070 - .11 * op, m[1] + .022, m[2] - .004 - .02 * op), fwd=(1, -.06, -.05), palm=(0, -1, .35), curl=8 + G[2] * k, thumb=G[3])
         for i, l in enumerate(LT): q = ((t * 1.1 + i / 3) % 1); l.location = (-1.9 + 3.8 * q, -1.1, 1.5); l.rotation_euler = (Vector(l.location) - Vector((0, -.1, .75))).to_track_quat('Z', 'Y').to_euler(); l.data.energy = 44 * math.sin(math.pi * q) ** 2
         S.camera(sc, (.03 * math.sin(t * 1.3), -1.55 + .15 * u, .92 + .01 * math.sin(t * 2.1)), (sh * 2, -.12, .77), 62, 1.36 - .15 * u, 2.8)
     return sc, pose, 'glow'

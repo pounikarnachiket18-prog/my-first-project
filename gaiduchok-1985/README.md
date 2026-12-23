@@ -2,7 +2,7 @@
 
 A JUST KNOW IT film. Vertical 1080x1920, 110 s, Hindi narration, Blender + Remotion.
 
-**Status: pre-production, waiting for approval.** Two look-dev frames, five low-resolution angle previews and a 3-second silent motion test exist. The JUST KNOW IT logo appears only as a shop signboard inside the town. There is no narration, music, edit or finished shot yet.
+**Status: low-resolution mystery draft.** All 27 shots exist as a 24 fps draft with a temporary voice. There is no music: only effects and silence. The JUST KNOW IT logo appears only as a shop signboard inside the town. Still to do: the final narration recording, the timing lock, the full-quality render and the final export.
 
 | # | Document |
 |---|---|

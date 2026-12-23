@@ -4,7 +4,7 @@ _Generated from `docs/build_plan.py`; edit there, not here._
 
 Evidence class: **A** documented locally, **B** attributed claim, **C** cinematic reconstruction.
 
-Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. No move starts or stops without easing. Lock-offs are deliberate.
+Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal lengths are for a 36 mm tall vertical gate, as used in the Blender camera. No move starts or stops without easing. Lock-offs are deliberate. **The first plan below was slow. The film now uses the faster mystery moves in `blender/lib/moves.py`: 56 cuts with rushes, whip pans, crash zooms, orbits and tilts. Where the two differ, `moves.py` wins.**
 
 
 ### 1A Town wakes (4.5 s)
