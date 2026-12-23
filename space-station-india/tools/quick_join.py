@@ -11,13 +11,13 @@ B=lambda z:ImageFont.truetype("edit/public/InterDisplay-Bold.otf",z); M=lambda z
 def _label():
     f=ImageFont.truetype("edit/public/Mukta-SemiBold.ttf",27,layout_engine=ImageFont.Layout.RAQM); x="काल्पनिक CGI"; w=round(f.getlength(x)); g=Image.new("RGBA",(w+28,42),(0,0,0,0)); d=ImageDraw.Draw(g); d.rounded_rectangle((0,0,w+27,41),9,fill=(0,0,0,105)); d.text((14,21),x,font=f,fill=(255,255,255,235),anchor="lm"); return g
 # wall calendar on the two spoken dates: sprite folder, film second it enters, seconds on screen, height of the calendar's middle
-CAL=[("1979",at("rewind",.91),3.95,880),("2024",at("roof",.02),2.75,560)]
+CAL=[("1979",at("rewind",.91),3.95,880),("2024",at("roof",.02),2.75,560),("aus",at("skylab",1.31),2.5,900)]
 def cal(lay,s):
     for n,t0,T_,cy in CAL:
         i=round((s-t0)*24); q=f"/home/user/data/film_cal/{n}/{i:04d}.png"
         if i<0 or i>=round(T_*24)-1 or not os.path.exists(q): continue
-        g=Image.open(q).convert("RGBA").resize((560,945),Image.LANCZOS); u=i/24; a=min(1,(u+.04)/.34); b=max(0,(u-(T_-.30))/.26); off=(1-(1-(1-a)**3))*900+b**2.2*1000
-        x,y=(W_-560)//2,round(cy-634+off); sh=Image.new("RGBA",(W_,H_),(0,0,0,0)); k=Image.new("L",(W_,H_),0); k.paste(g.getchannel("A"),(x+10,y+20)); k=k.resize((180,320)).filter(ImageFilter.GaussianBlur(5)).resize((W_,H_)).point(lambda v:int(v*.5)); sh.putalpha(k); lay.alpha_composite(sh); m=Image.new("RGBA",(W_,H_),(0,0,0,0)); m.paste(g,(x,y)); lay.alpha_composite(m)
+        w,h,my=(720,640,300) if n=="aus" else (560,945,634); g=Image.open(q).convert("RGBA").resize((w,h),Image.LANCZOS); u=i/24; a=min(1,(u+.04)/.34); b=max(0,(u-(T_-.30))/.26); off=(1-(1-(1-a)**3))*900+b**2.2*1000
+        x,y=(W_-w)//2,round(cy-my+off); sh=Image.new("RGBA",(W_,H_),(0,0,0,0)); k=Image.new("L",(W_,H_),0); k.paste(g.getchannel("A"),(x+10,y+20)); k=k.resize((180,320)).filter(ImageFilter.GaussianBlur(5)).resize((W_,H_)).point(lambda v:int(v*.5)); sh.putalpha(k); lay.alpha_composite(sh); m=Image.new("RGBA",(W_,H_),(0,0,0,0)); m.paste(g,(x,y)); lay.alpha_composite(m)
 LABEL=_label()   # fiction notice, on every frame
 E=lambda x:1-(1-min(1,max(0,x)))**4
 import sys; sys.path.insert(0,"tools"); from timeline import source,RAMP,SLOW
