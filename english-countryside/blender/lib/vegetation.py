@@ -216,6 +216,7 @@ def shrub(seed, kind="hedge", R=.55, n=2600):
     me = _mesh(f"{kind}_{seed}", V, F, mats, mi, attrs={"lv": lv}); _c[k] = me; return me
 
 # -------------------------------------------------------------- scattering with wind
+STATIC = False    # aerials: no wind nodes, so the instance tree is built once and reused every frame
 def _windgroup(amp, freq):
     n = f"Scatter_{amp}_{freq}"; g = bpy.data.node_groups.get(n)
     if g: return g
@@ -231,7 +232,7 @@ def _windgroup(amp, freq):
     nz = A('ShaderNodeTexNoise', noise_dimensions='4D'); L(off.outputs[0], nz.inputs['Vector']); w = A('ShaderNodeMath', operation='MULTIPLY'); L(tm.outputs[0], w.inputs[0]); w.inputs[1].default_value = .35*freq; L(w.outputs[0], nz.inputs['W']); nz.inputs['Scale'].default_value = 1.0; nz.inputs['Detail'].default_value = 2
     s = A('ShaderNodeVectorMath', operation='SUBTRACT'); L(nz.outputs[1], s.inputs[0]); s.inputs[1].default_value = (.5, .42, .5); sc = A('ShaderNodeVectorMath', operation='MULTIPLY'); L(s.outputs[0], sc.inputs[0]); sc.inputs[1].default_value = (amp*2, amp*2, 0)
     ro = A('FunctionNodeRotateEuler', rotation_type='EULER') if False else None
-    r1 = A('FunctionNodeEulerToRotation'); L(na("rot", 'FLOAT_VECTOR'), r1.inputs[0]); r2 = A('FunctionNodeEulerToRotation'); L(sc.outputs[0], r2.inputs[0]); rr = A('FunctionNodeRotateRotation', rotation_space='GLOBAL'); L(r1.outputs[0], rr.inputs[0]); L(r2.outputs[0], rr.inputs[1]); L(rr.outputs[0], ins.inputs[5]); L(ins.outputs[0], o.inputs[0]); return g
+    r1 = A('FunctionNodeEulerToRotation'); L(na("rot", 'FLOAT_VECTOR'), r1.inputs[0]); r2 = A('FunctionNodeEulerToRotation'); L(sc.outputs[0], r2.inputs[0]); rr = A('FunctionNodeRotateRotation', rotation_space='GLOBAL'); L(r1.outputs[0], rr.inputs[0]); L(r2.outputs[0], rr.inputs[1]); L((r1 if STATIC else rr).outputs[0], ins.inputs[5]); L(ins.outputs[0], o.inputs[0]); [g.nodes.remove(x) for x in (tm, mul, c, neg, off, nz, w, s, sc, r2, rr) if STATIC]; return g
 def scatter(name, meshes, P, scale, seed=0, amp=.10, freq=1.0, tilt=.08, yaw=None, col=None):
     """instance meshes at points P (N,3) with travelling-gust wind. scale: scalar range or (N,) array"""
     P = np.asarray(P, float); N = len(P); rng = np.random.default_rng(seed); src = bpy.data.collections.new(name+"_src")
@@ -241,6 +242,11 @@ def scatter(name, meshes, P, scale, seed=0, amp=.10, freq=1.0, tilt=.08, yaw=Non
     y = rng.uniform(-math.pi, math.pi, N) if yaw is None else yaw+rng.normal(size=N)*.5
     a = me.attributes.new("rot", 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set("vector", np.stack([rng.normal(size=N)*tilt, rng.normal(size=N)*tilt, y], 1).astype(np.float32).ravel())
     a = me.attributes.new("idx", 'INT', 'POINT'); a.data.foreach_set("value", rng.integers(0, len(meshes), N).astype(np.int32))
+    if (STATIC or amp == 0) and N < 9000:   # still plants as linked objects: the renderer keeps them in memory between frames (10x less overhead)
+        R = np.zeros(N*3); me.attributes["rot"].data.foreach_get("vector", R); R = R.reshape(-1, 3); C = np.zeros(N*3); me.attributes["scl"].data.foreach_get("vector", C); C = C.reshape(-1, 3); I = np.zeros(N, np.int32); me.attributes["idx"].data.foreach_get("value", I)
+        grp = bpy.data.collections.new(name); (col or bpy.context.scene.collection).children.link(grp); ems = [q.data for q in sorted(src.objects, key=lambda q: q.name)]
+        for i in range(N): q = bpy.data.objects.new(name, ems[I[i]]); q.location = P[i]; q.rotation_euler = R[i]; q.scale = C[i]; grp.objects.link(q)
+        return grp
     o = bpy.data.objects.new(name, me); (col or bpy.context.scene.collection).objects.link(o); m = o.modifiers.new("Scatter", 'NODES'); m.node_group = _windgroup(amp, freq)
     ident = [x.identifier for x in m.node_group.interface.items_tree if x.in_out == 'INPUT'][1]
     try: m[ident] = src

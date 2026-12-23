@@ -57,6 +57,7 @@ def haze(D=1500, col=(.62, .74, .86), strength=.75, warm=None, start=25):
         if not m.node_tree or m.get("hz"): continue
         nt = m.node_tree; o = next((n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'), None)
         if not o or not o.inputs[0].links: continue
+        m.cycles.emission_sampling = 'NONE'     # haze is not a light: stops Cycles building a light tree over every leaf, every frame
         src = o.inputs[0].links[0].from_socket; cd = M.N(nt, 'ShaderNodeCameraData'); a = M.N(nt, 'ShaderNodeMath', operation='SUBTRACT'); nt.links.new(cd.outputs['View Distance'], a.inputs[0]); a.inputs[1].default_value = start; mx = M.N(nt, 'ShaderNodeMath', operation='MAXIMUM'); nt.links.new(a.outputs[0], mx.inputs[0]); mx.inputs[1].default_value = 0
         d = M.N(nt, 'ShaderNodeMath', operation='DIVIDE'); nt.links.new(mx.outputs[0], d.inputs[0]); d.inputs[1].default_value = -D; e = M.N(nt, 'ShaderNodeMath', operation='EXPONENT'); nt.links.new(d.outputs[0], e.inputs[0]); f = M.N(nt, 'ShaderNodeMath', operation='SUBTRACT'); f.inputs[0].default_value = 1; nt.links.new(e.outputs[0], f.inputs[1])
         lp = M.N(nt, 'ShaderNodeLightPath'); k = M.N(nt, 'ShaderNodeMath', operation='MULTIPLY'); nt.links.new(f.outputs[0], k.inputs[0]); nt.links.new(lp.outputs[0], k.inputs[1])
@@ -72,7 +73,7 @@ def keycam(o, f, loc, tgt, focus=None, lens=None):
     if focus: o.data.dof.focus_distance = focus; o.data.dof.keyframe_insert("focus_distance", frame=f)
     if lens: o.data.lens = lens; o.data.keyframe_insert("lens", frame=f)
 def render(rx, ry, spp, out=None, look='AgX - Medium High Contrast', exposure=0, threads=0):
-    s = bpy.context.scene; r = s.render; r.engine = 'CYCLES'; c = s.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transmission_bounces = 3; c.transparent_max_bounces = 6; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4
+    s = bpy.context.scene; r = s.render; r.engine = 'CYCLES'; c = s.cycles; c.samples = spp; c.use_denoising = True; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transmission_bounces = 3; c.transparent_max_bounces = 6; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.use_light_tree = False
     r.resolution_x, r.resolution_y = rx, ry; r.use_persistent_data = True; r.fps = 24; s.view_settings.view_transform = 'AgX'; s.view_settings.look = look; s.view_settings.exposure = exposure; r.image_settings.file_format = 'PNG'
     if threads: r.threads_mode = 'FIXED'; r.threads = threads
     if out: r.filepath = os.path.abspath(out)
@@ -199,7 +200,7 @@ def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flow
     if carpet:     # colour seen between blooms from height
         m, nt, b = M.new("carpet")
         if nt:
-            g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 9, 2, g.outputs[0]); n2 = M.noise(nt, .22, 4, g.outputs[0]); c2 = M.mix(nt, M.srgb("#7c8f22"), (1.0, .60, .0), M.ramp(nt, n1.outputs[0], [(.40, (.25,)*3), (.52, (1,)*3)])); c2 = M.mix(nt, c2, (1.0, .74, .10), M.ramp(nt, n2.outputs[0], [(.52, (0,)*3), (.72, (.35,)*3)])); nt.links.new(c2, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
+            g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 9, 2, g.outputs[0]); n2 = M.noise(nt, .22, 4, g.outputs[0]); c2 = M.mix(nt, M.srgb("#7c8f22"), (1.0, .60, .0), M.ramp(nt, n1.outputs[0], [(.40, (.25,)*3), (.52, (1,)*3)])); c2 = M.mix(nt, c2, (1.0, .74, .10), M.ramp(nt, n2.outputs[0], [(.52, (0,)*3), (.72, (.35,)*3)])); n3 = M.noise(nt, .85, 5, g.outputs[0]); c2 = M.mix(nt, c2, M.srgb("#8f8a1c"), M.ramp(nt, n3.outputs[0], [(.46, (0,)*3), (.64, (.7,)*3)])); nt.links.new(c2, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
         hh = H*.975; me = bpy.data.meshes.new("carpet"); q = np.arange(-50, 50, .5); XX, YY = np.meshgrid(q, q); CP = np.stack([XX.ravel(), YY.ravel()], 1); CP = CP[inside(CP, hh) & ok(CP)]
         me.from_pydata([(x+a, y+b_, .25) for x, y in CP for a, b_ in ((-.25, -.25), (.25, -.25), (.25, .25), (-.25, .25))], [], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(len(CP))]); me.materials.append(m); obj("Carpet", me)
     # hedge
@@ -209,6 +210,6 @@ def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flow
     T = T[~inside(T, H*1.075)]; T = T[np.argsort(np.hypot(T[:,0], T[:,1]*.95+rng.normal(size=len(T))*4))][:forest]
     if view is not None:   # ground shots: only oaks that can be seen or can throw shade in frame
         dd = np.array([dist_poly(T, H)]).ravel(); w0 = wedge(T); T = T[(dd < 16) | (w0 & (dd < 34))]
-    nr = np.hypot(*(T-c).T); hi = nr < 75
-    ts = 1.0; Z = height(T[:,0], T[:,1]); V.scatter("OaksNear", [V.tree("oak", 10+i, 22000) for i in range(5)], np.column_stack([T, Z])[hi], (.85*ts, 1.15*ts), 7, amp=.006, tilt=.03); V.scatter("OaksFar", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], np.column_stack([T, Z])[~hi], (.85*ts, 1.15*ts), 8, amp=0, tilt=.03)
+    nr = np.hypot(*(T-c).T); hi = nr < (0 if V.STATIC else 75)
+    ts = 1.0; Z = height(T[:,0], T[:,1]); hi.any() and V.scatter("OaksNear", [V.tree("oak", 10+i, 22000) for i in range(5)], np.column_stack([T, Z])[hi], (.85*ts, 1.15*ts), 7, amp=.006, tilt=.03); V.scatter("OaksFar", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], np.column_stack([T, Z])[~hi], (.85*ts, 1.15*ts), 8, amp=0, tilt=.03)
     return dict(heart=H, trees=len(T))
