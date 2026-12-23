@@ -179,13 +179,14 @@ def drywall(p0, p1, h=.95, seed=0):
     while x < L: w = r.uniform(.07, .13); c = p0+d*(x+w/2); box(V_, F_, (c.x, c.y, c.z+z+.10), (w*.9, .34, r.uniform(.2, .28)), Matrix.Rotation(an+r.gauss(0, .05), 3, 'Z')@Matrix.Rotation(r.gauss(0, .1), 3, 'Y')); x += w
     me = bpy.data.meshes.new("drywall"); me.from_pydata(V_, [], F_); me.materials.append(tex("drystone", "white_sandstone_bricks_03", .07, (1.05, .86, .60), var=.3, moss=.45, bumpd=.012)); o = obj("DryWall", me); b = o.modifiers.new("b", 'BEVEL'); b.width = .014; b.segments = 1; return o
 # ---- the Heart Garden
-def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flower_far=True, carpet=False, view=None):
-    """view=(x,y,heading_deg,halfangle): dense detail only inside the camera wedge"""
+def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flower_far=True, carpet=False, view=None, bare=None):
+    """bare=(x,y,r): worked soil, nothing grows; view=(x,y,heading_deg,halfangle): dense detail only inside the camera wedge"""
     if os.environ.get("LITE"): terrain(); return
     rng = np.random.default_rng(seed); H = heart(); terrain(); c = np.array(cam_xy, float)
     def ok(P, m=.0):   # path + bench clearing kept mown
         a = (np.abs(P[:,0]) < .75+m+.12*np.sin(P[:,1]*1.3)) & (P[:,1] < 1.2) & (P[:,1] > -40); b = np.hypot(P[:,0], (P[:,1])*1.0) < 1.75+m; return ~(a | b)
-    def wedge(P):
+    def wedge(P): return wedge0(P) & (np.hypot(P[:,0]-bare[0], P[:,1]-bare[1]) > bare[2]*rng.uniform(.8, 1.15, len(P)) if bare else True)
+    def wedge0(P):
         if view is None: return np.ones(len(P), bool)
         d = P-np.array(view[:2]); a = np.degrees(np.arctan2(d[:,0], d[:,1])); q = (a-view[2]+180) % 360-180; return (np.abs(q) < view[3]) | (np.hypot(*d.T) < 1.2)
     def pts(n, r0, r1, p=1.0): r = r0+(r1-r0)*rng.random(n)**p; a = rng.uniform(0, 6.283, n); return c+np.stack([r*np.cos(a), r*np.sin(a)], 1)

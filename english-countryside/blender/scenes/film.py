@@ -7,7 +7,7 @@ from lib import sets as S, vegetation as V, materials as M, cast, characters as 
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
-FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "12": 288}
+FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 90, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "12": 288}
 
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
     """camera by angles, safe when looking straight down (pitch 0 = down with +Y up, 90 = level)"""
@@ -182,7 +182,7 @@ def s05(n):
     rng = np.random.default_rng(12); S.terrain(); PR.soil(-9, -6, 9, 12, 300, holes=((0, -.52, .26, .035),)); field_edge(rng, (-9, -6, 9, 12))
     A, B, D = ch.build(cast.ARTHUR), ch.build(cast.BEN), ch.build(cast.MAEVE); PA, PB, PD = (an.Pose(c["rig"]) for c in (A, B, D)); WA, WB, WD = wm(0, 0, 0), wm(-.74, .46, 20), wm(.78, .56, -20); ss, ease = an.ss, an.ease
     for c, W in ((A, WA), (B, WB), (D, WD)): c["rig"].matrix_world = W
-    s0 = PR.sapling(0, ball=False); s0.location = (0, -.52, .055); sp = PR.spade(); held = PR.sapling(2); PR.crate((.80, -.30, .03), -.25, seed=1); PR.crate((1.5, .30, .03), .25, seed=3)
+    s0 = PR.sapling(0, ball=False); s0.location = (0, -.52, .055); sp = PR.spade(); held = PR.sapling(2); PR.crate((.70, -.30, .03), -.18, seed=1); PR.crate((1.5, .30, .03), .25, seed=3)
     clods = [PR.mesh(f"Clod{i}", *(lambda V_, F_: (V_, F_))(*blob(i)), bpy.data.materials["soil"]) for i in range(16)]
     for i, o in enumerate(clods): a = rng.uniform(0, 6.283); q = rng.uniform(.10, .34); o.location = (q*math.cos(a), -.52+q*math.sin(a), .045); o.scale = (rng.uniform(.6, 1.3),)*3
     for f in range(1, n+1):
@@ -195,7 +195,7 @@ def s05(n):
         an.stand(PB, lean=10, sway=.012*math.sin(t*.8), breath=math.sin(t*1.4+1)); IB = WB.inverted(); tip = Vector((-.58, .03, 1.02)); keyob(sp, f, Matrix.Translation(tip+Vector((0, 0, -.96)))@Matrix.Rotation(math.radians(20), 4, 'Z')@Matrix.Rotation(-.06, 4, 'X')) if f == 1 else None
         for sd, sg in (("L", 1), ("R", -1)): an.hand(PB, sd, IB@(tip+Vector((sg*.030, .085, .065+.030*(sg > 0)))), (sg*.9, .5, -.4), (-.12*sg, -.85, -.42), 44, thumb=20, twist=-10)
         an.head_look(PB, yaw=8+6*ss(3, 4, t), pitch=17-5*ss(3, 4, t), eyes=(4, 5)); PB.key(f)
-        an.stand(PD, lean=5, sway=-.01*math.sin(t*.7), breath=math.sin(t*1.5+2)); ho = Vector((.02, -.31, 1.02+.004*math.sin(t*1.5+2))); keyob(held, f, WD@Matrix.Translation(ho)@Matrix.Rotation(.10, 4, 'X')@Matrix.Rotation(.8, 4, 'Z'))
+        an.stand(PD, lean=5, sway=-.01*math.sin(t*.7), breath=math.sin(t*1.5+2)); ho = Vector((.02, -.31, 1.02+.004*math.sin(t*1.5+2))); keyob(held, f, WD@Matrix.Translation(ho)@Matrix.Rotation(.10, 4, 'X')@Matrix.Rotation(.8, 4, 'Z')@Matrix.Scale(.64, 4))
         an.hand(PD, "L", ho+Vector((.115, .055, -.085)), (.8, .5, -.5), (-.80, -.42, .30), 34, thumb=16, twist=30); an.hand(PD, "R", ho+Vector((-.105, .050, .085)), (-.8, .5, -.5), (.80, -.42, -.10), 40, thumb=16, twist=0)
         an.head_look(PD, yaw=-14, pitch=16-5*ss(3.4, 4.4, t), eyes=(-5, 5)); PD.key(f)
     smile(A, n, .7, ((1, .1), (84, .15), (112, .7), (n, .8))); smile(B, n, .8, ((1, .4), (90, .5), (120, 1))); smile(D, n, .75, ((1, .5), (90, .6), (118, 1)))
@@ -203,7 +203,7 @@ def s05(n):
     S.country(); S.tower((20, S.HILL[1]-14, float(S.height(20, S.HILL[1]-14))-1), 2.0); S.obj("oak", V.tree("oak", 11), (-13, 21, 0), 1, 1.7)
     cam = S.camera((0, -2, .5), (0, 0, .5), 42, 2.6, 2)
     for f in range(1, n+1, 2):
-        t = (f-1)/24; u = ease((t-2.1)/2.6); d = .12*t; c = Vector((.46-.42*u, -1.72+d*.5-2.75*u, .52+.72*u)); tg = Vector((0, -.46, .13)).lerp(Vector((.02, .05, 1.02)), u); S.keycam(cam, f, c, tg, focus=(Vector((0, -.48, .2)).lerp(Vector((0, -.25, 1.05)), u)-c).length)
+        t = (f-1)/24; u = ease((t-2.1)/2.6); d = .12*t; c = Vector((.46-.42*u, -1.72+d*.5-2.75*u, .52+.72*u)); tg = Vector((0, -.46, .13)).lerp(Vector((.09, .05, 1.02)), u); S.keycam(cam, f, c, tg, focus=(Vector((0, -.48, .2)).lerp(Vector((0, -.25, 1.05)), u)-c).length)
     fieldlight(); return {}
 def blob(seed):
     r = np.random.default_rng(seed); V_, F_ = [], []; PR.lathe(V_, F_, [(.001, -.016), (.018, -.012), (.026, 0), (.019, .012), (.001, .016)], 9); return [tuple(np.array(v)*r.uniform(.8, 1.25)) for v in V_], F_
@@ -219,7 +219,7 @@ def rows(name, P, t0, scale=(.95, 1.25), seed=3):
             for ff, q in ((f-.01, .001), (f+5, 1.12), (f+9, 1.0)): o.scale = (s*q,)*3; o.keyframe_insert("scale", frame=ff)
 def s06(n):
     rng = np.random.default_rng(13); S.terrain(); PR.soil(-34, -9, 34, 62, 420, amp=.03); A, B, D = ch.build(cast.ARTHUR), ch.build(cast.BEN), ch.build(cast.MAEVE); ss, ease = an.ss, an.ease
-    pl = [(A, wm(-1.3, 0, 0), 0.), (B, wm(.9, 1.5, 8), .9), (D, wm(2.2, -.9, -10), 1.7)]; saps = []
+    pl = [(A, wm(-1.3, 0, 0), 0.), (B, wm(.9, 1.5, 8), .9), (D, wm(1.95, -.7, -10), 1.7)]; saps = []
     for c, W, ph in pl:
         P = an.Pose(c["rig"]); c["rig"].matrix_world = W; hp = c is not A
         s_ = S.obj("Mine", PR.staked(len(saps))); s_.matrix_world = W@Matrix.Translation((0, -.52, .03)); saps.append(s_)
@@ -227,7 +227,7 @@ def s06(n):
             t = (f-1)/24; pr = max(0, math.sin(t*4.2+ph)); an.kneel(P, lean=38-3*pr+6*math.sin(t*1.1+ph), front="L" if c is not D else "R", breath=math.sin(t*1.6+ph))
             for sd, sg in (("L", 1), ("R", -1)): an.hand(P, sd, Vector((sg*.12, -.44, .14-.03*pr)), (sg*.9, .35, .1), (-.42*sg, -.72, -.42), 14, thumb=8, twist=-15)
             an.head_look(P, pitch=16, yaw=10*math.sin(t*.9+ph)); P.key(f)
-    PR.crate((-.35, -.9, .03), .3, seed=1); PR.crate((1.9, .8, .03), -.3, seed=2); PR.crate((1.2, -1.75, .03), .5, seed=5)
+    PR.crate((-.35, -.9, .03), .3, seed=1); PR.crate((1.9, .8, .03), -.3, seed=2); PR.crate((1.05, -1.75, .03), .5, seed=5)
     g = np.arange(-30, 31, 1.75); gy = np.arange(-6, 58, 1.9); X, Y = np.meshgrid(g, gy); P = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.07; dd = np.hypot(P[:,0]-.9, P[:,1]-.6); near = np.array([min(np.hypot(p[0]-W.translation.x, p[1]-W.translation.y) for _, W, _ in pl) for p in P]); keep = near > 1.05
     keep &= ~(np.hypot(P[:,0]-22, (P[:,1]-46)*1.0) < 11)      # the start of the empty place, just touching the frame edge
     P = P[keep]; dd = dd[keep]; t0 = .15+4.1*np.clip((dd/62), 0, 1)**.62+rng.random(len(P))*.10; rows("Rows", P, t0)
@@ -256,6 +256,87 @@ def s07(n):
         if f <= 100: u = (f-1)/99; c = Vector((-1.78+.14*u, -1.22+.06*u, 1.50)); tg = Vector((.0, .04, 1.27)); S.keycam(cam, f, c, tg, focus=(Vector((-.05, .22, 1.35))-c).length, lens=42)
         else: u = (f-101)/(n-101); c = Vector((.52-.06*u, -1.02+.10*u, 1.66-.02*u)); tg = Vector((.0, .40, 1.62-.03*u)); S.keycam(cam, f, c, tg, focus=(Vector((.02, .30, 1.68))-c).length, lens=58)
     fieldlight(); return {}
+
+# ---------------------------------------------------------------- 08 the secret garden
+def goldlight(az, el): sk = S.sky("golden"); S.aim_sun(sk, az, el); S.tower((14, S.HILL[1]-14, float(S.height(14, S.HILL[1]-14))-1), 1.5); S.haze(1500, (.84, .74, .64), .60); return sk
+def s08a(n):
+    A = ch.build(cast.ARTHUR); P = an.Pose(A["rig"]); W = wm(-.36, -3.0, -90); I = W.inverted(); A["rig"].matrix_world = W; ss, ease = an.ss, an.ease; hole = Vector((-.76, -3.15, .02)); PR.soil(-1.18, -3.52, -.34, -2.74, 70, amp=.02)
+    tr = PR.trowel(); bb = PR.bulb(); PR.trug((-.55, -3.78, .0), .5)
+    for f in range(1, n+1):
+        t = (f-1)/24; dig = 1-ss(1.5, 2.0, t); place = ease((t-1.5)/1.2); pat = ss(3.0, 3.4, t); up = ease((t-4.0)/1.0); s = math.sin(t*5.2)
+        an.kneel(P, lean=62-34*up+2*s*dig, front="R", hip=.43+.05*up, breath=math.sin(t*1.5)); h = hole+Vector((.06+.03*s*dig, .11, .21+.035*s*dig))
+        h = h.lerp(Vector((-.62, -2.70, .24)), ss(1.6, 2.4, t)); gr = an.grab(P, "R", I@h, I@(h+Vector((.10, .02, .08))), pole=(-.9, .35, .2), point=Vector((.30, -.75, -.6)), curl=44, thumb=30, twist=-20)
+        keyob(tr, f, W@Matrix.Translation(gr)@Matrix.Rotation(math.radians(24-10*s*dig), 4, 'X')@Matrix.Rotation(.3, 4, 'Z'))
+        b0 = Vector((-.62, -3.38, .34)); b1 = hole+Vector((0, 0, .045)); hb = b0.lerp(b1, place)+Vector((0, 0, .05*math.sin(math.pi*place)))
+        pp = Vector((-.74, -3.15, .075-.022*max(0, math.sin((t-3)*7))*(1-up))).lerp(Vector((-.50, -3.14, .56)), up); pt = Vector((-.30, -.75, -.55)).lerp(Vector((-.25, -.9, -.32)), pat); gt = hb.lerp(pp, pat)
+        gl = W@an.grab(P, "L", I@gt, I@(gt+Vector((.10, -.04, .08))), pole=(.9, .35, .2), point=pt, curl=36-20*pat, thumb=24-10*pat, twist=-15)
+        keyob(bb, f, Matrix.Translation(gl.lerp(hole+Vector((0, 0, -.012-.05*pat)), ss(2.62, 2.8, t))-Vector((0, 0, .01)))@Matrix.Rotation(.5*(1-place), 4, 'Y'))
+        an.head_look(P, yaw=-22*up, pitch=-2-2*up, eyes=(-6*up, 8*(1-up))); P.key(f)
+    smile(A, n, .55, ((1, .25), (90, .3), (n, 1)), .2); expr(A, n, eyebrows_left_inner_up=[(1, .35), (n, .5)], eyebrows_right_inner_up=[(1, .35), (n, .5)]); kb = A["body"].data.shape_keys.key_blocks; an.blink(kb, 40); an.blink(kb, 98)
+    S.heart_garden((-1, -3), view=(-2.9, -4.3, 66, 44), bare=(-.78, -3.16, .30)); cam = S.camera((-2, -4, .6), (0, -3, .6), 40, 2.4, 2)
+    for f in range(1, n+1, 3): u = an.ss(-1.0, 6.4, (f-1)/24); c = Vector((-2.45+.10*u, -4.75+1.15*u, .56+.10*u)); S.keycam(cam, f, c, (-.42, -3.02+.02*u, .66+.06*u), focus=(Vector((-.55, -3.0, .7))-c).length)
+    S.country(view=(-2.9, -4.3, 66, 40)); goldlight(-62, 26); return {}
+def s08b(n):
+    A = ch.build(cast.ARTHUR); P = an.Pose(A["rig"]); W = wm(-.08, -.80, 180); I = W.inverted(); D = W.to_3x3().inverted(); A["rig"].matrix_world = W; ss, ease = an.ss, an.ease; b = S.bench((0, 0, 0), math.pi)
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene; TOP = {}
+    for k in range(41): x = -.5+k*.025; best = max((h[1] for y in np.linspace(-.45, -.2, 26) for h in [sc.ray_cast(dg, (x, y, 1.6), (0, 0, -1), distance=1.0)] if h[0] and h[4].name.lower().startswith("bench")), key=lambda q: q.z, default=Vector((x, -.31, .86))); TOP[k] = best
+    def rail(x): return Vector((x, TOP[20].y, TOP[int(min(40, max(0, round((x+.5)/.025))))].z*.5+.5*(TOP[max(0, int((x+.5)/.025)-3)].z+TOP[min(40, int((x+.5)/.025)+3)].z)*.5))
+    print("rail", [round(rail(x).z, 3) for x in (-.4, -.2, 0, .1, .2, .3, .4)], [round(TOP[q].z, 3) for q in range(20, 41, 4)], flush=True)
+    for f in range(1, n+1):
+        t = (f-1)/24; k = ease((t+.1)/3.2); x = .02+.40*k; r = rail(x); an.stand(P, lean=13+7*k, sway=-.014*k, breath=math.sin(t*1.3), turn=0)
+        an.hand(P, "R", I@(r+Vector((.03, -.115, .032-.018*k))), (-.7, .7, -.3), D@Vector((-.35, .93, -.06)), 8, thumb=8, twist=25, normal=Vector((0, 0, -1))); an.rest_arm(P, "L", fwd=.05, out=.05, bend=.22)
+        an.head_look(P, yaw=-10-8*k, pitch=15, roll=-2*k, eyes=(-4, 8)); P.key(f)
+    smile(A, n, .45, ((1, .3), (n, 1)), .3); expr(A, n, eyebrows_left_inner_up=[(1, .5), (n, .7)], eyebrows_right_inner_up=[(1, .5), (n, .7)]); an.blink(A["body"].data.shape_keys.key_blocks, 34, .1)
+    S.heart_garden((0, -1), view=(1.2, 1.3, 212, 34)); cam = S.camera((1, 1, 1), (0, 0, 1), 46, 2.4, 2)
+    for f in range(1, n+1, 2): u = ease(((f-1)/24+.3)/4.3); c = Vector((1.02-.22*u, 1.42-.62*u, 1.22-.04*u)); S.keycam(cam, f, c, Vector((.02, -.50, 1.24)).lerp(Vector((.33, -.36, .97)), u), focus=(Vector((.12, -.55, 1.45)).lerp(Vector((.40, -.34, .92)), u)-c).length)
+    goldlight(-62, 27); return {}
+
+# ---------------------------------------------------------------- 09 knee, shoulder, sky: one orbit, four years, a passing trunk turns each page
+MID = {**cast.ARTHUR, "name": "ArthurMid", "macro": {**cast.ARTHUR["macro"], "age": .90}, "hair": "#6d6458", "hair_tip": "#8f877a", "beard": "#8a8377", "beard_tip": "#aaa497", "grey": .5, "wrinkle": .5}
+def litter(name, tex, tint, r=34):
+    m, nt, b = M.new(name); g = M.N(nt, 'ShaderNodeNewGeometry'); n = M.noise(nt, .5, 4, g.outputs[0]); im = M.image(nt, tex, M.scaled(nt, g.outputs[0], .6)) if tex else None
+    if tex: c = M.mix(nt, im, tint, 1., 'MULTIPLY')
+    else: c = M.mix(nt, tint, (.42, .40, .30), M.ramp(nt, n.outputs[0], [(.52, (0,)*3), (.66, (.8,)*3)])); n2 = M.noise(nt, 5, 5, g.outputs[0]); nt.links.new(M.bump(nt, n2.outputs[0], .5, .03), b.inputs['Normal'])
+    nt.links.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9; return PR.mesh(name, [(r*math.cos(a), r*math.sin(a), .010) for a in np.linspace(0, 6.283, 80, endpoint=False)], [tuple(range(80))], m, smooth=False)
+def grow(k, n):
+    G0 = 48*k; who = (cast.ARTHUR, cast.ARTHUR, MID, cast.ARTHUR_OLD)[k]; A = ch.build(who); P = an.Pose(A["rig"]); W = an.Walk(P, step=.47, T=.64); v = W.step/W.T; rng = np.random.default_rng(90+k); S.terrain(); ss, ease = an.ss, an.ease
+    phi = lambda g: math.radians(-58+116*(g-1)/191)
+    ph = phi(G0+24); look = Vector((-math.sin(ph), math.cos(ph), 0)); right = Vector((math.cos(ph), math.sin(ph), 0)); off = (.42, .50, -.62, -1.0)[k]; mid = look*off; tm = (.95, .95, .95, .75)[k]; p0 = mid-right*(v*(tm+.35)-.29); th = ph+math.pi/2; Wm = Matrix.Translation(p0)@Matrix.Rotation(th, 4, 'Z'); A["rig"].matrix_world = Wm; I = Wm.inverted()
+    topz = (.52, 1.46, 0, 0)[k]
+    for f in range(1, n+1):
+        t = (f-1)/24; W.pose(t+.35, look=((-12, -10, -8, 6)[k]*ss(.2, .8, t), (12, 4, -10, -16)[k]*ss(.2, .9, t)), eyes=((-6, -4, -3, 2)[k], (8, 2, -5, -8)[k])); root = P.head("neck01"); near = 1-min(1, abs(t-tm)/.55); w = ss(0, .8, near)
+        if k in (1, 3):      # a hand to the leaves, later to the trunk
+            sd = "R" if k == 1 else "L"; sg = -1 if k == 1 else 1; rest = P.head("wrist."+sd); tgt = I@(Vector((0, 0, 1.30)) if k == 1 else -look*.34+Vector((0, 0, 1.34))-right*.05); an.hand(P, sd, rest.lerp(tgt, w), (sg*.8, .5, -.5), Vector((sg*.1, -.5, -.8)).lerp(Vector((sg*.9, -.35, .15)), w), 20-8*w, thumb=12)
+        P.key(f)
+    smile(A, n, .5, ((1, .6), (n, 1)), .15)
+    # the same oak, and its neighbours in their rows
+    kind, sc, sat = (("whip", .74, "#7fa83a"), ("saplingA", 1.62, None), ("oakW", 1.0, None), ("oak", 1.18, None))[k]
+    V.SPEC["saplingA"] = {**V.SPEC["sapling"], "leaf": ("oak", 3, .062, .06), "col": ("#b5651f", "#e0a83c")}; V.SPEC["oakW"] = {**V.SPEC["oak"], "n": (13, 5, 4), "start": (.30, .25, .2), "ang": (50, 44, 42), "ratio": (.40, .50, .50), "gnarl": (.03, .11, .16, .2), "trop": (.03, .10, .08, .0), "taper": (.75, .75, .8, .85), "H": (3.9, .058), "leaf": ("oak", 2, .085, .10), "col": ("#6e4a26", "#a5794a")}
+    mk = {0: lambda i: V.tree("whip", 70+i, 110), 1: lambda i: V.tree("saplingA", 80+i, 700), 2: lambda i: V.tree("oakW", 40+i, 260), 3: lambda i: V.tree("oak", 10+i, 26000)}[k]
+    S.obj("TheOak", mk(0), (0, 0, 0), .6, sc); g = np.arange(-36, 37, (2.6, 2.9, 4.2, 7.2)[k]); X, Y = np.meshgrid(g, g); T = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.18; d = np.hypot(*T.T); keep = d > (1.3, 1.6, 3.2, 6.4)[k]
+    c0 = np.array([[4.3*math.sin(phi(G0+q)), -4.3*math.cos(phi(G0+q))] for q in (1, 24, 48)]); keep &= np.min([np.hypot(*(T-c).T) for c in c0], 0) > (1.1, 1.5, 3.0, 5.0)[k]; T = T[keep]; pth = np.abs((T-np.array(mid[:2]))@np.array(look[:2])) > .5; T = T[pth]
+    old, V.STATIC = V.STATIC, k >= 1; V.scatter("Oaks", [mk(1+i) for i in range(4)], Z(T), (sc*.85, sc*1.12), 5, amp=.03 if k == 0 else 0, tilt=.03); V.STATIC = old
+    Q = rng.uniform(-17, 17, (30000, 2)); Q = Q[np.hypot(*Q.T) < 17]; pq = np.abs((Q-np.array(mid[:2]))@np.array(look[:2])) > .34
+    if k == 0: V.scatter("G", [V.grass(i, .13) for i in range(6)], Z(Q[pq]), (.6, 1.1), 3)
+    if k == 1: litter("litter", "forest_leaves_02_col.jpg" if os.path.exists(S.A+"/textures/forest_leaves_02_col.jpg") else "brown_mud_leaves_01_col.jpg", (1.0, .84, .58)); V.scatter("G", [V.grass(60+i, .14, mat=V.leafmat("strawgrass", "#a88a3a", "#d9bf6a")) for i in range(5)], Z(Q[pq][::2]), (.6, 1.1), 3)
+    if k == 2: litter("snow", None, (.80, .84, .90)); V.scatter("G", [V.grass(70+i, .12, 14, mat=V.leafmat("frostgrass", "#a9a58a", "#dfe3e0")) for i in range(5)], Z(Q[pq][::5]), (.6, 1.1), 3)
+    if k == 3: V.scatter("G", [V.grass(i, .16) for i in range(6)], Z(Q[pq]), (.6, 1.1), 3); V.scatter("Bells", [V.bluebell(i) for i in range(5)], Z(Q[pq][::4]), (.8, 1.2), 6)
+    # foreground trunk wipe, in camera space
+    vv, ff = [], []; PR.lathe(vv, ff, [(.42, -2.2), (.42, 2.2)], 40); wipe = PR.mesh("WipeTrunk", vv, ff, V.barkmat("bark_oak", "jolcham_oak_bark_01", (1, .95, .88), moss=.6)); wipe.visible_shadow = False
+    cam = S.camera((0, -4, 1.3), (0, 0, 1), 38, 3.2, 4)
+    for f in range(1, n+1):
+        gf = G0+f; p = phi(gf); u = ease((gf-150)/46) if k == 3 else 0; R = 4.3-.5*u; c = Vector((R*math.sin(p), -R*math.cos(p), (1.05, 1.15, 1.25, 1.30)[k]*0+1.05+.0016*gf+3.1*u)); tg = Vector((0, 0, 1.02+.0012*gf+6.4*u)); S.keycam(cam, f, c, tg, focus=(Vector((0, 0, min(5.5, 1.1+4*u)))+mid*(1-u)*.5-c).length)
+        x = min((.11*(e-gf) for e in (48.5, 96.5, 144.5)), key=abs); Cm = Matrix.Translation(c)@(tg-c).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); keyob(wipe, f, Cm@Matrix.Translation((x, 0, -1.02))@Matrix.Rotation(-math.pi/2, 4, 'X')); wipe.hide_render = abs(x) > 1.0; wipe.keyframe_insert("hide_render", frame=f)
+    if k in (1, 2):     # the whole valley follows the season
+        nt = bpy.data.materials["ground"].node_tree; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); old = b.inputs['Base Color'].links[0].from_socket; nt.links.new(M.mix(nt, old, ((.36, .25, .09), (.80, .84, .90))[k-1], (.45, .80)[k-1]), b.inputs['Base Color'])
+    k == 2 or S.country(); sk = S.sky(("morning", "golden", "mist", "morning")[k]); S.aim_sun(sk, math.degrees(-ph)*0+(-75, -80, -70, 96)[k], (34, 22, 20, 25)[k])
+    if k == 1: sk['sun'].data.energy = 6
+    if k == 3: sk['sun'].data.energy = 5.2; sk['sun'].data.color = (1, .86, .66); sk['bg'].inputs[1].default_value = 1.25
+    S.haze(1000, ((.80, .83, .84), (.86, .76, .62), (.80, .84, .90), (.78, .84, .84))[k], .72); return {}
+def s09a(n): return grow(0, n)
+def s09b(n): return grow(1, n)
+def s09c(n): return grow(2, n)
+def s09d(n): return grow(3, n)
 
 # ---------------------------------------------------------------- 12 the heart, and where its point leads
 def s12(n):

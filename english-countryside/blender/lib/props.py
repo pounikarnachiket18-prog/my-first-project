@@ -130,3 +130,124 @@ def staked(seed):
     from . import vegetation as V
     t = V.tree("whip", 70+seed, 90); a = bpy.data.objects.new("tmp", t); V_, F_ = [], []; S.box(V_, F_, (.05, .02, .42), (.035, .035, .95)); me = bpy.data.meshes.new(f"staked{seed}"); nv = len(t.vertices); co = np.zeros(nv*3); t.vertices.foreach_get("co", co); P = [tuple(q) for q in co.reshape(-1, 3)]+V_; F = [tuple(p.vertices) for p in t.polygons]+[tuple(i+nv for i in f) for f in F_]; mi = [p.material_index for p in t.polygons]+[2]*len(F_)
     me.from_pydata(P, [], F); [me.materials.append(m) for m in t.materials]; me.materials.append(wood("stake", "#a88a5c", "#d6bb88", (20, 20, 2))); me.polygons.foreach_set("material_index", mi); at = me.attributes.new("lv", 'FLOAT', 'POINT'); src = t.attributes.get("lv"); lv = np.zeros(nv, np.float32); src and src.data.foreach_get("value", lv); at.data.foreach_set("value", np.concatenate([lv, np.zeros(len(V_), np.float32)])); bpy.data.objects.remove(a); return me
+def trowel():
+    """origin at the grip centre, blade along -Z"""
+    V_, F_ = [], []; lathe(V_, F_, [(.001, .055), (.013, .052), (.015, .0), (.012, -.05), (.001, -.055)], 12); k = len(F_); tube(V_, F_, [(0, 0, -.05), (0, .012, -.085), (0, .004, -.115)], .0045); o = len(V_); n = 7
+    for i in range(n):
+        for j in range(n): x = j/(n-1)*2-1; u = i/(n-1); w = .034*(1-u**2.6)+.002; V_.append((x*w, .016*x*x-.004+.004, -.11-.14*u))
+    F_ += [(o+i*n+j, o+i*n+j+1, o+(i+1)*n+j+1, o+(i+1)*n+j) for i in range(n-1) for j in range(n-1)]; ob = mesh("Trowel", V_, F_, [wood("ash", "#8a6a42", "#b8945f", (20, 20, 2)), M.simple("steel", (.32, .31, .30), .35, .9)], [0]*k+[1]*(len(F_)-k)); s = ob.modifiers.new("s", 'SOLIDIFY'); s.thickness = .002; return ob
+def bulb():
+    V_, F_ = [], []; lathe(V_, F_, [(.001, -.026), (.014, -.022), (.023, -.006), (.021, .010), (.010, .026), (.005, .040), (.001, .046)], 16); m, nt, b = M.new("bulbskin")
+    if nt: tc = M.N(nt, 'ShaderNodeTexCoord'); mp = M.N(nt, 'ShaderNodeMapping'); nt.links.new(tc.outputs['Object'], mp.inputs[0]); mp.inputs['Scale'].default_value = (90, 90, 8); n = M.noise(nt, 1, 3, mp.outputs[0]); nt.links.new(M.ramp(nt, n.outputs[0], [(.3, M.srgb("#7a4a22")), (.7, M.srgb("#c58a4a"))]), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .45
+    return mesh("Bulb", V_, F_, m)
+def trug(loc, rot=0):
+    """shallow garden basket with bulbs"""
+    par = S.link(bpy.data.objects.new("Trug", None)); V_, F_ = [], []; w, d = .40, .24
+    for k in range(5): a = (k-2)*.42; S.box(V_, F_, (0, math.sin(a)*d/2*1.25, .10-math.cos(a)*.085), (w, .062, .008), Matrix.Rotation(a, 3, 'X'))
+    tube(V_, F_, [(0, math.sin(a)*.155, .06+math.cos(a)*.20) for a in np.linspace(-1.75, 1.75, 14)], .009); a = mesh("TrugBody", V_, F_, wood("trugwood", "#9a7446", "#cfa873", (4, 20, 20)), smooth=False, bev=.002); a.parent = par; r = np.random.default_rng(3)
+    for i in range(16): o = bulb(); o.parent = par; o.location = (r.uniform(-.15, .15), r.uniform(-.06, .06), .055+.022*(i % 3)); o.rotation_euler = tuple(r.uniform(-1.4, 1.4, 3))
+    par.location = loc; par.rotation_euler[2] = rot; return par
+def board(name, w, h, d, lw, base=("#cfc4a8", "#efe7d2"), point=False):
+    """painted board with the Just KnowIt mark on its -Y face, optional finger point at +X"""
+    V_ = [(-w/2, -d/2, -h/2), (w/2, -d/2, -h/2), (w/2+(h*.45 if point else 0), -d/2, 0), (w/2, -d/2, h/2), (-w/2, -d/2, h/2)]; V_ += [(x, d/2, z) for x, _, z in V_]; F_ = [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)]+[(i, i+5, (i+1) % 5+5, (i+1) % 5) for i in range(5)]
+    return mesh(name, V_, F_, stencil(name+"_m", base, (.05, .055, .05), lw), smooth=False, bev=.004)
+def fingerpost(loc):
+    par = S.link(bpy.data.objects.new("Fingerpost", None)); V_, F_ = [], []; S.box(V_, F_, (0, 0, 1.12), (.10, .10, 2.24)); S.box(V_, F_, (0, 0, 2.28), (.15, .15, .05)); a = mesh("Post", V_, F_, S.tex("limewood", "weathered_brown_planks", .6, (1.5, 1.45, 1.35), .8) if __import__("os").path.exists(S.A+"/textures/weathered_brown_planks_col.jpg") else wood("limewood", "#8f8672", "#c9bfa8", (20, 20, 2)), smooth=False, bev=.008); a.parent = par
+    b = board("Finger", .74, .21, .035, .42, point=True); b.parent = par; b.location = (.40, -.07, 2.02); b.rotation_euler[2] = -.06; c = mesh("Finger2", *(lambda A_, B_: (S.box(A_, B_, (0, 0, 0), (.60, .035, .16)), (A_, B_))[1])([], []), wood("fingerpaint", "#cfc4a8", "#efe7d2", (3, 24, 24)), smooth=False, bev=.004); c.parent = par; c.location = (-.33, -.02, 1.76); c.rotation_euler[2] = .35; par.location = loc; return par
+# ---------------------------------------------------------------- a liver-and-white spaniel
+def fur(name, col, col2, sc=38):
+    m, nt, b = M.new(name)
+    if nt: tc = M.N(nt, 'ShaderNodeTexCoord'); mp = M.N(nt, 'ShaderNodeMapping'); nt.links.new(tc.outputs['Object'], mp.inputs[0]); mp.inputs['Scale'].default_value = (.35, 1, 1); n = M.noise(nt, sc, 5, mp.outputs[0]); p = M.noise(nt, 4.2, 2, tc.outputs['Object']); nt.links.new(M.mix(nt, M.mix(nt, M.srgb(col), M.srgb(col2), M.ramp(nt, p.outputs[0], [(.50, (0,)*3), (.53, (1,)*3)])), (.25, .2, .16), M.ramp(nt, n.outputs[0], [(.35, (.35,)*3), (.6, (0,)*3)])), b.inputs['Base Color']); nt.links.new(M.bump(nt, n.outputs[0], .9, .012), b.inputs['Normal']); b.inputs['Roughness'].default_value = .8
+    return m
+def blobs(name, L, mat, res=.012):
+    """smooth body from metaballs: (x,y,z,rx,ry,rz)"""
+    mb = bpy.data.metaballs.new(name); mb.resolution = mb.render_resolution = res; mb.threshold = .12; o = S.link(bpy.data.objects.new(name+"_mb", mb))
+    for x, y, z, a, b, c in L: e = mb.elements.new(type='ELLIPSOID'); e.co = (x, y, z); e.radius = 1.55; k = 1.; e.size_x, e.size_y, e.size_z = a*k, b*k, c*k
+    bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); co = np.zeros(len(me.vertices)*3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); want = np.array([[x-a, y-b, z-c, x+a, y+b, z+c] for x, y, z, a, b, c in L]); lo, hi = want[:,:3].min(0), want[:,3:].max(0); co = (co-co.min(0))/(co.max(0)-co.min(0))*(hi-lo)+lo; me.vertices.foreach_set("co", co.ravel()); me.materials.clear(); me.materials.append(mat); me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool)); return S.obj(name, me)
+class Dog:
+    """walks along +X; four two-part legs, ears and tail with a little follow-through"""
+    def __init__(s):
+        lv, wh = "#6a3a20", "#efe6d6"; coat = fur("coat", lv, wh); leg = fur("legfur", wh, wh); ear = fur("earfur", "#5a2f19", "#5a2f19")
+        s.body = blobs("DogBody", [(-.17, 0, .37, .12, .095, .105), (0, 0, .365, .15, .10, .11), (.15, 0, .38, .12, .10, .125), (.23, 0, .44, .07, .065, .09)], coat)
+        s.head = blobs("DogHead", [(0, 0, 0, .075, .066, .066), (.085, 0, -.025, .055, .036, .034), (-.05, 0, -.04, .05, .05, .06)], fur("headfur", lv, lv)); blz = blobs("Blaze", [(.075, 0, .012, .062, .014, .030)], leg); blz.parent = s.head; s.ears = []
+        for y in (-1, 1): e = blobs("Ear", [(0, 0, -.045, .034, .013, .062), (0, 0, -.085, .038, .014, .040)], ear); e.parent = s.head; e.location = (-.018, y*.066, .020); s.ears.append((e, y))
+        V_, F_ = [], []; lathe(V_, F_, [(.001, -.012), (.013, -.006), (.014, .004), (.001, .012)], 12); nz = mesh("Nose", V_, F_, M.simple("nose", (.012, .010, .010), .25)); nz.parent = s.head; nz.location = (.140, 0, -.012)
+        for y in (-1, 1): V_, F_ = [], []; lathe(V_, F_, [(.0105*math.cos(a), .0105*math.sin(a)) for a in np.linspace(-1.57, 1.57, 8)], 12); e = mesh("Eye", V_, F_, M.simple("dogeye", (.03, .014, .006), .06)); e.parent = s.head; e.location = (.052, y*.044, .022)
+        s.legs = []
+        for x, y, ph in ((.17, -.062, 0), (.17, .062, .5), (-.19, -.062, .75), (-.19, .062, .25)):
+            u = blobs("LegU", [(0, 0, -.05, .042 if x < 0 else .036, .032, .085)], coat if x < 0 else leg); l = blobs("LegL", [(0, 0, -.07, .020, .019, .092), (.016, 0, -.155, .032, .022, .017)], leg); l.parent = u; l.location = (0, 0, -.115); s.legs.append((u, l, x, y, ph))
+        s.tail = blobs("Tail", [(-.05, 0, .01, .07, .018, .018), (-.11, 0, .02, .05, .024, .026)], coat); V_, F_ = [], []; tube(V_, F_, [(.0, .068*math.cos(a), .084*math.sin(a)) for a in np.linspace(0, 6.283, 25)], .008); s.col = mesh("Collar", V_, F_, M.simple("collar", M.srgb("#4f7a5c"), .5))
+    def pose(s, f, p, t, look=0, lift=0):
+        w = t*2.1; bob = .008*math.sin(w*4*math.pi); K = lambda o, l, r: (setattr(o, "location", l), setattr(o, "rotation_euler", r), o.keyframe_insert("location", frame=f), o.keyframe_insert("rotation_euler", frame=f)); B = Vector(p)+Vector((0, 0, bob)); K(s.body, B, (0, .02*math.sin(w*4*math.pi+1), .03*math.sin(w*2*math.pi)))
+        h = B+Vector((.315, 0, .56)); K(s.head, h, (0, math.radians(8-lift), math.radians(look))); K(s.col, B+Vector((.25, 0, .475)), (0, .75, 0))
+        for e, y in s.ears: e.rotation_euler = (y*(-.10-.10*max(0, math.sin(w*4*math.pi+.8))), .10*math.sin(w*4*math.pi+.4), 0); e.keyframe_insert("rotation_euler", frame=f)
+        for u, l, x, y, ph in s.legs: a = 2*math.pi*(w+ph); sw = .40*math.sin(a); kn = .55*max(0, math.cos(a)); K(u, B+Vector((x, y, .325)), (0, -sw, 0)); l.rotation_euler = (0, kn, 0); l.keyframe_insert("rotation_euler", frame=f)
+        K(s.tail, B+Vector((-.275, 0, .40)), (.0, .45, .45*math.sin(t*15))); return B+Vector((.235, 0, .555))
+_lead = {}
+def lead(f, a, b):
+    """slack lead redrawn with hooks on a curve"""
+    if "o" not in _lead or _lead["o"].name not in bpy.data.objects: cu = bpy.data.curves.new("Lead", 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .005; sp = cu.splines.new('POLY'); sp.points.add(9); cu.materials.append(M.simple("collar", M.srgb("#4f7a5c"), .5)); _lead["o"] = S.link(bpy.data.objects.new("Lead", cu))
+    for i, p in enumerate(_lead["o"].data.splines[0].points): u = i/9; q = Vector(a).lerp(Vector(b), u); q.z -= .16*4*u*(1-u); p.co = (*q, 1); p.keyframe_insert("co", frame=f)
+# ---------------------------------------------------------------- 1960s-style estate car, own design, no maker's marks
+def estate():
+    """nose toward +X, origin between the axles on the ground"""
+    par = S.link(bpy.data.objects.new("Estate", None)); paint = M.simple("carpaint", M.srgb("#7d9c86"), .22); gl = M.simple("carglass", (.035, .045, .05), .05); chrome = M.simple("chrome", (.75, .75, .74), .12, 1.); tyre = M.simple("tyre", (.02, .02, .02), .8); ashw = wood("carash", "#a8763c", "#d2a765", (3, 20, 20))
+    st = [(-1.86, .60, .42, .86), (-1.80, .72, .36, .92), (-1.2, .75, .30, .95), (-.2, .76, .28, .96), (.55, .76, .28, .97), (1.15, .72, .30, .93), (1.62, .66, .34, .87), (1.84, .56, .42, .76)]; n = 24; V_, F_ = [], []
+    def loft(st, pw=4.2):
+        o = len(V_)
+        for x, w, z0, z1 in st:
+            for i in range(n): a = 6.2832*i/n; c, s = math.cos(a), math.sin(a); V_.append((x, w*np.sign(c)*abs(c)**(2/pw), (z0+z1)/2+(z1-z0)/2*np.sign(s)*abs(s)**(2/pw)))
+        F_.extend([(o+k*n+i, o+k*n+(i+1) % n, o+(k+1)*n+(i+1) % n, o+(k+1)*n+i) for k in range(len(st)-1) for i in range(n)]); F_.extend([tuple(o+i for i in range(n))[::-1], tuple(o+(len(st)-1)*n+i for i in range(n))])
+    loft(st); body = mesh("CarBody", V_, F_, paint); body.modifiers.new("s", 'SUBSURF').render_levels = 2; body.parent = par
+    V_, F_ = [], []; loft([(-1.72, .60, .88, 1.38), (-1.62, .64, .88, 1.45), (-.6, .66, .88, 1.49), (.15, .64, .88, 1.47), (.42, .60, .88, 1.36), (.80, .62, .88, .98)], 5); cab = mesh("Cabin", V_, F_, gl); cab.modifiers.new("s", 'SUBSURF').render_levels = 2; cab.parent = par
+    V_, F_ = [], []; loft([(-1.74, .56, 1.42, 1.485), (-1.6, .62, 1.43, 1.52), (-.6, .64, 1.45, 1.545), (.12, .62, 1.44, 1.53), (.36, .54, 1.40, 1.47)], 3); r = mesh("Roof", V_, F_, paint); r.modifiers.new("s", 'SUBSURF').render_levels = 2; r.parent = par
+    V_, F_ = [], []
+    for sy in (-1, 1):       # ash frame round the load bay, pillars, doors
+        for x in (-1.70, -1.18, -.62): S.box(V_, F_, (x, sy*.655, 1.18), (.055, .05, .56))
+        S.box(V_, F_, (-1.16, sy*.755, .93), (1.16, .035, .055)); S.box(V_, F_, (-1.16, sy*.655, 1.44), (1.16, .05, .05)); S.box(V_, F_, (-1.70, sy*.735, .68), (.055, .05, .46)); S.box(V_, F_, (-.62, sy*.755, .68), (.05, .035, .50))
+    w = mesh("AshFrame", V_, F_, ashw, smooth=False, bev=.006); w.parent = par; V_, F_ = [], []
+    for sy in (-1, 1): S.box(V_, F_, (-.02, sy*.648, 1.18), (.045, .04, .56)); S.box(V_, F_, (.52, sy*.60, 1.17), (.05, .04, .56), Matrix.Rotation(-.62, 3, 'Y'))
+    w = mesh("Pillars", V_, F_, paint, smooth=False, bev=.006); w.parent = par; V_, F_ = [], []
+    for x in (1.90, -1.93): S.box(V_, F_, (x, 0, .47), (.055, 1.34, .085))
+    for sy in (-1, 1): S.box(V_, F_, (-.35, sy*.772, .82), (.12, .02, .02)); S.box(V_, F_, (.1, sy*.768, .895), (2.6, .012, .014))
+    for k in range(7): S.box(V_, F_, (1.835, 0, .56+.035*k), (.05, .62-.03*abs(k-3), .010))
+    w = mesh("Brightwork", V_, F_, chrome, smooth=False, bev=.008); w.parent = par
+    for sy in (-1, 1):
+        for x, mt, nm in ((1.74, M.simple("lamp", (.9, .88, .8), .08), "Lamp"), (-1.86, M.simple("tail", (.45, .02, .01), .15), "Tail")): V_, F_ = [], []; s = 1 if x > 0 else -1; lathe(V_, F_, [(.001, .05), (.06, .035), (.085, .0), (.085, -.10)] if x > 0 else [(.001, .02), (.035, .01), (.04, -.04)], 20); q = mesh(nm, V_, F_, mt); q.parent = par; q.rotation_euler[1] = s*math.pi/2; q.location = (x+.04*s, sy*.52 if x > 0 else sy*.56, .73)
+    W = []
+    for x in (1.12, -1.10):
+        for sy in (-1, 1): V_, F_ = [], []; lathe(V_, F_, [(.001, -.05), (.20, -.05), (.21, -.075), (.29, -.075), (.31, -.05), (.31, .05), (.29, .075), (.21, .075), (.20, .05), (.12, .055), (.10, .085), (.001, .09)], 32); q = mesh("Wheel", V_, F_, [tyre, chrome], [1 if k in (0, 1, 8, 9, 10) else 0 for k in range(11) for _ in range(32)]); q.data.transform(Matrix.Rotation(-math.pi/2*sy, 4, 'X')); q.parent = par; q.location = (x, sy*.66, .31); W.append(q.name)
+    for x in (1.12, -1.10):
+        for sy in (-1, 1): V_, F_ = [], []; tube(V_, F_, [(x+.37*math.cos(a), sy*.745, .33+.37*math.sin(a)) for a in np.linspace(-.1, 3.24, 18)], .022); q = mesh("Arch", V_, F_, paint); q.parent = par; V_, F_ = [], []; lathe(V_, F_, [(.001, 0), (.365, 0)], 28); q = mesh("Well", V_, F_, tyre); q.parent = par; q.rotation_euler[0] = math.pi/2*sy; q.location = (x, sy*.757, .33); q.scale = (1, 1, 1)
+    par["wheels"] = W; return par
+# ---------------------------------------------------------------- the balloon
+def balloon():
+    """origin at the basket floor; envelope in cream and sage gores with the mark on a cream band"""
+    root = S.link(bpy.data.objects.new("Balloon", None)); G, SUB, K = 24, 6, 44; V_, F_, mi = [], [], []; prof = []
+    for k in range(K+1): u = k/K; a = u*math.pi*.915; r = 8.4*math.sin(math.pi-a)**.92 if k else .02; z = 13.4+(8.6*math.cos(a) if a < math.pi/2 else 11.2*math.cos(a)); prof.append((max(r, .02), z))
+    for r, z in prof:
+        for i in range(G*SUB): t_ = i % SUB/SUB; a = 6.2832*i/(G*SUB); rr = r*(1+.022*math.sin(math.pi*t_)); V_.append((rr*math.cos(a), rr*math.sin(a), z+.0))
+    n = G*SUB
+    for k in range(K):
+        for i in range(n): F_.append((k*n+i, (k+1)*n+i, (k+1)*n+(i+1) % n, k*n+(i+1) % n)); g = i//SUB; mi.append(1 if (g % 2 and not 14 <= k <= 25) or k in (13, 26) else 0)
+    def cloth(nm, c):
+        m, nt, b = M.new(nm)
+        if nt: L = nt.links; tr = M.N(nt, 'ShaderNodeBsdfTranslucent'); tr.inputs[0].default_value = (*M.srgb(c)[:3], 1); mx = M.N(nt, 'ShaderNodeMixShader'); mx.inputs[0].default_value = .35; b.inputs['Base Color'].default_value = (*M.srgb(c)[:3], 1); b.inputs['Roughness'].default_value = .5; o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
+        return m
+    e = mesh("Envelope", V_, F_, [cloth("creamcloth", "#efe3c6"), cloth("sagecloth", "#86a084")], mi); e.parent = root
+    wk, nt, b = M.new("wicker")
+    if nt: tc = M.N(nt, 'ShaderNodeTexCoord'); mp = M.N(nt, 'ShaderNodeMapping'); nt.links.new(tc.outputs['Object'], mp.inputs[0]); w = M.N(nt, 'ShaderNodeTexBrick'); w.inputs['Scale'].default_value = 14; w.inputs['Mortar Size'].default_value = .035; w.inputs['Color1'].default_value = (*M.srgb("#b98a4e")[:3], 1); w.inputs['Color2'].default_value = (*M.srgb("#946535")[:3], 1); w.inputs['Mortar'].default_value = (.05, .028, .012, 1); g = M.N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], g.inputs[0]); ad = M.N(nt, 'ShaderNodeMath', operation='ADD'); nt.links.new(g.outputs[0], ad.inputs[0]); nt.links.new(g.outputs[1], ad.inputs[1]); cb = M.N(nt, 'ShaderNodeCombineXYZ'); nt.links.new(ad.outputs[0], cb.inputs[0]); nt.links.new(g.outputs[2], cb.inputs[1]); nt.links.new(cb.outputs[0], w.inputs[0]); nt.links.new(w.outputs[0], b.inputs['Base Color']); nt.links.new(M.bump(nt, w.outputs[0], .8, .015), b.inputs['Normal']); b.inputs['Roughness'].default_value = .7
+    V_, F_ = [], []; X, Y = .74, .56
+    for s in (-1, 1): S.box(V_, F_, (0, s*Y, .58), (2*X, .045, 1.10)); S.box(V_, F_, (s*X, 0, .58), (.045, 2*Y, 1.10))
+    S.box(V_, F_, (0, 0, .06), (2*X, 2*Y, .06)); q = mesh("Basket", V_, F_, wk, smooth=False, bev=.015); q.parent = root; V_, F_ = [], []; pts = [(sx*(X-.05*(j % 2 == 0))*1.0, sy*Y, 1.145) for j, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1)))]
+    for a_, b_ in zip(pts[:-1], pts[1:]): tube(V_, F_, [a_, b_], .042, 12)
+    q = mesh("Rim", V_, F_, M.leather("suede", "#5a3a22")); q.parent = root; V_, F_ = [], []
+    for sx in (-1, 1):
+        for sy in (-1, 1): tube(V_, F_, [(sx*X*.97, sy*Y*.97, 1.1), (sx*.34, sy*.28, 2.42)], .016); tube(V_, F_, [(sx*.34, sy*.28, 2.42), (sx*1.75, sy*1.75, 4.1)], .006)
+    tube(V_, F_, [(-.34, -.28, 2.42), (.34, -.28, 2.42), (.34, .28, 2.42), (-.34, .28, 2.42), (-.34, -.28, 2.42)], .018); S.box(V_, F_, (0, 0, 2.42), (.62, .05, .04))
+    for x in (-.13, .13): lathe(V_, F_, [(.05, 2.36), (.11, 2.42), (.12, 2.62), (.10, 2.62), (.09, 2.42)], 20, (x, 0, 0))
+    q = mesh("Burner", V_, F_, M.simple("steel", (.32, .31, .30), .35, .9)); q.parent = root; V_, F_ = [], []
+    for x in (-.13, .13): lathe(V_, F_, [(.045, 0), (.085, .25), (.07, .7), (.03, 1.25), (.001, 1.6)], 16, (x, 0, 0))
+    m, nt, b = M.new("flame"); o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); em = M.N(nt, 'ShaderNodeEmission'); em.inputs[0].default_value = (1, .42, .10, 1); em.inputs[1].default_value = 9; tr = M.N(nt, 'ShaderNodeBsdfTransparent'); lw = M.N(nt, 'ShaderNodeLayerWeight'); mx = M.N(nt, 'ShaderNodeMixShader'); nt.links.new(lw.outputs['Facing'], mx.inputs[0]); nt.links.new(em.outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); m["hz"] = 1
+    fl = mesh("Flame", V_, F_, m); fl.parent = root; fl.location = (0, 0, 2.6); l = bpy.data.lights.new("BurnerLight", 'POINT'); l.color = (1, .55, .22); l.shadow_soft_size = .2; lo = S.link(bpy.data.objects.new("BurnerLight", l)); lo.parent = root; lo.location = (0, 0, 3.3)
+    p = board("BasketPlate", .52, .27, .018, .42, ("#d8ccb0", "#efe6d0")); p.parent = root; p.rotation_euler[2] = math.pi/2; p.location = (X+.034, .0, .72); p2 = board("BasketPlate2", .52, .27, .018, .42, ("#d8ccb0", "#efe6d0")); p2.parent = root; p2.location = (0, -Y-.034, .72); return dict(root=root, flame=fl, light=lo)

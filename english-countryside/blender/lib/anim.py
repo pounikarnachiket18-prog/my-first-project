@@ -103,11 +103,12 @@ def stand(P, lean=4, sway=0., hipz=0., turn=0., breath=0., feet=.60, stag=.03):
     for n, w in (("spine05", .2), ("spine04", .25), ("spine03", .25), ("spine02", .2), ("spine01", .1)): P.rot(n, x=(lean-breath*.7)*w, y=sway*70*w)
     for S in "LR":
         sg = 1 if S == "L" else -1; a = r["foot."+S].to_translation(); P.ik("upperleg01."+S, "lowerleg01."+S, "foot."+S, Vector((a.x*feet, a.y-sg*stag, a.z)), (sg*.12, -1, 0)); P.orient("foot."+S, Matrix.Rotation(math.radians(7*sg), 3, 'Z').to_quaternion())
-def hand(P, S, tgt, pole=None, point=None, curl=18, thumb=None, twist=0, shrug=4):
+def hand(P, S, tgt, pole=None, point=None, curl=18, thumb=None, twist=0, shrug=4, normal=None):
     """put a wrist somewhere; point = direction the fingers run, twist = forearm roll in degrees"""
     sg = 1 if S == "L" else -1; P.rot("clavicle."+S, y=shrug*sg); P.ik("upperarm01."+S, "lowerarm01."+S, "wrist."+S, Vector(tgt), pole or (sg*.8, .5, -.5))
     d = (P.head("wrist."+S)-P.head("lowerarm01."+S)).normalized(); P.axis("lowerarm01."+S, d, twist*sg)
-    if point: w = P.head("wrist."+S); P.aim("wrist."+S, P.head("finger3-1."+S), w+Vector(point).normalized())
+    if point and normal: P.orient("wrist."+S, palmq(P, S, Vector(point), Vector(normal)))
+    elif point: w = P.head("wrist."+S); P.aim("wrist."+S, P.head("finger3-1."+S), w+Vector(point).normalized())
     P.fingers(S, curl, thumb=thumb)
 def carried(P, bone, rest_world):
     """armature-space matrix of something fixed to a bone, given where it sat at rest"""
@@ -120,3 +121,16 @@ def kneel(P, lean=30, front="L", hip=.50, breath=0., turn=0.):
         sg = 1 if S == "L" else -1; a = r["foot."+S].to_translation()
         if S == front: P.ik("upperleg01."+S, "lowerleg01."+S, "foot."+S, Vector((sg*.17*k, -.34*k, a.z)), (sg*.35, -1, .8)); P.orient("foot."+S, Matrix.Rotation(math.radians(10*sg), 3, 'Z').to_quaternion())
         else: P.ik("upperleg01."+S, "lowerleg01."+S, "foot."+S, Vector((sg*.14*k, .46*k, a.z+.045)), (sg*.15, -1, -1.6)); P.orient("foot."+S, Matrix.Rotation(math.radians(62), 3, 'X').to_quaternion())
+def grip(P, S):
+    """centre of the closed hand: midway between thumb and the middle fingers"""
+    return (P.head("finger1-3."+S)*1.0+P.head("finger2-3."+S)*.5+P.head("finger3-3."+S)*.5)*.5
+def grab(P, S, at, wrist, it=3, **kw):
+    """solve the wrist so that the grip lands on `at`; wrist is only the first guess"""
+    w = Vector(wrist)
+    for _ in range(it): hand(P, S, w, **kw); w = w+(Vector(at)-grip(P, S))
+    hand(P, S, w, **kw); return grip(P, S)
+def palmq(P, S, f, n):
+    """rotation from rest that points the fingers along f with the palm facing n"""
+    h = lambda b: P.rest[b+"."+S].to_translation(); a = (h("finger3-1")-h("wrist")).normalized(); m = (h("finger3-3")-h("finger3-1")).normalized()-a; m = (m-a*m.dot(a)).normalized(); f = f.normalized(); n = (n-f*n.dot(f)).normalized()
+    B = lambda u, v: Matrix((u, v, u.cross(v))).transposed()
+    return (B(f, n)@B(a, m).transposed()).to_quaternion()
