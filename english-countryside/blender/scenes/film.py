@@ -7,7 +7,7 @@ from lib import sets as S, vegetation as V, materials as M, cast, characters as 
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
-FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 90, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 144, "11": 144, "14": 144, "12": 288}
+FRAMES = {"01": 168, "01a": 84, "01b": 84, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 90, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 144, "11": 144, "14": 144, "12": 288}
 
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
     """camera by angles, safe when looking straight down (pitch 0 = down with +Y up, 90 = level)"""
@@ -54,6 +54,33 @@ def s01(n):
     A = ch.build(cast.ARTHUR_OLD); PA = an.Pose(A["rig"]); W = an.Walk(PA, step=.46, T=.66); A["rig"].matrix_world = wm(float(path(16.6)), 16.6, 184)
     for f in range(1, n+1): t = (f-1)/24; W.pose(t+.3, look=(9*math.sin(t*.55), -6*an.ss(3.5, 5.5, t))); PA.key(f)
     sk = S.sky("morning"); S.aim_sun(sk, 14, 40); sk['bg'].inputs[1].default_value = 1.6; sk['sun'].data.energy = 9; S.haze(85, (.95, .90, .58), .85, start=7); return dict(exposure=.9)
+
+# ---------------------------------------------------------------- 01a old England: the village Arthur walks out of
+def s01a(n):
+    """lane runs away along +Y; church at the end, a parked tractor, the old estate car coming by on its own side of the road"""
+    rng = np.random.default_rng(101); S.terrain(); bend = lambda y: .0042*np.maximum(0, np.asarray(y, float)-6)**2
+    m, nt, b = M.new("lane"); g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 90, 3, g.outputs[0]); n2 = M.noise(nt, .8, 4, g.outputs[0]); nt.links.new(M.mix(nt, M.mix(nt, (.20, .185, .155), (.31, .285, .24), n1.outputs[0]), (.34, .29, .20), M.ramp(nt, n2.outputs[0], [(.45, (0,)*3), (.7, (.7,)*3)])), b.inputs['Base Color']); nt.links.new(M.bump(nt, n1.outputs[0], .4, .004), b.inputs['Normal']); b.inputs['Roughness'].default_value = .85
+    ys = np.linspace(-26, 74, 80); PR.mesh("Lane", [(float(bend(y))+x, y, .015+.03*(1-abs(k-1))) for y in ys for k, x in enumerate((-2.3, 0, 2.3))], [(3*i+j, 3*i+1+j, 3*i+4+j, 3*i+3+j) for i in range(79) for j in range(2)], S.tex("cobble", "rustic_stone_wall_02", .55, (1.35, 1.22, 1.02), rough=.75, var=.25, bumpd=.03, moss=.25))
+    for i, (x, y, r, w, gb, dc) in enumerate(((-7.6, 5.5, math.pi/2, 10, 1, "#5f8a7a"), (-7.4, 17.5, math.pi/2+.04, 9, 2, "#7a4a3a"), (-6.6, 30, math.pi/2-.05, 10, 1, "#4f6f8f"), (8.6, 14, -math.pi/2-.05, 9.5, 2, "#8a7a3f"), (11.0, 26, -math.pi/2-.12, 9, 1, "#5f8a7a"), (15.5, 38.5, -math.pi/2-.3, 10, 1, "#7a4a3a"))): S.cottage((x, y, 0), r, w=w, gables=gb, seed=60+i, door=dc)
+    PR.church((-1.5, 56, 0), .10); PR.kiosk((3.45, 4.2, 0), -math.pi/2+.5); PR.lamppost((-2.95, 5.2, 0)); PR.lamppost((4.6, 21, 0))
+    tr = PR.tractor(); tr.location = (-3.45, -.6, 0); tr.rotation_euler[2] = math.radians(-66)
+    for j, (x, y, r) in enumerate(((-3.3, -3.6, .2), (-3.95, -3.3, -.3))): PR.crate((x, y, 0), r, seed=j)
+    S.drywall((2.95, -16, 0), (2.95, 2.6, 0), .9, 21); S.drywall((-4.6, -16, 0), (-4.6, -.4, 0), .9, 22); car = PR.estate(); car.rotation_euler[2] = -math.pi/2
+    A = ch.build(cast.ARTHUR_OLD); P = an.Pose(A["rig"]); W = an.Walk(P, step=.46, T=.66); A["rig"].matrix_world = wm(-.45, -8.2, 180)
+    for f in range(1, n+1):
+        t = (f-1)/24; cy = 21-6.2*t; car.location = (float(bend(cy))+1.22, cy, .03); car.rotation_euler[2] = -math.pi/2-math.atan(.0084*max(0, cy-6)); car.keyframe_insert("location", frame=f); car.keyframe_insert("rotation_euler", frame=f)
+        for w in car["wheels"]: o = bpy.data.objects[w]; o.rotation_euler[1] = -(cy/.31); o.keyframe_insert("rotation_euler", frame=f)
+        W.pose(t+.3, look=(-14*an.ss(.7, 1.5, t), -3)); PA = P
+        hi = an.ss(.8, 1.4, t)*(1-an.ss(2.4, 2.9, t)); rest = P.head("wrist.R"); an.hand(P, "R", rest.lerp(rest+Vector((-.16, -.22, .52)), hi), (-1, .4, -.6), Vector((-.1, -.4, -.9)).lerp(Vector((-.2, -.1, 1)), hi), 20-12*hi, thumb=14); P.key(f)      # a small wave to the driver
+    def verge(x0, x1, y0, y1, k): Q = rng.uniform((x0, y0), (x1, y1), (k, 2)); return Q
+    Q = np.vstack([verge(-4.4, -2.3, -16, 2, 9000), verge(2.3, 5.0, -16, 11, 12000), verge(-12, -4.8, -16, -.5, 9000), verge(-3.0, -2.3, 2, 34, 4000)]); V.scatter("Verge", [V.grass(i, .16) for i in range(6)], Z(Q), (.55, 1.15), 3)
+    Q = np.vstack([verge(-4.35, -2.5, -15, 2, 260), verge(2.45, 2.8, -15, 3, 140), verge(-3.0, -2.4, 3, 30, 260)]); V.scatter("VDaisy", [V.daisy(i, H=.16) for i in range(4)], Z(Q), (.8, 1.3), 5); Q = np.vstack([verge(-3.0, -2.45, 2.6, 32, 420), verge(2.45, 2.85, -12, 2, 160)]); V.scatter("VDaff", [V.daffodil(i, i < 3) for i in range(6)], Z(Q), (.8, 1.1), 6, amp=.06)
+    T = np.array([(-13, -5), (-15, 24), (17, 4), (21, 20), (-13, 46), (12, 54), (24, 50), (-20, 58), (9, 70), (-9, 74)], float); old, V.STATIC = V.STATIC, True; V.scatter("Trees", [V.tree("oak", 10+i, 14000) for i in range(3)], Z(T), (.8, 1.05), 7, amp=0, tilt=.03); V.STATIC = old; S.country(); S.tower((60, S.HILL[1]-14, float(S.height(60, S.HILL[1]-14))-1), 2.0)
+    cam = S.camera((0, -14, 1.5), (0, 0, 2), 33, 5.6, 6)
+    for f in range(1, n+1): t = (f-1)/24; u = (f-1)/(n-1); c = Vector((.35-.25*u, -13.9+2.0*u, 1.32-.08*u)); tg = Vector((-.35, 6, 2.6)); S.keycam(cam, f, c, tg, focus=5.6)
+    sk = S.sky("morning"); S.aim_sun(sk, 238, 30); S.haze(700, (.86, .84, .76), .75, start=14); return {}
+
+def s01b(n): return dict(off=84, **s01(168))      # the wood: second half of the original seven-second shot
 
 # ---------------------------------------------------------------- 02 Arthur and Clara at the gate
 def face(c, **kv):
@@ -436,8 +463,8 @@ def s14(n):
 def setup(sc):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; n = FRAMES[sc]; s.frame_start, s.frame_end = 1, n; s.render.fps = FPS; return s, globals()["s"+sc](n)
 if __name__ == "__main__":
-    sc, out, rx, ry, spp = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6]); fl = [int(x) for x in sys.argv[6].split(',')]; a = fl[0]; b = int(sys.argv[7]) if len(sys.argv) > 7 else a; step = int(sys.argv[8]) if len(sys.argv) > 8 else 1; t = time.time(); s, kw = setup(sc); os.makedirs(out, exist_ok=True); S.render(rx, ry, spp, threads=int(os.environ.get("TH", 0)), **kw); print("built", round(time.time()-t, 1), flush=True)
+    sc, out, rx, ry, spp = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6]); fl = [int(x) for x in sys.argv[6].split(',')]; a = fl[0]; b = int(sys.argv[7]) if len(sys.argv) > 7 else a; step = int(sys.argv[8]) if len(sys.argv) > 8 else 1; t = time.time(); s, kw = setup(sc); off = kw.pop('off', 0); os.makedirs(out, exist_ok=True); S.render(rx, ry, spp, threads=int(os.environ.get("TH", 0)), **kw); print("built", round(time.time()-t, 1), flush=True)
     for f in (fl if len(fl) > 1 else range(a, b+1, step)):
         p = os.path.abspath(f"{out}/{sc}_{f:04d}.png")
         if os.path.exists(p): continue
-        t = time.time(); s.frame_set(f); s.render.filepath = p[:-4]+".part.png"; bpy.ops.render.render(write_still=True); os.replace(p[:-4]+".part.png", p); print("frame", sc, f, round(time.time()-t, 1), flush=True)
+        t = time.time(); s.frame_set(f+off); s.render.filepath = p[:-4]+".part.png"; bpy.ops.render.render(write_still=True); os.replace(p[:-4]+".part.png", p); print("frame", sc, f, round(time.time()-t, 1), flush=True)

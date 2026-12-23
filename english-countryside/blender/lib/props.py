@@ -203,23 +203,86 @@ def estate():
     V_, F_ = [], []; loft([(-1.74, .56, 1.42, 1.485), (-1.6, .62, 1.43, 1.52), (-.6, .64, 1.45, 1.545), (.12, .62, 1.44, 1.53), (.36, .54, 1.40, 1.47)], 3); r = mesh("Roof", V_, F_, paint); r.modifiers.new("s", 'SUBSURF').render_levels = 2; r.parent = par
     V_, F_ = [], []
     for sy in (-1, 1):       # ash frame round the load bay, pillars, doors
-        for x in (-1.70, -1.18, -.62): S.box(V_, F_, (x, sy*.655, 1.18), (.055, .05, .56))
-        S.box(V_, F_, (-1.16, sy*.755, .93), (1.16, .035, .055)); S.box(V_, F_, (-1.16, sy*.655, 1.44), (1.16, .05, .05)); S.box(V_, F_, (-1.70, sy*.735, .68), (.055, .05, .46)); S.box(V_, F_, (-.62, sy*.755, .68), (.05, .035, .50))
+        for x in (-1.70, -1.18, -.62): S.box(V_, F_, (x, sy*.625, 1.17), (.055, .05, .52))
+        S.box(V_, F_, (-1.16, sy*.755, .93), (1.16, .035, .055)); S.box(V_, F_, (-1.16, sy*.622, 1.42), (1.10, .05, .05)); S.box(V_, F_, (-1.70, sy*.735, .68), (.055, .05, .46)); S.box(V_, F_, (-.62, sy*.755, .68), (.05, .035, .50))
     w = mesh("AshFrame", V_, F_, ashw, smooth=False, bev=.006); w.parent = par; V_, F_ = [], []
-    for sy in (-1, 1): S.box(V_, F_, (-.02, sy*.648, 1.18), (.045, .04, .56)); S.box(V_, F_, (.50, sy*.565, 1.17), (.05, .04, .56), Matrix.Rotation(-.62, 3, 'Y'))
+    for sy in (-1, 1): S.box(V_, F_, (-.02, sy*.622, 1.17), (.045, .04, .56)); S.box(V_, F_, (.50, sy*.545, 1.16), (.05, .04, .56), Matrix.Rotation(-.62, 3, 'Y'))
     w = mesh("Pillars", V_, F_, paint, smooth=False, bev=.006); w.parent = par; V_, F_ = [], []
     for x in (1.83, -1.90): S.box(V_, F_, (x, 0, .50), (.055, 1.30, .085)); [S.box(V_, F_, (x-.09*np.sign(x), y, .50), (.18, .04, .04)) for y in (-.4, .4)]
     for sy in (-1, 1): S.box(V_, F_, (-.35, sy*.772, .82), (.12, .02, .02)); S.box(V_, F_, (-.25, sy*.765, .895), (1.9, .012, .014))
-    for k in range(7): S.box(V_, F_, (1.80, 0, .56+.035*k), (.05, .62-.03*abs(k-3), .010))
+    for k in range(7): S.box(V_, F_, (1.835, 0, .56+.035*k), (.05, .62-.03*abs(k-3), .010))
     w = mesh("Brightwork", V_, F_, chrome, smooth=False, bev=.008); w.parent = par
     for sy in (-1, 1):
-        for x, mt, nm in ((1.74, M.simple("lamp", (.9, .88, .8), .08), "Lamp"), (-1.86, M.simple("tail", (.45, .02, .01), .15), "Tail")): V_, F_ = [], []; s = 1 if x > 0 else -1; lathe(V_, F_, [(.001, .05), (.06, .035), (.085, .0), (.085, -.10)] if x > 0 else [(.001, .02), (.035, .01), (.04, -.04)], 20); q = mesh(nm, V_, F_, mt); q.parent = par; q.rotation_euler[1] = s*math.pi/2; q.location = (x+.04*s, sy*.52 if x > 0 else sy*.56, .73)
+        for x, mt, nm in ((1.74, M.simple("lamp", (.55, .55, .50), .06), "Lamp"), (-1.86, M.simple("tail", (.45, .02, .01), .15), "Tail")): V_, F_ = [], []; s = 1 if x > 0 else -1; lathe(V_, F_, [(.001, .035), (.045, .025), (.066, .0), (.066, -.10)] if x > 0 else [(.001, .02), (.035, .01), (.04, -.04)], 20); q = mesh(nm, V_, F_, mt); q.parent = par; q.rotation_euler[1] = s*math.pi/2; q.location = (x+.04*s, sy*.52 if x > 0 else sy*.56, .73)
+        V_, F_ = [], []; lathe(V_, F_, [(.064, -.08), (.088, -.06), (.088, .004), (.064, .012)], 24); q = mesh("Rim", V_, F_, chrome); q.parent = par; q.rotation_euler[1] = math.pi/2; q.location = (1.78, sy*.52, .73)
     W = []
     for x in (1.12, -1.10):
         for sy in (-1, 1): V_, F_ = [], []; lathe(V_, F_, [(.001, -.05), (.20, -.05), (.21, -.075), (.29, -.075), (.31, -.05), (.31, .05), (.29, .075), (.21, .075), (.20, .05), (.12, .055), (.10, .085), (.001, .09)], 32); q = mesh("Wheel", V_, F_, [tyre, chrome], [1 if k in (0, 1, 8, 9, 10) else 0 for k in range(11) for _ in range(32)]); q.data.transform(Matrix.Rotation(-math.pi/2*sy, 4, 'X')); q.parent = par; q.location = (x, sy*.705, .31); W.append(q.name)
     for x in (1.12, -1.10):
         for sy in (-1, 1): V_, F_ = [], []; tube(V_, F_, [(x+.37*math.cos(a), sy*.745, .33+.37*math.sin(a)) for a in np.linspace(-.1, 3.24, 18)], .022); q = mesh("Arch", V_, F_, paint); q.parent = par; V_, F_ = [], []; lathe(V_, F_, [(.001, 0), (.365, 0)], 28); q = mesh("Well", V_, F_, tyre); q.parent = par; q.rotation_euler[0] = math.pi/2*sy; q.location = (x, sy*.764, .33); q.scale = (1, 1, 1)
     par["wheels"] = W; return par
+# ---------------------------------------------------------------- old England: tractor, telephone kiosk, church, lamp post
+def _wheel(par, at, r, w, tyre, rim, lug=0):
+    V_, F_ = [], []; lathe(V_, F_, [(.001, -w*.2), (r*.60, -w*.25), (r*.64, -w*.5), (r*.92, -w*.5), (r, -w*.3), (r, w*.3), (r*.92, w*.5), (r*.64, w*.5), (r*.60, w*.25), (r*.2, w*.3), (.001, w*.45)], 36); mi = [1 if k in (0, 1, 7, 8, 9) else 0 for k in range(10) for _ in range(36)]
+    for i in range(lug):
+        for s in (-1, 1): a = 6.2832*(i+.25*s)/lug; o = len(F_); S.box(V_, F_, (r*1.01*math.cos(a), r*1.01*math.sin(a), s*w*.22), (.05, .05, w*.52), Matrix.Rotation(a, 3, 'Z')@Matrix.Rotation(s*.6, 3, 'X')); mi += [0]*(len(F_)-o)
+    q = mesh("Wheel", V_, F_, [tyre, rim], mi); q.data.transform(Matrix.Rotation(-math.pi/2*(1 if at[1] > 0 else -1), 4, 'X')); q.parent = par; q.location = at; return q
+def tractor(col="#a8402c"):
+    """small post-war farm tractor, invented design; nose toward +X"""
+    par = S.link(bpy.data.objects.new("Tractor", None)); red = M.simple("tractorred", M.srgb(col), .42); grey = M.simple("tractorgrey", (.13, .13, .125), .6); tyre = M.simple("tyre", (.02, .02, .02), .8); lamp = M.simple("tlamp", (.75, .73, .66), .1)
+    V_, F_ = [], []; prof = lambda x, w, z0, z1: [(x, -w, z0), (x, -w, z1-.10), (x, -w*.55, z1), (x, w*.55, z1), (x, w, z1-.10), (x, w, z0)]; st = [prof(*q) for q in ((-.10, .23, .72, 1.24), (.5, .22, .72, 1.22), (1.20, .20, .70, 1.17), (1.36, .19, .66, 1.12))]
+    for q in st: V_ += q
+    F_ += [(6*k+i, 6*k+(i+1) % 6, 6*k+6+(i+1) % 6, 6*k+6+i) for k in range(3) for i in range(6)]+[tuple(range(6))[::-1], tuple(range(18, 24))]; q = mesh("Bonnet", V_, F_, red, smooth=False, bev=.03); q.parent = par
+    V_, F_ = [], []
+    for s in (-1, 1): 
+        for k in range(9): a = -.25+k*.32; S.box(V_, F_, (-.82+.72*math.cos(a), s*.62, .64+.72*math.sin(a)), (.05, .34, .25), Matrix.Rotation(-a, 3, 'Y'))     # mudguards
+    q = mesh("Guards", V_, F_, red, smooth=False, bev=.01); q.parent = par; V_, F_ = [], []
+    S.box(V_, F_, (-.45, 0, .66), (1.5, .34, .34)); S.box(V_, F_, (.75, 0, .62), (1.1, .22, .26)); S.box(V_, F_, (1.18, 0, .44), (.10, 1.10, .09)); S.box(V_, F_, (-.82, 0, .64), (.16, 1.2, .16)); S.box(V_, F_, (-.86, 0, 1.06), (.40, .44, .05)); S.box(V_, F_, (-1.05, 0, 1.20), (.05, .42, .26)); S.box(V_, F_, (1.365, 0, .90), (.02, .28, .36))
+    tube(V_, F_, [(.62, .10, 1.2), (.62, .10, 1.86)], .032); tube(V_, F_, [(.62, .10, 1.86), (.56, .10, 1.93)], .034); tube(V_, F_, [(-.10, 0, 1.18), (-.38, 0, 1.44)], .016); tube(V_, F_, [(-.42+.10*math.cos(a), .20*math.sin(a), 1.46+.10*math.cos(a)) for a in np.linspace(0, 6.2832, 20)], .015); q = mesh("Works", V_, F_, grey, smooth=False); q.parent = par
+    for s in (-1, 1): V_, F_ = [], []; lathe(V_, F_, [(.001, .03), (.05, .02), (.075, 0), (.05, -.10), (.001, -.12)], 18); q = mesh("TLamp", V_, F_, lamp); q.parent = par; q.rotation_euler[1] = math.pi/2; q.location = (1.22, s*.29, 1.0)
+    for s in (-1, 1): _wheel(par, (-.82, s*.62, .64), .64, .28, tyre, red, 16); _wheel(par, (1.18, s*.56, .34), .34, .14, tyre, red)
+    return par
+def kiosk(loc, rot=0):
+    """a red village telephone box, plain: no crown, no royal cipher"""
+    par = S.link(bpy.data.objects.new("Kiosk", None)); par.location = loc; par.rotation_euler[2] = rot; red = M.simple("kioskred", (.42, .018, .014), .32); gl = M.simple("kioskglass", (.10, .13, .13), .06); cream = M.simple("kiosksign", (.80, .76, .62), .5); V_, F_ = [], []; w = .90
+    S.box(V_, F_, (0, 0, .07), (w+.04, w+.04, .14)); S.box(V_, F_, (0, 0, 2.23), (w+.02, w+.02, .26)); S.box(V_, F_, (0, 0, 2.38), (w+.10, w+.10, .06))
+    for r_, z in ((.44, 2.44), (.38, 2.50), (.28, 2.55), (.16, 2.58)): S.box(V_, F_, (0, 0, z), (2*r_, 2*r_, .06))
+    for x in (-1, 1):
+        for y in (-1, 1): S.box(V_, F_, (x*.41, y*.41, 1.15), (.09, .09, 2.1))
+    for a in range(4):
+        R = Matrix.Rotation(a*math.pi/2, 3, 'Z'); B = lambda c, s: S.box(V_, F_, tuple(R@Vector(c)), s, R); B((0, -.41, .27), (.76, .05, .30))
+        for k in range(9): B((0, -.415, .42+.205*k), (.76, .035, .028))
+        for x in (-.24, .24): B((x, -.415, 1.24), (.024, .035, 1.66))
+    q = mesh("KioskFrame", V_, F_, red, smooth=False, bev=.006); q.parent = par; V_, F_ = [], []; S.box(V_, F_, (0, 0, 1.24), (.78, .78, 1.68)); q = mesh("KioskGlass", V_, F_, gl, smooth=False); q.parent = par; V_, F_ = [], []
+    for a in range(4): R = Matrix.Rotation(a*math.pi/2, 3, 'Z'); S.box(V_, F_, tuple(R@Vector((0, -.462, 2.24))), (.66, .012, .13), R)
+    q = mesh("KioskSign", V_, F_, cream, smooth=False); q.parent = par; return par
+def church(loc, rot=0):
+    """parish church, invented: square battlemented west tower, nave, lancet windows"""
+    st = S.tex("cotswold_wall", "rustic_stone_wall_02", .38, (1.95, 1.62, 1.12), var=.45, bumpd=.05); tr = S.tex("dressed_stone", "sandstone_brick_wall_01", .05, (2.1, 1.85, 1.45), var=.25, bumpd=.005); rf = S.tex("stoneslate_c", "grey_roof_tiles_02", .5, (1.9, 1.62, 1.25), moss=.45, var=.2); dk = M.simple("churchglass", (.03, .035, .045), .1); par = S.link(bpy.data.objects.new("Church", None)); par.location = loc; par.rotation_euler[2] = rot
+    def add(nm, V_, F_, m, b=0): q = mesh(nm, V_, F_, m, smooth=False, bev=b); q.parent = par
+    V_, F_ = [], []; S.box(V_, F_, (0, 0, 7), (5.4, 5.4, 15)); S.box(V_, F_, (0, 9.4, 3), (7.0, 14, 7)); o = len(V_); V_ += [(-3.5, 16.4, 6.5), (3.5, 16.4, 6.5), (0, 16.4, 10.4)]; F_.append((o, o+1, o+2))
+    for x in (-1, 1): [S.box(V_, F_, (x*2.75, y*2.75, 5), (.9, .9, 11)) for y in (-1, 1)]
+    add("ChurchWall", V_, F_, st); V_, F_ = [], []
+    for z in (5.2, 9.8, 14.4): S.box(V_, F_, (0, 0, z), (5.8, 5.8, .22))
+    for a in range(4):
+        R = Matrix.Rotation(a*math.pi/2, 3, 'Z')
+        for k in range(5): S.box(V_, F_, tuple(R@Vector((-2.4+1.2*k, -2.5, 15.05))), (.68, .4, 1.1), R)
+    for x in (-1, 1): [S.box(V_, F_, (x*2.5, y*2.5, 16), (.42, .42, 1.6)) for y in (-1, 1)]
+    add("ChurchTrim", V_, F_, tr, .02); V_, F_ = [], []; o = 0
+    for s in (-1, 1): k = len(V_); V_ += [(s*4.0, 2.4, 6.2), (s*4.0, 16.8, 6.2), (0, 16.8, 10.7), (0, 2.4, 10.7)]; F_.append((k, k+1, k+2, k+3))
+    add("ChurchRoof", V_, F_, rf); V_, F_ = [], []
+    def lancet(p, w, h, R):
+        k = len(V_); pts = [(-w/2, 0), (w/2, 0), (w/2, h*.62), (w*.32, h*.82), (0, h), (-w*.32, h*.82), (-w/2, h*.62)]; V_.extend([tuple(R@Vector((x, 0, z))+Vector(p)) for x, z in pts]); F_.append(tuple(range(k, k+7)))
+    for a in range(4):
+        R = Matrix.Rotation(a*math.pi/2, 3, 'Z')
+        for x in (-.55, .55): lancet(R@Vector((x, -2.72, 10.6)), .75, 2.8, R)
+    lancet((0, -2.72, 5.9), 1.1, 3.0, Matrix.Identity(3)); lancet((0, -2.72, .0), 1.8, 3.6, Matrix.Identity(3))
+    for s in (-1, 1): R = Matrix.Rotation(s*math.pi/2, 3, 'Z'); [lancet((s*3.52, 5.0+2.7*k, 2.2), .95, 3.0, R) for k in range(5)]
+    add("ChurchGlass", V_, F_, dk); return par
+def lamppost(loc):
+    par = S.link(bpy.data.objects.new("Lamp", None)); par.location = loc; ir = M.simple("lampiron", (.025, .035, .03), .45, .4); gl = M.simple("lampglass", (.75, .70, .55), .1); V_, F_ = [], []; lathe(V_, F_, [(.13, 0), (.13, .30), (.08, .38), (.05, .55), (.04, 2.6), (.07, 2.65), (.04, 2.72), (.12, 2.80)], 16); lathe(V_, F_, [(.23, 3.24), (.16, 3.36), (.05, 3.44), (.03, 3.54), (.001, 3.56)], 4); tube(V_, F_, [(-.28, 0, 2.5), (.28, 0, 2.5)], .018)
+    for i in range(4): a = i*math.pi/2; tube(V_, F_, [(.12*math.cos(a), .12*math.sin(a), 2.80), (.21*math.cos(a), .21*math.sin(a), 3.24)], .012)
+    q = mesh("LampIron", V_, F_, ir); q.parent = par; V_, F_ = [], []; lathe(V_, F_, [(.11, 2.81), (.20, 3.24)], 4); q = mesh("LampGlass", V_, F_, gl, smooth=False); q.parent = par; return par
 # ---------------------------------------------------------------- the balloon
 def balloon():
     """origin at the basket floor; envelope in cream and sage gores with the mark on a cream band"""
