@@ -32,12 +32,18 @@ class Pose:
     def orient(s, n, R):
         """bone orientation := rest orientation rotated by R (armature space)"""
         cur = s.M(n).to_quaternion(); want = R@s.rest[n].to_quaternion(); s._set(n, want@cur.inverted())
+    def thumb(s, S, curl):
+        """thumb lies beside the index finger in a relaxed hand and folds across the fingers in a fist (directions: along the hand, towards the index side, into the palm)"""
+        w = s.head("wrist."+S); i, l = s.head("finger2-1."+S), s.head("finger5-1."+S); z = (i-l).normalized(); x = (i+l)/2-w; x = (x-z*x.dot(z)).normalized(); y = z.cross(x)*(1 if S == "R" else -1); k = min(1, max(0, (curl-20)/50)); k = k*k*(3-2*k)
+        for n, a, b in ((1, (.62, .68, .38), (.72, .46, .46)), (2, (.86, .42, .28), (.84, -.12, .50)), (3, (.95, .20, .24), (.50, -.80, .28))):
+            n = f"finger1-{n}.{S}"; q = Vector(a).lerp(Vector(b), k); s.aim(n, s.tail(n), s.head(n)+x*q.x+z*q.y+y*q.z)
     def fingers(s, S, curl, spread=0, thumb=None, index=None):
         w = s.head("wrist."+S); a = s.head("finger2-1."+S)-w; b = s.head("finger5-1."+S)-w; pn = a.cross(b).normalized()
-        for f in range(1, 6):
+        curl = min(curl, 74); s.thumb(S, curl)
+        for f in range(2, 6):
             for k in range(1, 4):
-                n = f"finger{f}-{k}.{S}"; d = (s.tail(n)-s.head(n)).normalized(); ax = d.cross(pn).normalized()*(1 if S == "L" else -1) if k == 1 or f == 1 else ax   # one hinge axis per finger, so a fist can close past 90 degrees
-                c = (thumb if thumb is not None else curl*.45) if f == 1 else (index if f == 2 and index is not None else curl*(1+.10*(f-2)))
+                n = f"finger{f}-{k}.{S}"; d = (s.tail(n)-s.head(n)).normalized(); ax = d.cross(pn).normalized()*(1 if S == "L" else -1) if k == 1 else ax   # one hinge axis per finger, so a fist can close past 90 degrees
+                c = (index if f == 2 and index is not None else curl*(1+.10*(f-2)))
                 s.axis(n, ax*s.fs, c*(1 if k == 1 else 1.15))
     fs = -1
     def key(s, f):
