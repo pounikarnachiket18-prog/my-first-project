@@ -333,7 +333,7 @@ def skin_mat(name="skin_brown", tone=(0.30, 0.15, 0.085), aged=False):
     return m
 
 
-def cloth_mat(name, color, rough=0.85, sheen=0.4, pattern=None, color2=None, scale=40.0, wrinkle=0.25):
+def cloth_mat(name, color, rough=0.85, sheen=0.4, pattern=None, color2=None, scale=40.0, wrinkle=0.25, folds=0.0):
     """Cotton-like fabric.  pattern: None | 'check' | 'border' (saree border along low z) | 'stripe'."""
     m, n = core.new_mat(name)
     if n is None:
@@ -379,8 +379,21 @@ def cloth_mat(name, color, rough=0.85, sheen=0.4, pattern=None, color2=None, sca
     mix.inputs[1].default_value = 0.25
     n.link(weave.outputs["Fac"], mix.inputs[0])
     n.link(wr.outputs["Fac"], mix.inputs[2])
+    height = mix.outputs[0]
+    if folds:   # long soft folds that run down the fabric (draped cotton: dhoti, pyjama)
+        tc2 = n.add("ShaderNodeTexCoord")
+        mp2 = n.add("ShaderNodeMapping")
+        mp2.inputs["Scale"].default_value = (16.0, 16.0, 2.2)
+        n.link(tc2.outputs["Object"], mp2.inputs["Vector"])
+        fz = n.add("ShaderNodeTexNoise", in_Scale=1.0, in_Detail=2.0, in_Distortion=0.6)
+        n.link(mp2.outputs["Vector"], fz.inputs["Vector"])
+        add = n.add("ShaderNodeMath", operation="MULTIPLY_ADD")
+        add.inputs[1].default_value = folds
+        n.link(fz.outputs["Fac"], add.inputs[0])
+        n.link(height, add.inputs[2])
+        height = add.outputs[0]
     bump = n.add("ShaderNodeBump", in_Strength=wrinkle, in_Distance=0.01)
-    n.link(mix.outputs[0], bump.inputs["Height"])
+    n.link(height, bump.inputs["Height"])
     n.link(bump.outputs["Normal"], b.inputs["Normal"])
     return m
 
@@ -496,6 +509,9 @@ def _region(name, B, rig, mat, coll, bones, offset, zmin=-9.0, zmax=9.0, thresh=
     co = np.array([v.co[:] for v in ob.data.vertices])
     keep = (m > thresh) & (co[:, 2] > zmin) & (co[:, 2] < zmax) & (co[:, 1] > ymin)
     _keep_faces(ob, keep)
+    _smooth_boundary(ob, 8)           # straight hems and necklines, not stair-steps
+    if callable(offset):
+        offset = offset(np.array([v.co[:] for v in ob.data.vertices]))
     _push_normals(ob, offset)
     if smooth:
         _relax(ob, smooth)
@@ -536,8 +552,21 @@ def outfit(kind, B, rig, coll, style, colors):
             obs.append(_flare("kurta_skirt", rig, coll, c["top"], z_hip + 0.12, z_knee + 0.0,
                               0.215, 0.26, center=(cx, cy + 0.01), squash=0.8, B=B, margin=0.024, flare=0.05))
         if style == "kurta_dhoti":  # wrapped between the legs: loose leg shell to mid-calf
-            obs.append(_region("dhoti", B, rig, c["bottom"], coll, "LOWER",
-                               0.03, zmin=z_ank + 0.12, zmax=z_hip + 0.0, thresh=0.5))
+            def _loose(co, z0=z_hip - 0.05, z1=z_knee - 0.05):
+                return 0.03 + 0.028 * np.clip((z0 - co[:, 2]) / (z0 - z1), 0, 1)
+            dh = _region("dhoti", B, rig, c["bottom"], coll, "LOWER",
+                         _loose, zmin=z_ank + 0.12, zmax=z_hip + 0.0, thresh=0.5, smooth=60)
+            # real folds in the silhouette: long soft ridges running down the leg, deeper below the knee
+            from mathutils import noise as _nz, Vector as _V
+            co = np.array([v.co[:] for v in dh.data.vertices])
+            deep = 0.4 + 0.6 * np.clip((z_hip - co[:, 2]) / (z_hip - z_knee), 0, 1.4)
+            fold = np.array([_nz.noise(_V((x * 22.0, y * 22.0, z * 2.6))) for x, y, z in co])
+            _push_normals(dh, 0.011 * fold * deep)
+            obs.append(dh)
+            pl = _pleats(rig, coll, c["bottom"], (cx, cy), z_hip - 0.02, z_knee - 0.06, B, width=0.17, rows=14, n=36)
+            pl.name = "dhoti_pleats"
+            _legs_weight(pl, rig, z_hip - 0.02, z_knee - 0.06)
+            obs.append(pl)
             obs.append(_region("chappal", B, rig, chappal, coll, ("foot", "toe"), 0.004,
                                zmax=0.035, thresh=0.3, solid=0.012))
         else:
@@ -592,6 +621,18 @@ def _pleats(rig, coll, mat, center, top_z, bot_z, B, width=0.24, rows=12, n=40):
         ob.vertex_groups.new(name=bn).add(list(range(len(vs))), 0.5, "REPLACE")
     _finish_cloth(ob, rig, solid=0.004, subd=1)
     return ob
+
+
+def _legs_weight(ob, rig, top_z, bot_z):
+    for vg in list(ob.vertex_groups):
+        ob.vertex_groups.remove(vg)
+    g = {k: ob.vertex_groups.new(name=k) for k in ("pelvis.L", "pelvis.R", "upperleg01.L", "upperleg01.R")}
+    for v in ob.data.vertices:
+        t = min(1.0, max(0.0, (top_z - v.co.z) / (top_z - bot_z)))
+        for k in ("pelvis.L", "pelvis.R"):
+            g[k].add([v.index], 0.5 * (1 - t) + 1e-4, "REPLACE")
+        for k in ("upperleg01.L", "upperleg01.R"):
+            g[k].add([v.index], 0.5 * t + 1e-4, "REPLACE")
 
 
 def _trim_arms(ob, rig, bone_prefix, thresh, keep_frac=None):
@@ -759,6 +800,41 @@ def hair_mat(name, color):
     return m
 
 
+def _smooth_boundary(ob, iters=30, center=None):
+    """Straighten the stair-stepped open edge left by a face cut: smooth the boundary loop along itself,
+    keeping each vertex at its distance from `center` so it stays on the surface."""
+    import collections
+    me = ob.data
+    cnt = collections.Counter()
+    for poly in me.polygons:
+        vs = list(poly.vertices)
+        for k in range(len(vs)):
+            cnt[tuple(sorted((vs[k], vs[(k + 1) % len(vs)])))] += 1
+    nb = collections.defaultdict(list)
+    for (i, j), c in cnt.items():
+        if c == 1:
+            nb[i].append(j)
+            nb[j].append(i)
+    idx = [i for i, l in nb.items() if len(l) == 2]
+    if not idx:
+        return
+    co = np.array([v.co[:] for v in me.vertices])
+    a = np.array([nb[i][0] for i in idx]); b = np.array([nb[i][1] for i in idx]); idx = np.array(idx)
+    if center is not None:
+        c0 = np.asarray(center)
+        r0 = np.linalg.norm(co[idx] - c0, axis=1)
+    for k in range(2 * iters):          # Taubin: alternate shrink/inflate so the outline keeps its shape
+        lam = 0.5 if k % 2 == 0 else -0.53
+        new = co[idx] + lam * (0.5 * (co[a] + co[b]) - co[idx])
+        if center is None:
+            co[idx] = new
+        else:
+            d = new - c0
+            co[idx] = c0 + d * (r0 / np.linalg.norm(d, axis=1))[:, None]
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+
+
 def hair(rig, B, coll, style="short", color=(0.012, 0.01, 0.009)):
     """Scalp cap cut from the head with a hairline; 'bun' adds a knot at the back (women)."""
     mat = hair_mat("hair_" + style, color)
@@ -767,10 +843,17 @@ def hair(rig, B, coll, style="short", color=(0.012, 0.01, 0.009)):
     ob = _piece("hair", B, ["body"], mat, coll, uv=False)
     m = _vertex_mask(ob, ("head",))
     co = np.array([v.co[:] for v in ob.data.vertices])
-    back = np.clip((co[:, 1] - (t.y - 0.04)) / 0.12, 0, 1)
-    zline = h.z + L * (0.66 - 0.56 * back)
+    # hairline by direction around the head: forehead high, curving up over the ears, down to the nape
+    hv = co[m > 0.6]
+    cy = 0.5 * (hv[:, 1].min() + hv[:, 1].max())
+    az = np.degrees(np.arctan2(np.abs(co[:, 0] - t.x), -(co[:, 1] - cy)))     # 0 = front, 180 = back
+    f = 0.5 * (1 + np.cos(np.radians(az)))
+    ear = np.exp(-((az - 98.0) / 22.0) ** 2)
+    zline = h.z + L * (0.06 + 0.6 * f ** 1.6 + 0.28 * ear)
+    back = az > 110
     mn = _vertex_mask(ob, ("neck",))      # the lower back of the skull is weighted to the neck bones
-    _keep_faces(ob, ((m > 0.6) | ((mn > 0.25) & (back > 0.5))) & (co[:, 2] > zline))
+    _keep_faces(ob, ((m > 0.6) | ((mn > 0.25) & back)) & (co[:, 2] > zline))
+    _smooth_boundary(ob, 10, center=(t.x, t.y, h.z + 0.55 * L))
     thick = 0.006 if style != "bun" else 0.004
     _push_normals(ob, thick)
     ob.modifiers.new("arm", "ARMATURE").object = rig
@@ -959,10 +1042,10 @@ def default_colors(who):
         return {"saree": W("saree_green", (0.03, 0.12, 0.05), pattern="border", color2=(0.35, 0.06, 0.02)),
                 "blouse": W("blouse_maroon", (0.18, 0.02, 0.03))}
     if who == "ganpatrao":
-        return {"top": W("kurta_white", (0.62, 0.6, 0.55)), "bottom": W("dhoti_offwhite", (0.58, 0.55, 0.47)),
+        return {"top": W("kurta_white", (0.5, 0.48, 0.43), folds=0.25), "bottom": W("dhoti_offwhite", (0.44, 0.41, 0.34), wrinkle=0.5, folds=0.6),
                 "cap": W("topi_white", (0.72, 0.71, 0.68), sheen=0.2)}
     if who in ("aditya", "madhav"):
-        return {"top": W("uniform_white", (0.66, 0.66, 0.64)), "bottom": W("uniform_navy", (0.02, 0.025, 0.05)),
+        return {"top": W("uniform_white", (0.55, 0.55, 0.53)), "bottom": W("uniform_navy", (0.02, 0.025, 0.05)),
                 "cap": W("cap_white", (0.65, 0.65, 0.63))}
     if who == "bapurao":
         return {"top": W("khaki", (0.27, 0.21, 0.115)), "bottom": W("khaki_dark", (0.12, 0.095, 0.055))}
