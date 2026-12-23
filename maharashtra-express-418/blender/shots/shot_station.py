@@ -226,5 +226,12 @@ if shot == "2.5":
     core.look_at(cam, (p[0], p[1], p[2] + 2.6))        # lamps a little above centre
     bpy.context.scene.view_settings.exposure = float(os.environ.get("EXPOSURE", "-1.3"))
 t0 = time.time()
+if shot == "1.1":   # where the clock's centre lands in the frame, for rotating the hand layers in the edit
+    import bpy, json
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update()
+    sc_ = bpy.context.scene
+    c_ = world_to_camera_view(sc_, sc_.camera, S["hands"]["hour"].matrix_world.translation)
+    json.dump({"x": c_.x, "y": 1.0 - c_.y}, open(os.path.join(os.path.dirname(out), "clock_pivot.json"), "w"))
 core.render(out)
 print("RENDER_S", round(time.time() - t0, 1), flush=True)

@@ -63,7 +63,8 @@ def sun(name, energy, rot_deg, elev_deg, color=(1, 1, 1), angle=1.0):
     return ob
 
 
-def fog_volume(density=0.01, color=(0.6, 0.65, 0.75), size=(600, 600, 60), loc=(0, 0, 20), anisotropy=0.6, falloff_height=None):
+def fog_volume(density=0.01, color=(0.6, 0.65, 0.75), size=(600, 600, 60), loc=(0, 0, 20), anisotropy=0.6, falloff_height=None,
+               feather=False):
     """Homogeneous (or height-falloff) volumetric mist box: gives real headlight beams."""
     m, n = core.new_mat("fog_volume")
     if n:
@@ -86,7 +87,23 @@ def fog_volume(density=0.01, color=(0.6, 0.65, 0.75), size=(600, 600, 60), loc=(
             nm = n.add("ShaderNodeMapRange", in_From_Min=0.3, in_From_Max=0.7, in_To_Min=0.35, in_To_Max=1.4)
             n.link(noise.outputs["Fac"], nm.inputs["Value"])
             n.link(nm.outputs[0], mul.inputs[1])
-            n.link(mul.outputs[0], pv.inputs["Density"])
+            dens = mul.outputs[0]
+            if feather:   # thin out towards the side walls so the box never shows as a hard line in the distance
+                ax = n.add("ShaderNodeMath", operation="ABSOLUTE")
+                ay = n.add("ShaderNodeMath", operation="ABSOLUTE")
+                n.link(sep.outputs["X"], ax.inputs[0])
+                n.link(sep.outputs["Y"], ay.inputs[0])
+                mx = n.add("ShaderNodeMath", operation="MAXIMUM")
+                n.link(ax.outputs[0], mx.inputs[0])
+                n.link(ay.outputs[0], mx.inputs[1])
+                ed = n.add("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP", in_From_Min=0.35, in_From_Max=1.0,
+                           in_To_Min=1.0, in_To_Max=0.0)
+                n.link(mx.outputs[0], ed.inputs["Value"])
+                m2 = n.add("ShaderNodeMath", operation="MULTIPLY")
+                n.link(dens, m2.inputs[0])
+                n.link(ed.outputs[0], m2.inputs[1])
+                dens = m2.outputs[0]
+            n.link(dens, pv.inputs["Density"])
         else:
             pv.inputs["Density"].default_value = density
         n.link(pv.outputs[0], nt.nodes["Material Output"].inputs["Volume"])

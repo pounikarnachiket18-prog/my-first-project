@@ -110,7 +110,8 @@ def build(shot_id, res, samples):
             p, t, l = path.at(300)
             az = math.degrees(math.atan2(t[1], t[0])) + 6
             sky.gold(elev=12, azimuth=az)
-            sky.fog_volume(density=0.003, color=(1.0, 0.9, 0.8), size=(700, 520, 30), loc=(60, 20, 2), falloff_height=-0.5, anisotropy=0.8)
+            sky.fog_volume(density=0.003, color=(1.0, 0.9, 0.8), size=(4000, 4000, 30), loc=(60, 20, 2), falloff_height=-0.5,
+                           anisotropy=0.8)   # wide low haze: the far plain melts into the glow, ridges stay above it
     else:
         raise ValueError(spec["set"])
     tr.animate(path, spec["head"], 0, spec["frames"] + 1)
