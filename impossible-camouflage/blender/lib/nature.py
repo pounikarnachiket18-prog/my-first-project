@@ -163,15 +163,16 @@ class Island:
                 for j in range(nx-1): a = i*nx+j; F.append((a, a+1, a+nx+1, a+nx))
             o = mesh('fall', V, F, m, uv=U, smooth=True); e = o.data.attributes.new('edge', 'FLOAT', 'POINT'); e.data.foreach_set('value', np.array(E, np.float32))
         fm = mat('foamball', '#f4fcff', .08, .9, emit=.25)
-        for i in range(70):
-            a = rng.random()*6.283; q = rng.random()**.6*s.fw*1.7; sphere(rng.uniform(.3, 1.15), (s.fp[0]+q*math.cos(a)*1.15, s.fp[1]-1.5+q*math.sin(a)*.6, rng.uniform(-.3, .5)), fm, 10, (1, 1, .55))
+        kf = s.fw/7.5   # falls dressing grows with the island
+        for i in range(int(70*kf)):
+            a = rng.random()*6.283; q = rng.random()**.6*s.fw*1.7; sphere(rng.uniform(.3, 1.15)*kf**.7, (s.fp[0]+q*math.cos(a)*1.15, s.fp[1]-1.5+q*math.sin(a)*.6, rng.uniform(-.3, .5)), fm, 10, (1, 1, .55))
         # soft mist puffs: spheres that fade towards their silhouette
         mm, T = newmat('mist'); lw = T.node('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; f = T.math('POWER', T.math('SUBTRACT', 1, lw.outputs['Facing']), 2.2); p = T.node('ShaderNodeNewGeometry').outputs['Position']
         f = T.math('MULTIPLY', T.math('MULTIPLY', f, T.step(T.noise(p, .22, 3, .6), .3, .7)), .75); em = T.node('ShaderNodeEmission'); em.inputs[0].default_value = hx('#e9f8ff'); em.inputs[1].default_value = .95
         tr = T.node('ShaderNodeBsdfTransparent'); mx = T.node('ShaderNodeMixShader'); T.set(mx.inputs[0], T.math('MULTIPLY', f, T.node('ShaderNodeLightPath').outputs['Is Camera Ray'])); T.l.new(tr.outputs[0], mx.inputs[1]); T.l.new(em.outputs[0], mx.inputs[2]); o = T.node('ShaderNodeOutputMaterial'); T.l.new(mx.outputs[0], o.inputs[0])
-        s.mist = [sphere(q, (s.fp[0]+x*s.fw, s.fp[1]-3+y, z), mm, 20) for x, y, z, q in ((-1, -1, 2, 5), (1, -2, 2, 5.5), (0, -4, 3, 6.5), (-1.9, -4, 1.5, 5), (2, -4, 1.5, 5), (0, -1, 7, 4.5))]
+        s.mist = [sphere(q*kf*1.25, (s.fp[0]+x*s.fw, s.fp[1]-3+y*kf, z*kf), mm, 20) for x, y, z, q in ((-1, -1, 2, 5), (1, -2, 2, 5.5), (0, -4, 3, 6.5), (-1.9, -4, 1.5, 5), (2, -4, 1.5, 5), (0, -1, 7, 4.5))]
         for sx in (-1, 1):
-            for i in range(5): inst(K[f'rock{i % 3}'], (s.fp[0]+sx*(s.fw*1.25+rng.random()*2), s.fp[1]-rng.random()*3.5, rng.uniform(-.2, 1)), (0, 0, i), rng.uniform(1.1, 2.1))
+            for i in range(5): inst(K[f'rock{i % 3}'], (s.fp[0]+sx*(s.fw*1.25+rng.random()*2), s.fp[1]-rng.random()*3.5, rng.uniform(-.2, 1)), (0, 0, i), rng.uniform(1.1, 2.1)*kf)
     def shelf(s): return (s.c[0], s.c[1], s.r*1.22)
 def headland(c, r, top, seed, density=1.): return Island(c, r, top, False, seed, int(50+r*1.6), density)
 

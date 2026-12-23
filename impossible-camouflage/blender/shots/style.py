@@ -27,9 +27,13 @@ if what=='ship':
 if what=='camo':
     day(8,46,900); K=S.build(sails=False,struck=True,on=False); S.camouflage(K); N.headland((-78,92),46,28,5); N.headland((20,230),46,26,8,.7); N.ocean(shallow=[(-78,92,58),(20,230,56),(0,0,36)]); camera((60,-80,40),(-3,4,5.5),42)
 if what=='island':
-    day(-30,44,2600); i=N.Island((0,0),88,66); N.headland((-190,190),70,40,5,.5); N.headland((190,260),80,46,8,.5); K=S.build(); K['root'].location=(12,-104,0); K['root'].rotation_euler=(0,0,R(118))
-    N.ocean(shallow=[i.shelf(),(0,-85,60)],near=(0,-110)); F=N.masters()
-    camera((26,-318,104),(1,0,22),47)
+    from lib import realisland as RI
+    sky('#3f7fc0','#cfe2ea',.50,1.,seed=3); sun(42,-42,5.2,'#fff0d4',.6); set_haze(9000,'#bcd8ea'); K=S.build(); K['root'].location=(8,-250,0); K['root'].rotation_euler=(0,0,R(112))
+    RI.build(wake=S.wake_fn(8,-250,112,.6)); camera((95,-800,205),(2,0,40),42)
+if what=='falls':
+    from lib import realisland as RI
+    sky('#3f7fc0','#cfe2ea',.50,1.,seed=3); sun(46,-38,5.2,'#fff0d4',.6); set_haze(5000,'#bcd8ea'); K=S.build(); K['root'].location=(-6,-95,0); K['root'].rotation_euler=(0,0,R(108))
+    RI.build(wake=S.wake_fn(-6,-95,108,.5)); camera((34,-262,30),(0,0,44),36)
 if what=='japan':
     sky('#28344f','#8a6a6a',.6,.10); set_haze(1e6); P.command_room()
     c=cast('jp_commander','stern'); c.expr('stern',(0,-.6)); c.pose(hr=(.20,-.50,.97),hl=(-.40,-.05,.66),lean=(6,0,0),head=(4,0,4)); c.place((-.12,.95,0),0)
