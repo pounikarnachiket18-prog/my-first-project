@@ -1,4 +1,4 @@
-# Voiceover script (Hindi, for the 1:41 cut: docking speed-ramped, asteroid hits at about 0:09)
+# Voiceover script (Hindi, as recorded; used in the 1:55 film)
 
 इंटरनेशनल स्पेस स्टेशन में, जहाँ अभी डॉकिंग हो रही है... वहाँ अंधेरे में अगर एक एस्टेरॉयड हिट करे... तो?
 
