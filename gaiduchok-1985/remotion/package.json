@@ -1,0 +1,1 @@
+{"name":"gaiduchok-1985","private":true,"scripts":{"studio":"remotion studio src/index.ts","still":"remotion still src/index.ts Gaiduchok","render":"remotion render src/index.ts Gaiduchok out/gaiduchok.mp4"},"dependencies":{"@remotion/cli":"4.0.469","react":"19.2.3","react-dom":"19.2.3","remotion":"4.0.469"},"devDependencies":{"@types/react":"19.2.7","typescript":"5.9.3"}}

@@ -1,0 +1,5 @@
+assets/
+renders/tmp/
+node_modules
+__pycache__/
+*.blend1
