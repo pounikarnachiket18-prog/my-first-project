@@ -200,16 +200,18 @@ def shot_fanout():
     return up,[c],0.
 def shot_plumes():
     """THE DIVE: India after dark from orbit, one last burning piece; the camera falls after it toward the lights of Ahmedabad"""
-    orbit_view(V((.60,.72,-.24)),.8,clouds=.05); earthshine(.05); H=[]
+    orbit_view(V((.60,.72,-.24)),.8,clouds=.05); earthshine(.05); H=[]; BL=[]
     for nm,tex in(("india","earth-night.jpg"),("globe","earth-night.jpg")):
         m=bpy.data.materials[nm]; print('NIGHT',m.name,m.users,[x.name for x in bpy.data.materials if x.name.startswith(nm)]); n=NT(m); b=n.n["Principled BSDF"]; geo_=n.add("ShaderNodeTexCoord").outputs["Object"]; sc=n.v("SCALE",geo_); sc.node.inputs["Scale"].default_value=1/RE; X=n.add("ShaderNodeSeparateXYZ",inp={0:n.v("NORMALIZE",geo_)}).outputs; u=n.m("ADD",.5,n.m("DIVIDE",n.m("ARCTAN2",X[1],X[0]),2*math.pi)); v_=n.m("ADD",.5,n.m("DIVIDE",n.m("ARCSINE",X[2]),math.pi)); im=n.img("/home/user/data/"+tex,n.add("ShaderNodeCombineXYZ",inp={0:u,1:v_}).outputs[0]).outputs[0]
-        g=n.add("ShaderNodeSeparateXYZ",inp={0:im}).outputs[0]; base=n.m("POWER",n.m("MULTIPLY",n.m("SUBTRACT",g,.012),5.,clamp=True),1.15); vo=n.add("ShaderNodeTexVoronoi",inp={"Vector":sc,"Scale":2600}); wn=n.add("ShaderNodeTexWhiteNoise",inp={"Vector":vo.outputs["Position"]}).outputs[0]; sp=n.m("MULTIPLY",ss(n,.42,.10,vo.outputs["Distance"]),n.m("POWER",wn,3.)); vo2=n.add("ShaderNodeTexVoronoi",inp={"Vector":sc,"Scale":45000}); wn2=n.add("ShaderNodeTexWhiteNoise",inp={"Vector":vo2.outputs["Position"]}).outputs[0]; sp=n.m("ADD",sp,n.m("MULTIPLY",ss(n,.40,.08,vo2.outputs["Distance"]),n.m("MULTIPLY",n.m("POWER",wn2,3.),1.5))); n.l(n.mix(wn,(1,.50,.18),(1,.80,.52)),b.inputs["Emission Color"]); n.l(n.m("ADD",.0025,n.m("MULTIPLY",base,n.m("ADD",2.2,n.m("MULTIPLY",sp,55.)))),b.inputs["Emission Strength"])
-    p=arcs((15.5,64.5),(150,1))["ahmedabad"]; m,h,f=streakmat("dive",60.,tail=.40); st=streak("dive",p,60,9,m); H.append(h); r=np.random.default_rng(4)
-    for i in range(7): o=V(r.normal(0,1,3).tolist()); m,h,f=streakmat(f"dv{i}",26.,tail=.20); streak(f"dv{i}",[q+o*L(500,25,(j/69)**.6) for j,q in enumerate(p)],22,3,m); H.append(h)
+        g=n.add("ShaderNodeSeparateXYZ",inp={0:im}).outputs[0]; base=n.m("POWER",n.m("MULTIPLY",n.m("SUBTRACT",g,.012),5.,clamp=True),1.15); vo=n.add("ShaderNodeTexVoronoi",inp={"Vector":sc,"Scale":2600}); wn=n.add("ShaderNodeTexWhiteNoise",inp={"Vector":vo.outputs["Position"]}).outputs[0]; bl=val(n,1.); BL.append(bl); sp=n.m("MULTIPLY",n.m("MULTIPLY",ss(n,.42,.10,vo.outputs["Distance"]),n.m("POWER",wn,3.)),bl.outputs[0]); vo2=n.add("ShaderNodeTexVoronoi",inp={"Vector":sc,"Scale":45000}); wn2=n.add("ShaderNodeTexWhiteNoise",inp={"Vector":vo2.outputs["Position"]}).outputs[0]; sp=n.m("ADD",sp,n.m("MULTIPLY",ss(n,.40,.08,vo2.outputs["Distance"]),n.m("MULTIPLY",n.m("POWER",wn2,3.),1.5))); n.l(n.mix(wn2,(1,.50,.18),(1,.80,.52)),b.inputs["Emission Color"]); n.l(n.m("ADD",.0025,n.m("MULTIPLY",base,n.m("ADD",2.2,n.m("MULTIPLY",sp,55.)))),b.inputs["Emission Strength"])
+    p=arcs((15.5,64.5),(150,1))["ahmedabad"]; m,h,f=streakmat("dive",60.,tail=.40); st=streak("dive",p,60,9,m); H.append(h); FD=[f]; r=np.random.default_rng(4)
+    for i in range(7): o=V(r.normal(0,1,3).tolist()); m,h,f=streakmat(f"dv{i}",26.,tail=.20); FD.append(f); streak(f"dv{i}",[q+o*L(500,25,(j/69)**.6) for j,q in enumerate(p)],22,3,m); H.append(h)
     c=cam((0,0,0),(1,0,0),30); amd=p[-1]; up0=(amd-bpy.data.objects["EARTH"].matrix_world.translation).normalized(); d0=(V((-5000,2500,-4000))-amd); D0=d0.length; d0.normalize(); sd=d0.cross(up0).normalized()
     def up(t):
         k=min(1.03,max(-.03,t/2.6)); w=.55*k+.45*k*k; Q=D0*(330/D0)**w; hd=.80+.22*k; q=p[min(69,int(hd*69))]
         for i,h in enumerate(H): h.outputs[0].default_value=hd-(0 if i==0 else .008*i)
+        for b_ in BL: b_.outputs[0].default_value=1-E((k-.42)/.30)   # coarse city glows hand over to street lights
+        for f in FD: f.outputs[0].default_value=1-E((k-.50)/.16)   # burnt out before the camera falls past them
         c.location=amd+d0.lerp(up0,E((k-.35)/.65)*.93).normalized()*Q+shake(t,Q*.004*k); aim(c,amd.lerp(q,.62*(1-k*k))+V((0,0,0)),L(-24,-20,k)); c.data.lens=L(34,27,k)
     return up,[c],0.
 def shot_deorbit():
