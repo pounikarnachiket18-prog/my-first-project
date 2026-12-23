@@ -46,8 +46,8 @@ def kitchen():
     y0, y1, z0, z1 = -.25, 1.15, .98, 1.98      # window opening
     S.box(W, WF, (-w-.12, (d0+y0)/2, h/2), (.24, y0-d0, h)); S.box(W, WF, (-w-.12, (y1+d1)/2, h/2), (.24, d1-y1, h)); S.box(W, WF, (-w-.12, (y0+y1)/2, z0/2), (.24, y1-y0, z0)); S.box(W, WF, (-w-.12, (y0+y1)/2, (z1+h)/2), (.24, y1-y0, h-z1))
     mesh("KitchenWalls", W, WF, wl, smooth=False); W, WF = [], []
-    for s in (-1, 1): S.box(W, WF, (s*(w/2+.36), d0-.12, h/2), (w-.62, .24, h))
-    S.box(W, WF, (0, d0-.12, (2.08+h)/2), (2*w, .24, h-2.08)); mesh("HallWall", W, WF, plaster("hallwall", "#3b3228"), smooth=False)
+    for s in (-1, 1): S.box(W, WF, (s*(w/2+.36), d0-.12, 1.04), (w-.62, .24, 2.08))
+    S.box(W, WF, (0, d0-.12, 2.64), (2*w, .24, 1.12)); mesh("HallWall", W, WF, plaster("hallwall", "#3b3228"), smooth=False)
     for s in (-1, 1): S.box(B, BF, (s*.72, d0-.16, 1.05), (.11, .34, 2.1))
     S.box(B, BF, (0, d0-.16, 2.14), (1.55, .34, .13))
     for y in (-.9, .15, 1.2): S.box(B, BF, (0, y, h-.07), (2*w, .16, .17))
