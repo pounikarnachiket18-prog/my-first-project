@@ -66,7 +66,7 @@ def arthur_wardrobe(ctx):
             shape=jshape, trims=[(nk, [(.002, .012), (.004, .022), (.010, .010), (.007, -.008), (.004, -.022)], 1), (hem, [(-.001, .012), (0, .022), (0, .014)], 1), (cuff, [(-.013, .006), (-.002, .018), (0, .018)], 1)])
     # quilted gilet, open front
     q = M.cloth(N+"_gilet", sp["c_gilet"], "quilt", rough=.62, sheen=.1); lin = M.cloth(N+"_gilet_trim", sp["c_gilet2"], "cord", scale=1.2)
-    M.stitched_logo(q, .128, neck[2]-.165, .084)
+    M.stitched_logo(q, .146, neck[2]-.165, .082)
     front = C[:,1] < neck[1]
     sel = (z > hipz-.01) & (z < neck[2]+.005) & (armw < .62) & ~((np.abs(C[:,0]) < np.interp(z, [hipz, neck[2]-.06, neck[2]], [.042, .042, .062])) & front)
     def gshape(c):
