@@ -3,11 +3,11 @@ usage: film.py SCENE outdir rx ry spp start end [step]     finished frames are s
 import sys, os, bpy, math, time, random, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from mathutils import Vector, Matrix
-from lib import sets as S, vegetation as V, materials as M, cast, characters as ch, anim as an
+from lib import sets as S, vegetation as V, materials as M, cast, characters as ch, anim as an, props as PR
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
-FRAMES = {"01": 168, "02": 144, "12": 288}
+FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "12": 288}
 
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
     """camera by angles, safe when looking straight down (pitch 0 = down with +Y up, 90 = level)"""
@@ -101,6 +101,70 @@ def s02(n):
     cam = S.camera((0, -5, 3), (0, 1, 1), 40, 4, 5)
     for f in range(1, n+1, 2): u = ease((f-1)/24/4.4); c = Vector((.95-.10*u, -6.6+3.35*u, 4.3-2.55*u)); S.keycam(cam, f, c, (.02, 3.2-2.2*u, 1.55-.02*u), focus=(Vector((0, 0, 1.6))-c).length)
     sk = S.sky("morning"); S.aim_sun(sk, 118, 34); S.haze(1000, (.74, .82, .90), .72); return {}
+
+# ---------------------------------------------------------------- 03 two cups, every morning
+def keyob(o, f, W): o.rotation_mode = 'QUATERNION'; o.matrix_world = W; o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f)
+def smile(c, n, v, keys=((1, 1), (2, 1)), slit=.25):
+    kb = c["body"].data.shape_keys.key_blocks
+    for e, a in (("mouth-corner-puller", 1), ("eye-left-slit", slit), ("eye-right-slit", slit)):
+        for f, x in keys: an.keyval(kb, e, f, x*v*a)
+def s03(n):
+    rng = np.random.default_rng(8); S.terrain(); A = ch.build(cast.ARTHUR); C = ch.build({**cast.CLARA, "crown": 1}); [setattr(o, "hide_render", True) for o in C["parts"] if o.name.endswith(("_hat", "_ribbon"))]; PA, PC = an.Pose(A["rig"]), an.Pose(C["rig"]); ss, ease = an.ss, an.ease
+    WA = Matrix.Translation((-.42, .02, 0))@Matrix.Rotation(math.radians(82), 4, 'Z'); WC = Matrix.Translation((.37, .04, 0))@Matrix.Rotation(math.radians(-80), 4, 'Z'); A["rig"].matrix_world = WA; C["rig"].matrix_world = WC; IA, IC = WA.inverted(), WC.inverted(); da = IA.to_3x3(); dc = IC.to_3x3()
+    TB = Vector((.0, -.44, 0)); PR.round_table(TB, h=.87); m1 = PR.mug("MugHis"); m1.location = TB+Vector((-.20, -.10, .87)); m1.rotation_euler[2] = 2.4; m2 = PR.mug("MugHers", "#e9dcc6", "#c4684c")
+    for f in range(1, n+1):
+        t = (f-1)/24; p = ease(t/1.25); up = ease((t-1.45)/.9); breath = math.sin(t*1.6)
+        mug = Vector((-.15, -.30, 1.05)).lerp(TB+Vector((-.07, .12, .87)), p); keyob(m2, f, Matrix.Translation(mug)@Matrix.Rotation(math.radians(200), 4, 'Z'))
+        an.stand(PA, lean=3+20*p*(1-up)+4*up, hipz=-.02*p*(1-up), sway=.01, breath=breath, turn=-8*(1-up)); h = mug+Vector((-.108, -.024, .060)); hang = IA.inverted()@Vector((-.40, -.22, .98))
+        an.hand(PA, "R", IA@(h.lerp(hang, up)+Vector((-.04, -.02, .06))*math.sin(math.pi*up)), (-.8, .7, -.2), da@Vector((.9, .22, -.10)).lerp(Vector((.1, 0, -1)), up), 48-24*up, thumb=30-12*up, twist=-30+20*up)
+        an.rest_arm(PA, "L", fwd=.03, out=.06, bend=.2); an.head_look(PA, yaw=-14*(1-up), pitch=14*p*(1-up)+11*up, roll=3*up, eyes=(0, 6*(1-up)+3*up)); PA.key(f)
+        c = ease((t-1.35)/.95); an.stand(PC, lean=-4+16*c, sway=-.008, breath=math.sin(t*1.8+1)); collar = WA@PA.head("neck01")+Vector((.105, -.045, -.045)); pat = Vector((0, 0, -.010*math.sin(max(0, t-2.5)*5.5)*ss(2.5, 2.8, t)*(1-ss(3.5, 4, t))))
+        for sd, off, rx in (("L", Vector((.125, -.050, -.215)), -.05), ("R", Vector((.105, .075, -.050)), .06)):
+            rest = Vector((.24, -.16 if sd == "L" else .22, .90)); an.hand(PC, sd, IC@((rest+Vector((-.02, 0, 0))*math.sin(t)).lerp(collar+off+pat, c)), ((.9 if sd == "L" else -.9), .3, -.6), dc@Vector((-.3, -rx*6, -.6)).lerp(Vector((-.85, rx, .42)), c), 30-4*c, thumb=14, twist=-15)
+        an.head_look(PC, yaw=6*(1-c), pitch=10*(1-c)-9*c, roll=-5*c, eyes=(0, 5*(1-c)-3*c)); PC.key(f)
+    smile(A, n, .9, ((1, .45), (36, .5), (62, 1))); smile(C, n, 1., ((1, .55), (34, .6), (58, 1))); an.blink(A["body"].data.shape_keys.key_blocks, 33); an.blink(C["body"].data.shape_keys.key_blocks, 50); an.blink(A["body"].data.shape_keys.key_blocks, 84)
+    S.cottage((1.2, 7.6, 0), .06, w=9.5, gables=1, seed=1, door="#5f8a7a")
+    m, nt, b = M.new("lane"); g = M.N(nt, 'ShaderNodeNewGeometry'); nt.links.new(M.mix(nt, M.image(nt, "stone_pathway_col.jpg", M.scaled(nt, g.outputs[0], .75)), (1.32, 1.28, 1.05), 1., 'MULTIPLY'), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .95
+    PR.mesh("Terrace", [(1.35*math.cos(a), -.1+1.15*math.sin(a), .012) for a in np.linspace(0, 6.283, 40, endpoint=False)], [tuple(range(40))], m, smooth=False); PR.mesh("Path", [(.9, .8, .010), (1.9, .8, .010), (2.2, 5, .010), (1.2, 5, .010)], [(0, 1, 2, 3)], m, smooth=False)
+    P = rng.uniform((-7, -3), (7, 6), (30000, 2)); pr = np.hypot(P[:,0]/1.35, (P[:,1]+.1)/1.15) > 1.02; ph = ~((P[:,1] > .7) & (np.abs(P[:,0]-(1.4+.071*(P[:,1]-.8))) < .52)); V.scatter("Lawn", [V.grass(i, .085, 30) for i in range(5)], Z(P[pr & ph]), (.7, 1.2), 3, amp=.08)
+    def bed(x0, y0, x1, y1, kinds, k, sc=(.55, .95)):
+        for j, kd in enumerate(kinds): P = rng.uniform((x0, y0), (x1, y1), (k, 2)); V.scatter("Bed"+kd+str(x0), [V.shrub(i, kd) for i in range(3)], Z(P), sc, 7+j, amp=.03)
+    bed(-5, 3.7, .7, 4.7, ("lavender", "rose", "hydrangea"), 10); bed(2.6, 3.7, 6, 4.7, ("rose", "hydrangea"), 9); bed(-3.6, 1.6, -2.0, 3.4, ("rose", "lavender"), 6); bed(2.7, 1.2, 3.8, 3.2, ("lavender", "hydrangea"), 6)
+    cl = [(rng.uniform(-3.4, 1.0), 4.75, max(0, 2.5+.6*math.sin(i*.4)+rng.normal()*.3)) for i in range(130)]; V.scatter("Climb", [V.shrub(30+i, "rose", .30, 420) for i in range(4)], np.array(cl), (.7, 1.2), 3, amp=.02, tilt=.5)
+    S.obj("cherry", V.tree("cherry", 5), (-4.6, 4.4, 0), 0, 1.05); S.obj("maple", V.tree("maple", 3), (5.6, 6.4, 0), 1, 1.1); S.country()
+    cam = S.camera((0, -3, 1.4), (0, 0, 1.3), 50, 2.4, 3)
+    for f in range(1, n+1, 2): u = an.ss(-.5, 4.6, (f-1)/24); a = math.radians(-24+34*u); c = Vector((-.03+3.1*math.sin(a), -3.1*math.cos(a), 1.44+.05*u)); S.keycam(cam, f, c, (-.045, 0, 1.30+.09*u), focus=(Vector((-.05, -.08, 1.5))-c).length)
+    sk = S.sky("morning"); S.aim_sun(sk, 222, 36); S.haze(1000, (.74, .82, .90), .72); return {}
+
+# ---------------------------------------------------------------- 04 1995
+def s04(n):
+    C = ch.build(cast.CLARA); hat = [o for o in C["parts"] if o.name.endswith(("_hat", "_ribbon"))]
+    for o in hat: o.parent = None
+    for o in list(bpy.data.objects):
+        if o.name.startswith("Clara") and o not in hat: bpy.data.objects.remove(o)
+    PR.kitchen(); T = Matrix.Translation((-1.05, 1.86, 1.60))@Matrix.Rotation(math.radians(96), 4, 'X')@Matrix.Rotation(.25, 4, 'Z')
+    for o in hat: o.matrix_world = T
+    A = ch.build(cast.ARTHUR); PA = an.Pose(A["rig"]); W = Matrix.Translation((.0, .70, 0)); A["rig"].matrix_world = W; ss, ease = an.ss, an.ease
+    for o in A["parts"]:
+        if o.name.endswith("_gilet"): o.hide_render = True      # indoors, and no branding in this scene
+    m1 = PR.mug("MugHis"); m2 = PR.mug("MugHers", "#e9dcc6", "#c4684c", tea=False); m1.location = (-.20, .37, .776); m1.rotation_euler[2] = .6; I = W.inverted(); set_ = Vector((.20, .37, .776))
+    for f in range(1, n+1):
+        t = (f-1)/24; p = ease(t/1.3); back = ease((t-3.0)/2.2); br = math.sin(t*1.15); sag = ss(1.4, 2.6, t)
+        mug = Vector((.20, .40, .98)).lerp(set_, p).lerp(Vector((.10, .40, 1.12)), back); keyob(m2, f, Matrix.Translation(mug)@Matrix.Rotation(2.0-.5*back, 4, 'Z')@Matrix.Rotation(-.12*back, 4, 'X'))
+        an.stand(PA, lean=8+15*p*(1-back)-3*back+2*sag, breath=br*.8, sway=.006*math.sin(t*.7))
+        an.hand(PA, "L", I@(mug+Vector((.052, .108, .058))), (.8, .5, -.5), (-.42, -.95, -.10), 46, thumb=30, twist=-25, shrug=4-7*sag)
+        an.hand(PA, "R", Vector((-.20, -.27, .850)).lerp(Vector((-.085, -.250, 1.135)), back), (-.8, .5, -.5), Vector((.22, -.9, -.28)).lerp(Vector((.62, -.62, .20)), back), 20+26*back, thumb=16, twist=-15, shrug=4-7*sag)
+        an.head_look(PA, yaw=9*p*(1-back)-3*back, pitch=12+4*sag+2*back, roll=-2*back, eyes=(3*p*(1-back), 8+3*back)); PA.key(f)
+    kb = A["body"].data.shape_keys.key_blocks
+    for e, a, b in (("eyebrows-left-inner-up", .15, .85), ("eyebrows-right-inner-up", .15, .85), ("eye-left-slit", .05, .28), ("eye-right-slit", .05, .28), ("mouth-corner-puller", .12, 0)):
+        for f, x in ((1, a), (34, a), (72, b), (n, b)): an.keyval(kb, e, f, x)
+    an.blink(kb, 52, .1); an.blink(kb, 104, .1)
+    s = bpy.context.scene; w = bpy.data.worlds.new("Dusk"); s.world = w; w.node_tree.nodes["Background"].inputs[0].default_value = (.50, .62, .80, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1.1
+    def area(nm, loc, tgt, size, e, col): l = bpy.data.lights.new(nm, 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = size; l.energy = e; l.color = col; o = S.link(bpy.data.objects.new(nm, l)); o.location = loc; o.rotation_euler = (Vector(tgt)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
+    area("WindowLight", (-2.35, .45, 1.55), (.3, .6, 1.0), (1.5, 1.1), 150, (.72, .84, 1.0)); area("Fill", (0, -3.6, 2.2), (0, .5, 1.1), (1.6, 1.2), 9, (.80, .88, 1.0)); area("Ember", (1.6, .9, .5), (.4, .7, 1.1), (.4, .4), 3.5, (1, .62, .34))
+    cam = S.camera((0, -4, 1.4), (0, 1, 1.2), 44, 3.5, 4)
+    for f in range(1, n+1, 6): u = (f-1)/(n-1); c = Vector((0, -5.0+.40*u, 1.40-.02*u)); S.keycam(cam, f, c, (0, .8, 1.20+.04*u), focus=(Vector((0, .7, 1.4))-c).length)
+    return dict(exposure=.35)
 
 # ---------------------------------------------------------------- 12 the heart, and where its point leads
 def s12(n):
