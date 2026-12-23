@@ -31,11 +31,11 @@ def shot_ride():
     LM,c=city("pune_low"); C=LM.CITY; ax,at,h=C.lowaxis,C.lowat,C.lowdir; z=lambda x,y:float(C.z(x,y))+.075; X0=at+10
     def F(s,lat,up_=0.):
         p=V((*ax.interpolate(X0+s).coords[0],0)); q=V((*ax.interpolate(X0+s+2).coords[0],0))-p; q.normalize(); m=V((-q.y,q.x,0)); p=p+m*lat; p.z=z(p.x,p.y)+up_; return p,q,m
-    b,seat=rider(); b.rotation_mode="QUATERNION"; H=[(.62,38,2.6,"a"),(1.18,62,-3.2,"b"),(1.80,86,3.4,"c"),(2.35,112,-2.0,"d")]; FX=[]      # time, place, side: he swerves away from each
+    b,seat=rider(); b.rotation_mode="QUATERNION"; H=[(.62,40,6.0,"a"),(1.18,64,-7.0,"b"),(1.80,88,6.2,"c"),(2.35,114,-6.5,"d")]; FX=[]      # time, place, side: he swerves away from each
     for i,(T,s,l,n) in enumerate(H): g=F(s,l)[0]; FX.append((T,Plume("p"+n,g,H=9,R=2.8,S=12,tau=.4,skirt=1.3,fire=4.,col=(.72,.62,.48),dens=.30),Ejecta(g+V((0,0,.2)),170,14,.22,"rock",5+i),Rain("big"+n,tuple(g),.1,1,2.2,T,T+.001,"metal",v=(12,-6,-58),seed=2+i),ptlight("fl"+n,(1,.5,.2),1.5))); FX[-1][4].location=g+V((0,0,2))
     RN=Rain("rain",tuple(F(70,0)[0]),70,170,.36,-.6,4.4,"metal",v=(6,3,-44),z=z); R2=Rain("rain2",tuple(F(90,0)[0]),60,60,.30,-.6,4.4,"hot",v=(4,3,-44),seed=6,z=z)
     BX=ax.buffer(7); C.lanes=[l for l in C.lanes if not BX.intersects(shapely.LineString(l[1][:,:2]))]
-    TR=[("car2",47,1.9,8),("auto",58,-1.7,7),("car",80,1.7,8),("truck",96,-1.9,6),("car3",122,1.9,7),("bus",146,-1.8,6),("car",14,-2.2,9)]; T_=[]
+    TR=[("car2",47,1.9,8),("auto",58,-1.7,7),("car",80,2.45,8),("truck",96,-1.9,6),("car3",122,1.9,7),("bus",146,-1.8,6),("car",14,-2.2,9)]; T_=[]
     for i,(n,s,l,v) in enumerate(TR): o=link(bpy.data.objects.new(f"tr{i}",bpy.data.objects[n].data)); o.rotation_mode="QUATERNION"; T_.append((o,s,l,v))
     tt=[-1,0,.45,.95,1.55,2.15,2.9]; ll=[0,0,-.5,.45,-.55,.5,0.]; lat=lambda t:float(__import__("scipy.interpolate",fromlist=["x"]).PchipInterpolator(tt,ll)(max(-1,min(2.9,t)))); sp=lambda t:27*t+2.5*t*t
     def up(t):
