@@ -1,10 +1,10 @@
-"""Sound effects only: no music, no narration. Real recordings (licensed Epidemic Sound / vidIQ library files in $SFX, not redistributed in this repo)
+"""Sound effects plus an original suspense score (score.py), no narration. Real recordings (licensed Epidemic Sound / vidIQ library files in $SFX, not redistributed in this repo)
 layered with synthesised lows. Nothing comes from the reference reel.   usage: film_audio.py  -> audio/film_sfx.wav, audio/stems/*.wav"""
 import json,os,sys,wave,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from scipy.signal import resample_poly
 from dsp import *
-R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=101.8; ST=R+"/audio/stems"; os.makedirs(ST,exist_ok=True); r=RNG
+R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); TL={k:(a/24,b/24) for k,a,b in json.load(open(R+"/edit/src/timeline.json"))}; D=TL["night"][1]; ST=R+"/audio/stems"; os.makedirs(ST,exist_ok=True); r=RNG
 LIB=os.environ.get("SFX","/home/user/data/sfx")
 def fade(x,a=.02,b=.05): x=np.array(x,np.float32); a,b=int(a*SR),int(b*SR); x[...,:a]*=np.linspace(0,1,a); x[...,-b:]*=np.linspace(1,0,b); return x
 def nz(d,a,b,col="pink"): return bp(noise(d,col),a,b)
@@ -104,8 +104,21 @@ def rec(name,t0=0.,d=2.,a=.02,b=.15,f=None,rate=1.,w=1.):
 def ride(x,pts):
     """volume automation: (seconds, gain) points"""
     t=np.arange(x.shape[1])/SR; return x*np.interp(t,[p[0] for p in pts],[p[1] for p in pts]).astype(np.float32)
+INS=[(31.9,"fall"),(40.35,"ride"),(43.45,"dash"),(61.35,"turf"),(64.78,"run")]      # effect times below were written before the action shots were cut in: M() opens the gaps
+def M(t): return t+sum(TL[k][1]-TL[k][0] for u,k in INS if t>=u)
+def action(A):
+    """the action unit's own sound, in film time"""
+    f=TL["fall"][0]; A(f-.05,ride(rec("windfall",0,2.6,.03,.06),[(0,.5),(2.2,1.5)]),.95); A(f,ride(rec("fire",6,2.42,.04,.05),[(0,.7),(2.3,1.7)]),.80); A(f,rec("jet",2.4,2.4,.05,.06),.55); A(f+.1,rec("creak",7.2,2.2,.05,.2,(200,3000)),.50); A(f+.9,rec("screech",0,1.4,.1,.1,None,.85),.45); [A(f+u,pan(rec("plates",7.,.6,.002,.3).mean(0),p_),.40) for u,p_ in((.35,-.7),(.8,.6),(1.3,-.3),(1.75,.8))]
+    f=TL["ride"][0]; A(f-.04,ride(rec("moto1",.6,2.86,.02,.05),[(0,.9),(2.7,1.3)]),1.05); A(f,rec("moto2",1.2,2.7,.1,.05,(80,900)),.45); A(f,nz(2.75,300,2600)[None].repeat(2,0),.16)
+    for t,p_ in((.62,.5),(1.18,-.6),(1.80,.6),(2.35,-.4)): A(f+t-.42,pan(rec("flyby",1.35,.44,.08,.01).mean(0),p_),.55); A(f+t,pan(rec("smash",1.95,1.2,.002,.5).mean(0),p_*.6),1.0); A(f+t,rec("blast_real",0,1.,.002,.4),.62); A(f+t,boom(1.3,105,36,1.1),.75); A(f+t+.15,rec("gravel",2.,.8,.01,.3),.30)
+    A(f+.5,pan(rec("skid2",.4,.9,.02,.3).mean(0),.6),.40); A(f+1.25,pan(rec("traffic_kol",9.,.6,.02,.15).mean(0),-.7),.45); A(f+2.05,rec("skid1",.3,.72,.02,.05),.42)
+    f=TL["dash"][0]; A(f,rec("traffic_in",27,.6,.02,.3),.42); A(f-.05,rec("jet",3.5,.42,.03,.05),.60); A(f+.34,rec("smash",0,1.2,.002,.4),1.0); A(f+.34,boom(1.4,95,36,.9),.7); A(f+.55,rec("skid2",.4,.80,.02,.06),1.0); A(f+.60,rec("skid1",.3,.76,.02,.06),.75); A(f+.88,rec("crash2",.72,1.,.002,.4),.60)
+    for t,g in((1.32,1.),(2.04,.8)): A(f+t,rec("crash1",.75,1.4,.002,.5),1.35*g); A(f+t,rec("metal_blow",8.9,1.3,.002,.5),.75*g); A(f+t+.01,rec("glass",0,1.3,.002,.4),.70*g); A(f+t,boom(1.6,110,34,1.4*g),.95)
+    A(f+1.6,rec("steam",0,.8,.05,.3,(900,9000)),.35)
+    f=TL["turf"][0]; A(f-.02,rec("flyby",1.75,.55,.03,.02),1.1); A(f,ride(rec("fire",3,.55,.02,.03),[(0,.6),(.5,1.5)]),.6); A(f+.5,rec("blast_massive",.45,2.2,.002,.7),1.40); A(f+.5,rec("metal_blow",0,1.9,.002,.6),.85); A(f+.5,boom(3.,90,22,1.9),1.1); A(f+.65,rec("gravel",0,1.4,.02,.5),.55)
+    f=TL["run"][0]; A(f,rec("panic",3.2,1.95,.03,.03),.62); A(f,rec("feet",6.4,1.95,.02,.03),.85); A(f,ride(rec("pant",0,1.9,.02,.04),[(0,1),(1.9,1.3)]),.75); A(f,rec("fire",8,1.95,.05,.03),.42); A(f+.35,rec("flyby",1.6,.5,.12,.1),.45); A(f+1.0,rec("smash",1.95,1.,.002,.1),1.15); A(f+1.0,rec("blast_real",0,1.,.002,.1),.75); A(f+1.0,boom(1.2,100,32,1.3),.9)
 def sfx():
-    B=Bus(D); A=B.add; T0=lambda s,**k:s
+    B=Bus(D); A=lambda t,x,g=1.:B.add(M(t),x,g); action(B.add); T0=lambda s,**k:s
     # ---- riding on the hull: only what comes through the metal. No bed, no music.
     for t,g in((.55,.7),(1.65,.8),(2.75,.9),(3.55,.7),(4.7,1.),(5.45,.8),(6.2,.9)): A(t,rec("steam",0,.5,.004,.3,(110,3000)),.62*g); A(t,boom(.5,70,44,.4)[:SR],.35*g)
     A(.0,rec("creak",7.2,2.4,.5,.9,(0,800)),.42); A(3.1,rec("creak",0,2.2,.4,.9,(0,700)),.34); A(4.0,rec("flyby",1.2,1.2,.05,.7,(0,900)),.38)
@@ -153,7 +166,7 @@ def sfx():
     p_=61.4; A(p_,rec("panic",1.7,3.35,.03,.04,None,1.,1.3),.72); A(p_,rec("burn",24.5,3.35,.03,.04),.50); A(p_,rec("fire",5,3.35,.05,.04),.42); A(p_,rec("feet",22,3.35,.03,.04,(90,1500)),.62); A(p_+.35,rec("jet",3.0,1.1,.2,.08),.75)
     A(p_+1.36,rec("smash",1.95,1.9,.002,.4),1.25); A(p_+1.36,rec("blast_real",0,1.9,.002,.4),.90); A(p_+1.36,boom(2.,100,30,1.4),1.0); A(p_+1.8,rec("gravel",2.,1.4,.02,.1),.45); A(p_+1.4,rec("creak",7.2,2.,.1,.05),.45); A(p_+2.35,rec("feet",2.1,1.05,.03,.04),.55); A(p_+1.9,rec("riser",4.1,1.5,.1,.01),.60)
     for t,p in((.3,-.6),(.75,.5),(1.9,.7),(2.3,-.5),(2.7,.2),(3.0,-.7)): A(p_+t,pan(rec("plates",6.95,.6,.002,.3).mean(0),p),.42)
-    x=B.x; i=int(64.78*SR); k=int(.05*SR); x[:,i-k:i]*=np.linspace(1,0,k); x[:,i:]=0      # hard cut to silence
+    x=B.x; i=int((TL["hook"][0]-.02)*SR); k=int(.05*SR); x[:,i-k:i]*=np.linspace(1,0,k); x[:,i:]=0      # hard cut to silence
     # ================= part 2, the real story. Same street as the ending, but on fire
     h=64.8; A(h+.35,ride(rec("rocket",20,2.7,.25,.06,(0,900)),[(0,.4),(2.6,1.2)]),.85); A(h+.35,rec("fire",10,2.7,.3,.06),.55); A(h+.3,rec("traffic_in",31,2.75,.2,.08),.34); A(h+.9,rec("creak",7.2,2.1,.2,.2,(0,1800)),.55); A(h+1.3,rec("gasp",0,1.2,.05,.4),.35)
     h=67.8; A(h-.1,rec("flyby",.9,1.9,.05,.6,(0,2600)),.75); A(h,rec("crowd",7,3.5,.15,.2,None,1.,1.4),.30); A(h+1.9,rec("dock",0,1.8,.004,.8,(0,1400)),.55); A(h+1.9,boom(1.8,70,34,.7),.55); A(h+2.2,rec("creak",0,1.3,.2,.4,(0,900)),.30)
@@ -175,9 +188,13 @@ def stem(name,fn):
     p=f"{ST}/{name}.wav"
     if not os.path.exists(p): x=fn(); wwrite(p,x/np.max(np.abs(x))*.92); print("stem",name,flush=True)
     x=wread(p); N=int(D*SR); return np.pad(x,((0,0),(0,max(0,N-x.shape[1]))))[:,:N]
-def master(x,out):
-    raw=ST+"/_pre.wav"; wwrite(raw,np.tanh(x*1.1)/np.tanh(1.1)*.85); subprocess.run(["ffmpeg","-loglevel","error","-y","-i",raw,"-af","loudnorm=I=-15:TP=-1.5:LRA=13","-ar",str(SR),out],check=True); os.remove(raw)
+def master(x,out,lufs=-15.5):
+    """one fixed gain and a peak limiter: quiet scenes stay quiet"""
+    import re; raw=ST+"/_pre.wav"; wwrite(raw,x/max(1.,np.abs(x).max())*.98); q=subprocess.run(["ffmpeg","-nostats","-i",raw,"-af","ebur128","-f","null","-"],capture_output=True,text=True).stderr; I=float(re.findall(r"I:\s+(-?[\d.]+) LUFS",q)[-1])
+    subprocess.run(["ffmpeg","-loglevel","error","-y","-i",raw,"-af",f"volume={lufs-I:.2f}dB,alimiter=limit=.82:attack=3:release=90:level=0","-ar",str(SR),out],check=True); os.remove(raw)
 if __name__=="__main__":
-    N=int(D*SR); fx=stem("sfx",sfx); lv=lambda x:np.tanh(x*1.7)/np.tanh(1.7); master(lv(fx)*.9,R+"/audio/film_sfx.wav"); print("MIXED: effects only, no music, no voice")
-    m=wread(R+"/audio/film_sfx.wav"); db=lambda x:round(float(20*np.log10(np.sqrt(np.mean(x**2))+1e-6)),1)
+    from score import suspense; N=int(D*SR); fx=stem("sfx",sfx); mu=stem("music",lambda:suspense(TL,D)); lv=lambda x:np.tanh(x*1.7)/np.tanh(1.7); fx=lv(fx)
+    e=np.sqrt(np.maximum(0,lp((fx**2).mean(0),5))); dk=1/(1+(e/.20)**2*.9)      # the score steps back under the big hits
+    master(fx*.9,R+"/audio/film_sfx.wav"); master(fx*.80+mu*dk*.85,R+"/audio/film_mix.wav"); print("MIXED: effects + suspense score, no voice")
+    m=wread(R+"/audio/film_mix.wav"); db=lambda x:round(float(20*np.log10(np.sqrt(np.mean(x**2))+1e-6)),1)
     for a,b,k in((0,6,"riding in"),(9.2,9.9,"docking"),(16.6,19,"asteroid nears"),(20.05,20.4,"wing"),(20.47,21.4,"ASTEROID HIT"),(23,26,"break-up"),(27,29.7,"re-entry"),(32,34.5,"Mumbai"),(35.6,36.6,"sea hit"),(39,40,"Pune hit"),(41,43.4,"pile-up"),(46.9,48,"Delhi hit"),(48.6,51.1,"running"),(51.2,53.7,"dive"),(54,55.6,"match before ball"),(55.9,57,"cheer"),(58.8,60.5,"STADIUM HIT"),(61.4,64.7,"on the turf"),(64.8,65.1,"silence"),(65.2,69,"real plan"),(73.5,80,"home")): i,j=int(a*SR),int(b*SR); print(f"{k:18s} {db(m[:,i:j]):6} dB")
