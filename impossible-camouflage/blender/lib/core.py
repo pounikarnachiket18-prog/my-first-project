@@ -278,7 +278,7 @@ def aim(o, loc, target):
 def render(path, w=1080, h=1920, samples=48, threads=2):
     s = bpy.context.scene; r = s.render; s.render.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h
     r.threads_mode = 'FIXED'; r.threads = threads; c = s.cycles
-    c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True
+    c.samples = samples; c.use_adaptive_sampling = True; c.adaptive_threshold = .06; c.use_denoising = True
     c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transparent_max_bounces = 16; c.caustics_reflective = False; c.caustics_refractive = False
     s.view_settings.view_transform = 'Standard'; s.view_settings.look = 'None'
     r.image_settings.file_format = 'PNG'; r.filepath = path; bpy.ops.render.render(write_still=True)

@@ -19,13 +19,13 @@ if what=='captain':
 if what=='sailors':
     day(-24,44); K=S.build(); N.headland((-14,95),46,28,3,.9); N.ocean(shallow=[(-14,95,56)]); x=.75; z=S.deckz(x)
     a=cast('sailor_mack','smirk'); a.pose(hr=(.34,-.16,1.0),hl=(-.40,-.02,.72)); a.place((x-.92,.75,z),10)
-    b=cast('sailor_ben','cheer'); b.pose(hr=(.42,-.05,1.55),hl=(-.32,-.2,.80)); b.place((x,.30,z),0); P.branch_in_hands(b,'l',.5)
+    b=cast('sailor_ben','cheer'); b.pose(hr=(.56,-.10,1.40),hl=(-.32,-.2,.80)); b.place((x,.30,z),0); P.branch_in_hands(b,'l',.5)
     c=cast('sailor_joe','happy'); c.pose(hl=(-.34,-.18,.9),hr=(.36,-.10,.62),head=(0,0,-10)); c.place((x+.95,.8,z),-10)
     camera((x+.05,-3.95,z+1.32),(x+.02,.6,z+1.12),33,4.35,2.8)
 if what=='ship':
-    day(12,40,1100); K=S.build(); dress(K); N.headland((-75,150),60,36,5); N.headland((40,260),50,30,8,.6); N.ocean(wake=S.wake_fn(),shallow=[(-75,150,74),(40,260,60)]); camera((66,-66,21),(2.6,0,9.0),43)
+    day(12,40,1100); K=S.build(); dress(K); N.headland((-75,150),60,36,5); N.headland((40,260),50,30,8,.6); N.ocean(wake=S.wake_fn(),shallow=[(-75,150,74),(40,260,60)]); camera((69,-66,21),(5.4,0,7.6),39)
 if what=='camo':
-    day(8,46,900); K=S.build(sails=False,struck=True,on=False); S.camouflage(K); N.headland((-34,58),44,30,5); N.headland((-40,210),50,30,8,.7); N.ocean(shallow=[(-34,58,56),(-40,210,60)]); camera((58,-82,40),(1,3,5.0),44)
+    day(8,46,900); K=S.build(sails=False,struck=True,on=False); S.camouflage(K); N.headland((-78,92),46,28,5); N.headland((20,230),46,26,8,.7); N.ocean(shallow=[(-78,92,58),(20,230,56),(0,0,36)]); camera((60,-80,40),(-3,4,5.5),42)
 if what=='island':
     day(-30,44,2600); i=N.Island((0,0),88,66); N.headland((-190,190),70,40,5,.5); N.headland((190,260),80,46,8,.5); K=S.build(); K['root'].location=(12,-104,0); K['root'].rotation_euler=(0,0,R(118))
     N.ocean(shallow=[i.shelf(),(0,-85,60)],near=(0,-110)); F=N.masters()

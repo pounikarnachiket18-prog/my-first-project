@@ -121,6 +121,9 @@ class Island:
                 if u < .62: inst(K[f'canopy{rng.randrange(3)}'], P, (0, 0, rz), rng.uniform(1.5, 3.3))
                 elif u < .80: inst(K[f'palm{rng.randrange(3)}'], P, (0, 0, rz), rng.uniform(1.1, 1.7))
                 else: inst(K[rng.choice(['fern', 'bush1'])], P, (0, 0, rz), rng.uniform(2, 3.4))
+        for _ in range(int(r*22) if fall else 0):     # crown the clifftops around the falls
+            x = rng.uniform(-.55*r, .55*r); y = rng.uniform(-.3*r, .7*r); L = s.lagoon(x, y); z = s.h(x, y)
+            if 1.09 < L < 1.6 and z > top*.42 and not (abs(x) < s.fw*1.35 and y > 0): inst(K[rng.choice(['canopy0', 'canopy1', 'canopy2', 'palm0', 'palm1', 'fern'])], (x+c[0], y+c[1], z-.2), (0, 0, rng.random()*6.28), rng.uniform(1.3, 2.6))
         for i in range(int(r*2.2)):     # shoreline boulders
             a = rng.random()*6.283; e = s.edge(a)*rng.uniform(.97, 1.06); x = e*math.cos(a); y = e*math.sin(a)
             if s.fall and s.lagoon(x, y) < .85: continue
@@ -164,7 +167,7 @@ class Island:
             a = rng.random()*6.283; q = rng.random()**.6*s.fw*1.7; sphere(rng.uniform(.3, 1.15), (s.fp[0]+q*math.cos(a)*1.15, s.fp[1]-1.5+q*math.sin(a)*.6, rng.uniform(-.3, .5)), fm, 10, (1, 1, .55))
         # soft mist puffs: spheres that fade towards their silhouette
         mm, T = newmat('mist'); lw = T.node('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; f = T.math('POWER', T.math('SUBTRACT', 1, lw.outputs['Facing']), 2.2); p = T.node('ShaderNodeNewGeometry').outputs['Position']
-        f = T.math('MULTIPLY', T.math('MULTIPLY', f, T.step(T.noise(p, .22, 3, .6), .3, .7)), .42); em = T.node('ShaderNodeEmission'); em.inputs[0].default_value = hx('#e9f8ff'); em.inputs[1].default_value = .95
+        f = T.math('MULTIPLY', T.math('MULTIPLY', f, T.step(T.noise(p, .22, 3, .6), .3, .7)), .75); em = T.node('ShaderNodeEmission'); em.inputs[0].default_value = hx('#e9f8ff'); em.inputs[1].default_value = .95
         tr = T.node('ShaderNodeBsdfTransparent'); mx = T.node('ShaderNodeMixShader'); T.set(mx.inputs[0], T.math('MULTIPLY', f, T.node('ShaderNodeLightPath').outputs['Is Camera Ray'])); T.l.new(tr.outputs[0], mx.inputs[1]); T.l.new(em.outputs[0], mx.inputs[2]); o = T.node('ShaderNodeOutputMaterial'); T.l.new(mx.outputs[0], o.inputs[0])
         s.mist = [sphere(q, (s.fp[0]+x*s.fw, s.fp[1]-3+y, z), mm, 20) for x, y, z, q in ((-1, -1, 2, 5), (1, -2, 2, 5.5), (0, -4, 3, 6.5), (-1.9, -4, 1.5, 5), (2, -4, 1.5, 5), (0, -1, 7, 4.5))]
         for sx in (-1, 1):

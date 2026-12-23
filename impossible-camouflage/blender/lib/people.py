@@ -146,13 +146,13 @@ class Person:
         m = mat('beard_'+k.get('beardcol', '#cfd3da'), k.get('beardcol', '#cfd3da'), .22, .8, scale=11); H = s.head; S = s.hs
         if b == 'full':  # sculpted full beard wrapping the jaw
             def top(u):  # mouth level at the front, up to the ears at the sides
-                f = abs(u-270); return .135+.03*sstep(f, 8, 30)+.13*sstep(f, 34, 74)
+                f = abs(u-270); return .172+.115*sstep(f, 34, 74)
             def bot(u): f = abs(u-270); return -.085+.085*sstep(f, 5, 85)
             o = shell(s.hsec, 2.5, bot, top, m, (1.05, 1.09), .012, 180, 360, 60, 12, H, 3.2); ink(o, .011)
         if b in ('full', 'tash', 'handle'):
             r = {'full': .15, 'tash': .085, 'handle': .15}[b]; up = .035 if b == 'handle' else -.028
             o = [(0, .178), (r*.35, .196), (r*.75, .176), (r, .15+up), (r*.85, .138), (r*.45, .140), (0, .156), (-r*.45, .140), (-r*.85, .138), (-r, .15+up), (-r*.75, .176), (-r*.35, .196)]
-            ink(patch(S, o, m, .034 if b == 'full' else .014, H, centre=(0, .165)), .007)
+            ink(patch(S, o, m, .060 if b == 'full' else .014, H, centre=(0, .165)), .007)
         if b == 'goatee': ink(patch(S, [(-.05, .055), (.05, .055), (.035, .01), (0, .0), (-.035, .01)], m, .014, H), .006)
     def expr(s, e, look=(0, 0), blink=False):
         for o in s.face: bpy.data.objects.remove(o)
@@ -171,7 +171,7 @@ class Person:
             bw = k.get('brow', 1); bz = ez+.075+lift; bc = mat('brow_'+k.get('browcol', INK), k.get('browcol', INK), flat=True)
             add(brush(S, [(sx*(dx-.045), bz+tilt), (sx*dx, bz+.022), (sx*(dx+.05), bz-tilt*.8)], [.018*bw, .026*bw, .010*bw], bc, .012, H))
         if k.get('glasses'): add(tube([(-dx+.066, S.y(.04, ez)-.03, ez), (0, S.y(0, ez)-.036, ez+.012), (dx-.066, S.y(.04, ez)-.03, ez)], .0065, mat('wire', '#241a16', .1, .4), 6, H))
-        o = .042 if k.get('beard') == 'full' else .011
+        o = .064 if k.get('beard') == 'full' else .011
         if mo in ('line', 'flat', 'smile', 'smirk', 'wobble'):
             p = {'line': [(-.045, my), (0, my-.008), (.045, my)], 'flat': [(-.05, my-.004), (0, my+.006), (.05, my-.004)], 'smile': [(-.07, my+.02), (0, my-.045), (.07, my+.02)],
                  'smirk': [(-.05, my), (.01, my-.022), (.07, my+.025)], 'wobble': [(-.05, my-.018), (0, my+.022), (.05, my-.018)]}[mo]
@@ -273,7 +273,7 @@ CAST = {
  'navigator': dict(shape='slim', outfit='officer', hat='officer', cloth='#3a5a86', lapel='#29436b', trim='#e6a92c', tie='#e0b23c', hair='#8a3f1f', glasses=True, scale=.99, eyex=.108),
  'sailor_ben': dict(shape='round', hat='dixie', cloth='#f1ede2', trim='#274b8e', hair='#c4682c', freckles=True, hattilt=10, bigeye=True, scale=.96),
  'sailor_mack': dict(shape='pear', hat='dixie', cloth='#2f5387', trim='#1b2d52', scarf='#b3282d', hair='#1f1716', beard='handle', beardcol='#3a221a', hattilt=-8, brow=1.5, width=1.18, scale=1.03),
- 'sailor_joe': dict(shape='long', hat='knit', outfit='worker', cloth='#efe9da', trim='#a8352f', hair='#d9a441', hatcol='#2f6b62', beard='goatee', beardcol='#b57f2a', scale=1.05),
+ 'sailor_joe': dict(shape='long', hat='knit', outfit='worker', cloth='#efe9da', trim='#a8352f', hair='#d9a441', hatcol='#2f6b62', tuft=False, beard='goatee', beardcol='#b57f2a', scale=1.05),
  'sailor_eli': dict(shape='slim', hat='dixie', cloth='#6f93bd', trim='#22365f', hair='#15110f', hattilt=6, glasses=True, scale=.97),
  'sailor_sam': dict(shape='square', hat='knit', outfit='worker', cloth='#d9b04b', trim='#22365f', hair='#5a3422', hatcol='#a8352f', beard='tash', beardcol='#5a3422', width=1.1),
  'sailor_gus': dict(shape='round', hat='knit', hatcol='#22365f', outfit='worker', cloth='#efe9da', trim='#2f6b62', hair='#6b3a1e', beard='full', beardcol='#7a4524', brow=1.4, width=1.14, blush=False),

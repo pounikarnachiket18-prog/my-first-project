@@ -50,7 +50,7 @@ def command_room():
     tube([(0, -.1, 3.6), (0, -.1, 3.0)], .012, tr, 6); ink(lathe([(.05, .52), (.20, .46), (.22, .42)], tr, 20, None, (0, -.1, 2.52)), .01); lathe([(.13, .02), (.17, .12), (.17, .32), (.13, .42)], mat('lampglow', '#ffcf7a', .05, .4, emit=3), 16, None, (0, -.1, 2.52)); ink(lathe([(.18, 0), (.18, .04)], tr, 20, None, (0, -.1, 2.50)), .01)
     l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 150; l.color = (1, .72, .40); l.shadow_soft_size = .16; link(bpy.data.objects.new('lamp', l)).location = (0, -.1, 2.36)
 def spyglass(p, hand='r', aim_=(0, -1, .1)):
-    br = mat('gold', '#e6a92c', .2, .3, .55); dk = mat('leather', '#4a2a1c', .3, .6); g = empty('spy', parent=p.root); d = Vector(aim_).normalized(); g.location = p.hands[hand]+Vector((0, -.03, .03)); g.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    br = mat('gold', '#e6a92c', .2, .3, .55); dk = mat('leather', '#4a2a1c', .3, .6); g = empty('spy', parent=p.root); d = Vector(aim_).normalized(); g.location = p.hands[hand]+Vector((0, -.012, .03)); g.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     ink(lathe([(.026, -.16), (.026, 0), (.024, .01)], dk, 16, g), .005); ink(lathe([(.032, 0), (.032, .15), (.030, .16)], br, 16, g), .005); ink(lathe([(.040, .15), (.040, .32), (.046, .33), (.046, .36), (.03, .36)], dk, 16, g), .005); return g
 def branch_in_hands(p, hand='r', s=.7, wilt=0):
     from .nature import masters

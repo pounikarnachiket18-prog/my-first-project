@@ -119,14 +119,14 @@ def build(sails=True, billow=1., t=0, on=True, struck=False):
     for sy in (-1, 1):
         x = 16.2; y = sy*(half(x)+.35); z = 2.6; a = empty('anchor', (x+1.0, y, z), G); a.rotation_euler = (0, 0, R(-22*sy)); ink(tube([(0, 0, 1.1), (0, 0, -.7)], .09, M['iron'], 8, a), .02); ink(tube([(.85*math.sin(u), 0, .15-.85*math.cos(u)) for u in np.linspace(-1.15, 1.15, 11)], .10, M['iron'], 8, a), .02); tube([(0, -.55, .85), (0, .55, .85)], .08, M['spar'], 8, a); tube([(0, 0, 1.1), (-.3, -sy*.3, 2.2)], .05, M['ropel'], 6, a)
     # ---- stern gallery, name board, figurehead, stern lanterns
-    sx = L0-.35; ink(box((.35, half(L0)*1.72, 4.2), (sx+.15, 0, rail(L0)-2.2), M['oak'], .1, (0, R(-9), 0), G, True), .04)
+    sx = L0-.35; ink(box((.35, half(L0)*1.72, 4.2), (sx+.15, 0, rail(L0)-2.2), M['oak'], .1, (0, R(-9), 0), G, True), .04); ink(box((.5, half(L0)*1.66, 4.4), (sx+.95, 0, 1.2), M['dark'], .1, (0, R(-9), 0), G, True), .04)
     for zz, n in ((rail(L0)-1.45, 5), (rail(L0)-3.0, 5)):
         off = (rail(L0)-2.2-zz)*.158
         for i in range(n): y = (i-(n-1)/2)*1.22; g = empty('w', (sx-.05+off, y, zz), G); g.rotation_euler = (0, R(-9), 0); ink(box((.12, .95, .95), (0, 0, 0), M['stripe'], .04, parent=g), .025); box((.14, .76, .76), (-.02, 0, 0), M['glass'], parent=g); box((.16, .05, .76), (-.03, 0, 0), M['stripe'], parent=g); box((.16, .76, .05), (-.03, 0, 0), M['stripe'], parent=g)
         ink(box((.3, 6.6, .16), (sx+off-.08, 0, zz-.68), M['gold'], .04, (0, R(-9), 0), G), .02)
     ink(box((.12, 5.0, .52), (sx-.32, 0, rail(L0)-.32), M['blue'], .06, (0, R(-9), 0), G), .02); text('EVERGREEN', .42, (sx-.40, 0, rail(L0)-.32), (R(90), 0, R(-90)), M['gold'], .02, G)
     for y in (-2.6, 0, 2.6): lantern(M, (sx+.1, y, rail(L0)+.12), G, 1.5, on)
-    bx = L1+1.6; zb = rail(L1); sp0 = Vector((L1-3, 0, zb-.3)); sp1 = Vector((L1+9.5, 0, zb+3.4)); ink(tube([sp0, sp1], [.26, .12], M['spar'], 10, G), .03)
+    bx = L1+1.6; zb = rail(L1); sp0 = Vector((L1-3, 0, zb-.3)); sp1 = Vector((L1+1.0, 0, zb+.5)) if struck else Vector((L1+9.5, 0, zb+3.4)); ink(tube([sp0, sp1], [.26, .12], M['spar'], 10, G), .03)
     e = empty('eagle', (bx+.75, 0, zb-1.15), G); e.rotation_euler = (0, R(-28), 0); ink(sphere(.42, (0, 0, 0), M['gold'], 16, (1.5, .75, .8), e), .025); ink(sphere(.27, (.72, 0, .22), M['stripe'], 14, (1.15, .85, .95), e), .02); ink(tube([(.95, 0, .24), (1.2, 0, .14)], [.12, .02], M['gold'], 8, e), .015)
     for sy in (-1, 1): ink(mesh('wing', [(.45, sy*.25, .15), (.2, sy*.75, .95), (-.7, sy*.9, 1.05), (-1.5, sy*.7, .55), (-1.1, sy*.45, .1), (-.4, sy*.3, -.15)], [(0, 1, 2, 3, 4, 5) if sy < 0 else (5, 4, 3, 2, 1, 0)], M['gold'], parent=e), .03); [tube([(-.6-k*.1, 0, -.1), (-2.2-k*.2, sy*(.3+k*.25), -.75+k*.55)], [.14, .03], M['gold'], 6, e) for k in range(3)]
     # ---- masts, yards, sails, rigging
@@ -136,7 +136,7 @@ def build(sails=True, billow=1., t=0, on=True, struck=False):
         z0 = deckz(x)-.5; ink(tube([(x, 0, z0), (x-.1, 0, z0+H*.55), (x-.25, 0, z0+H)], [.36, .28, .12], M['spar'], 12, G), .035)
         for zz in (.8, 1.4, 5.6): lathe([(.40, 0), (.42, .1), (.40, .22)], M['ropel'], 12, G, (x, 0, z0+zz))
         ztop = z0+H*.54; ink(lathe([(.4, 0), (1.15, .12), (1.2, .22), (.4, .24)], M['dark'], 16, G, (x-.1, 0, ztop)), .025)
-        lev = [z0+3.5, z0+H*.50, z0+H*.76, z0+H*.95]; half_y = [5.9, 5.0, 3.9, 2.7]; q = H/25.5; half_y = [a*(.55+.45*q) for a in half_y]
+        lev = [z0+3.5, z0+H*.50, z0+H*.76, z0+H*.95]; half_y = [5.9, 5.0, 3.9, 2.7]; q = H/25.5; half_y = [a*(.55+.45*q)*(.4 if struck else 1) for a in half_y]
         if mi_ == 0: lev[0] = z0+H*.22
         for k in (1, 2, 3): ink(tube([(x+.35, -half_y[k]*1.08, lev[k]), (x+.35, 0, lev[k]+.1), (x+.35, half_y[k]*1.08, lev[k])], [.07, .15, .07], M['spar'], 8, G), .025)
         if sails:
