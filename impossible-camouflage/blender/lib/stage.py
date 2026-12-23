@@ -15,7 +15,7 @@ class Ship:
             for v in o.data.vertices: vg.add([v.index], ((v.co.x-x0)/(x1-x0))**.8 if k == 'flag' else (.25+.75*min(1, max(0, (v.co.x-x0)/(x1-x0+1e-6)))), 'REPLACE')
             d = o.modifiers.new('wind', 'DISPLACE'); d.texture = tx; d.texture_coords = 'OBJECT'; d.texture_coords_object = s.wind; d.strength = 1.1 if k == 'flag' else .42; d.mid_level = .5; d.vertex_group = 'free'
             while o.modifiers[0].name != 'wind': o.modifiers.move(len(o.modifiers)-1, 0)
-        s.wake = s._wake(); s.wake.parent = s.root
+        s.wake = s._wake()
     def _wake(s):
         """Foam carpet that travels with the hull but breaks up in world space."""
         x = np.concatenate([np.linspace(-95, -24, 60), np.linspace(-23, 27, 90)]); y = np.linspace(-24, 24, 90); X, Y = np.meshgrid(x, y, indexing='ij'); f = S.wake_fn()(X.ravel(), Y.ravel()); V = np.stack([X.ravel(), Y.ravel(), np.full(X.size, .24)], 1); n = len(y)
@@ -24,7 +24,7 @@ class Ship:
         d = t.node('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = hx('#f3fbfb'); tr = t.node('ShaderNodeBsdfTransparent'); mx = t.node('ShaderNodeMixShader'); t.set(mx.inputs[0], b); t.l.new(tr.outputs[0], mx.inputs[1]); t.l.new(d.outputs[0], mx.inputs[2]); o_ = t.node('ShaderNodeOutputMaterial'); t.l.new(mx.outputs[0], o_.inputs[0])
         o = mesh('wake', V, F, m); o.data.attributes.new('foam', 'FLOAT', 'POINT').data.foreach_set('value', f.astype(np.float32)); o.visible_shadow = False; return o
     def at(s, pos, t, amp=1.):
-        s.root.location = (pos[0], pos[1], .22*amp*math.sin(t*1.15)); s.root.rotation_euler = (R(1.3*amp*math.sin(t*.95+.6)), R(.75*amp*math.sin(t*1.15+1.2)), R(s.yaw)); s.wind.location = (t*3.2, t*.7, t*.5); s.wake.location.z = -s.root.location.z
+        s.root.location = (pos[0], pos[1], .22*amp*math.sin(t*1.15)); s.root.rotation_euler = (R(1.3*amp*math.sin(t*.95+.6)), R(.75*amp*math.sin(t*1.15+1.2)), R(s.yaw)); s.wind.location = (t*3.2, t*.7, t*.5); s.wake.location = (pos[0], pos[1], 0); s.wake.rotation_euler = (0, 0, R(s.yaw))
         s.K['wheel'].rotation_euler = (R(18*math.sin(t*.8)), 0, 0)
 def crew(ship, name, x, y, yaw, expr='calm'):
     p = cast(name, expr); p.root.parent = ship.root; p.expr_now = (expr, (0, 0), False); p.place((x, y, S.deckz(x)), yaw); return p
