@@ -97,8 +97,11 @@ def camera(sc, loc, tgt, lens, focus, f=4):
     sc.camera = c; c.location = loc; c.rotation_euler = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); d = c.data; d.sensor_fit = 'VERTICAL'; d.sensor_height = 36; d.lens = lens; d.clip_end = 800; d.dof.use_dof = f > 0; d.dof.focus_distance = focus; d.dof.aperture_fstop = f or 8; return c
 
 
+FAST = False
+
+
 def render(sc, out, pct=50, spp=48, w=1080, h=1920, look='AgX - Medium High Contrast', exp=0.):
-    r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, pct; cy = sc.cycles; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transparent_max_bounces = 12; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; r.use_persistent_data = True
+    r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, pct; cy = sc.cycles; cy.samples = spp; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_prefilter, cy.denoising_quality = ('FAST', 'FAST') if FAST else ('ACCURATE', 'HIGH'); cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 3; cy.transparent_max_bounces = 12; cy.caustics_reflective = cy.caustics_refractive = False; cy.sample_clamp_indirect = 6; r.use_persistent_data = True
     vl = sc.view_layers[0]; vl.use_pass_z = True; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = look; sc.view_settings.exposure = exp
     mt = out.endswith('.exr'); r.image_settings.media_type = 'MULTI_LAYER_IMAGE' if mt else 'IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER' if mt else 'PNG'; r.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)
 

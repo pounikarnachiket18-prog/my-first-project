@@ -129,7 +129,7 @@ def s5A():
     A = T.tree_src('tree_small_02', .95); [T.inst(o, A, sg * 6.2, -44 + i * 11 + (3 if sg > 0 else 0), 1.8, i * 1.3, -.75) for i in range(16) for sg in (-1, 1)]
     for q in list(o.objects):
         if q is not e and q.parent is None: q.parent = e
-    S.light(sc, 26, 62, 6.5, 1.5); area(c, (0, .1, 1.9), (0, 2.2, .9), 75, (.92, .95, 1), 1.6, .4)
+    S.light(sc, 26, 62, 2.6, .7); area(c, (0, .1, 1.9), (0, 2.2, .9), 34, (.92, .95, 1), 1.6, .4)
     def pose(u, t):
         e.location.y = -30 + 6.5 * t; sw = .7 * math.sin(t * 2.3) + .4 * math.sin(t * 5.1); [(p.sit(turn=(18, -24, -8, 14, 26, 0, -10)[i] + 5 * math.sin(t * .7 + i * 2), nod=3 + 2 * math.sin(t * 4.6 + i), lean=1.5 * math.sin(t * 2.3 + i * .3))) for i, p in enumerate(PS)]
         k = S.camera(sc, (.02 + .004 * sw, -.5, 1.50 + .006 * math.sin(t * 9)), (.0, 3.2, .90), 32, 2.6, 4); k.rotation_euler.rotate_axis('Z', math.radians(.5 * sw))

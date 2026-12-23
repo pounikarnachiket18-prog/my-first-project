@@ -17,7 +17,7 @@ remotion/
 
 ## Render commands
 ```
-blender/render_all.sh draft            # 360x640, 12 fps, whole film, for timing only
+blender/render_all.sh draft            # 360x640, 24 fps, whole film, for checking
 blender/render_all.sh final            # 720x1280, 24 fps, resumes where it stopped
 python3 audio/build_audio.py narration_48k.wav   # score, effects and mix follow docs/shots.json
 ```

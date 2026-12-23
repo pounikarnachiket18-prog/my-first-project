@@ -1,15 +1,15 @@
-"""Original score and sound design, fully synthesised (no samples). Reads docs/shots.json so everything follows the cut.
+"""Sound design only, no music (user request). Fully synthesised, no samples. Follows docs/shots.json and the camera cuts in blender/lib/moves.py.
 python3 audio/build_audio.py [narration.wav]  -> audio/stems/*.wav, audio/mix.wav"""
 import json, os, sys, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 SR = 48000; H = os.path.dirname(os.path.abspath(__file__)); S = {s['id']: (s['t0'], s['t1']) for s in json.load(open(H + '/../docs/shots.json'))}; T = max(b for _, b in S.values()); N = int(T * SR); rng = np.random.default_rng(1985)
-stems = {k: np.zeros((N, 2)) for k in ('02_music', '03_environment', '04_foley', '05_vehicles', '06_transitions')}
+stems = {k: np.zeros((N, 2)) for k in ('03_environment', '04_foley', '05_vehicles', '06_transitions')}
 bp = lambda x, a, b, o=2: sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x)
 lp = lambda x, a, o=2: sosfilt(butter(o, a, 'low', fs=SR, output='sos'), x)
 hp = lambda x, a, o=2: sosfilt(butter(o, a, 'high', fs=SR, output='sos'), x)
 noise = lambda d: rng.normal(0, 1, int(d * SR)); tm = lambda d: np.arange(int(d * SR)) / SR
-hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+sys.path.insert(0, H + '/../blender/lib'); import moves as MV
 
 
 def add(st, t, x, g=1., pan=0.):
@@ -23,47 +23,7 @@ def env(n, a, r): t = np.arange(n) / SR; d = n / SR; return np.clip(t / max(a, 1
 def slow(n, k, lo=0., hi=1.): return np.interp(np.arange(n), np.linspace(0, n, max(3, int(n / SR * k) + 2)), rng.uniform(lo, hi, max(3, int(n / SR * k) + 2)))
 
 
-# ---- instruments
-def felt(m, d=5., v=1.):
-    """Felt piano: inharmonic partials, soft hammer, a little key noise."""
-    t = tm(d); f = hz(m); x = sum(np.sin(2 * np.pi * f * k * np.sqrt(1 + .0004 * k * k) * t + k) * np.exp(-t * (.55 + .38 * k) * (f / 220) ** .35) / k ** (2.1 - .4 * v) for k in range(1, 9)); x += .35 * np.sin(2 * np.pi * f * 1.0012 * t) * np.exp(-t * 1.1)
-    th = lp(noise(.05), 420) * np.exp(-tm(.05) * 70); x[:len(th)] += th * .55; x[:240] *= np.linspace(0, 1, 240); x[-4800:] *= np.linspace(1, 0, 4800); return x * v * .3
-
-
-def bow(m, d, v=1., br=1800, vib=5.1):
-    """Bowed string: detuned saws with slow vibrato, body filter, bow air."""
-    t = tm(d); o = 0; g = np.clip(t / 1.2 - .3, 0, 1)
-    for dt in (-.06, 0, .05): ph = 2 * np.pi * np.cumsum(hz(m + dt + .13 * g * np.sin(2 * np.pi * vib * t + dt * 30))) / SR; o = o + sum(np.sin(k * ph) / k for k in range(1, 14))
-    return (lp(o, br) + bp(noise(d), 900, 3200)[:len(t)] * .05) * env(len(t), min(.7, d / 3), min(1.1, d / 2)) * v * .1
-
-
-def pad(ms, d, v=1., cut=900): t = tm(d); x = sum(np.sin(2 * np.pi * hz(m + q) * t + rng.uniform(0, 6)) + .3 * np.sin(4 * np.pi * hz(m + q) * t) for m in ms for q in (-.05, .06)); return lp(x, cut) * env(len(t), min(2.2, d / 3), min(2.5, d / 3)) * (.75 + .25 * slow(len(t), .8)) * v * .045
-
-
-def glass(m, d=4., v=1.): t = tm(d); f = hz(m); return sum(np.sin(2 * np.pi * f * r * t) * np.exp(-t * q) * a for r, q, a in ((1, .8, 1), (2.76, 1.6, .35), (5.4, 3, .16))) * np.clip(t / .03, 0, 1) * np.clip((d - t) / .5, 0, 1) * v * .14
-
-
-# ---- score. Theme: D - A - F (three notes), "completed" by E only for him; the last one is withheld in 6 and 7
-M = '02_music'; A = lambda k: S[k][0]; Z = lambda k: S[k][1]
-add(M, 0, pad((38, 45, 50), Z('1C'), 1.1, 500))
-for t, n in ((1.6, 74), (4.6, 69), (7.6, 65)): add(M, t, felt(n, 5, .8), 1, .15)
-add(M, A('2A'), pad((38, 45, 53, 57), Z('2C') - A('2A') + 1, 1., 700)); b = 1.5
-for i, (n, l) in enumerate(((74, 50), (69, None), (65, 46), (64, None), (62, 43), (65, None), (69, 45), (None, None))):
-    t = A('2A') + .3 + i * b
-    if t < Z('2C') - .5: n and add(M, t, felt(n, 5, .75), 1, .15); l and add(M, t, felt(l, 6, .5), 1, -.2)
-t0, tx = A('3A'), A('3C') + .7                                    # tx: hands part, music stops dead
-add(M, t0, pad((62, 69, 74, 76), tx - t0 + .02, .9, 2400))
-for i, n in enumerate((77, 81, 86, 81, 77, 88, 86, 81, 89, 93)):
-    if t0 + .3 + i * .8 < tx - .2: add(M, t0 + .3 + i * .8, glass(n, 3.4, .55), 1, .5 * (-1) ** i)
-r = tm(tx - A('3B')); q = len(r); rise = np.sin(2 * np.pi * np.cumsum(110 * 2 ** (2 * (np.arange(q) / q) ** 1.6)) / SR) * (np.arange(q) / q) ** 2.5; add(M, A('3B'), rise * .12 + bp(noise(q / SR), 500, 5000)[:q] * (np.arange(q) / q) ** 3 * .06)
-add(M, A('3D') + .8, bow(50, 4.6, .55, 700)); add(M, A('3D') + 2.2, felt(62, 5, .4), 1, .1)
-for k, (ns, d) in {'4A': ((50, 57, 62), 4.2), '4B': ((46, 53, 58), 3.9), '4C': ((41, 53, 57, 60), 4.9), '4D': ((48, 55, 60, 64), 4.8), '4E': ((38, 50, 57, 62, 65), 6.2)}.items(): [add(M, A(k), bow(n, d, .62 if n < 50 else .42, 1200 if k != '4B' else 650), 1, (n - 53) / 18) for n in ns]
-for t, n in ((A('4A') + .6, 74), (A('4A') + 2.1, 69), (A('4B') + .8, 65), (A('4C') + .6, 69), (A('4C') + 2.3, 72), (A('4D') + .6, 67), (A('4D') + 2.2, 72), (A('4E') + .7, 74), (A('4E') + 2.2, 69), (A('4E') + 3.7, 65), (A('4E') + 4.7, 64)): add(M, t, felt(n, 5, .55), 1, .2)
-add(M, A('5E') - .6, pad((38, 45, 51), Z('5E') - A('5E') + 1.4, 1.1, 420)); add(M, A('5E') + .7, felt(50, 5, .5))
-add(M, A('6A'), pad((38, 50), Z('6C') - A('6A') + .3, .8, 420)); t = A('6A') + .5
-for n, d in ((74, 2.4), (69, 2.4), (65, 3.4), (69, 2.0)): d = min(d, Z('6C') - t - .1); d > .6 and add(M, t, bow(n, d, .6, 3200), 1, .15); t += d * .93
-for t, n in ((A('7A') + 2.6, 74), (A('7B') + 1.0, 69), (A('7C') + .5, 65)): add(M, t, felt(n, 6, .6), 1, .1)
-add(M, A('7B'), pad((38, 45, 50), Z('7C') - A('7B') + 1.4, .75, 380))
+tx = S['3C'][0] + .7; A = lambda k: S[k][0]; Z = lambda k: S[k][1]              # tx: the hands part, everything stops dead
 
 # ---- environment
 V = '03_environment'
@@ -75,7 +35,7 @@ def murmur(t0, t1, g, f=.4):                                    # wordless crowd
     n = int((t1 - t0) * SR)
     for v in range(6): fo = rng.uniform(380, 700); x = bp(np.sign(np.sin(2 * np.pi * np.cumsum(rng.uniform(100, 210) * (1 + .08 * slow(n, 3, -1, 1))) / SR)), fo, fo * 2.1) * np.clip(slow(n, 5, -.8, 1), 0, 1) * np.clip(slow(n, .6, -.4, 1), 0, 1); add(V, t0, x * env(n, f, f), g, rng.uniform(-.8, .8))
 wind(0, Z('2A'), .20, 140, 600); wind(A('5B'), Z('5D'), .13, 160, 800); wind(A('5E'), Z('5E'), .12, 90, 380); birds(0, Z('2A'), .010, 12); birds(A('5B'), Z('5D'), .010, 10); crow(1.0, .05, -.4); crow(11.2, .03, .6); murmur(A('5D') - .3, Z('5D') + .3, .05); murmur(A('5A'), Z('5A'), .03); murmur(A('4D'), Z('4D'), .028); murmur(A('5E'), Z('5E'), .02)
-wind(A('3C') + 2.6, Z('3D') + .4, .42, 170, 900, 1.); wind(A('4B'), Z('4B'), .10, 90, 300); wind(A('4C'), Z('4C'), .10, 150, 700); birds(A('4C'), Z('4C'), .008, 7); wind(A('7B'), Z('7C') + 1.6, .24, 130, 520, .8)
+wind(A('3C') + 2.6, Z('3D') + .4, .27, 170, 900, 1.); wind(A('4B'), Z('4B'), .10, 90, 300); wind(A('4C'), Z('4C'), .10, 150, 700); birds(A('4C'), Z('4C'), .008, 7); wind(A('7B'), Z('7C') + 1.6, .24, 130, 520, .8)
 for a, z in ((A('2B'), Z('2C')), (A('4A'), Z('4A')), (A('4D'), Z('4E')), (A('6A'), Z('6C')), (A('7A'), Z('7A'))): n = int((z - a) * SR); add(V, a, lp(noise(z - a), 180)[:n] * env(n, .4, .4), .10)
 x = sum(np.sin(2 * np.pi * f * tm(Z('3B') - A('3A'))) for f in (55, 82.6, 110.3)); add(V, A('3A'), x * env(len(x), 1, .5), .025)
 
@@ -89,7 +49,7 @@ def tick(t0, t1, g, per=.5): [add(F, t0 + i * per, bp(noise(.02), 2200 + 500 * (
 def paper(t, d, g, p=0.): n = int(d * SR); x = bp(noise(d), 1500, 9000)[:n] * np.clip(slow(n, 28, -.7, 1), 0, 1) ** 1.6; add(F, t, x * env(n, d * .2, d * .5), g, p)
 walk(A('2A') + .1, Z('2A'), .56, .30, -.05, .0); walk(A('2A') + .3, Z('2A'), .46, .07, .4, .4); [add(F, A('2A') + .5 + i * 1.12, bp(noise(.12), 700, 1500) * env(int(.12 * SR), .04, .07), .035) for i in range(3)]
 for i in range(2): t = A('2B') + .25 + i * .42; add(F, t, bp(noise(.22), 2600, 9000) * env(int(.22 * SR), .12, .05) + .5 * np.pad(np.sin(2 * np.pi * 3900 * tm(.05)) * np.exp(-tm(.05) * 90), (int(.17 * SR), 0))[:int(.22 * SR)], .10, -.2)
-paper(A('2B') + 1.3, .7, .16, .1); paper(A('2B') + 2.9, .8, .12, .1); tick(A('2B'), Z('2C'), .06); tick(A('7A'), Z('7A'), .07); tick(A('4D'), Z('4D'), .04)
+paper(A('2B') + 1.3, .7, .16, .1); paper(A('2B') + 2.9, .8, .12, .1); tick(A('2B'), Z('2C'), .13); tick(A('7A'), Z('7A'), .16); tick(A('4D'), Z('4D'), .04)
 walk(A('3A'), Z('3A'), .475, .10, 0, 0, .4); walk(A('3D') + .2, A('3D') + 1.0, .5, .10, 0, 0, .3); [add(F, A('3D') + 1.2 + i * 1.5, bp(noise(.7), 500, 1700) * env(int(.7 * SR), .3, .35), .06) for i in range(2)]
 paper(A('4A') + .2, .5, .10); add(F, A('4A') + 2.0, lp(noise(.12), 500) * np.exp(-tm(.12) * 45), .40, -.4); add(F, A('4B') + .1, bp(noise(3.6), 1800, 7000) * env(int(3.6 * SR), .5, 2.6), .03, .5); add(F, A('4B') + 1.6, np.sin(2 * np.pi * 311 * tm(2)) * np.exp(-tm(2) * 1.8) + np.sin(2 * np.pi * 392 * tm(2)) * np.exp(-tm(2) * 1.8), .012, .7)
 for i in range(6): add(F, A('4C') + .3 + i * .62, (np.sin(2 * np.pi * 1450 * tm(.12)) * np.exp(-tm(.12) * 55) + lp(noise(.12), 900) * np.exp(-tm(.12) * 60)), .06, .55)
@@ -110,20 +70,35 @@ passby(A('5B') - .5, 4, .06, -.5, .6); passby(A('5C') + .3, 4.2, .14, -.7, -.2, 
 # ---- transitions
 X = '06_transitions'
 def whoosh(t, d, g): n = int(d * SR); q = np.linspace(0, 1, n); add(X, t - d * .7, bp(noise(d), 250, 3800)[:n] * np.sin(np.pi * q ** 1.4) ** 3, g)
-whoosh(A('3A'), 1.6, .10); whoosh(A('3C') + 3.6, 2.0, .20); whoosh(A('5A'), .9, .05); whoosh(A('6A'), 1.0, .06); t = tm(1.8); hit = np.sin(2 * np.pi * np.cumsum(62 * np.exp(-t * 2.2) + 34) / SR) * np.exp(-t * 2.6); add(X, tx, hit, .55); add(X, A('6D') + .02, hit, .22); add(X, A('7C') + 2.12, hit, .30)
+t = tm(1.8); hit = np.sin(2 * np.pi * np.cumsum(62 * np.exp(-t * 2.2) + 34) / SR) * np.exp(-t * 2.6)                                  # deep falling thud
+def suck(t, d, g): n = int(d * SR); q = np.linspace(0, 1, n); add(X, t - d, hp(bp(noise(d), 300, 6000)[:n], 200) * q ** 4, g)          # air pulled in before a blow
+def slam(t, g): n = int(.5 * SR); add(X, t, lp(noise(.5), 300)[:n] * np.exp(-tm(.5) * 14) * 1.2 + bp(noise(.5), 1200, 5000)[:n] * np.exp(-tm(.5) * 45) * .35, g)
+def heart(t0, t1, r0, r1, g):
+    t = t0
+    while t < t1: q = (t - t0) / (t1 - t0); [add(X, t + o, np.sin(2 * np.pi * np.cumsum(58 * np.exp(-tm(.22) * 9) + 38) / SR) * np.exp(-tm(.22) * 17) * np.clip(tm(.22) / .006, 0, 1), g * a * (.6 + .4 * q)) for o, a in ((0, 1), (.21, .65))]; t += r0 + (r1 - r0) * q
+rk = np.random.default_rng(3); quiet = ('6D', '7A')                 # the emptied wall and the empty room keep their silence
+for k, L_ in MV.MOVES.items():
+    for i, c in enumerate(L_):
+        ct = A(k) + c['u0'] * (Z(k) - A(k)); soft = .45 if k in quiet else 1; fast = max(abs(c['wi']), abs(L_[i - 1]['wo'] if i else 0)) > 0
+        whoosh(ct + .10, .55 if fast else .42, (.16 if fast else .09) * soft * rk.uniform(.85, 1.15))
+        if c['e'] == 'slam': end = L_[i + 1]['u0'] if i + 1 < len(L_) else 1; whoosh(A(k) + end * (Z(k) - A(k)) - .05, .9, .12)
+for k, g in (('1A', .34), ('2A', .30), ('2C', .30), ('3A', .34), ('4A', .28), ('4B', .32), ('5A', .28), ('5E', .34), ('6A', .30), ('7A', .20), ('7B', .24)): add(X, A(k) + .03, hit, g); slam(A(k) + .02, .22 * g / .3)
+for k, i in (('2A', 1), ('2B', 2), ('2C', 2), ('4E', 2), ('5C', 1), ('5E', 1)): u = MV.cuts(k)[i]; add(X, A(k) + u * (Z(k) - A(k)) + .02, hit, .20)
+suck(tx, 1.6, .22); add(X, tx, hit, .62); slam(tx, .5); suck(A('6D') + .02, .9, .10); add(X, A('6D') + .04, hit, .24); suck(A('7C') + 2.12, 1.1, .12); add(X, A('7C') + 2.12, hit, .38); slam(A('7C') + 2.12, .3)
+heart(A('3A') + 2.2, tx - .15, .92, .52, .62); heart(A('5E') + .4, Z('5E'), .9, .8, .34); heart(A('6C') + .5, A('6D') + .7, .95, .85, .40); heart(A('7B') + 2.4, A('7C') + 2.0, .95, .62, .42)
 
 # ---- room, silences, mix
 ir = np.stack([noise(2.6) * np.exp(-tm(2.6) * 2.7) for _ in 'lr'], 1); ir = np.stack([lp(hp(ir[:, i], 180), 4200) for i in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0))
 wet = lambda x, k: x + k * np.stack([fftconvolve(x[:, i], ir[:, i])[:N] for i in (0, 1)], 1)
-stems[M] = wet(stems[M], .30); stems[F] = wet(stems[F], .05); stems[X] = wet(stems[X], .15); tl = np.arange(N) / SR
+stems[F] = wet(stems[F], .05); stems[X] = wet(stems[X], .15); tl = np.arange(N) / SR
 duck = lambda a, b, lo, f=.12: 1 - (1 - lo) * np.clip((tl - a) / f, 0, 1) * np.clip((b - tl) / .5, 0, 1)
-stems[M] *= duck(tx, A('3D') + .6, .0, .03)[:, None]; stems[V] *= duck(tx, tx + 1.9, .0, .03)[:, None]
-for k in (M, V): stems[k] *= duck(A('6D') + .8, A('7A') + 1.2, .05, .8)[:, None]
+stems[V] *= duck(tx + .1, tx + 1.9, .0, .03)[:, None]
+for k in (V,): stems[k] *= duck(A('6D') + .8, A('7A') + 1.2, .05, .8)[:, None]
 fade = np.clip((T - .15 - tl) / 2.2, 0, 1)[:, None]; os.makedirs(H + '/stems', exist_ok=True); vo = None
 if len(sys.argv) > 1:
     r, v = wavfile.read(sys.argv[1]); v = v.astype('f8') / (32768 if v.dtype == np.int16 else 1); v = v if v.ndim == 1 else v.mean(1); assert r == SR, 'narration must be 48 kHz'; v = np.pad(v, (0, max(0, N - len(v))))[:N]; v = hp(v, 75); act = np.abs(v) > .02; v *= 10 ** (-19 / 20) / np.sqrt((v[act] ** 2).mean()); vo = np.repeat(v[:, None], 2, 1); e = lp(np.abs(v), 3); e = np.clip(e / (e.max() * .22), 0, 1)
-gain = {M: .42, V: .9, F: 1.7, C: .9, X: .75}; mix = np.zeros((N, 2))
-for k, x in stems.items(): x = x * gain[k] * fade; x = x * (1 - .5 * e[:, None]) if vo is not None and k in (M, C, V) else x; mix += x; wavfile.write(f'{H}/stems/{k}.wav', SR, (np.clip(x, -1, 1) * 32767).astype('i2'))
+gain = {V: 1.25, F: 2.3, C: 1.1, X: 1.0}; mix = np.zeros((N, 2))
+for k, x in stems.items(): x = x * gain[k] * fade; x = x * (1 - .5 * e[:, None]) if vo is not None and k in (C, V) else x; mix += x; wavfile.write(f'{H}/stems/{k}.wav', SR, (np.clip(x, -1, 1) * 32767).astype('i2'))
 if vo is not None: mix = mix * .8 + vo
 mix = np.tanh(mix * 1.1) / 1.1; wavfile.write(H + '/mix_raw.wav', SR, (np.clip(mix, -1, 1) * 32767).astype('i2'))
 print({k: round(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9), 1) for k, x in stems.items()}, 'peak', round(np.abs(mix).max(), 2), 'len', T)
