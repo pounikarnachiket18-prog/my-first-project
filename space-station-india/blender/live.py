@@ -76,7 +76,8 @@ class Match:
         s.fl=[]; fm=[mat("saf",(.85,.20,.02),.7),mat("wht",(.85,.85,.85),.7),mat("grn",(.015,.22,.03),.7)]; q=B()
         for i,m in enumerate(fm[::-1]): v=[q.bm.verts.new(p) for p in((0,0,1.5+i*.27),(0,.0,1.77+i*.27),(0,1.15,1.80+i*.27),(0,1.15,1.53+i*.27))]; q.bm.faces.new(v); q._m(v,m)
         q.bar((0,0,.9),(0,0,2.35),.02,wd,5); idx=rng.choice(len(P),420,replace=False); s.fpts=np.array([P[i] for i in idx]); s.fpar=c.scatter("flags",q.done("flag"),[tuple(p) for p in s.fpts]); s.update(0)
-    def update(s,t):
+    def update(s,t,pan=None):
+        """pan=(seconds since impact, impact point, run-to point): play stops and everybody runs"""
         T=(t+1.2)%s.CYC; H=math.pi/2; rel,hit=2.6,3.12
         # bowler: run-up, delivery stride, follow-through (bowls toward +y)
         if T<rel-.35: y=lerp(-31,-11.6,T/(rel-.35)); s.bowl.run(-.9,y,H,T*13.5)
@@ -94,8 +95,16 @@ class Match:
         elif T<hit: k=(T-rel)/(hit-rel); b=Vector((-.72,-9.35,2.25)).lerp(Vector((-.45,8.2,.95)),k); b.z=2.3-1.95*k/.72 if k<.72 else .35+.7*(k-.72)/.28
         else: k=min(1,(T-hit)/2.5); b=Vector((-.45,8.2,.9)).lerp(e,k); b.z+=17*4*k*(1-k)*.7
         s.ball.location=b
+        PL=[s.bowl,s.keep,s.bat,s.non,s.u1,s.u2,*s.f]
+        if pan and pan[0]>0:
+            I,go=Vector(pan[1]),Vector(pan[2])
+            for i,q_ in enumerate(PL):
+                w=.18+.05*((i*7)%6); a=pan[0]-w
+                if a<=0: continue
+                o=q_.root.location; away=(o-I); away.z=0; far=away.length; g=go+Vector((((i*37)%17-8)*1.5,0,0))-o; g.z=0; d=(away.normalized()*(1.4 if far<32 else .55)+g.normalized()).normalized(); v=5.2+.35*((i*5)%4); r=v*(a-.35*(1-math.exp(-a/.35))); q_.run(o.x+d.x*r,o.y+d.y*r,math.atan2(d.y,d.x),a*v*2.0+i,1.08)
         ex=min(1,max(0,(T-hit-.25)/.4))*(1-min(1,max(0,(T-hit-2.7)/1.0)))       # crowd erupts on the shot
-        for k,p in enumerate(s.pr): p.location.z=(.04*abs(math.sin(t*3.1+k*1.7))+ex*.42*abs(math.sin(t*8.2+k*1.3)))
+        for k,p in enumerate(s.pr): p.location.z=(.04*abs(math.sin(t*3.1+k*1.7))+(0 if pan and pan[0]>0 else ex*.42*abs(math.sin(t*8.2+k*1.3))))
+        for k,p in enumerate(s.pr): a=max(0,(pan[0] if pan else 0)-.4); p.rotation_euler[2]=(1 if k%2 else -1)*(.012+.004*(k%4))*(a-.5*(1-math.exp(-a/.5))) ; p.location.z+=(.10*abs(math.sin(t*(9+k%3)+k)) if a>0 else 0)      # spectators stream along the rows
         q=s.fpts.copy(); q[:,3]+=.55*np.sin(t*5+np.arange(len(q))); s.fpar.data.vertices.foreach_set("co",s.c.quads(q).astype(np.float32).ravel()); s.fpar.data.update()
         bpy.context.view_layer.update()
         for p in[s.bowl,s.keep,s.bat,s.non,s.u1,s.u2,*s.f]: p.sync()

@@ -95,8 +95,18 @@ class Swarm:
     def set(s,P,t,alive=None):
         a=s.p0+s.w*t; c,n_=np.cos(a)[:,None],np.sin(a)[:,None]; k=s.ax; rot=lambda v:v*c+np.cross(k,v)*n_+k*(k@v[0])[:,None]*(1-c); X=rot(np.tile([1.,0,0],(s.N,1))); Y=rot(np.tile([0,1.,0],(s.N,1))); h=(s.sz*(1 if alive is None else np.where(alive,1,1e-4)))[:,None]/2; X,Y=X*h,Y*h; v=np.stack([P-X-Y,P+X-Y,P+X+Y,P-X+Y],1).reshape(-1,3); s.par.data.vertices.foreach_set("co",v.astype(np.float32).ravel()); s.par.data.update()
 def shard(kind="metal"):
-    bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); r=np.random.default_rng(5)
-    for v in bm.verts: v.co=Vector((v.co.x*(1+r.uniform(-.4,.4)),v.co.y*(.6+r.uniform(-.3,.3)),v.co.z*(.05 if kind!="rock" else .8)*(1+r.uniform(-.4,.6))))
+    r=np.random.default_rng(5); bm=bmesh.new()
+    if kind=="rock":
+        bmesh.ops.create_cube(bm,size=1)
+        for v in bm.verts: v.co=Vector((v.co.x*(1+r.uniform(-.4,.4)),v.co.y*(.6+r.uniform(-.3,.3)),v.co.z*.8*(1+r.uniform(-.4,.6))))
+    else:   # torn, buckled sheet metal with a stub of frame
+        n=7; E_=r.uniform(.55,1.,4*n); g=[[None]*n for _ in range(n)]
+        for i in range(n):
+            for j in range(n):
+                u,v=i/(n-1)-.5,j/(n-1)-.5; a=math.atan2(v,u); k=.62+.38*E_[int((a/6.2832%1)*4*n)%(4*n)] if max(abs(u),abs(v))>.49 else 1.; x,y=u*k,v*.62*k; g[i][j]=bm.verts.new((x,y,.20*math.sin(5.2*x+1.3)*math.cos(4.1*y)+.55*x*y+.05*r.normal()))
+        for i in range(n-1):
+            for j in range(n-1): (i,j) in((0,0),(5,5),(0,5),(4,0)) or bm.faces.new((g[i][j],g[i+1][j],g[i+1][j+1],g[i][j+1]))
+        q=bmesh.ops.create_cube(bm,size=1,matrix=Matrix.Translation((.05,.24,.05))@Matrix.Rotation(.2,4,"Z")@Matrix.Diagonal((1.15,.05,.06,1)))
     me=bpy.data.meshes.new("shard"); bm.to_mesh(me); bm.free(); m=dict(metal=lambda:mat("sh_m",(.5,.5,.5),.3,.8),cell=lambda:mat("sh_c",(.020,.014,.030),.2,.3),foil=lambda:mat("sh_f",(.7,.42,.12),.25,.9),rock=lambda:mat("sh_r",(.16,.125,.09),.95),hot=lambda:mat("sh_h",(.1,.03,.01),.6,0,(1,.35,.06),14.))[kind](); me.materials.append(m); return link(bpy.data.objects.new("shard_"+kind,me))
 class Ejecta:
     def __init__(s,c,N=260,v=42,size=.9,kind="rock",seed=1,up=1.):
@@ -104,3 +114,21 @@ class Ejecta:
     def update(s,t):
         T=max(t,0); P=s.c+s.v*T*(1/(1+.12*T)); P[:,2]-=4.9*T*T; s.w.set(P,T,(t>0)&(P[:,2]>s.c[2]-.3))
 def shake(t,amp,seed=0): return Vector([amp*(math.sin(t*37.1+seed+i*2.1)+.6*math.sin(t*61.7+seed*1.7+i*4.4)+.4*math.sin(t*23.3+i))/2 for i in range(3)])
+
+class Rain:
+    """wreckage coming down all through a shot: each piece has its own landing point and moment, bounces once and lies still"""
+    def __init__(s,name,c,rad,N,size,T0,T1,kind="metal",v=(6,2,-46),seed=3,z=None,inner=0.):
+        g=np.random.default_rng(seed); a=g.uniform(0,6.283,N); r=np.sqrt(g.uniform((inner/rad)**2,1,N))*rad; s.w=Swarm(name,shard(kind),N,size,seed); s.L=np.stack([c[0]+r*np.cos(a),c[1]+r*np.sin(a),np.full(N,float(c[2]))],1); s.tl=g.uniform(T0,T1,N); s.v=np.array(v,float)*g.uniform(.75,1.2,(N,1))+g.normal(0,2.5,(N,3))*(1,1,0); s.h=g.uniform(.5,2.2,N)
+        if z: s.L[:,2]=[z(x,y) for x,y in s.L[:,:2]]
+    def update(s,t):
+        d=t-s.tl; P=s.L+s.v*np.minimum(d,0)[:,None]; b=np.clip(d,0,.75); up=d>0; P[:,2]+=np.where(up,s.h*4*(b/.75)*(1-b/.75),0)+.06; P[:,:2]+=np.where(up,b,0)[:,None]*s.v[:,:2]*.5; s.w.set(P,np.minimum(t,(s.tl+.75).max()),d>-3.); return s
+def floodlit(hz=(.020,.022,.034)):
+    """turn the open sky to night: stars, city glow on the horizon, lit windows are set by the caller"""
+    sc=bpy.context.scene
+    for o in list(bpy.data.objects):
+        if o.type=="LIGHT": bpy.data.objects.remove(o)
+    w=sc.world; n=NT(w); n.n.clear(); out=n.add("ShaderNodeOutputWorld"); bg=n.add("ShaderNodeBackground"); n.l(bg.outputs[0],out.inputs[0]); tc=n.add("ShaderNodeTexCoord").outputs["Generated"]; el=n.add("ShaderNodeSeparateXYZ",inp={0:tc}).outputs[2]; n.l(n.mix(ss(n,-.02,.55,el),(.050,.042,.055),(.0045,.0085,.024)),bg.inputs[0]); sc.compositing_node_group=None
+    for nm,cl,e in(("lampb",(1,.62,.26),26.),("v_lamp",(1,.93,.78),26.),("v_tail",(1,.03,.015),7.)):
+        for m in bpy.data.materials:
+            if m.name.startswith(nm): b=m.node_tree.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value=(*cl,1); b.inputs["Emission Strength"].default_value=e
+def ptlight(name,col,r=2.,e=0.): l=bpy.data.lights.new(name,"POINT"); l.color=col; l.shadow_soft_size=r; l.energy=e; o=link(bpy.data.objects.new(name,l)); return o

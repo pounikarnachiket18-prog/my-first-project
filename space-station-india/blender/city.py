@@ -259,7 +259,9 @@ class City:
             if (abs(T[m]@np.array((t.x,t.y)))<.8).any(): 
                 x=np.stack([np.interp(sl,d,Q[:,k]) for k in(0,1)],1); k=~shapely.contains(G,shapely.points(x)); s.lanes[i]=(d,Q,L,sl[k],ty[k],0.); n+=1
         print("SIGNAL held lanes",n); s.drive(0)
+    brake=None
     def veh_state(s,t):
+        if s.brake is not None and t>s.brake: t=s.brake+1.15*(1-math.exp(-(t-s.brake)/1.15))      # everyone stands on the brakes
         out=[[] for _ in s.types]
         for d,Q,L,sl,ty,v in s.lanes:
             u=(sl+v*t)%L; f=lambda w:np.stack([np.interp(np.clip(w,0,L),d,Q[:,i]) for i in range(3)],1); a=f(u); b=f(u+3); c=f(u-1); y=np.arctan2(b[:,1]-c[:,1],b[:,0]-c[:,0]); sc=np.clip(np.minimum(u,L-u)/5,.01,1)

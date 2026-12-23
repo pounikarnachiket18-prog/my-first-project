@@ -61,9 +61,9 @@ def tex(name,path,color=None,normal=None,rough=.6,ao=None,sss=0,tint=None):
     if sss: b.inputs["Subsurface Weight"].default_value=sss; b.inputs["Subsurface Scale"].default_value=.01
     return m
 class Human:
-    def __init__(s,race,height,shirt,trouser,shoe,skin,muscle=.5,name="h"):
+    def __init__(s,race,height,shirt,trouser,shoe,skin,muscle=.5,name="h",sex="male",suit="male_casualsuit06",jeans=False,hair=None):
         V,VT,F,FU,G=obj(MH+"base.obj"); V=V.copy()
-        for n,k in((race+"-male-young",1),("universal-male-young-averagemuscle-averageweight",1-muscle),("universal-male-young-maxmuscle-averageweight",muscle)): i,d=target(n); V[i]+=d*k
+        for n,k in((race+"-female-young",1),("universal-female-young-averagemuscle-averageweight",1)) if sex=="female" else ((race+"-male-young",1),("universal-male-young-averagemuscle-averageweight",1-muscle),("universal-male-young-maxmuscle-averageweight",muscle)): i,d=target(n); V[i]+=d*k
         W=weights(); jt=lambda n:V[sorted({v for f in G["joint-"+n] for v in F[f]})].mean(0); body=[f for f in G["body"]]; bv=np.array(sorted({v for f in body for v in F[f]})); h=np.ptp(V[bv,1]); k=height/h; z0=V[bv,1].min(); T=lambda a:(BL(a-np.array([0,z0,0])))*k
         J=dict(hip=T(jt("pelvis")),spine=T(jt("spine-3")),head=T(jt("neck")))
         for sd,l in(("l","l"),("r","r")): J["ua"+sd]=T(jt(l+"-shoulder")); J["fa"+sd]=T(jt(l+"-elbow")); J["wr"+sd]=T(jt(l+"-hand")); J["th"+sd]=T(jt(l+"-upper-leg")); J["sh"+sd]=T(jt(l+"-knee")); J["an"+sd]=T(jt(l+"-ankle"))
@@ -84,17 +84,20 @@ class Human:
         def wear(d,file,mats,sel=None):
             R,sc,dl=clo(SYS+f"clothes/{d}/{file}.mhclo"); dele.update(dl); q=np.array([abs(V[sc[a][0],a]-V[sc[a][1],a])/sc[a][2] if a in sc else 1 for a in range(3)]); I=R[:,:3].astype(int); P=(V[I]*R[:,3:6,None]).sum(1)+R[:,6:9]*q; Wt=np.maximum((W[I]*R[:,3:6,None]).sum(1),0); Wt/=np.maximum(Wt.sum(1,keepdims=True),1e-6)
             import glob; ov,ot,f,fu,_=obj(glob.glob(SYS+f"clothes/{d}/*.obj")[0]); P=T(P); mi=[sel(P[x].mean(0),x) if sel else 0 for x in f]; part(P,Wt,f,fu,ot,mats,mi,d)
-        c=SYS+"clothes/male_casualsuit06/male_casualsuit06_"; import os; N=lambda p:p if os.path.exists(p) else None
+        c=SYS+f"clothes/{suit}/{suit}_"; import os; N=lambda p:p if os.path.exists(p) else None
         # connected pieces of the suit: anything reaching below the knee is trousers
-        ov,ot,f,fu,_=obj(__import__("glob").glob(SYS+"clothes/male_casualsuit06/*.obj")[0]); par=np.arange(len(ov))
+        ov,ot,f,fu,_=obj(__import__("glob").glob(SYS+f"clothes/{suit}/*.obj")[0]); par=np.arange(len(ov))
         def fd(a):
             while par[a]!=a: par[a]=par[par[a]]; a=par[a]
             return a
         for x in f:
             for y in x[1:]: par[fd(x[0])]=fd(y)
         rt=np.array([fd(i) for i in range(len(ov))]); lo={r:ov[rt==r,1].min() for r in set(rt)}; mid=(ov[:,1].min()+ov[:,1].max())*.5
-        wear("male_casualsuit06","male_casualsuit06",[tex("k_"+shirt[0],None,shirt[1],N(c+"normal.png"),.75,N(c+"ao.png")),tex("k_"+trouser[0],None,trouser[1],N(c+"normal.png"),.75,N(c+"ao.png"))],lambda p,x:int(lo[rt[x[0]]]<mid-3))
+        full=shirt[1] is None; wear(suit,suit,[tex("k_"+suit+shirt[0],c+"diffuse.png" if full else None,shirt[1],N(c+"normal.png"),.75,N(c+"ao.png")),tex("k_"+suit+trouser[0]+("j" if jeans else ""),c+"diffuse.png" if jeans or full else None,None if jeans or full else trouser[1],N(c+"normal.png"),.8,N(c+"ao.png"),tint=trouser[1] if jeans else None)],lambda p,x:int(lo[rt[x[0]]]<mid-3))
         d=SYS+"clothes/shoes05/shoes05_"; wear("shoes05","shoes05",[tex("k_"+shoe[0],None,shoe[1],N(d+"normal.png"),.5,N(d+"ao.png"))])
+        if hair:
+            hm=tex("hair_"+hair,SYS+f"hair/{hair}/{hair}_diffuse.png",rough=.55,tint=(.10,.075,.06)); n=NT(hm); im=next((x for x in n.n if x.type=="TEX_IMAGE"),None); n.l(im.outputs[1],n.n["Principled BSDF"].inputs["Alpha"]); keep=set(dele)
+            R,sc,dl=clo(SYS+f"hair/{hair}/{hair}.mhclo"); q=np.array([abs(V[sc[a][0],a]-V[sc[a][1],a])/sc[a][2] if a in sc else 1 for a in range(3)]); I=R[:,:3].astype(int); P=(V[I]*R[:,3:6,None]).sum(1)+R[:,6:9]*q; Wt=np.maximum((W[I]*R[:,3:6,None]).sum(1),0); Wt/=np.maximum(Wt.sum(1,keepdims=True),1e-6); ov,ot,f,fu,_=obj(SYS+f"hair/{hair}/{hair}.obj"); part(T(P),Wt,f,fu,ot,[hm],[0]*len(f),"hair")
         hidden=dele; faces=[i for i in body if not all(v in hidden for v in F[i])]; part(T(V),W,[F[i] for i in faces],[FU[i] for i in faces],VT,[tex("skin_"+skin[1],SYS+"skins/"+skin[0],rough=.5,sss=.08,tint=skin[2])],[0]*len(faces),"body"); s.pieces=len(lo); s.top=float(T(V)[bv,2].max())
     def skin(s,M):
         """M: joint name -> 4x4 world matrix."""
