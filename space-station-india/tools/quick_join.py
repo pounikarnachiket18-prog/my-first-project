@@ -8,6 +8,9 @@ H=[(a,float(b),float(c)) for a,b,c in re.findall(r"\['(\w+)', ([\d.]+), ([\d.]+)
 sec=lambda x:eval(x.strip(),{"at":at}); TX=[(n,s,sec(a),sec(b)) for n,s,a,b in re.findall(r"\['([^']+)', '([^']*)', (at\([^)]*\)), (at\([^)]*\))\]",src)]+[("408 km up","International Space Station",1.2,4.6)]
 TG=[(n,sec(a),sec(b)) for n,a,b in re.findall(r"\['(CGI[^']+)', (at\([^)]*\)), (at\([^)]*\))\]",src)]
 B=lambda z:ImageFont.truetype("edit/public/InterDisplay-Bold.otf",z); M=lambda z:ImageFont.truetype("edit/public/InterDisplay-Medium.otf",z); TX=[]; TG=[]; b69,m25,m20,b140,m15=B(69),M(25),M(20),B(140),M(15); logo=Image.open("edit/public/logo.png").convert("RGBA"); logo=logo.resize((373,round(373*logo.height/logo.width)))
+def _label():
+    f=ImageFont.truetype("edit/public/Mukta-SemiBold.ttf",27,layout_engine=ImageFont.Layout.RAQM); x="काल्पनिक CGI"; w=round(f.getlength(x)); g=Image.new("RGBA",(w+28,42),(0,0,0,0)); d=ImageDraw.Draw(g); d.rounded_rectangle((0,0,w+27,41),9,fill=(0,0,0,105)); d.text((14,21),x,font=f,fill=(255,255,255,235),anchor="lm"); return g
+LABEL=_label()   # fiction notice, on every frame
 E=lambda x:1-(1-min(1,max(0,x)))**4
 import sys; sys.path.insert(0,"tools"); from timeline import source,RAMP,SLOW
 def srcs():
@@ -48,6 +51,7 @@ def frame(A):
     if False: on=True; u=min(1,max(0,(t-r0-4)/46)); u=1-(1-u)**3 if u>.5 else 7*u**3 if u<.5 else .875; yr=str(round(2026-47*min(1,u))); d.text((W_/2-d.textlength(yr,font=b140)/2,930),yr,font=b140,fill="white")
     if s>=at("night",6.9): on=True; k=E((s-at("night",6.9))/.9); l2=logo.copy(); l2.putalpha(l2.getchannel("A").point(lambda v:int(v*k))); lay.alpha_composite(l2,((W_-l2.width)//2,int(373+(1-k)*17)))
     if False: on=True; d.text((18,1252),"QUICK PREVIEW",font=m15,fill=(255,255,255,150))
+    on=True; lay.alpha_composite(LABEL,(28,96))
     if on: L=Image.alpha_composite(L.convert("RGBA"),lay).convert("RGB")
     k=min(1,t/10,(END-1-t)/15); return (L if k>=1 else Image.fromarray((np.asarray(L)*max(0,k)).astype(np.uint8))).tobytes()
 if __name__=="__main__":
