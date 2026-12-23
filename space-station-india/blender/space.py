@@ -234,9 +234,16 @@ def crew_ship():
         q=[(1.86,T1+.1),(2.62,T1+.1),(2.62,T1+1.1),(1.86,T1+2.3)]; v=[(x*math.cos(a)-t*math.sin(a),x*math.sin(a)+t*math.cos(a),z) for t in(-.035,.035) for x,z in q]
         me=bpy.data.meshes.new("fin"); me.from_pydata(v,[],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]); me.materials.append(white); link(bpy.data.objects.new("fin",me),R)
     for z in(T0-.6,T1+.55): lathe("trunkseam",[(1.884,z+.01),(1.884,z-.01)],128,grey,R)
-    # NASA worm logotype on trunk and capsule
-    red=mat("nasa_red",(.78,.035,.02),.45); V,F=nasa_worm(R,2.6,red)
-    for a in(270,90): wrap_logo("worm_caps",V*.44,F,red,R,cone,-3.12,math.radians(a),vertical=True,flip=a==90)
+    # the channel's full logo, printed straight on the capsule's white hull, both sides
+    lg=mat("jki_print",(.62,.006,.012),.42); n=NT(lg); b=n.n["Principled BSDF"]; t=n.img(HERE+"/assets/justknowit-white.png",n.add("ShaderNodeUVMap").outputs[0],ext="CLIP"); n.l(t.outputs[1],b.inputs["Alpha"]); LL,LH,MX,MZ=1.55,.670,24,16
+    for a0 in(270,90):
+        v=[];uv=[]
+        for i in range(MX+1):
+            for k in range(MZ+1): y=(i/MX-.5)*LH; z=-2.95+(k/MZ-.5)*LL; q=cone(z); a=math.radians(a0)-y/q; v.append(((q+.012)*math.cos(a),(q+.012)*math.sin(a),z)); uv.append((k/MZ,i/MX))
+        f=[(i*(MZ+1)+k,i*(MZ+1)+k+1,(i+1)*(MZ+1)+k+1,(i+1)*(MZ+1)+k) for i in range(MX) for k in range(MZ)]; me=bpy.data.meshes.new("jki_caps"); me.from_pydata(v,[],f); u=me.uv_layers.new(name="UV")
+        for l in me.loops: u.data[l.index].uv=uv[l.vertex_index]
+        for p in me.polygons: p.use_smooth=True
+        me.materials.append(lg); link(bpy.data.objects.new("jki_caps",me),R)
     # JUST KNOW IT livery panel (channel artwork) on the white half of the trunk
     lm=mat("jki",(.53,.002,.006),.38); n=NT(lm); b=n.n["Principled BSDF"]; t=n.img(HERE+"/assets/justknowit-white.png",n.add("ShaderNodeMapping",vector_type="POINT",inp={"Vector":n.add("ShaderNodeUVMap").outputs[0],"Location":(-.09,-.125,0),"Scale":(1.18,1.25,1)}).outputs[0],ext="CLIP"); n.l(n.mix(t.outputs[1],(.53,.002,.006),(.9,.9,.9)),b.inputs["Base Color"])
     L,H,NX=2.9,1.30,40; z0=(T0+T1)/2; v=[];f=[];uv=[]

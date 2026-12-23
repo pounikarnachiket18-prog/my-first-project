@@ -342,6 +342,24 @@ exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'story
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'action.py')).read(),'action.py','exec'))
 exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'deorbit.py')).read(),'deorbit.py','exec'))
 import direct
+def patch(sh,src,out,pad=26):
+    """re-render only the part of a finished frame where the craft's livery is, and feather it in (SRC=folder of the finished frames)"""
+    from PIL import Image; import shutil; sc=bpy.context.scene; c=sc.camera; W,H=sc.render.resolution_x,sc.render.resolution_y; bpy.context.view_layer.update(); R=bpy.data.objects["SHIP"].matrix_world; big="service" in bpy.data.objects; B=[]
+    G=[[(2.45*math.cos(math.radians(a)),2.45*math.sin(math.radians(a)),z) for a in range(222,314,6) for z in np.linspace(-5.1,-10.6,10)]] if big else [[(q*math.cos(a),q*math.sin(a),z) for z in(-2.12,-2.6,-3.2,-3.74) for q in(1.28+(-z-.55)/3.2*.70,) for a in np.linspace(math.radians(m-15),math.radians(m+15),7)] for m in(270,90)]
+    from bpy_extras.object_utils import world_to_camera_view as w2c
+    if big: G+=[[(q*math.cos(a),q*math.sin(a),z) for z in(-2.12,-2.6,-3.2,-3.74) for q in(1.28+(-z-.55)/3.2*.70,) for a in np.linspace(math.radians(m-15),math.radians(m+15),7)] for m in(270,90)]
+    for g in G:
+        w=[(R@V(p),(R.to_3x3()@V((p[0],p[1],0))).normalized()) for p in g]
+        if not any((c.matrix_world.translation-p).dot(n)>0 for p,n in w): continue
+        q=[w2c(sc,c,p) for p,n in w]; q=[x for x in q if x.z>0]
+        if not q: continue
+        x0,x1,y0,y1=min(x.x for x in q)*W-pad,max(x.x for x in q)*W+pad,(1-max(x.y for x in q))*H-pad,(1-min(x.y for x in q))*H+pad; x0,x1,y0,y1=max(0,int(x0)),min(W,int(x1)),max(0,int(y0)),min(H,int(y1))
+        if x1-x0>2 and y1-y0>2: B.append((x0,y0,x1,y1))
+    if not B: shutil.copy(src,out); print("SAME",end=" "); return
+    x0,y0,x1,y1=min(b[0] for b in B),min(b[1] for b in B),max(b[2] for b in B),max(b[3] for b in B); r=sc.render; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=x0/W,x1/W,1-y1/H,1-y0/H
+    t=out+".p.png"; render(t); a=np.asarray(Image.open(src).convert("RGB"),np.float32); b=np.asarray(Image.open(t).convert("RGB"),np.float32); os.remove(t); m=np.ones((H,W),np.float32); X,Y=np.meshgrid(np.arange(W),np.arange(H)); ed=lambda d,on:np.clip((d-3)/14,0,1) if on else 1.
+    m=ed(X-x0,x0>0)*ed(x1-1-X,x1<W)*ed(Y-y0,y0>0)*ed(y1-1-Y,y1<H)*(X>=x0)*(X<x1)*(Y>=y0)*(Y<y1); Image.fromarray(np.clip(a+(b-a)*m[...,None]+.5,0,255).astype(np.uint8)).save(out,"PNG"); print("PATCH",x0,y0,x1,y1,"edge diff",round(float(np.abs(b-a)[(m>0)&(m<1)].mean()) if ((m>0)&(m<1)).any() else 0,2),end=" ")
+SRC=os.environ.get("SRC")
 if __name__=="__main__":
     a=[x for x in sys.argv[1:]]; O="/home/user/data/film"
     if "--out" in a: i=a.index("--out"); O=a[i+1]; del a[i:i+2]
@@ -362,4 +380,4 @@ if __name__=="__main__":
             for o in mov:      # q and -q are the same pose: keep one sign, or the blur spins the long way round
                 q=o.rotation_quaternion.copy(); q.negate() if o.name in Q and q.dot(Q[o.name])<0 else None; o.rotation_quaternion=q; Q[o.name]=q
             for o in mov: [o.keyframe_insert(p,frame=fr) for p in("location","rotation_quaternion")]
-        up(t); sc.frame_set(1); t1=time.time(); render(f"{O}/tmp_{f:04d}.png"); os.replace(f"{O}/tmp_{f:04d}.png",f"{O}/{f:04d}.png"); print("FRAME",sh,f,round(time.time()-t1,1),flush=True)
+        up(t); sc.frame_set(1); t1=time.time(); (patch(sh,f"{SRC}/{sh}/{f:04d}.png",f"{O}/tmp_{f:04d}.png") if SRC else render(f"{O}/tmp_{f:04d}.png")); os.replace(f"{O}/tmp_{f:04d}.png",f"{O}/{f:04d}.png"); print("FRAME",sh,f,round(time.time()-t1,1),flush=True)

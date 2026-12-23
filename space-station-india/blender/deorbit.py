@@ -53,14 +53,14 @@ def deorbit_ship():
         for k in range(3):
             x=s*(4.35+k*2.18); box("wing",(2.10,.045,4.0),(x,.0,-7.9),back,R,bev=.01); q=box("wingcell",(2.02,.012,3.92),(x,-.031,-7.9),pan,R); [box("rib",(.05,.10,4.05),(x+d*1.05,0,-7.9),metal,R,bev=.012) for d in(-1,1)]; [box("hinge",(.16,.14,.18),(x-s*1.09,0,-7.9+dz),dark,R,bev=.02) for dz in(-1.4,1.4)]
     # --- handrails, antennas, umbilical, markings
-    for a in(200,250,290,340):
+    for a in(200,340):
         A=math.radians(a); ca,sa=math.cos(A),math.sin(A); q=2.40
         for z0 in(-6.0,-8.4): box("rail",(.03,.03,1.5),((q+.06)*ca,(q+.06)*sa,z0),metal,R,bev=.01,rot=(0,0,A)); [box("post",(.12,.03,.03),(q*ca,q*sa,z0+d),metal,R,rot=(0,0,A)) for d in(-.7,0,.7)]
     for a,z0 in((215,-5.6),(325,-5.6)): A=math.radians(a); o=lathe("dish",[(.02,0),(.16,.03),(.27,.10),(.30,.16),(.27,.115),(.02,.03)],40,M["ship_white"],R); o.location=(2.55*math.cos(A),2.55*math.sin(A),z0); o.rotation_euler=(0,math.pi/2,A)
-    red=M["nasa_red"]; VV,FF=nasa_worm(R,3.0,red); wrap_logo("worm_srv",VV,FF,red,R,lambda z:RB+.02,-7.55,math.radians(236),vertical=True)
-    lm=M["jki"]; L_,H,NX=3.3,1.48,50; v=[];uv=[]
+    # one big livery panel: the whole Just KnowIt logo down the side
+    lm=mat("jki_big",(.53,.002,.006),.38); n=NT(lm); b=n.n["Principled BSDF"]; L_,H,NX=4.74,2.24,80; LW=4.20; sx,sy=L_/LW,H/(LW*342/791); t=n.img(HERE+"/assets/justknowit-white.png",n.add("ShaderNodeMapping",vector_type="POINT",inp={"Vector":n.add("ShaderNodeUVMap").outputs[0],"Location":(-(sx-1)/2,-(sy-1)/2,0),"Scale":(sx,sy,1)}).outputs[0],ext="CLIP"); n.l(n.mix(t.outputs[1],(.53,.002,.006),(.9,.9,.9)),b.inputs["Base Color"]); v=[];uv=[]
     for i in range(NX+1):
-        for k in range(2): y=(i/NX-.5)*H; a=math.radians(288)-y/RB; v.append(((RB+.032)*math.cos(a),(RB+.032)*math.sin(a),-7.25+(k-.5)*L_)); uv.append((k,i/NX))
+        for k in range(2): y=(i/NX-.5)*H; a=math.radians(262)-y/RB; v.append(((RB+.078)*math.cos(a),(RB+.078)*math.sin(a),-7.85+(k-.5)*L_)); uv.append((k,i/NX))
     f=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(NX)]; me=bpy.data.meshes.new("jki2"); me.from_pydata(v,[],f); u=me.uv_layers.new(name="UV")
     for l in me.loops: u.data[l.index].uv=uv[l.vertex_index]
     for p in me.polygons: p.use_smooth=True
