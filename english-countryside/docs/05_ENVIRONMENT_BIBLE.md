@@ -1,5 +1,5 @@
 # 05 · Environment bible
-**Look approved by the user 2026-12-23.** Names (Arthur, Clara, Wren Hill) confirmed the same day.
+**Look approved by the user 2026-12-23.** Names changed at the user's request the same day: Arthur is now **Henry**, Clara is now **Emily** (script v4). Code and older docs keep the old names internally; no name appears on screen. Wren Hill is unchanged.
 Fictional region: **the Larkfold Hills**. Look frames: `renders/lookdev/env_*.png`.
 
 | Location | Identity | Key species and materials | Light |
