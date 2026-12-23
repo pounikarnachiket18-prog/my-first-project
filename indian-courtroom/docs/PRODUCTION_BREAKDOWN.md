@@ -149,7 +149,4 @@ All synthesised for this project. Court room tone, ceiling fan, mute click, pape
 4. Two-second motion test of one court shot and one home shot for your approval.
 5. Final render, sound mix, grade, export at 1080×1920, 30 fps.
 
-**Render time, measured on this machine (4 CPU cores, no GPU):** a storyboard panel at 540×960 takes about 37 s on its own. The film is 2,029 frames, so even that size would need roughly 21 hours, and native 1080×1920 has four times the pixels, so about 80 hours at the same settings. Two workable routes:
-
-- render at 720×1280 with fewer samples and upscale, still a run of many hours here, or
-- render native 1080×1920 on a GPU (a cloud render service or your own computer) from the same Blender files.
+**Render time, measured on this machine (4 CPU cores, no GPU):** 19.6 s per frame at 720×1280 with 8 samples, measured on shot S09 once the scene is loaded. At that rate the 2,029 frames take about 11 hours, then the film is enlarged to 1080×1920. Wide shots and the monitor feeds may differ.

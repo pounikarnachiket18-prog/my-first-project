@@ -3,12 +3,12 @@ import bpy, math, numpy as np
 from mathutils import Vector, Matrix, Quaternion
 def ss(a, b, x): t = min(1, max(0, (x-a)/(b-a))); return t*t*(3-2*t)
 def ease(t): t = min(1, max(0, t)); return t*t*t*(t*(6*t-15)+10)
-TW = 8
+TW = 8; USED, LAST = {}, {}
 class Pose:
     def __init__(s, rig):
         s.rig = rig; s.b = rig.data.bones; s.rest = {b.name: b.matrix_local.copy() for b in s.b}; s.inv = {k: m.inverted() for k, m in s.rest.items()}; s.par = {b.name: b.parent.name if b.parent else None for b in s.b}
         for p in rig.pose.bones: p.rotation_mode = 'QUATERNION'
-        s.reset(); s.used = set(); s.lastq = {}
+        s.reset(); s.used = USED.setdefault(rig.name, set()); s.lastq = LAST.setdefault(rig.name, {})
     def reset(s): s.basis = {}; s.pre = Matrix.Identity(4); s._m = {}
     def M(s, n):
         if n in s._m: return s._m[n]

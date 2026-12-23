@@ -15,6 +15,7 @@ EXP = {
  "shock": {"eyebrows-left-up": 1., "eyebrows-right-up": 1., "eye-left-opened-up": 1., "eye-right-opened-up": 1., "mouth-open": .25},
  "knowing": {"eyebrows-left-extern-up": .35, "eyebrows-right-down": .3, "eye-left-slit": 0.09, "eye-right-slit": 0.09, "mouth-corner-puller": .35}}
 VIS = {"_": {}, "A": {"mouth-open": .38, "mouth-part-later": .15}, "E": {"mouth-open": .25, "mouth-retraction": .45, "mouth-part-later": .25}, "I": {"mouth-open": .12, "mouth-retraction": .6, "mouth-part-later": .3}, "O": {"mouth-open": .38, "mouth-protusion": .55}, "U": {"mouth-open": .16, "mouth-pursing": .6}, "M": {"mouth-compression": .8}, "F": {"mouth-upward-retraction": .35, "mouth-open": .06}, "S": {"mouth-part-later": .35, "mouth-open": .06}}
+VIS2 = {"A": {"mouth-open": .30, "mouth-part-later": .10}, "a": {"mouth-open": .17, "mouth-part-later": .10}, "E": {"mouth-open": .17, "mouth-retraction": .34, "mouth-part-later": .16}, "I": {"mouth-open": .09, "mouth-retraction": .42, "mouth-part-later": .2}, "O": {"mouth-open": .24, "mouth-protusion": .5}, "U": {"mouth-open": .10, "mouth-pursing": .5}, "M": {"mouth-compression": .75}, "F": {"mouth-upward-retraction": .2, "mouth-open": .05}, "S": {"mouth-part-later": .22, "mouth-open": .05, "mouth-retraction": .12}, "T": {"mouth-open": .09, "mouth-part-later": .10}}
 class Actor:
     def __init__(s, name, loc=(0, 0, 0), rz=0):
         s.rig = next(o for o in bpy.data.objects if o.name.startswith(name+"_rig")); s.body = next(o for o in bpy.data.objects if o.name.startswith(name+"_body")); s.P = an.Pose(s.rig); s.kb = s.body.data.shape_keys.key_blocks; s.rig.location = loc; s.rig.rotation_euler = (0, 0, rz); s.T = Matrix.Translation(loc)@Matrix.Rotation(rz, 4, 'Z'); s.I = s.T.inverted()
@@ -26,6 +27,18 @@ class Actor:
             for n, x in d.items(): s.kb[n].value = min(1, s.kb[n].value+x*m)
         if blink:
             for S in ("left", "right"): s.kb[f"eye-{S}-closure"].value = blink
+    def mix(s, E, V=None, blink=0., extra=None):
+        """blend of expressions {name: weight}, mouth shapes {name: weight} and an eyelid closure 0-1"""
+        val = {}
+        for tab, src in ((EXP, E), (VIS2, V or {})):
+            for n, w in src.items():
+                for q, x in tab[n].items(): val[q] = val.get(q, 0)+x*w
+        for q, x in (extra or {}).items(): val[q] = val.get(q, 0)+x
+        talk = min(1, sum((V or {}).values()))
+        for q in ("mouth-depression", "mouth-compression"):   # a held mouth relaxes while speaking, except on m/p/b
+            if talk and q in val: val[q] = val[q]-(1-.6*(1-talk))*sum(EXP[n].get(q, 0)*w for n, w in E.items())
+        for S in ("left", "right"): val[f"eye-{S}-closure"] = blink; val[f"eye-{S}-opened-up"] = val.get(f"eye-{S}-opened-up", 0)*(1-blink); val[f"eye-{S}-slit"] = val.get(f"eye-{S}-slit", 0)*(1-blink)
+        for q in s.kb[1:]: q.value = max(0, min(1, val.get(q.name, 0)))
     def sit(s, seat=.47, lean=4, twist=0, feet=-.42, side=0):
         P = s.P; P.reset(); r = P.rest; hip = r["upperleg01.L"].to_translation(); P.move("root", (0, 0, seat+.105-hip.z)); P.rot("root", x=-6)
         for n, q in (("spine05", .1), ("spine04", .3), ("spine03", .3), ("spine02", .2), ("spine01", .1)): P.rot(n, x=(8+lean)*q, z=twist*q, y=side*q)
@@ -49,10 +62,11 @@ class Actor:
         """frame of a closed hand: origin at the palm, x along the knuckles' pointing direction, z from little finger to index"""
         P = s.P; w = P.head("wrist."+S); i, l = P.head("finger2-1."+S), P.head("finger5-1."+S); z = (i-l).normalized(); x = ((i+l)/2-w); x = (x-z*x.dot(z)).normalized(); y = z.cross(x); mid = P.head("finger3-2."+S); pal = y if (mid-(i+l)/2).dot(y) > 0 else -y
         return s.T@(Matrix.Translation((i+l)/2+pal*.028-x*.012)@Matrix((x, y, z)).transposed().to_4x4())
-    def look(s, at, head=.8, eyes_=1., roll=0):
+    def look(s, at, head=.8, eyes_=1., roll=0, gaze=None):
         """turn neck+head part of the way to a world point, eyes make up the rest"""
         P = s.P; e = (P.head("eye.L")+P.head("eye.R"))/2; c = s.I@Vector(at); base = -(P.M("head").to_3x3()@s.P.rest["head"].to_3x3().inverted()@Vector((0, 1, 0))); d = (c-e).normalized(); yaw = lambda v: math.degrees(math.atan2(v.x, -v.y)); pit = lambda v: -math.degrees(math.asin(max(-1, min(1, v.normalized().z)))); dy, dp = yaw(d)-yaw(base), pit(d)-pit(base)
         for n, q in (("neck01", .2), ("neck02", .2), ("neck03", .15), ("head", .45)): P.rot(n, x=dp*head*q, z=dy*head*q, y=roll*q)
+        c = s.I@Vector(gaze) if gaze is not None else c
         for E in "LR":
             h = P.head("eye."+E); f = -(P.M("eye."+E).to_3x3()@P.rest["eye."+E].to_3x3().inverted()@Vector((0, 1, 0))); q = f.rotation_difference((c-h).normalized()); ax, an_ = q.to_axis_angle(); P.axis("eye."+E, ax, max(-32, min(32, math.degrees(an_)*eyes_)))
     def apply(s, f=1): s.P.key(f)
