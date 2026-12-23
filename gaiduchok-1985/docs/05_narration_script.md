@@ -15,7 +15,7 @@ Voice: male or female, 40+, low and close to the microphone, never "horror". Spe
 | 62.5-79 | फिर आया उन्नीस सौ पचासी। बसें चल रही थीं। बच्चे स्कूल जा रहे थे। सब कुछ सामान्य था। … चेर्नोब्रोव के मुताबिक़, इसी साल उनकी मुलाक़ात गैदुचोक से हुई। मॉस्को की एक सड़क पर। | Lighter, then lower on the name | 1.0 s before "चेर्नोब्रोव" | Full street ambience, music almost absent |
 | 80.5-93 | कहते हैं, उसने एक "समय की पट्टी" बनाई थी। पाषाण युग से… तेईसवीं सदी तक। उसका ज़्यादातर हिस्सा अब नहीं है। और जो बताया जाता है, वो कुछ साबित नहीं करता। | Wonder, then plain | 0.6 s after "तक" | Paper unrolling, single violin, stop |
 | 94.5-106.5 | बताया जाता है, उन्नीस सौ इक्यानवे में वो चल बसे। … तो वो कौन था? भविष्य से आया मुसाफ़िर… या अतीत से प्यार करने वाला इंसान? | Quietest part. The question must not sound like a trick | 1.2 s before "तो" | Room tone only, theme returns on three notes |
-| 107.8-109.5 | जस्ट नो इट। | Soft, neutral | | Logo sound: one soft low hit |
+| 107.8-109.5 | जस्ट नो इट। | Soft, neutral, optional: delete if you want no spoken sign-off | | Room tone fades on black |
 
 ### Paste-ready for ElevenLabs (option A)
 

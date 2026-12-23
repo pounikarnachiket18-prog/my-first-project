@@ -48,7 +48,7 @@ Evidence class: **A** documented locally, **B** attributed claim, **C** cinemati
 |---|---|---|---|---|
 | 5A Inside the PAZ | 62-65.5 | C | Passengers, tickets, streets sliding by | Ordinary life |
 | 5B Kiosk | 65.5-69 | C | Coins, a folded paper, no readable invented headline | Texture of the year |
-| 5C The street (SHOWCASE) | 69-73.5 | C | Long lateral move: school pupils, bus stop, VAZ, IZh pickup, block with shops | "The Soviet Union must feel real" |
+| 5C The street (SHOWCASE) | 69-73.5 | C | Long lateral move: school pupils, bus stop, VAZ, IZh pickup, block with shops; the JUST KNOW IT signboard hangs over the shops | "The Soviet Union must feel real" |
 | 5D Grocer's | 73.5-76.5 | C | A calm queue under the shop sign, string bags | Patience |
 | 5E A meeting (claimed, Moscow) | 76.5-80 | B | Two men seen from far on a big-city pavement; faces not shown | Where the claim enters the record |
 
@@ -69,8 +69,8 @@ Evidence class: **A** documented locally, **B** attributed claim, **C** cinemati
 | 7B Empty street | 99-104 | C | Same framing as 2A at blue dusk; first snow or last leaves, nobody | The question stays |
 | 7C He passes | 104-107 | C | Far away a hat and a briefcase cross under a lamp, then the lamp goes out | No answer |
 
-## End card (107-110 s)
+## Black (107-110 s)
 
 | Shot | Time | Class | Action | Purpose |
 |---|---|---|---|---|
-| END JUST KNOW IT end card | 107-110 | - | Channel logo on brand red | Sign-off |
+| END Black | 107-110 | - | Black screen, the last sound fades | Let the question ring |

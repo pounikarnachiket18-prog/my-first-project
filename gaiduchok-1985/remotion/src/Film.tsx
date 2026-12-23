@@ -1,10 +1,5 @@
 import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {BrandMoment, EndCard} from './Brand';
 import shots from './shots.json';
-
-/** Seconds: over the open sky of shot 5C, in a pause of the narration. */
-const BRAND_IN = 69.6;
-const BRAND_OUT = 72.8;
 
 const Frames = ({id}: {id: string}) => {
   const f = useCurrentFrame();
@@ -32,10 +27,6 @@ export const Film = ({ready}: {ready: string[]}) => {
           </Sequence>
         );
       })}
-      {shots.filter((s) => s.id === 'END').map((s) => (
-        <Sequence key="END" from={Math.round(s.t0 * fps)} durationInFrames={Math.round((s.t1 - s.t0) * fps)}><EndCard /></Sequence>
-      ))}
-      <Sequence name="Logo, once" from={Math.round(BRAND_IN * fps)} durationInFrames={Math.round((BRAND_OUT - BRAND_IN) * fps)} layout="none"><BrandMoment /></Sequence>
     </AbsoluteFill>
   );
 };

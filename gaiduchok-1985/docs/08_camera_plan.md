@@ -149,7 +149,7 @@ Lens package: 24-28 environment, 35-50 people, 65-85 isolation, 100 macro. Focal
 - **Focus:** f/5.6
 - **Depth:** FG trees, fence / BG shops
 - **Light:** Mid-morning sun and dapple
-- **Out:** Passing bus wipe; JUST KNOW IT logo shows here once, 69.6-72.8 s
+- **Out:** Passing bus wipe
 
 ### 5D Grocer's (3 s)
 - **Camera:** Doorway; height 1.5 m; angle level; 50 mm

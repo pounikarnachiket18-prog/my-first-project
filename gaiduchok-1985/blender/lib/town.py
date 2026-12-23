@@ -354,6 +354,16 @@ def sign(coll, b, x, y, kind, face=-1, h=2.5):
         pl(bl, -.33, .33, -.2, .46, 0); M = Matrix.Translation((x, Y + f * .008, h)) @ (Matrix.Identity(4) if f < 0 else Matrix.Rotation(math.pi, 4, 'Z')); V = Batch(coll, 'sg'); V.T = M; V.quad(wh, (-.27, 0, -.15), (.27, 0, -.15), (0, 0, .41)); [V.box(bk, q - .012, q + .012, -.004, 0, -.12, -.06) for q in (-.15, -.08, 0, .08, .15)]; V.box(bk, -.02, .03, -.004, 0, .06, .20); V.tube(bk, (.005, -.002, .24), (.005, -.004, .24), .03); V.tube(bk, (0, -.003, .07), (-.07, -.003, -.05), .013); V.tube(bk, (.01, -.003, .07), (.06, -.003, -.05), .013); V.flush()
 
 
+def signboard(coll, x0, x1, y, z0, z1, wall_x):
+    """Painted projecting shop sign carrying the channel logo (branding/signboard.png): the film's only branding."""
+    t = NT('jki_sign'); i = t.n('ShaderNodeTexImage'); i.image = bpy.data.images.load(os.path.abspath(R + '../../branding/signboard.png'), check_existing=True); c = t.mix(t.ma('MULTIPLY', t.noise(2.2, 6, .5, .72, st=(2, 2, .3)), .30), i.outputs[0], (.13, .02, .015)); m = t.done(c, .5, .3)
+    V = [(x0, y - .05, z0), (x1, y - .05, z0), (x1, y - .05, z1), (x0, y - .05, z1), (x1, y + .05, z0), (x0, y + .05, z0), (x0, y + .05, z1), (x1, y + .05, z1)]; me = bpy.data.meshes.new('sb'); me.from_pydata(V, [], [(0, 1, 2, 3), (4, 5, 6, 7)]); uv = me.uv_layers.new()
+    for k, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)) * 2): uv.data[k].uv = q
+    me.materials.append(m); coll.objects.link(bpy.data.objects.new('sb', me)); b = Batch(coll, 'sbf'); f = flat((.09, .085, .08), .5, .6); b.box(f, x0 - .05, x1 + .05, y - .045, y + .045, z0 - .05, z1 + .05)
+    for z in (z0 + .1, z1 - .1): b.tube(f, (x1, y, z), (wall_x, y, z), .025)
+    b.tube(f, (x0 + .3, y, z1 + .05), (wall_x, y, z1 + .9), .012); b.flush()
+
+
 def fence(b, x, y0, y1, m=None):
     """Low picket fence between white-washed brick pillars (as on old photos of the town)."""
     m = m or flat((.14, .23, .19), .7); p = plaster((.66, .64, .59), .8); n = max(1, round((y1 - y0) / 3.1)); s = (y1 - y0) / n; rnd = random.Random(int(y0 * 7))

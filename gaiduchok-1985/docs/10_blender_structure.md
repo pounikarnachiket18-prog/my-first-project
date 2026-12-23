@@ -7,7 +7,6 @@ blender/
   lib/vehicles.py        paz672(), vaz2101(), izh27151(), plates
   lib/town.py            materials, houses, block, Palace, kiosk, poles, signs, trees, leaves
   lib/grade.py           EXR to display: depth haze, tone curve, warmth, grain
-  lib/brand.py           JUST KNOW IT mark for stills
   scenes/s05_street.py   benchmark street
   scenes/s05_motion.py   low-cost motion test
   scenes/s04_museum.py   museum room

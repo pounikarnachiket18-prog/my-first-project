@@ -34,6 +34,7 @@ def build(cars=True, folk=True, plants=True):
     mu = T.house2(bd, 'museum', Z(10.4, 45, -90), W=20, D=11, wallc=(.68, .50, .37), trim=(.72, .70, .65), fr=(.20, .035, .03), seed=2, porch=3, quoins=True, plinth=(.42, .28, .12)); mu.flush()
     pl = T.Batch(pr, 'plq'); pl.T = Z(10.4, 45, -90) @ Matrix.Translation((3.2 * 2.7 - .9, 0, 0)); pl.box(T.flat((.16, .02, .015), .3), -2.9, -2.0, -.05, -.02, 1.55 + .1, 2.2 + .1); pl.flush()
     T.khrush(bd, 'k5', Z(12.5, 106, -90), W=56, floors=5, seed=3, shop=(('ГАСТРОНОМ', 44), ('ПРОМТОВАРЫ', 25), ('КНИГИ', 9))).flush()
+    T.signboard(bd, 9.45, 11.45, 50.6, 3.75, 4.875, 12.55)
     # left: first-stage two-storey houses behind picket fences
     T.house2(bd, 'h1', Z(-12.5, 22, 90), W=24, wallc=(.64, .42, .16), seed=5, porch=4).flush(); T.house2(bd, 'h2', Z(-12.5, 52, 90), W=22, wallc=(.50, .47, .40), seed=6, porch=2).flush(); T.house2(bd, 'h3', Z(-12.5, 80, 90), W=24, wallc=(.55, .33, .20), seed=7, porch=4).flush(); T.house2(bd, 'h0', Z(-12.5, -8, 90), W=22, wallc=(.52, .50, .42), seed=8).flush()
     T.palace(bd, Z(-19, 142, 0)).flush()

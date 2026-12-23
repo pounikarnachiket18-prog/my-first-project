@@ -52,7 +52,7 @@ def build():
     for x0, x1 in ((-2.0, -.55), (.55, 2.2)):
         for x in (x0, x1 - .04): b.box(dw, x, x + .04, 1.82, 2.28, 0, 2.35)
         for z in (.1, .72, 1.28, 1.82, 2.31): b.box(dw, x0, x1, 1.82, 2.28, z, z + .035)
-        b.box(dw, x0, x1, 2.26, 2.28, .1, 2.31); b.box(wt, x0 + .3, x1 - .3, 1.812, 1.818, 1.232, 1.272)
+        b.box(dw, x0, x1, 2.26, 2.28, .1, 2.31); [b.box(wt, x0 + q, x0 + q + .13, 1.812, 1.818, 1.285, 1.33) for q in (.22, .62, 1.02)]
     sam = [(.0001, 0), (.10, 0), (.10, .02), (.05, .05), (.045, .09), (.09, .12), (.135, .2), (.15, .30), (.14, .36), (.10, .39), (.11, .40), (.06, .43), (.05, .47), (.065, .48), (.0001, .485)]
     for x, z, k in ((-1.45, 1.32, .92), (1.75, 1.32, .86), (-.95, .755, .8)):
         lathe(c, [(r * k, h * k) for r, h in sam], (x, 2.03, z), br); b.tube(br, (x, 2.03 - .13 * k, z + .17 * k), (x, 2.03 - .23 * k, z + .165 * k), .012); [b.tube(br, (x + q * .13 * k, 2.03, z + .30 * k), (x + q * .20 * k, 2.03, z + .31 * k), .010) for q in (-1, 1)]
@@ -77,7 +77,7 @@ def build():
     b.flush()
     # the man
     p = P.person(c, 'gai', kind='suit', top='brown', bottom='dgrey', old=.95, hairt=(6.6, 6.2, 5.7), hair='short02'); p.arm.location = (.06, -.11, 0)
-    p.stand(nod=9, lean=20); p.aim('L', (.36, -.12, -.92), (.02, -.80, -.42)); p.aim('R', (-.34, -.10, -.93), (-.06, -.80, -.46)); [p.rot('wrist.' + q, x=-22) for q in 'LR']
+    p.stand(nod=9, lean=20); p.aim('L', (.36, -.12, -.92), (.02, -.60, -.74)); p.aim('R', (-.34, -.10, -.93), (-.06, -.80, -.46)); [p.rot('wrist.' + q, x=-22) for q in 'LR']
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; n = w.node_tree.nodes['Background']; n.inputs[0].default_value = (.36, .52, .85, 1); n.inputs[1].default_value = .22
     s = bpy.data.lights.new('sun', 'SUN'); s.energy = 11; s.color = (1, .66, .36); s.angle = .012; o = bpy.data.objects.new('sun', s); d = Vector((-.86, -.30, .36)); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); c.objects.link(o)
     for y, e in ((-2.9, 34), (.45, 60)): a = bpy.data.lights.new('win', 'AREA'); a.shape = 'RECTANGLE'; a.size = 1.3; a.size_y = 1.9; a.energy = e; a.color = (.62, .76, 1); q = bpy.data.objects.new('win', a); q.location = (W0 + .06, y, 1.8); q.rotation_euler = (0, -math.pi / 2, 0); c.objects.link(q)

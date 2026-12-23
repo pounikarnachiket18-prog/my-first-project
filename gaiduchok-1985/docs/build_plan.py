@@ -20,7 +20,7 @@ S = [x.split('|') for x in '''
 4E|56.5|62|A|The collector, 1979|Same hands, older; folders grow in a time-lapse of light|Desk|1.2 m|-25 deg|65|Hands, folders|Lock-off time-lapse|light only|f/4|FG paper / BG window|Seasons pass on the wall|Decades in one gesture|Window light to bus window|04_museum
 5A|62|65.5|C|Inside the PAZ|Passengers, tickets, streets sliding by|Aisle|1.4 m|level|28|Faces in window light|Bus sway|bus 6 m/s|f/2.8|FG handrail / BG town|Moving sun patches|Ordinary life|Door hiss cut|05_bus
 5B|65.5|69|C|Kiosk|Coins, a folded paper, no readable invented headline|Kiosk side|1.5 m|level|65|Exchange of hands|Small arc|0.3 m/s|f/2.8|FG glass / BG street|Bounced warm light|Texture of the year|Follow a schoolbag|05_street
-5C|69|73.5|C|The street (SHOWCASE)|Long lateral move: school pupils, bus stop, VAZ, IZh pickup, block with shops|Pavement|1.6 m|level|28|The whole street|Dolly sideways|1.2 m/s|f/5.6|FG trees, fence / BG shops|Mid-morning sun and dapple|"The Soviet Union must feel real"|Passing bus wipe; JUST KNOW IT logo shows here once, 69.6-72.8 s|05_street
+5C|69|73.5|C|The street (SHOWCASE)|Long lateral move: school pupils, bus stop, VAZ, IZh pickup, block with shops; the JUST KNOW IT signboard hangs over the shops|Pavement|1.6 m|level|28|The whole street|Dolly sideways|1.2 m/s|f/5.6|FG trees, fence / BG shops|Mid-morning sun and dapple|"The Soviet Union must feel real"|Passing bus wipe|05_street
 5D|73.5|76.5|C|Grocer's|A calm queue under the shop sign, string bags|Doorway|1.5 m|level|50|Queue|Lock-off|none|Rack along queue|FG door / BG counter|Fluorescent against day|Patience|Bell cut|05_street
 5E|76.5|80|B|A meeting (claimed, Moscow)|Two men seen from far on a big-city pavement; faces not shown|Across street|1.7 m|-2 deg|85|Two silhouettes|Slow push|0.2 m/s|f/2.8|FG passers-by / BG stone facade|Flat cloud light|Where the claim enters the record|Hat brim to paper edge|05_moscow
 6A|80|84|B|The time ribbon (claimed)|Edge of rolled paper; ink strokes only|Table|0.9 m|-15 deg|100|Paper edge|Macro slide|0.03 m/s|f/2.8|FG fibre / BG dark|Raking lamp|Reverence|Unroll|06_ribbon
@@ -30,12 +30,12 @@ S = [x.split('|') for x in '''
 7A|94|99|C|Empty room|The desk, lamp still on, chair empty|As 2C|1.70 m|-9 deg|37|Absence|Slow pull back|0.12 m/s|f/2.8 on lamp|FG lamp / BG shelves|Lamp only|Mirror of 2C|Lamp to street lamp|04_museum
 7B|99|104|C|Empty street|Same framing as 2A at blue dusk; first snow or last leaves, nobody|As 2A|1.45 m|+4 deg|35|The road|Pull back|0.2 m/s|f/5.6|FG leaves / BG lit Palace|Street lamps, blue hour|The question stays|Hold|05_street
 7C|104|107|C|He passes|Far away a hat and a briefcase cross under a lamp, then the lamp goes out|As 7B|1.45 m|+4 deg|85|Tiny figure|Lock-off|none|f/4|FG dark / BG lamp|One lamp|No answer|Lamp out = cut to black|05_street
-END|107|110|-|JUST KNOW IT end card|Channel logo on brand red|-|-|-|-|Logo|Scale 1.00 to 1.03|3 s|-|-|-|Sign-off|End|remotion
+END|107|110|-|Black|Black screen, the last sound fades|-|-|-|-|None|None|-|-|-|-|Let the question ring|End|remotion
 '''.strip().split('\n')]
 R = [dict(zip(K, r)) for r in S]
 for r in R: r['t0'], r['t1'] = float(r['t0']), float(r['t1'])
 for a, b in zip(R, R[1:]): assert a['t1'] == b['t0'], (a['id'], b['id'])
-NAMES = {'1': 'The Mystery', '2': 'The Man', '3': 'The Reported Story', '4': 'Life in the Soviet Past', '5': 'The Year 1985', '6': 'The Timeline', '7': 'The Unanswered Question', 'E': 'End card'}
+NAMES = {'1': 'The Mystery', '2': 'The Man', '3': 'The Reported Story', '4': 'Life in the Soviet Past', '5': 'The Year 1985', '6': 'The Timeline', '7': 'The Unanswered Question', 'E': 'Black'}
 json.dump(R, open(D + 'shots.json', 'w'), ensure_ascii=False, indent=1); json.dump([{k: r[k] for k in ('id', 't0', 't1', 'cls', 'title', 'src')} for r in R], open(D + '../remotion/src/shots.json', 'w'), indent=1)
 hd = '_Generated from `docs/build_plan.py`; edit there, not here._\n\nEvidence class: **A** documented locally, **B** attributed claim, **C** cinematic reconstruction.\n'
 o = ['# 06 Scene breakdown\n', hd, f'{len(R)} shots, {R[-1]["t1"]:.0f} s, 24 fps, 1080x1920.\n']; g = None
