@@ -27,7 +27,7 @@ const EndCard: React.FC = () => {
 // impacts, in seconds inside a shot: the frame is punched in and thrown, then settles
 const HITS: [string, number, number][] = [
   ['strike', 1.26, 1.3], ['sealink', 1.0, 0.7], ['pune', 1.25, 0.8], ['ride', 0.62, 0.7], ['ride', 1.18, 0.7], ['ride', 1.8, 0.7], ['ride', 2.35, 0.7],
-  ['crash', 1.16, 0.7], ['dash', 1.32, 1.1], ['dash', 2.04, 0.8], ['delhi', 1.55, 0.9], ['flee', 0.97, 0.7], ['stadium', 1.78, 1.2], ['turf', 0.5, 1.2], ['pitch', 1.36, 0.8], ['run', 1.0, 0.8], ['roof', 0.8, 0.7],
+  ['crash', 1.16, 0.7], ['dash', 1.32, 1.1], ['dash', 2.04, 0.8], ['delhi', 1.55, 0.9], ['flee', 0.97, 0.7], ['stadium', 1.78, 1.2], ['turf', 0.5, 1.2], ['pitch', 1.36, 0.8], ['run', 1.0, 0.8], ['roof', 3.35, 0.7],
 ];
 // whip cuts: the outgoing shot is dragged sideways into the incoming one
 const WHIPS = ['sealink', 'pune', 'crash', 'zeromile', 'flee', 'pitch'].map((n) => SHOTS.find((s) => s[0] === n)![1]);
@@ -60,7 +60,7 @@ export const Film: React.FC<{audio: string}> = ({audio}) => {
         </Sequence>
       ))}
       </Rig>
-      <Sequence from={f(at('night', 4.6))}><EndCard /></Sequence>
+      <Sequence from={f(at('night', 6.9))}><EndCard /></Sequence>
       <AbsoluteFill style={{background: '#000', opacity: Math.max(interpolate(t, [0, 10], [1, 0], cl), interpolate(t, [END - 16, END - 1], [0, 1], cl))}} />
       <Audio src={staticFile(audio)} />
     </AbsoluteFill>

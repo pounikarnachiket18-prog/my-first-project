@@ -61,10 +61,10 @@ def suspense(T,D):
     y=s("skylab"); pulse(y,s("outback")-.1,.35,.62,120,0,.7); hit(y,.7,"Bb1",2.4); hit(y+2.1,.65,"G1",2.)
     o=s("outback"); A(o,bow([31,43],s("roof")-o,110,300,.8,.8),.85)
     for i,q_ in enumerate(("D4","A3","Bb3","F3","E3")): A(o+.5+i*.82,reverb(additive(midi(N_(q_)),2.2,[(1,1,1.6),(2.01,.4,2.6),(3.02,.18,4.)])*np.minimum(1,t_(2.2)/.004)*.25,3.,.5,3000),.42)
-    f=s("roof"); [H(f+u,tk1,.10) for u in(.12,.35,.58)]; hit(f+.8,.75,"A1",2.4)
+    f=s("roof",2.55); [H(f+u,tk1,.10) for u in(.12,.35,.58)]; hit(f+.8,.75,"A1",2.4)
     z=s("deorbit"); A(z,bow([26,38,45,50],s("nemo")-z+.6,140,700,1.4,1.2),.95); A(z+1.,bow([57,62,65],s("nemo")-z,400,1500,1.8,1.4),.40); [H(z+.3+i*1.17,beat(.65),.36) for i in range(7)]
     x0=s("nemo"); A(x0,bow([22,34,46,50],4.6,160,600,.8,1.6),.95); A(x0+.6,bow([58,62,69],3.8,500,1700,1.2,1.6),.38)
-    e=s("night"); A(e,bow([26,38,50],D-e,150,520,1.2,2.4),.85); A(e+1.4,bow([57,65,69],D-e-1.6,400,1500,1.6,2.2),.36); [H(e+.6+i*1.4,beat(.6),.30) for i in range(3)]; hit(e+4.6,.55,"D2",2.6)
+    e=s("night"); A(e,bow([26,38,50],D-e,150,520,1.2,2.4),.85); A(e+1.4,bow([57,65,69],D-e-1.6,400,1500,1.6,2.2),.36); [H(e+.6+i*1.4,beat(.6),.30) for i in range(3)]; hit(e+6.55,.20,"D2",2.6)
     n_=int(D*SR); y=reverb(B.x[:,:n_],2.6,.30,4200)[:,:n_]+dry.x[:,:n_]; y=hp(y-.62*lp(y,85,1),42)      # weight stays, mud goes: it has to work on a phone
     g=[(0,.50),(s("asteroid"),.62),(s("strike"),1.4),(h,1.),(s("plumes")-.1,1.),(s("plumes")+.1,1.5),(m-.05,1.8),(m+.05,.62),(q,.85),(q+1.5,1.),(s("hook"),.9),(o,.8),(D,.8)]
     return y*np.interp(np.arange(n_)/SR,[a_ for a_,_ in g],[b_ for _,b_ in g]).astype(np.float32)
