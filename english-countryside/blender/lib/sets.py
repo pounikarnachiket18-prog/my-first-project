@@ -202,8 +202,8 @@ def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flow
         m, nt, b = M.new("carpet")
         if nt:
             g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 9, 2, g.outputs[0]); n2 = M.noise(nt, .22, 4, g.outputs[0]); c2 = M.mix(nt, M.srgb("#7c8f22"), (1.0, .60, .0), M.ramp(nt, n1.outputs[0], [(.40, (.25,)*3), (.52, (1,)*3)])); c2 = M.mix(nt, c2, (1.0, .74, .10), M.ramp(nt, n2.outputs[0], [(.52, (0,)*3), (.72, (.35,)*3)])); n3 = M.noise(nt, .85, 5, g.outputs[0]); c2 = M.mix(nt, c2, M.srgb("#8f8a1c"), M.ramp(nt, n3.outputs[0], [(.46, (0,)*3), (.64, (.7,)*3)])); nt.links.new(c2, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
-        hh = H*.975; me = bpy.data.meshes.new("carpet"); q = np.arange(-50, 50, .5); XX, YY = np.meshgrid(q, q); CP = np.stack([XX.ravel(), YY.ravel()], 1); CP = CP[inside(CP, hh) & ok(CP)]
-        me.from_pydata([(x+a, y+b_, .25) for x, y in CP for a, b_ in ((-.25, -.25), (.25, -.25), (.25, .25), (-.25, .25))], [], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(len(CP))]); me.materials.append(m); obj("Carpet", me)
+        hh = H*.975; me = bpy.data.meshes.new("carpet"); st = .5 if carpet is True else carpet; h_ = st/2; zc = .25 if carpet is True else .14; q = np.arange(-50, 50, st); XX, YY = np.meshgrid(q, q); CP = np.stack([XX.ravel(), YY.ravel()], 1); CP = CP[inside(CP, hh) & ok(CP)]
+        me.from_pydata([(x+a, y+b_, zc) for x, y in CP for a, b_ in ((-h_, -h_), (h_, -h_), (h_, h_), (-h_, h_))], [], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(len(CP))]); me.materials.append(m); obj("Carpet", me)
     # hedge
     k = np.linspace(0, len(H), 460, endpoint=False).astype(int); E = np.vstack([H[k % len(H)]*1.0+rng.normal(size=(460, 2))*.12, H[k % len(H)]*1.018+rng.normal(size=(460, 2))*.12]); E = E[~((np.abs(E[:,0]) < 1.0) & (E[:,1] < 0))]; V.scatter("Hedge", [V.shrub(i, "hedge", .8, 1500) for i in range(5)], np.column_stack([E, np.zeros(len(E))]), (1.0, 1.25), 6, amp=.02, tilt=.05)
     # 6,000 oaks on a hand-planted jittered grid

@@ -7,7 +7,7 @@ from lib import sets as S, vegetation as V, materials as M, cast, characters as 
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
-FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 90, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "12": 288}
+FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 90, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 144, "11": 144, "14": 144, "12": 288}
 
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
     """camera by angles, safe when looking straight down (pitch 0 = down with +Y up, 90 = level)"""
@@ -292,7 +292,7 @@ def s08b(n):
     goldlight(-62, 27); return {}
 
 # ---------------------------------------------------------------- 09 knee, shoulder, sky: one orbit, four years, a passing trunk turns each page
-MID = {**cast.ARTHUR, "name": "ArthurMid", "macro": {**cast.ARTHUR["macro"], "age": .90}, "hair": "#6d6458", "hair_tip": "#8f877a", "beard": "#8a8377", "beard_tip": "#aaa497", "grey": .5, "wrinkle": .5}
+MID = {**cast.ARTHUR, "name": "ArthurMid", "macro": {**cast.ARTHUR["macro"], "age": .90}, "hair": "#6d6458", "hair_tip": "#8f877a", "beard": "#8a8377", "beard_tip": "#aaa497", "grey": .28, "wrinkle": .5}
 def litter(name, tex, tint, r=34):
     m, nt, b = M.new(name); g = M.N(nt, 'ShaderNodeNewGeometry'); n = M.noise(nt, .5, 4, g.outputs[0]); im = M.image(nt, tex, M.scaled(nt, g.outputs[0], .6)) if tex else None
     if tex: c = M.mix(nt, im, tint, 1., 'MULTIPLY')
@@ -332,11 +332,56 @@ def grow(k, n):
     k == 2 or S.country(); sk = S.sky(("morning", "golden", "mist", "morning")[k]); S.aim_sun(sk, math.degrees(-ph)*0+(-75, -80, -70, 96)[k], (34, 22, 20, 25)[k])
     if k == 1: sk['sun'].data.energy = 6
     if k == 3: sk['sun'].data.energy = 5.2; sk['sun'].data.color = (1, .86, .66); sk['bg'].inputs[1].default_value = 1.25
-    S.haze(1000, ((.80, .83, .84), (.86, .76, .62), (.80, .84, .90), (.78, .84, .84))[k], .72); return {}
+    S.haze(1000, ((.80, .83, .84), (.86, .76, .62), (.80, .84, .90), (.78, .84, .84))[k], .72); return dict(exposure=-.3) if k == 2 else {}
 def s09a(n): return grow(0, n)
 def s09b(n): return grow(1, n)
 def s09c(n): return grow(2, n)
 def s09d(n): return grow(3, n)
+
+# ---------------------------------------------------------------- 10 from the road, only a wood
+def s10(n):
+    """lane runs along X; the wood stands beyond the wall at +Y"""
+    rng = np.random.default_rng(10); S.terrain(); ss, ease = an.ss, an.ease; A = ch.build(cast.WALKER); P = an.Pose(A["rig"]); W = an.Walk(P, step=.40, T=.56, stoop=3); v = W.step/W.T; Wm = wm(-1.75, .15, 90); A["rig"].matrix_world = Wm
+    dog = PR.Dog(); car = PR.estate()
+    for f in range(1, n+1):
+        t = (f-1)/24; dd = W.pose(t+.4, look=(-22*ss(.8, 1.6, t)*(1-ss(2.6, 3.2, t)), 2), eyes=(3, 0)); hold = P.head("wrist.R"); an.hand(P, "R", hold.lerp(Vector((-.25, -.26-dd, .98+.01*math.sin(t*9))), .85), (-.8, .5, -.5), Vector((0, -.9, -.3)), 60, thumb=30); P.key(f)
+        gh = Wm@an.grip(P, "R"); xd = -1.75+.55+v*(t+.05)-.28*ss(1.2, 2.6, t); neck = dog.pose(f, Vector((xd, -.42, 0)), t, look=62*ss(1.0, 1.6, t)*(1-ss(3.4, 4.2, t)), lift=16*ss(1.0, 1.6, t)); PR.lead(f, gh, neck)
+        cx = 26-11.5*t; car.location = (cx, -2.15, 0); car.rotation_euler[2] = math.pi; car.keyframe_insert("location", frame=f)
+        for w in car["wheels"]: o = bpy.data.objects[w]; o.rotation_euler[1] = -(cx/.31); o.keyframe_insert("rotation_euler", frame=f)
+    an.blink(A["body"].data.shape_keys.key_blocks, 50); smile(A, n, .3)
+    m, nt, b = M.new("tarmac"); g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 120, 3, g.outputs[0]); n2 = M.noise(nt, .8, 4, g.outputs[0]); nt.links.new(M.mix(nt, M.mix(nt, (.16, .155, .145), (.24, .23, .21), n1.outputs[0]), (.27, .24, .19), M.ramp(nt, n2.outputs[0], [(.45, (0,)*3), (.7, (.7,)*3)])), b.inputs['Base Color']); nt.links.new(M.bump(nt, n1.outputs[0], .4, .004), b.inputs['Normal']); b.inputs['Roughness'].default_value = .85
+    PR.mesh("Lane", [(x, y, .012+.02*(1-abs(k-1))) for x in np.linspace(-60, 90, 60) for k, y in enumerate((-3.6, -1.6, .75))], [(3*i+j, 3*i+3+j, 3*i+4+j, 3*i+1+j) for i in range(59) for j in range(2)], m)
+    S.drywall((-9, 1.75, 0), (13, 1.75, 0), .92, 4); S.drywall((13, 1.75, 0), (46, 1.9, 0), .92, 5)
+    Q = rng.uniform((-9, .72), (24, 3.4), (22000, 2)); Q = Q[(np.abs(Q[:,1]-1.75) > .24)]; V.scatter("Verge", [V.grass(i, .20) for i in range(6)], Z(Q), (.6, 1.25), 3); Q = rng.uniform((-9, .95), (18, 1.5), (420, 2)); V.scatter("VergeBells", [V.bluebell(i) for i in range(5)], Z(Q), (.8, 1.2), 4); Q = rng.uniform((-9, .8), (18, 1.55), (500, 2)); V.scatter("VergeDaisy", [V.daisy(i, H=.16) for i in range(4)], Z(Q), (.8, 1.3), 5); Q = rng.uniform((-3, -7), (14, -3.55), (9000, 2)); V.scatter("Near", [V.grass(i, .20) for i in range(6)], Z(Q), (.6, 1.2), 6)
+    PR.fingerpost((.30, 1.22, 0))
+    if not os.environ.get("LITE"):
+        X, Y = np.meshgrid(np.arange(-46, 95, 5.6), np.arange(7.5, 78, 5.6)); T = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.8; near = T[:,1] < 20; old, V.STATIC = V.STATIC, True; V.scatter("WoodNear", [V.tree("oak", 10+i, 20000) for i in range(4)], Z(T[near]), (.95, 1.25), 7, amp=0, tilt=.03); V.scatter("WoodFar", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], Z(T[~near]), (.95, 1.25), 8, amp=0, tilt=.03); V.STATIC = old
+        U = np.stack([rng.uniform(-40, 80, 170), rng.uniform(3.6, 7.5, 170)], 1); V.scatter("Scrub", [V.shrub(i, "hedge", .8, 1500) for i in range(5)], Z(U), (.7, 1.3), 9, amp=.02)
+    S.country(); S.tower((60, S.HILL[1]-14, float(S.height(60, S.HILL[1]-14))-1), 2.0)
+    cam = S.camera((0, -8, 1), (0, 0, 1), 74, 3.2, 8)
+    for f in range(1, n+1): t = (f-1)/24; u = ease((t-3.0)/3.6); x = -1.45+v*t*.92; c = Vector((x+.2, -8.6-1.5*u, 1.12+12.2*u)); tg = Vector((x+.25, .1, 1.12)).lerp(Vector((x+2.5, 34, 10.5)), u); S.keycam(cam, f, c, tg, focus=8.6+30*u)
+    sk = S.sky("morning"); S.aim_sun(sk, 205, 38); S.haze(1100, (.76, .83, .88), .72); return {}
+
+# ---------------------------------------------------------------- 11 the pilot looks down
+def s11(n):
+    S.terrain(); ss, ease = an.ss, an.ease; H = 165.; B = PR.balloon(); A = ch.build(cast.IMOGEN); P = an.Pose(A["rig"]); R0 = Vector((0, -46, H)); fl = B["flame"]
+    for f in range(1, n+1):
+        t = (f-1)/24; bk = Matrix.Translation(R0+Vector((.30*t, .22*t, .10*math.sin(t*.9))))@Matrix.Rotation(.012*math.sin(t*1.1), 4, 'X')@Matrix.Rotation(.014*math.sin(t*.8+1), 4, 'Y'); keyob(B["root"], f, bk)
+        burn = 1-ss(1.35, 1.5, t); lean = ease((t-1.9)/1.3); still = ss(3.2, 3.6, t); Wm = bk@Matrix.Translation((.04, .16-.02*lean, .10))@Matrix.Rotation(math.pi, 4, 'Z'); keyob(A["rig"], f, Wm)
+        I = (Matrix.Translation((.04, .16-.02*lean, .10))@Matrix.Rotation(math.pi, 4, 'Z')).inverted(); an.stand(P, lean=2+22*lean, breath=math.sin(t*1.5)*(1-.7*still), feet=.7)
+        cord = Vector((.10, .02, 2.02)); rim = lambda x: Vector((x, .565, 1.20)); dn = Vector((0, 0, -1))
+        r = (cord if burn > .5 else cord).lerp(rim(.36), ease((t-1.45)/.9)); an.hand(P, "R", I@(r+Vector((.02, -.09, -.03 if t < 1.5 else .05))), (-.8, .5, -.4), (0, -.3, 1) if t < 1.55 else (.1, -.95, -.25), 52-22*lean, thumb=20, normal=None if t < 1.9 else dn)
+        an.hand(P, "L", I@(rim(-.30)+Vector((-.01, -.10, .045))), (.8, .5, -.4), (-.1, -.95, -.25), 30, thumb=16, normal=dn)
+        an.head_look(P, yaw=-26*(1-lean)-10*lean, pitch=-20*burn*(1-lean)+20*lean, eyes=(3, 6*lean)); P.key(f)
+        fl.scale = (1, 1, max(.001, burn*(1+.14*math.sin(f*2.7)))); fl.keyframe_insert("scale", frame=f); B["light"].data.energy = 260*burn*(1+.2*math.sin(f*2.7)); B["light"].data.keyframe_insert("energy", frame=f)
+    expr(A, n, eyebrows_left_up=[(1, .1), (66, .1), (84, .8), (n, .9)], eyebrows_right_up=[(1, .1), (66, .1), (84, .8), (n, .9)], mouth_open=[(1, 0), (74, 0), (92, .22), (n, .2)]); an.blink(A["body"].data.shape_keys.key_blocks, 46); an.blink(A["body"].data.shape_keys.key_blocks, 70)
+    cam = S.camera((0, 0, 1), (0, 1, 1), 34, 5.6, 3)
+    for f in range(1, n+1):
+        t = (f-1)/24; o = R0+Vector((.30*t, .22*t, 0)); u = ease((t-2.6)/3.2); a = math.radians(142-164*u); rr = 3.7-2.05*u; c = o+Vector((rr*math.sin(a)+.25*u, .05-rr*math.cos(a)*(.85+.15*u)+.25*(1-u), 1.80+.77*u+.25*math.sin(math.pi*u))); tg = (o+Vector((0, .25, 1.72))).lerp(o+Vector((-.25, 3.2, -1.5)), u); S.keycam(cam, f, c, tg, focus=(o+Vector((.05, .3, 1.75))-c).length+6*ss(4.4, 5.8, t))
+    if not os.environ.get("LITE"):      # the wood from the air, its secret still below the frame edge
+        V.STATIC = True; rng = np.random.default_rng(4); X, Y = np.meshgrid(np.arange(-190, 190, 6.0), np.arange(-70, 330, 6.0)); T = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.6; q = (T[:,0]/170)**2+((T[:,1]-150)/150)**2 < 1+.12*np.sin(np.arctan2(T[:,0], T[:,1]-150)*5); T = T[q & ~S.inside(T-np.array([0, 60]), S.heart()*1.075)]; V.scatter("Oaks", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], Z(T, 0)+np.column_stack([np.zeros((len(T), 2)), S.height(T[:,0], T[:,1])]), (.85, 1.15), 8, amp=0, tilt=.03)
+        S.country()
+    S.tower((14, S.HILL[1]-14, float(S.height(14, S.HILL[1]-14))-1), 2.0); sk = S.sky("golden"); S.aim_sun(sk, 78, 20); sk['sun'].data.energy = 6.5; S.haze(2600, (.86, .77, .66), .62); return {}
 
 # ---------------------------------------------------------------- 12 the heart, and where its point leads
 def s12(n):
@@ -355,6 +400,35 @@ def s12(n):
     e, a_ = math.radians(el), math.radians(az); h = 420; off = Vector((math.sin(a_)*h/math.tan(e), math.cos(a_)*h/math.tan(e), h))
     for f in range(1, n+1, 4): k = an.ss(.4, 5.6, (f-1)/24); c.location = off+Vector((20+330*k, 5-60*k, 0)); c.keyframe_insert("location", frame=f)
     S.haze(3600, (.84, .76, .66), .6); return {}
+
+# ---------------------------------------------------------------- 14 it was never empty
+def s14(n):
+    from scenes.test_scene import tuck_hem
+    V.STATIC = True; ss, ease = an.ss, an.ease; C = ch.build(cast.CLARA); hat = [o for o in C["parts"] if o.name.endswith(("_hat", "_ribbon"))]
+    for o in hat: o.parent = None
+    for o in list(bpy.data.objects):
+        if o.name.startswith("Clara") and o not in hat: bpy.data.objects.remove(o)
+    lo = min(v.co.z for o in hat for v in o.data.vertices); print("hat low", round(lo, 3))
+    for o in hat: o.matrix_world = Matrix.Translation((-.47, .015, .468-lo))@Matrix.Rotation(.5, 4, 'Z')
+    A = ch.build(cast.ARTHUR_OLD); P = an.Pose(A["rig"]); W = wm(.30, -.02, 180); I = W.inverted(); D = W.to_3x3().inverted(); A["rig"].matrix_world = W; S.bench((0, 0, 0), math.pi)
+    for f in range(1, n+1):
+        t = (f-1)/24; k = ease((t-.25)/1.35); an.sit(P, breath=math.sin(t*1.35)); lap = P.head("wrist.L").copy(); tgt = I@Vector((-.075, .035, .492)); up = Vector((0, 0, .09*math.sin(math.pi*k)))
+        an.hand(P, "L", lap.lerp(tgt, k)+up, (1., .7, -.2), Vector((-.55, -.85, -.42)).lerp(D@Vector((-.72, .66, -.10)), k), 18-8*k, thumb=12, normal=Vector((-.2, .1, -1)), twist=20*k)
+        an.head_look(P, yaw=20*k-9*ss(2.6, 4.2, t), pitch=2+13*k-14*ss(2.6, 4.2, t), roll=3*k, eyes=(6*k, 5*k)); P.key(f)
+    tuck_hem(A); smile(A, n, .8, ((1, .35), (40, .5), (72, 1)), .28); expr(A, n, eyebrows_left_inner_up=[(1, .4), (60, .5)], eyebrows_right_inner_up=[(1, .4), (60, .5)]); an.blink(A["body"].data.shape_keys.key_blocks, 22, .1); an.blink(A["body"].data.shape_keys.key_blocks, 66, .1)
+    S.heart_garden((0, 0), detail=1.15, near_r=13, carpet=.25)
+    cm = bpy.data.materials.get("carpet")      # the far-view flower colour fades in as the camera climbs
+    if cm: nt = cm.node_tree; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); tr = M.N(nt, 'ShaderNodeBsdfTransparent'); mx = M.N(nt, 'ShaderNodeMixShader'); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); mx.name = "climb"
+    rng = np.random.default_rng(14); pm = M.simple("petal", (1., .80, .22), .5)
+    for i in range(110):
+        L = rng.uniform(.014, .024); o = PR.mesh("Petal", [(L*.55*math.cos(b)*(1-.25*math.sin(b)), L*math.sin(b), .25*L*math.sin(b)**2) for b in np.linspace(0, 6.283, 10, endpoint=False)]+[(0, 0, 0)], [(j, (j+1) % 10, 10) for j in range(10)], pm); a, r = rng.uniform(math.pi*.9, math.pi*2.1), rng.uniform(1.3, 6.5); p0 = Vector((r*math.cos(a), r*math.sin(a), rng.uniform(.2, .6))); t0 = rng.uniform(-.6, 3.2); sp = rng.uniform(.5, 1.5); w = rng.uniform(1, 3, 3); q = rng.uniform(0, 6, 3)
+        for f in range(1, n+1, 4): t = max(0, (f-1)/24-t0); o.location = p0+Vector((.35*t+.22*(math.sin(w[0]*t+q[0])-math.sin(q[0])), .10*t+.22*(math.sin(w[1]*t+q[1])-math.sin(q[1])), sp*t*t*.35/(1+.12*t))); o.rotation_euler = (w[0]*t+q[0], w[1]*t+q[1], w[2]*t); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+    cam = S.camera((0, 2, 1), (0, 0, 1), 40, 4, 2)
+    for f in range(1, n+1):
+        t = (f-1)/24; u = ease((t-1.55)/4.7); z = 1.62*math.exp(u*math.log(168/1.62)); el = math.radians(17+53*ss(0, .75, u)); tg = Vector((-.06, 0, .80)).lerp(Vector((0, 8, 0)), ss(.35, 1, u)); d = (z-tg.z)/math.sin(el)
+        if cm: q = cm.node_tree.nodes["climb"].inputs[0]; q.default_value = ss(18, 125, z); q.keyframe_insert("default_value", frame=f)
+        S.keycam(cam, f, tg+Vector((0, d*math.cos(el), d*math.sin(el))), tg, focus=max(.5, d-.05), lens=40-14*ss(.1, .9, u))
+    S.country(); goldlight(-62, 27); return {}
 
 def setup(sc):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; n = FRAMES[sc]; s.frame_start, s.frame_end = 1, n; s.render.fps = FPS; return s, globals()["s"+sc](n)
