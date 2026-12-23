@@ -9,11 +9,14 @@ sec=lambda x:eval(x.strip(),{"at":at}); TX=[(n,s,sec(a),sec(b)) for n,s,a,b in r
 TG=[(n,sec(a),sec(b)) for n,a,b in re.findall(r"\['(CGI[^']+)', (at\([^)]*\)), (at\([^)]*\))\]",src)]
 B=lambda z:ImageFont.truetype("edit/public/InterDisplay-Bold.otf",z); M=lambda z:ImageFont.truetype("edit/public/InterDisplay-Medium.otf",z); TX=[]; TG=[]; b69,m25,m20,b140,m15=B(69),M(25),M(20),B(140),M(15); logo=Image.open("edit/public/logo.png").convert("RGBA"); logo=logo.resize((373,round(373*logo.height/logo.width)))
 E=lambda x:1-(1-min(1,max(0,x)))**4
+import sys; sys.path.insert(0,"tools"); from timeline import source,RAMP
 def srcs():
     out=[]
     for k,a,b in T:
         L=None
-        for i in range(b-a):
+        for i0 in range(b-a):
+            v,w=source(k,i0); n=max(1,round(w-v)); i=int(v+1e-6)
+            if k in RAMP: out.append(tuple(f'{F}/{k}/{x:04d}.png' if os.path.exists(f'{F}/{k}/{x:04d}.png') else f'{F}_tween/{k}/{x:04d}.png' for x in range(i,i+n))); continue
             q=None if k=="plumes" and False else next((x for x in(f"{F}/{k}/{i:04d}.png",f"{F}_tween/{k}/{i:04d}.png",f"{S}/act/{k}/{i:04d}.png",f"{S}/an/{k}/{i:04d}.png") if os.path.exists(x)),None); L=q or L; out.append(L)
     return out
 def wrap(d,s,f,w):
@@ -21,7 +24,7 @@ def wrap(d,s,f,w):
     for x in s.split(): o=o[:-1]+[(o[-1]+" "+x).strip()] if d.textlength((o[-1]+" "+x).strip(),font=f)<=w else o+[x]
     return o
 def frame(A):
-    t,p=A; L=Image.open(p).convert("RGB").resize((W_,H_),Image.LANCZOS); z,x,y,bl=1,0,0,0
+    t,p=A; p=p if isinstance(p,tuple) else (p,); L=Image.fromarray((np.mean([np.asarray(Image.open(x).convert("RGB").resize((W_,H_),Image.LANCZOS),np.float32) for x in p],0)+.5).astype(np.uint8)); p=p[0]; z,x,y,bl=1,0,0,0
     for n,d,v in H:
         u=t-round((tl[n][0]/24+d)*24)
         if 0<=u<14: e=v*math.exp(-u/3.6); z+=.085*e; x+=13*e*math.sin(u*2.3+d*9); y+=17*e*math.cos(u*2.9+d*5)

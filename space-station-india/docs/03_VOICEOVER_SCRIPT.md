@@ -1,25 +1,30 @@
-# Voiceover script (Hinglish, fits the 1:53 film)
+# Voiceover script (Hindi, for the 1:41 cut: docking speed-ramped, asteroid hits at about 0:09)
 
-Zameen se chaar sau kilometre upar... International Space Station.
-Ek crew ship dheere se jud raha hai. Sab kuch normal hai.
-Lekin andhere mein... kuch aur bhi aa raha hai.
-Ek asteroid.
-Kuch hi seconds mein... station tukdon mein badal jaata hai.
-Aur ab yeh tukde... India ki taraf gir rahe hain.
-Mumbai. Marine Drive.
-Phir Pune ka highway.
-Bachne ka waqt... kisi ke paas nahi.
-Nagpur. Dilli.
-Aur Ahmedabad mein... match abhi chal raha hai.
-Bhaago!
-Yeh sirf ek kalpana thi. Lekin sawaal asli hai... agar yeh aapke sheher par gire toh?
-Lagbhag ek cricket ground jitna bada. Wazan... chaar sau bees tonne.
-Aur aisa... pehle ho chuka hai.
-1979. NASA ka Skylab, Australia ke upar toot kar gira.
-Kisi ko chot nahi aayi. Bas NASA par fine laga... kachra phailane ka. Chaar sau dollar.
-2024 mein, station se phenka gaya ek tukda... Florida ke ek ghar ki chhat phaad gaya.
-Isiliye NASA ek khaas spacecraft banwa raha hai... jo station ko dheere dheere neeche laayega.
-Point Nemo. Samundar ka woh kona... jo zameen se sabse door hai.
-Tab tak, har raat... woh hamare upar se guzarta rahega.
-Upar dekhna... aur sochna.
-Just Know It.
+इंटरनेशनल स्पेस स्टेशन में, जहाँ अभी डॉकिंग हो रही है... वहाँ अंधेरे में अगर एक एस्टेरॉयड हिट करे... तो?
+
+कुछ ही सेकंड में... पूरा स्टेशन टुकड़ों में टूट जाएगा।
+और ये जलते हुए टुकड़े... सीधे इंडिया पर गिरेंगे।
+
+मुंबई। मरीन ड्राइव।
+फिर पुणे का हाईवे।
+बचने का वक़्त... किसी के पास नहीं।
+नागपुर। दिल्ली।
+
+और अहमदाबाद में... मैच अभी चल रहा है।
+भागो!
+
+ये सिर्फ़ एक कल्पना थी। लेकिन सोचिए... अगर ये आपके शहर पर गिरे तो?
+क्रिकेट ग्राउंड जितना बड़ा। वज़न... चार सौ बीस टन।
+
+और ऐसा... पहले हो चुका है।
+1979। नासा का स्काईलैब, ऑस्ट्रेलिया के ऊपर टूटकर गिरा।
+किसी को चोट नहीं आई। बस नासा पर फ़ाइन लगा... कचरा फैलाने का। चार सौ डॉलर।
+
+2024 में, स्टेशन से फेंका गया एक टुकड़ा... फ़्लोरिडा के एक घर की छत फाड़ गया।
+
+इसीलिए नासा एक ख़ास स्पेसक्राफ़्ट बनवा रहा है... जो स्टेशन को धीरे-धीरे नीचे लाएगा।
+पॉइंट नीमो। समुंदर का वो कोना... जो ज़मीन से सबसे दूर है।
+
+तब तक, हर रात... वो हमारे ऊपर से गुज़रता रहेगा।
+ऊपर देखना... और सोचना।
+जस्ट नो इट।

@@ -38,8 +38,8 @@ def suspense(T,D):
     def hit(t,v=1.,m="D2",d=2.4): A(t,np.vstack([braam(m,d,v)]*2),.80); A(t,np.vstack([braam(N(m,1),d,v*.5)]*2),.30); H(t,tk,.9*v); H(t,boom(2.4,74,28,1.),.55*v)
     N=lambda m,k:{"D2":"Eb2","Bb1":"B1","A1":"Bb1","G1":"Ab1"}[m]
     # I. docking: a heartbeat, a drone that never settles, one high note going sharp
-    a=s("asteroid"); A(0,bow([26,38],8.5,90,240,3.,1.5),1.0); A(7.,bow([26,38,45],a-6.6,130,420,2.,1.2),1.0); A(2.,bow([81,82],7.2,500,1500,3.5,2.,.5),.16); A(8.8,bow([81,82,87],a-8.6,700,2400,2.,.6,.6),.20)
-    for i in range(14): t=.6+i*1.17; (H(t,beat(.8),.42+.02*i),H(t+.24,beat(.55),.34+.02*i)) if t<a else 0
+    a=s("asteroid"); A(0,bow([26,38,45],a+.2,130,700,.4,.4),1.0); A(.4,bow([81,82,87],a-.3,700,2600,1.6,.3,.6),.20); x=sweep(2.5); A(.1,np.vstack([x,x]),.40); H(2.62,tk,.8)
+    for i in range(9): t=.05+i*.55; (H(t,beat(.8),.50+.03*i),H(t+.2,beat(.55),.36+.02*i)) if t<a-.1 else 0
     # II. the rock: pulse creeps in, the rise, then nothing for a quarter second
     h=s("strike",1.26); pulse(a,h-.30,.10,.75,144,0,.7); x=shep(h-.28-a); A(a,np.vstack([x,x]),.85); x=sweep(2.2); A(h-2.5,np.vstack([x,x]),.50); hit(h,1.3,"D2",3.2); hit(h+2.5,.8,"Bb1",2.2)
     # III. the chase
@@ -66,5 +66,5 @@ def suspense(T,D):
     x0=s("nemo"); A(x0,bow([22,34,46,50],4.6,160,600,.8,1.6),.95); A(x0+.6,bow([58,62,69],3.8,500,1700,1.2,1.6),.38)
     e=s("night"); A(e,bow([26,38,50],D-e,150,520,1.2,2.4),.85); A(e+1.4,bow([57,65,69],D-e-1.6,400,1500,1.6,2.2),.36); [H(e+.6+i*1.4,beat(.6),.30) for i in range(3)]; hit(e+4.6,.55,"D2",2.6)
     n_=int(D*SR); y=reverb(B.x[:,:n_],2.6,.30,4200)[:,:n_]+dry.x[:,:n_]; y=hp(y-.62*lp(y,85,1),42)      # weight stays, mud goes: it has to work on a phone
-    g=[(0,.26),(8,.30),(13,.36),(s("asteroid"),.60),(s("strike"),1.4),(h,1.),(s("plumes")-.1,1.),(s("plumes")+.1,1.5),(m-.05,1.8),(m+.05,.62),(q,.85),(q+1.5,1.),(s("hook"),.9),(o,.8),(D,.8)]
+    g=[(0,.50),(s("asteroid"),.62),(s("strike"),1.4),(h,1.),(s("plumes")-.1,1.),(s("plumes")+.1,1.5),(m-.05,1.8),(m+.05,.62),(q,.85),(q+1.5,1.),(s("hook"),.9),(o,.8),(D,.8)]
     return y*np.interp(np.arange(n_)/SR,[a_ for a_,_ in g],[b_ for _,b_ in g]).astype(np.float32)

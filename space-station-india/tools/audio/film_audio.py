@@ -105,7 +105,8 @@ def ride(x,pts):
     """volume automation: (seconds, gain) points"""
     t=np.arange(x.shape[1])/SR; return x*np.interp(t,[p[0] for p in pts],[p[1] for p in pts]).astype(np.float32)
 INS=[(31.9,"fall"),(40.35,"ride"),(43.45,"dash"),(61.35,"turf"),(64.78,"run")]      # effect times below were written before the action shots were cut in: M() opens the gaps
-def M(t): return t+sum(TL[k][1]-TL[k][0] for u,k in INS if t>=u)
+CUT=16.6-TL["asteroid"][0]      # the docking is speed-ramped: everything after it moves up
+def M(t): return t-CUT+sum(TL[k][1]-TL[k][0] for u,k in INS if t>=u)
 def action(A):
     """the action unit's own sound, in film time"""
     f=TL["fall"][0]; A(f-.05,ride(rec("windfall",0,2.6,.03,.06),[(0,.5),(2.2,1.5)]),.95); A(f,ride(rec("fire",6,2.42,.04,.05),[(0,.7),(2.3,1.7)]),.80); A(f,rec("jet",2.4,2.4,.05,.06),.55); A(f+.1,rec("creak",7.2,2.2,.05,.2,(200,3000)),.50); A(f+.9,rec("screech",0,1.4,.1,.1,None,.85),.45); [A(f+u,pan(rec("plates",7.,.6,.002,.3).mean(0),p_),.40) for u,p_ in((.35,-.7),(.8,.6),(1.3,-.3),(1.75,.8))]
@@ -119,12 +120,10 @@ def action(A):
     f=TL["run"][0]; A(f,rec("panic",3.2,1.95,.03,.03),.62); A(f,rec("feet",6.4,1.95,.02,.03),.85); A(f,ride(rec("pant",0,1.9,.02,.04),[(0,1),(1.9,1.3)]),.75); A(f,rec("fire",8,1.95,.05,.03),.42); A(f+.35,rec("flyby",1.6,.5,.12,.1),.45); A(f+1.0,rec("smash",1.95,1.,.002,.1),1.15); A(f+1.0,rec("blast_real",0,1.,.002,.1),.75); A(f+1.0,boom(1.2,100,32,1.3),.9)
 def sfx():
     B=Bus(D); A=lambda t,x,g=1.:B.add(M(t),x,g); action(B.add); T0=lambda s,**k:s
-    # ---- riding on the hull: only what comes through the metal. No bed, no music.
-    for t,g in((.55,.7),(1.65,.8),(2.75,.9),(3.55,.7),(4.7,1.),(5.45,.8),(6.2,.9)): A(t,rec("steam",0,.5,.004,.3,(110,3000)),.62*g); A(t,boom(.5,70,44,.4)[:SR],.35*g)
-    A(.0,rec("creak",7.2,2.4,.5,.9,(0,800)),.42); A(3.1,rec("creak",0,2.2,.4,.9,(0,700)),.34); A(4.0,rec("flyby",1.2,1.2,.05,.7,(0,900)),.38)
-    for t in(6.9,7.5,8.0,8.4,8.7,8.92,9.08): A(t,beep(1320,.06),.20)
-    A(9.21,reverb(rec("dock",0,2.4,.002,.8),1.4,.25,1800),1.05); A(9.21,boom(1.6,95,46,.8),.7); A(9.80,rec("dock",1.5,1.2,.02,.5,(80,1800)),.55); A(10.25,rec("steam",0,1.2,.02,.8,(300,5000)),.30); A(10.6,rec("creak",7.2,2.2,.3,.8,(0,900)),.36)
-    A(13.0,rec("flyby",.9,2.4,.05,1.,(0,2200)),.55); A(14.3,rec("creak",0,2.2,.4,.8,(0,900)),.36); A(15.6,rec("alarm",0,1.0,.01,.1,(300,4200)),.18)
+    # ---- the docking at speed: air rushing through the hull, thrusters stuttering, one hard clunk as the latches catch
+    G=B.add; d=TL["hero"][0]; c=2.62; G(0,ride(rec("rocket",12,d+1.5,.03,.3,(0,900)),[(0,.5),(2.3,1.3),(c,.35),(3.1,.8),(d+1.4,.5)]),.55); G(0,ride(nz(d+1.4,250,4200)[None].repeat(2,0),[(0,.15),(2.2,1.),(c,.12),(3.2,.7),(d+1.3,.3)]),.42)
+    [G(t,rec("steam",0,.3,.003,.15,(200,5000)),.50) for t in(.15,.5,.82,1.1,1.36,1.6,1.82)]; [G(c-.75+i*.085,beep(1320+i*40,.04),.20) for i in range(8)]; G(1.0,rec("riser",4.05,1.6,.2,.01),.50)
+    G(c,reverb(rec("dock",0,1.6,.002,.6),1.2,.22,2200),1.15); G(c,boom(1.6,95,42,1.1),.9); G(d-.12,rec("flyby",1.3,1.3,.04,.4,(0,3200)),.75); G(d+.3,rec("alarm",0,1.0,.01,.1,(300,4200)),.25)
     # ---- the asteroid: a rumble you feel first, grit ticking past, then the alarm
     A(16.4,ride(rec("rocket",12,4.1,.6,.05,(0,260)),[(0,.15),(2.8,.8),(4.0,1.3)]),1.0); A(16.6,ride(rec("gravel",0,2.6,.2,.3,(400,8000)),[(0,.3),(2.5,1.)]),.30); A(17.0,rec("creak",7.2,2.2,.3,.4,(0,300)),.50); A(17.7,rec("alarm",0,2.35,.01,.05,(300,5200)),.42); A(18.3,rec("riser",3.95,1.75,.2,.01),.62); A(19.25,rec("flyby",1.05,.85,.1,.04,(0,1800)),.9)
     # ---- through the wing (glass, foil), then the truss
@@ -197,4 +196,4 @@ if __name__=="__main__":
     e=np.sqrt(np.maximum(0,lp((fx**2).mean(0),5))); dk=1/(1+(e/.20)**2*.9)      # the score steps back under the big hits
     master(fx*.9,R+"/audio/film_sfx.wav"); master(fx*.80+mu*dk*.85,R+"/audio/film_mix.wav"); print("MIXED: effects + suspense score, no voice")
     m=wread(R+"/audio/film_mix.wav"); db=lambda x:round(float(20*np.log10(np.sqrt(np.mean(x**2))+1e-6)),1)
-    for a,b,k in((0,6,"riding in"),(9.2,9.9,"docking"),(16.6,19,"asteroid nears"),(20.05,20.4,"wing"),(20.47,21.4,"ASTEROID HIT"),(23,26,"break-up"),(27,29.7,"re-entry"),(32,34.5,"Mumbai"),(35.6,36.6,"sea hit"),(39,40,"Pune hit"),(41,43.4,"pile-up"),(46.9,48,"Delhi hit"),(48.6,51.1,"running"),(51.2,53.7,"dive"),(54,55.6,"match before ball"),(55.9,57,"cheer"),(58.8,60.5,"STADIUM HIT"),(61.4,64.7,"on the turf"),(64.8,65.1,"silence"),(65.2,69,"real plan"),(73.5,80,"home")): i,j=int(a*SR),int(b*SR); print(f"{k:18s} {db(m[:,i:j]):6} dB")
+    for a,b,k in((16.6,19,"asteroid nears"),(20.05,20.4,"wing"),(20.47,21.4,"ASTEROID HIT"),(23,26,"break-up"),(27,29.7,"re-entry"),(32,34.5,"Mumbai"),(35.6,36.6,"sea hit"),(39,40,"Pune hit"),(41,43.4,"pile-up"),(46.9,48,"Delhi hit"),(48.6,51.1,"running"),(51.2,53.7,"dive"),(54,55.6,"match before ball"),(55.9,57,"cheer"),(58.8,60.5,"STADIUM HIT"),(61.4,64.7,"on the turf"),(64.8,65.1,"silence"),(65.2,69,"real plan"),(73.5,80,"home")): i,j=int(M(a)*SR),int(M(b)*SR); print(f"{k:18s} {db(m[:,i:j]):6} dB")
