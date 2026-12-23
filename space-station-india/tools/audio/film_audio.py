@@ -107,7 +107,7 @@ def ride(x,pts):
 INS=[(31.9,"fall"),(40.35,"ride"),(43.45,"dash"),(61.35,"turf"),(64.78,"run")]      # effect times below were written before the action shots were cut in: M() opens the gaps
 CUT=16.6-TL["asteroid"][0]      # the docking is speed-ramped: everything after it moves up
 sys.path.insert(0,R+"/tools"); import timeline as tm
-P2=[k for k in tm.ORDER[tm.ORDER.index("hook"):]]; OL={k:(round(tm.S[k][1]*24)-round(tm.S[k][0]*24))/24 for k in P2}
+P2="hook scale rewind skylab outback roof deorbit nemo night".split(); OL={k:(round(tm.S[k][1]*24)-round(tm.S[k][0]*24))/24 for k in P2}
 def place(t):
     """old effect time -> (film time, slow-motion factor, shot)"""
     t=t-CUT+sum(TL[k][1]-TL[k][0] for u,k in INS if t>=u); h=TL["hook"][0]
@@ -191,7 +191,10 @@ def sfx():
     h=77.8; A(h,wind(4.5,1.),.75); A(h+.5,rec("creak",0,2.2,.4,.9,(0,1400)),.22); A(h+2.6,rec("gravel",2.,1.2,.2,.6,(500,8000)),.14)
     h=82.3; A(h,rec("birds",30,.82,.05,.02,(0,2400)),.16); A(h+.55,rec("flyby",1.4,.27,.05,.01),.55); A(h+.8,rec("smash",1.95,1.6,.002,.5),1.25); A(h+.8,boom(1.4,105,38,1.1),.85); A(h+.83,rec("plates",.03,.7,.002,.3),.75); A(h+.9,rec("gravel",0,2.0,.02,.7),.60); A(h+1.38,rec("plates",7.,.6,.002,.3),.38); A(h+1.75,rec("plates",13.,.6,.002,.3),.22)
     # ---- the real plan, Point Nemo, home
-    A(86.3,rec("steam",0,1.1,.05,.6,(110,2600)),.40); A(87.9,rec("creak",0,2.2,.4,.9,(0,700)),.28); A(86.3,ride(rec("rocket",30,3.9,.6,.6,(0,500)),[(0,.4),(2,1.),(3.9,.6)]),.42); A(90.4,reverb(rec("blast_far",4.45,2.6,.3,1.2,(0,200)),4.,.5,900),.32); A(90.2,rec("rocket",40,4.2,.9,1.2,(0,260)),.30)
+    f=TL["usdv"][0]; G=B.add; G(f,ride(rec("rocket",30,3.2,.4,.2,(0,300)),[(0,.5),(3.,.8)]),.42); G(f+.1,rec("creak",0,2.4,.4,.8,(0,700)),.25); [G(f+u,rec("steam",0,.35,.004,.2,(200,4000)),.34) for u in(.5,1.3,2.2)]; G(f-.1,rec("flyby",1.1,2.0,.1,.7,(0,2200)),.50)
+    f=TL["deorbit"][0]; G(f+.42,ride(rec("rocket",12,2.75,.03,.12,(0,1600)),[(0,1.3),(.5,1.),(2.7,.75)]),1.0); G(f+.42,boom(2.6,85,28,1.4),.95); G(f+.42,ride(nz(2.6,200,3000)[None].repeat(2,0),[(0,.9),(.6,.5),(2.6,.3)]),.40); G(f+.6,rec("creak",7.2,2.2,.1,.4,(0,1400)),.45)
+    f=TL["nemo"][0]; G(f,ride(rec("rocket",40,1.7,.2,.15,(0,320)),[(0,.4),(1.6,.8)]),.40)
+    f=TL["sea"][0]; h=f+1.35; G(f-.15,rec("seawall",4,3.9,.15,.25),.42); G(f-.1,wind(3.8,1.),.45); G(f+.05,ride(rec("fire",6,1.35,.2,.03),[(0,.2),(1.3,1.)]),.45); G(h-1.45,rec("flyby",.95,1.5,.1,.05),.85); G(h,rec("water_blast",0,2.2,.002,.6),1.25); G(h,rec("blast_real",0,1.8,.002,.6),.55); G(h+.15,rec("water_blast",5.,2.,.01,.5),.80); G(h,boom(3.,80,25,1.3),.9)
     A(94.4,rec("seawall",0,7.4,.4,.8),.34); A(94.6,rec("traffic_in",0,4.5,.5,1.4,(0,2600)),.16); B.add(TL["night"][0]+6.5,rec("logo",0,2.8,.02,.8),.20)
     return x[:,:int(D*SR)]
 def wread(p):

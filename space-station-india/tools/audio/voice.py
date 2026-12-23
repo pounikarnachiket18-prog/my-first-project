@@ -2,7 +2,7 @@
 import os,subprocess,numpy as np
 from dsp import SR,lp,hp
 LINES=[(0,8.0,"dock",.45),(8.02,11.75,"breakup",.05),(11.8,15.35,"reentry",.15),(15.4,17.24,"fall",.25),(17.25,18.65,"pune",.10),(18.66,21.1,"ride",.35),(21.12,21.96,"zeromile",.15),(21.98,22.7,"delhi",.20),(22.72,25.24,"match",.10),(25.26,26.38,"pitch",.05),
- (26.4,29.05,"hook",.10),(29.1,32.65,"hook",2.75),(32.7,36.85,"scale",.05),(36.9,40.6,"rewind",.10),(40.62,44.05,"skylab",.25),(44.1,50.2,"outback",.10),(50.22,55.98,"roof",.10),(56.0,62.03,"deorbit",.10),(62.06,66.95,"nemo",.10),(67.0,73.5,"night",.35),(73.55,75.07,"night",7.05)]
+ (26.4,29.05,"hook",.10),(29.1,32.65,"hook",2.75),(32.7,36.85,"scale",.05),(36.9,40.6,"rewind",.10),(40.62,44.05,"skylab",.25),(44.1,50.2,"outback",.10),(50.22,55.98,"roof",.10),(56.0,62.03,"usdv",.10),(62.06,66.95,"nemo",.10),(67.0,73.5,"night",.35),(73.55,75.07,"night",7.05)]
 def voice(T,N):
     p=os.environ.get("VO","/home/user/data/vo/vo.mp3"); x=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",p,"-af","highpass=f=75,acompressor=threshold=-22dB:ratio=3:attack=6:release=120:makeup=4dB,equalizer=f=3200:t=q:w=1:g=2","-ac","1","-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout,np.float32); o=np.zeros(N,np.float32)
     for a,b,k,d in LINES:
