@@ -130,13 +130,14 @@ def shot_reentry():
     """plasma chase: module stack in front, truss and wing burning behind"""
     a,b,w=frag_only([("mods",("Node2","USLab","Node1")),("truss",F_TRUSS),("wing",F_WING)],soot=.75,glow=9.); sun=V((-.75,.35,.16)); earth(lat=19.,lon=70.,heading=62,alt_km=95,sun=sun,clouds=.85,cloud_rot=.13); sun_light(sun,2.6,col=(1,.80,.58)); stars(.25); earthshine(.12); D_=V((0,1,-.17)).normalized()
     for f in (a,b,w): windward(f,D_)
+    cy=bpy.context.scene.cycles; BI=os.environ.get("PB","1"); cy.volume_biased=BI!="0"; cy.volume_step_rate=float(BI) or 1; cy.volume_bounces=0
     pa=Plasma("p1",12.,4.6,190,1.); pb=Plasma("p2",12,5,150,.8); pc=Plasma("p3",8,4,120,.7); sm=trail("s1",330,5,16,dens=.012,col=(.5,.46,.45),fire=0)
     hs=Swarm("emb",shard("hot"),420,.24,7); q0=hs.r.normal(size=(420,3))*np.array([5,6,5]); sp=hs.r.uniform(45,120,420); ph=hs.r.uniform(0,1.6,420); up_=hs.r.normal(size=(420,3))*np.array([7,0,7]); LG=flash((0,0,0),(1,.45,.15),5.); LGo=next(o for o in bpy.data.objects if o.data==LG); c=cam((0,0,0),(1,0,0),26)
     chunks=[(a,V((0,0,0)),.25,(1,.3,.2),pa),(b,V((-21,-46,13)),.6,(.4,1,.2),pb),(w,V((25,-66,21)),1.2,(.2,.5,1),pc)]
     def up(t):
         for i,(o,p,s,ax,pl) in enumerate(chunks):
             q=p+V((-1.6,-5,1.4))*i*t+V((math.sin(t*5+i)*.5,0,math.cos(t*4.2+i)*.4)); o.location=q; o.rotation_quaternion=Quaternion(V(ax).normalized(),(.35,1.4,2.3)[i]+s*t); pl.put(q,D_,t*420); pl.k.outputs[0].default_value=(1.,.8,.7)[i]*(1+.10*math.sin(t*47+i))*L(.55,1.25,min(1,t/1.6))
-        sm.put((0,0,0),D_,t*420); T=(t+ph)%1.6; P=q0+up_*T[:,None]-np.array(D_)*(sp*T)[:,None]; hs.set(P,t*2,T<1.5); LGo.location=(0,7,-3); LG.energy=26000*(1+.2*math.sin(t*53))
+        sm.o.hide_render=bool(os.environ.get("NS")); sm.put((0,0,0),D_,t*420); T=(t+ph)%1.6; P=q0+up_*T[:,None]-np.array(D_)*(sp*T)[:,None]; hs.set(P,t*2,T<1.5); LGo.location=(0,7,-3); LG.energy=26000*(1+.2*math.sin(t*53))
         k=t/2.8; c.location=lv((-27,33,9),(-20,37,3.5),E(k))+shake(t,.16); aim(c,lv((2,-9,1),(3,-12,3),k)+shake(t+3,.30),L(11,4,k))
     return up,[c,a,b,w],0.
 # ---------- orbit views with real target points
@@ -270,7 +271,7 @@ if __name__=="__main__":
     elif len(a)>3: R=[int(x) for x in a[3].split(",")] if "," in a[3] else range(int(a[3].split("-")[0]),min(N,int(a[3].split("-")[-1])+1))
     O=f"{O}/{sh}"; os.makedirs(O,exist_ok=True); R=[f for f in R if not os.path.exists(f"{O}/{f:04d}.png")]
     if not R: print("NOTHING TO DO",sh); sys.exit()
-    sc=reset(W,W*16//9,SPP); sc.render.fps=FPS; t0=time.time(); up,mov,_=globals()["shot_"+sh](); CT=sys.modules.get("city"); CT and CT.HZ and sh!="night" and CT.haze_materials(); print("BUILD",sh,round(time.time()-t0),"s, frames",N,flush=True)
+    sc=reset(W,W*16//9,SPP); sc.render.fps=FPS; t0=time.time(); up,mov,_=globals()["shot_"+sh](); [setattr(m.cycles,"emission_sampling","NONE") for m in bpy.data.materials]; CT=sys.modules.get("city"); CT and CT.HZ and sh!="night" and CT.haze_materials(); print("BUILD",sh,round(time.time()-t0),"s, frames",N,flush=True)
     bpy.context.preferences.edit.keyframe_new_interpolation_type="LINEAR"; sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.5;
     for f in R:
         t=f/FPS
