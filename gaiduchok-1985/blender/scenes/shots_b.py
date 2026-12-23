@@ -144,11 +144,13 @@ def s5E():
     T.wall(b, st, 80, 0, 20, hs, None, .35); [T.window(b, h, fr, rnd, 'cross', False, .35) for h in hs]; b.box(gt, 0, 80, -.12, 0, 0, .95); b.box(st, 0, 80, -.35, 0, 4.4, 4.75)
     for i in range(17): x = .1 + i * 5 - .55; b.box(st, x, x + .8, -.18, 0, .95, 4.4); b.box(gt, x - .06, x + .86, -.22, 0, .95, 1.15)
     z = 1.3
-    while z < 4.3: b.box(T.flat((.22, .20, .17), .9), 0, 80, -.004, 0, z, z + .03); z += .5
+    while z < 4.3:                                            # joints stop at the window openings
+        for x0, x1 in ([(0, 80)] if z > 3.7 else [(max(0, q * 5 - 1.3), q * 5 + 1.5) for q in range(17)]): b.box(T.flat((.22, .20, .17), .9), x0, x1, -.004, 0, z, z + .03)
+        z += .5
     b.T = Matrix.Identity(4); mt = T.flat((.05, .055, .05), .4, .6)
     for x in (-7, 7.5): b.tube(mt, (x, .7, 0), (x, .7, 4.6), .07, .045, 12); b.tube(mt, (x, .7, 0), (x, .7, .7), .15, .11, 12); b.tube(T.flat((.75, .73, .66), .3), (x, .7, 4.6), (x, .7, 5.1), .13, .22, 14)
     b.flush(); T.leaves(c, [(-20, 20, .2, 7, 1, .012), (-20, 20, -2, -.2, 2, -.11)], 900); a = P.person(c, 'g', kind='coat', top='dgrey', bottom='dgrey', hat='fedora', hatc='grey', old=.85, hairt=(9, 9, 9.3), bag=('R', 'case', 'dbrown')); d = P.person(c, 'v', kind='man', top='olive', bottom='navy', hair='short04', old=0); a.arm.location = (-.42, 4.3, 0); a.arm.rotation_euler.z = math.radians(128); d.arm.location = (.42, 4.75, 0); d.arm.rotation_euler.z = math.radians(-112); W = []
-    for i, (x, y, r, k) in enumerate(((-3.4, 2.0, 90, dict(kind='woman', top='burg', hat='beret', hatc='black', hair='bob01', bag=('R', 'shop', 'black'))), (4.6, 1.2, -90, dict(kind='coat', top='brown', bottom='dgrey', hat='cap', old=.5)), (6.2, 6.0, -90, dict(kind='man', top='grey', bottom='dgrey', hair='short01')))): p = P.person(c, f'w{i}', **k); p.arm.location = (x, y, 0); p.arm.rotation_euler.z = math.radians(r); W.append((p, p.arm.location.copy(), math.radians(r), i * .37))
+    for i, (x, y, r, k) in enumerate(((-6.6, 2.0, 90, dict(kind='woman', top='burg', hat='beret', hatc='black', hair='bob01', bag=('R', 'shop', 'black'))), (4.6, 1.2, -90, dict(kind='coat', top='brown', bottom='dgrey', hat='cap', old=.5)), (6.2, 6.0, -90, dict(kind='man', top='grey', bottom='dgrey', hair='short01')))): p = P.person(c, f'w{i}', **k); p.arm.location = (x, y, 0); p.arm.rotation_euler.z = math.radians(r); W.append((p, p.arm.location.copy(), math.radians(r), i * .37))
     car = VH.vaz2101(c, 'v2', (.05, .09, .14), 'к 20-31 МН'); car.root.location = (3.4, -1.3, -.12)
     S.light(sc, 38, 215, 2.4, .9)
     def pose(u, t):
