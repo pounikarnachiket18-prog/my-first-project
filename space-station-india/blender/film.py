@@ -316,6 +316,7 @@ if __name__=="__main__":
         t=f/FPS
         for o in mov: o.animation_data_clear()
         for fr,dt in((0,-1/FPS),(2,1/FPS)):
-            up(t+dt)
+            tk=t+dt; cc=next((c for c in dict(dock=(5.0,8.4,11.9)).get(sh,()) if (t<c)!=(tk<c)),None)      # never blur across a camera cut inside a shot
+            up(tk if cc is None else (cc if dt<0 else cc-1e-4))
             for o in mov: [o.keyframe_insert(p,frame=fr) for p in("location","rotation_quaternion")]
         up(t); sc.frame_set(1); t1=time.time(); render(f"{O}/tmp_{f:04d}.png"); os.replace(f"{O}/tmp_{f:04d}.png",f"{O}/{f:04d}.png"); print("FRAME",sh,f,round(time.time()-t1,1),flush=True)
