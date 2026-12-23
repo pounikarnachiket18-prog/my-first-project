@@ -91,6 +91,14 @@ def forest_kit():
         out.append(from_bm(f'd_rock{k}', bm, rm))
     for i, o in enumerate(out): o.name = f'{i:02d}_'+o.name; bpy.context.scene.collection.objects.unlink(o); col.objects.link(o)
     return col
+def sway(t, rot, out):
+    """Gentle travelling gusts through the canopy."""
+    tm = t.node('GeometryNodeInputSceneTime').outputs['Seconds']; sp = t.node('ShaderNodeSeparateXYZ'); t.l.new(t.node('GeometryNodeInputPosition').outputs[0], sp.inputs[0]); ph = t.math('ADD', t.math('MULTIPLY', sp.outputs[0], .11), t.math('MULTIPLY', sp.outputs[1], .07))
+    cv = t.node('ShaderNodeCombineXYZ')
+    for i, (w, a) in enumerate(((1.9, .045), (1.4, .03))): t.set(cv.inputs[i], t.math('MULTIPLY', t.math('SINE', t.math('ADD', t.math('MULTIPLY', tm, w), t.math('MULTIPLY', ph, 1+i))), a))
+    ad = t.node('ShaderNodeVectorMath', operation='ADD'); t.l.new(rot, ad.inputs[0]); t.l.new(cv.outputs[0], ad.inputs[1]); t.l.new(ad.outputs[0], out)
+def sea_time(t):
+    bpy.data.materials['sea'].node_tree.nodes['seaT'].outputs[0].default_value = t*.22
 def scatter(P, idx, scale, rot, col):
     """One points mesh + one instancer node group: cheap even with tens of thousands of trees."""
     me = bpy.data.meshes.new('pts'); me.from_pydata([tuple(p) for p in P], [], []); ob = link(bpy.data.objects.new('trees', me))
@@ -99,7 +107,7 @@ def scatter(P, idx, scale, rot, col):
     g = bpy.data.node_groups.new('scatter', 'GeometryNodeTree'); g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry'); t = NT(g)
     i = t.node('NodeGroupInput'); o = t.node('NodeGroupOutput'); mp = t.node('GeometryNodeMeshToPoints'); t.l.new(i.outputs[0], mp.inputs['Mesh']); ip = t.node('GeometryNodeInstanceOnPoints'); t.l.new(mp.outputs[0], ip.inputs['Points'])
     ci = t.node('GeometryNodeCollectionInfo'); ci.inputs['Collection'].default_value = col; ci.inputs['Separate Children'].default_value = True; ci.inputs['Reset Children'].default_value = True; t.l.new(ci.outputs[0], ip.inputs['Instance']); ip.inputs['Pick Instance'].default_value = True
-    for n, ty, k in (('idx', 'INT', 'Instance Index'), ('scl', 'FLOAT', 'Scale'), ('rot', 'FLOAT_VECTOR', 'Rotation')): a = t.node('GeometryNodeInputNamedAttribute', data_type=ty); a.inputs['Name'].default_value = n; t.l.new(a.outputs['Attribute'], ip.inputs[k])
+    for n, ty, k in (('idx', 'INT', 'Instance Index'), ('scl', 'FLOAT', 'Scale'), ('rot', 'FLOAT_VECTOR', 'Rotation')): a = t.node('GeometryNodeInputNamedAttribute', data_type=ty); a.inputs['Name'].default_value = n; t.l.new(a.outputs['Attribute'], ip.inputs[k]) if n != 'rot' else sway(t, a.outputs['Attribute'], ip.inputs[k])
     t.l.new(ip.outputs[0], o.inputs[0]); ob.modifiers.new('scatter', 'NODES').node_group = g; return ob
 def terrain(g, H, loc=(0, 0)):
     X, Y = np.meshgrid(g, g, indexing='ij'); q = g[1]-g[0]; n = len(g); V = np.stack([X+loc[0], Y+loc[1], H], -1); steep = np.hypot(*np.gradient(H, q)); jit = np.stack([nfbm(Y+H, H*1.3, 1/11, 81, 3), nfbm(X+H, H*1.3, 1/11, 91, 3)], -1)*(smooth(steep, 1.2, 3)*4.)[..., None]; V[..., :2] += jit
@@ -116,9 +124,12 @@ def sea(g, H, near=(0, -150), wake=None, foot=None, size=2600, t=0):
     if wake: fo = np.maximum(fo, wake(X.ravel(), Y.ravel()).reshape(X.shape))
     if foot: 
         for f, r in foot: fo = np.maximum(fo, .95*np.exp(-(np.hypot(X-f[0], (Y-f[1]+6)*1.3)/r)**2))
-    m, T = newmat('sea'); p = T.node('ShaderNodeNewGeometry').outputs['Position']; d = T.node('ShaderNodeAttribute', attribute_name='depth').outputs['Fac']; n1 = T.noise(p, .02, 5, .6); n2 = T.noise(p, .09, 5, .5); dd = T.math('ADD', d, T.math('ADD', T.math('MULTIPLY', T.math('SUBTRACT', n1, .5)  , .10), T.math('MULTIPLY', T.math('SUBTRACT', n2, .5), .16)))
+    m, T = newmat('sea'); W = T.node('ShaderNodeValue'); W.name = 'seaT'
+    def wv(vec, sc, det, dist=0, rough=.5):
+        o = T.noise(vec, sc, det, dist, rough); nd = o.node; nd.noise_dimensions = '4D'; T.set(nd.inputs['W'], W.outputs[0]); return nd.outputs[0]
+    p = T.node('ShaderNodeNewGeometry').outputs['Position']; d = T.node('ShaderNodeAttribute', attribute_name='depth').outputs['Fac']; n1 = T.noise(p, .02, 5, .6); n2 = T.noise(p, .09, 5, .5); dd = T.math('ADD', d, T.math('ADD', T.math('MULTIPLY', T.math('SUBTRACT', n1, .5)  , .10), T.math('MULTIPLY', T.math('SUBTRACT', n2, .5), .16)))
     col = T.ramp(dd, [(0, hx('#d2f3da')), (.05, hx('#8be8d4')), (.12, hx('#3fd0c8')), (.3, hx('#17a3b8')), (.6, hx('#0c6fa6')), (.95, hx('#0a4a86'))]); f = T.node('ShaderNodeAttribute', attribute_name='foam').outputs['Fac']; br = T.step(T.math('ADD', T.noise(p, .35, 7, 1.2, .65), T.math('SUBTRACT', f, .5)), .50, .68); br = T.math('MULTIPLY', br, T.step(f, .03, .3))
-    b = T.node('ShaderNodeBsdfPrincipled'); T.set(b.inputs['Base Color'], T.mix(br, col, hx('#eef5f5'))); T.set(b.inputs['Roughness'], T.math('ADD', .16, T.math('MULTIPLY', br, .6))); bp = T.node('ShaderNodeBump'); bp.inputs['Strength'].default_value = .85; bp.inputs['Distance'].default_value = 1.7; T.set(bp.inputs['Height'], T.math('ADD', T.noise(T.mapping(p, (1, 1.7, 1)), .22, 7, .12, .6), T.math('MULTIPLY', T.noise(p, .035, 3, .4), 1.2))); T.l.new(bp.outputs[0], b.inputs['Normal']); finish(T, b.outputs[0])
+    b = T.node('ShaderNodeBsdfPrincipled'); T.set(b.inputs['Base Color'], T.mix(br, col, hx('#eef5f5'))); T.set(b.inputs['Roughness'], T.math('ADD', .16, T.math('MULTIPLY', br, .6))); bp = T.node('ShaderNodeBump'); bp.inputs['Strength'].default_value = .85; bp.inputs['Distance'].default_value = 1.7; T.set(bp.inputs['Height'], T.math('ADD', wv(T.mapping(p, (1, 1.7, 1)), .22, 7, .12, .6), T.math('MULTIPLY', wv(p, .035, 3, .4), 1.2))); T.l.new(bp.outputs[0], b.inputs['Normal']); finish(T, b.outputs[0])
     o = mesh('sea', np.stack([X, Y, Z], -1).reshape(-1, 3), np.stack([a, a+n, a+n+1, a+1], 1), m, smooth=True)
     for k, v in (('depth', np.clip(-dep/26, 0, 1)), ('foam', fo)): o.data.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', v.ravel().astype(np.float32))
 def build(spacing=3.5, wake=None):
@@ -144,4 +155,9 @@ def disguise(K, amount=1., seed=3):
     for x in np.arange(S.L0+.8, S.L1+.6, .62):
         y = rs.uniform(-.95, .95); xx = min(x, S.L1-1)
         if x < lim: put((x, y*S.half(xx), S.deckz(xx)+max(0, env(x)*(1-abs(y)**1.8)-3.2)), rs.randint(6, 9), rs.uniform(.5, .8), (-y*.3+rs.uniform(-.1, .1), rs.uniform(-.2, .2), rs.rand()*6.28))
+    for x, h in S.MASTS:      # leafy crowns hide every mast head
+        if x < lim:
+            for _ in range(16): sc = rs.uniform(.30, .46); put((x+rs.uniform(-1.3, 1.3), rs.uniform(-1.3, 1.3), S.deckz(x)+h*.56*rs.uniform(.55, 1.03)-sc*5.4), rs.randint(0, 6), sc)
+    for _ in range(34 if amount > .05 else 0):   # uneven overhang so the stern is not a flat wall
+        sc = rs.uniform(.3, .62); y = rs.uniform(-5, 5); put((S.L0-.6-rs.rand()**2*4.2*(1-abs(y)/7), y, rs.uniform(.6, 6.5)-sc*5.6), rs.randint(0, 6), sc)
     o = scatter(P, I, C, Q, forest_kit()); o.parent = K['root']; return o

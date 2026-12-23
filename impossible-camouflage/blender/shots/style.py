@@ -24,17 +24,17 @@ if what=='sailors':
     camera((x+.05,-3.95,z+1.32),(x+.02,.6,z+1.12),33,4.35,2.8)
 if what=='ship':
     day(12,40,1100); K=S.build(); dress(K); N.headland((-75,150),60,36,5); N.headland((40,260),50,30,8,.6); N.ocean(wake=S.wake_fn(),shallow=[(-75,150,74),(40,260,60)]); camera((69,-66,21),(5.4,0,7.6),39)
-if what in ('island','cove','camo'):
-    from lib import realisland as RI
-    sky('#2f7fd0','#cfe8f4',.53,1.,seed=3); sun(48,-46,5.6,'#fff1d6',.6); set_haze(9000,'#c4e2f2'); hide=what=='camo'; bx,by,yaw=RI.BERTH
-    if what=='island': by=-262
-    if what=='camo': by+=6
+if what in ('island','cove','camo','camotop'):
+    from lib import refisland as RF
+    sky('#3f86cc','#bfe0ea',.55,1.,seed=3); sun(43,-52,6.0,'#fff0cc',.6); set_haze(1150,'#a9d6e0'); hide=what!='island'; bx,by,yaw=RF.BERTH
+    if not hide: bx,by,yaw=(2,-62,84)
     K=S.build(sails=not hide,struck=hide,on=not hide); K['root'].location=(bx,by,0); K['root'].rotation_euler=(0,0,R(yaw))
-    if hide: RI.disguise(K)
-    RI.build(wake=S.wake_fn(bx,by,yaw,0 if hide else .5))
-    if what=='island': camera((40,-880,640),(-2,-44,0),42)
-    elif what=='cove': camera((26,-345,62),(-2,40,34),30)
-    else: camera((44,-300,150),(3,-46,6),40)
+    if hide: RF.disguise(K)
+    RF.v_island(); RF.far_islets(); RF.sea()
+    if what=='island': camera((20,-205,124),(1,8,4),40)
+    elif what=='cove': camera((14,-138,84),(-1,10,3),37)
+    elif what=='camo': camera((27,-52,33),(-12,-2,3.2),37)
+    else: camera((2,-40,74),(-11,-5,0),36)
 if what=='japan':
     sky('#28344f','#8a6a6a',.6,.10); set_haze(1e6); P.command_room()
     c=cast('jp_commander','stern'); c.expr('stern',(0,-.6)); c.pose(hr=(.20,-.50,.97),hl=(-.40,-.05,.66),lean=(6,0,0),head=(4,0,4)); c.place((-.12,.95,0),0)

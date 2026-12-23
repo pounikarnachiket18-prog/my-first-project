@@ -132,13 +132,13 @@ def build(sails=True, billow=1., t=0, on=True, struck=False):
     # ---- masts, yards, sails, rigging
     segs = []; rat = []; K['sails'] = []
     for mi_, (x, H) in enumerate(MASTS):
-        if struck: H *= .56
+        if struck: H *= .30
         z0 = deckz(x)-.5; ink(tube([(x, 0, z0), (x-.1, 0, z0+H*.55), (x-.25, 0, z0+H)], [.36, .28, .12], M['spar'], 12, G), .035)
         for zz in (.8, 1.4, 5.6): lathe([(.40, 0), (.42, .1), (.40, .22)], M['ropel'], 12, G, (x, 0, z0+zz))
         ztop = z0+H*.54; ink(lathe([(.4, 0), (1.15, .12), (1.2, .22), (.4, .24)], M['dark'], 16, G, (x-.1, 0, ztop)), .025)
         lev = [z0+3.5, z0+H*.50, z0+H*.76, z0+H*.95]; half_y = [5.9, 5.0, 3.9, 2.7]; q = H/25.5; half_y = [a*(.55+.45*q)*(.4 if struck else 1) for a in half_y]
         if mi_ == 0: lev[0] = z0+H*.22
-        for k in (1, 2, 3): ink(tube([(x+.35, -half_y[k]*1.08, lev[k]), (x+.35, 0, lev[k]+.1), (x+.35, half_y[k]*1.08, lev[k])], [.07, .15, .07], M['spar'], 8, G), .025)
+        for k in (1, 2, 3) if not struck else (): ink(tube([(x+.35, -half_y[k]*1.08, lev[k]), (x+.35, 0, lev[k]+.1), (x+.35, half_y[k]*1.08, lev[k])], [.07, .15, .07], M['spar'], 8, G), .025)
         if sails:
             for k in (0, 1, 2):
                 if mi_ == 0 and k == 0: continue      # mizzen carries the spanker instead
@@ -151,7 +151,7 @@ def build(sails=True, billow=1., t=0, on=True, struck=False):
                 for u in (4, 7, 10): segs += [(Vector(V[i*n+u])+Vector((-.03, 0, 0)), Vector(V[(i+2)*n+u])+Vector((-.03, 0, 0))) for i in range(0, n-2, 2)]
                 for c in (0, n-1): segs.append((V[c], (x-1.5, math.copysign(half(x)*.95, V[c][1]), rail(x-1.5))))
         else:
-            for k in (1, 2, 3): ink(tube([(x+.42, y, lev[k]-.22) for y in np.linspace(-half_y[k]*.95, half_y[k]*.95, 13)], [.10+.10*abs(math.sin(i*1.1)) for i in range(13)], M['sail'], 8, G), .02)
+            for k in (1, 2, 3) if not struck else (): ink(tube([(x+.42, y, lev[k]-.22) for y in np.linspace(-half_y[k]*.95, half_y[k]*.95, 13)], [.10+.10*abs(math.sin(i*1.1)) for i in range(13)], M['sail'], 8, G), .02)
         w = half(x)*.98
         for sy in (-1, 1):   # shrouds and ratlines
             B = [Vector((x+dx, sy*half(x+dx)*.98, rail(x+dx))) for dx in (-2.0, -1.2, -.4, .4)]; T = Vector((x-.1, sy*.5, ztop)); segs += [(b, T) for b in B]
@@ -173,7 +173,8 @@ def build(sails=True, billow=1., t=0, on=True, struck=False):
             for j in range(n): u = i/(n-1); v = j/(n-1); p = (1-v)*((1-u)*np.array(A[0])+u*np.array(A[1]))+v*((1-u)*np.array(A[3])+u*np.array(A[2])); V.append((p[0], billow*.8*math.sin(math.pi*u)*math.sin(math.pi*v), p[1]))
         o = mesh('spanker', V, [(i*n+j, i*n+j+1, i*n+n+j+1, i*n+n+j) for i in range(n-1) for j in range(n-1)], M['sail'], smooth=True, parent=G); ink(o, .03); K['sails'].append(o)
     x, H = MASTS[0]; z0 = deckz(x)
-    if struck: H *= .56
+    if struck: H *= .30
+    if struck: K['root'] = G; return K     # boom, gaff and running rigging are sent down for the disguise
     ink(tube([(x-.3, 0, z0+2.5), (x-9.0, 0, z0+3.1)], [.14, .08], M['spar'], 8, G), .025); ink(tube([(x-.3, 0, z0+8), (x-6.6, 0, z0+10.8)], [.12, .06], M['spar'], 8, G), .025)
     if not struck: flag((x-6.6, 0, z0+10.9), 3.8, G, t)
     segs += [((x-9, 0, z0+3.1), (x-.2, 0, z0+H*.9)), ((x-6.6, 0, z0+10.8), (L0, 1.5, rail(L0))), (sp1, (L1+1.5, 0, 1.2))]
