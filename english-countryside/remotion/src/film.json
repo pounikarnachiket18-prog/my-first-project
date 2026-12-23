@@ -14,7 +14,7 @@
     "narration": null,
     "scenes": [
       { "n": 1, "name": "The wood with one empty place", "seconds": 7, "fadeOut": 12 },
-      { "n": 2, "name": "Arthur and Clara", "seconds": 6, "fadeOut": 0 },
+      { "n": 2, "name": "Arthur and Clara", "seconds": 6, "fadeOut": 0, "shots": [{"id": "02", "dir": "film/02", "prefix": "02_", "frames": 144, "fade": 0}]},
       { "n": 3, "name": "Two cups", "seconds": 4, "fadeOut": 16 },
       { "n": 4, "name": "1995", "seconds": 6, "fadeOut": 0 },
       { "n": 5, "name": "The first oak", "seconds": 7, "fadeOut": 0 },
@@ -24,8 +24,8 @@
       { "n": 9, "name": "Knee, shoulder, sky", "seconds": 8, "fadeOut": 0 },
       { "n": 10, "name": "Only a wood", "seconds": 6, "fadeOut": 0 },
       { "n": 11, "name": "The pilot looks down", "seconds": 6, "fadeOut": 0 },
-      { "n": 12, "name": "The heart", "seconds": 12, "fadeOut": 0 },
-      { "n": 13, "name": "Every spring", "seconds": 8, "fadeOut": 8 },
+      { "n": 12, "name": "The heart", "seconds": 12, "fadeOut": 0, "shots": [{"id": "12", "dir": "film/12", "prefix": "12_", "frames": 288, "fade": 0}]},
+      { "n": 13, "name": "Every spring", "seconds": 8, "fadeOut": 8, "shots": [{"id": "A", "dir": "test/A", "prefix": "A_", "frames": 76, "fade": 0}, {"id": "B", "dir": "test/B", "prefix": "B_", "frames": 62, "fade": 0}, {"id": "C", "dir": "test/C", "prefix": "C_", "frames": 78, "fade": 8}]},
       { "n": 14, "name": "Never empty", "seconds": 6, "fadeOut": 24 }
     ]
   }
