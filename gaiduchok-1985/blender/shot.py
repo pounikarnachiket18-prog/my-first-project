@@ -26,7 +26,7 @@ if __name__ == '__main__':
     if '--cuts' in sys.argv:                                                 # three small frames from every cut, for checking moves
         S.FAST = True; D = DUR[k]; sc, pose, pre = SH[k](); os.makedirs('renders/tmp/cuts', exist_ok=True); U = MV.cuts(k) + [1.]
         for j in range(len(U) - 1):
-            for r in (.06, .45, .92): i = round((U[j] + (U[j + 1] - U[j]) * r) * D * 24); frame(sc, pose, D, pre, i, os.path.abspath(f'renders/tmp/cuts/{k}_{j}_{i:03d}.png'), 270, 100, 6)
+            for r in (.3, .9): i = round((U[j] + (U[j + 1] - U[j]) * r) * D * 24); frame(sc, pose, D, pre, i, os.path.abspath(f'renders/tmp/cuts/{k}_{j}_{i:03d}.png'), 270, 100, 6)
         sys.exit()
     if '--still' in sys.argv:
         u = float(a.pop()); D = DUR[k]; t0 = time.time(); sc, pose, pre = SH[k](); t1 = time.time(); os.makedirs('renders/tmp/still', exist_ok=True); frame(sc, pose, D, pre, round(u * D * 24), os.path.abspath(f'renders/tmp/still/{k}_{int(u*100):02d}.png'), 1080, int(a[1]), int(a[2])); print(f'STILL {k} build {t1-t0:.0f}s frame {time.time()-t1:.0f}s'); sys.exit()

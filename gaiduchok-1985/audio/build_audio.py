@@ -122,7 +122,7 @@ fade = np.clip((T - .15 - tl) / 2.2, 0, 1)[:, None]; os.makedirs(H + '/stems', e
 if len(sys.argv) > 1:
     r, v = wavfile.read(sys.argv[1]); v = v.astype('f8') / (32768 if v.dtype == np.int16 else 1); v = v if v.ndim == 1 else v.mean(1); assert r == SR, 'narration must be 48 kHz'; v = np.pad(v, (0, max(0, N - len(v))))[:N]; v = hp(v, 75); act = np.abs(v) > .02; v *= 10 ** (-19 / 20) / np.sqrt((v[act] ** 2).mean()); vo = np.repeat(v[:, None], 2, 1); e = lp(np.abs(v), 3); e = np.clip(e / (e.max() * .22), 0, 1)
 gain = {V: 1.25, F: 2.3, C: 1.1, X: 1.0}; mix = np.zeros((N, 2))
-for k, x in stems.items(): x = x * gain[k] * fade; x = x * (1 - .5 * e[:, None]) if vo is not None and k in (C, V) else x; mix += x; wavfile.write(f'{H}/stems/{k}.wav', SR, (np.clip(x, -1, 1) * 32767).astype('i2'))
-if vo is not None: mix = mix * .8 + vo
+for k, x in stems.items(): x = x * gain[k] * fade; x = x * (1 - .5 * e[:, None]) if vo is not None else x; mix += x; wavfile.write(f'{H}/stems/{k}.wav', SR, (np.clip(x, -1, 1) * 32767).astype('i2'))
+if vo is not None: mix = mix * .36 + vo      # effects sit well under the voice
 mix = np.tanh(mix * 1.1) / 1.1; wavfile.write(H + '/mix_raw.wav', SR, (np.clip(mix, -1, 1) * 32767).astype('i2'))
 print({k: round(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9), 1) for k, x in stems.items()}, 'peak', round(np.abs(mix).max(), 2), 'len', T)
