@@ -1,0 +1,32 @@
+{
+  "fps": 24, "width": 1080, "height": 1920,
+  "grade": { "contrast": 1.04, "saturate": 1.05, "vignette": 0.2 },
+  "test": {
+    "walk": { "T": 0.66, "t0": 0.35 },
+    "shots": [
+      { "id": "A", "dir": "test/A", "prefix": "A_", "frames": 76, "fade": 0, "note": "low tracking walk" },
+      { "id": "B", "dir": "test/B", "prefix": "B_", "frames": 62, "fade": 0, "note": "over the shoulder to Wren Hill" },
+      { "id": "C", "dir": "test/C", "prefix": "C_", "frames": 78, "fade": 8, "note": "memory becomes a smile" }
+    ],
+    "audio": [ { "file": "audio/music.wav", "volume": 1 }, { "file": "audio/ambience.wav", "volume": 1 }, { "file": "audio/foley.wav", "volume": 1 } ]
+  },
+  "film": {
+    "narration": null,
+    "scenes": [
+      { "n": 1, "name": "The wood with one empty place", "seconds": 7, "fadeOut": 12 },
+      { "n": 2, "name": "Arthur and Clara", "seconds": 6, "fadeOut": 0 },
+      { "n": 3, "name": "Two cups", "seconds": 4, "fadeOut": 16 },
+      { "n": 4, "name": "1995", "seconds": 6, "fadeOut": 0 },
+      { "n": 5, "name": "The first oak", "seconds": 7, "fadeOut": 0 },
+      { "n": 6, "name": "Row on row", "seconds": 5, "fadeOut": 0 },
+      { "n": 7, "name": "On purpose", "seconds": 8, "fadeOut": 0 },
+      { "n": 8, "name": "Hedge, daffodils, bench", "seconds": 9, "fadeOut": 0 },
+      { "n": 9, "name": "Knee, shoulder, sky", "seconds": 8, "fadeOut": 0 },
+      { "n": 10, "name": "Only a wood", "seconds": 6, "fadeOut": 0 },
+      { "n": 11, "name": "The pilot looks down", "seconds": 6, "fadeOut": 0 },
+      { "n": 12, "name": "The heart", "seconds": 12, "fadeOut": 0 },
+      { "n": 13, "name": "Every spring", "seconds": 8, "fadeOut": 8 },
+      { "n": 14, "name": "Never empty", "seconds": 6, "fadeOut": 24 }
+    ]
+  }
+}

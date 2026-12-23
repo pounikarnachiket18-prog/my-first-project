@@ -1,0 +1,9 @@
+assets/models/
+assets/hdri/
+assets/textures/
+assets/cache/
+renders/frames/
+__pycache__/
+*.blend1
+node_modules/
+remotion/public/
