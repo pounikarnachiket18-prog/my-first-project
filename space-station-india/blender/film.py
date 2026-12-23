@@ -341,7 +341,7 @@ if __name__=="__main__":
     a=[x for x in sys.argv[1:]]; O="/home/user/data/film"
     if "--out" in a: i=a.index("--out"); O=a[i+1]; del a[i:i+2]
     sh,W,SPP=a[0],int(a[1]),int(a[2]); s0,s1=SHOTS[sh]; F0,F1=round(s0*FPS),round(s1*FPS); N=F1-F0; R=range(N)
-    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{N-1}|set(dict(dock=(95,160,244),strike=range(16,44),stadium=range(40,56),sealink=range(21,32),pune=range(28,37),delhi=range(34,44),crash=range(12,40),flee=range(22,32)).get(sh,())))   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
+    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{N-1}|set(dict(dock=(95,160,244),strike=range(16,44),breakup=(39,),plumes=range(38,62),match=range(16,50),marine=range(0,20),stadium=range(26,56),sealink=range(14,32),pune=range(4,37),delhi=range(34,44),crash=range(12,40),flee=range(22,32)).get(sh,())))   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
     elif len(a)>3: R=[int(x) for x in a[3].split(",")] if "," in a[3] else range(int(a[3].split("-")[0]),min(N,int(a[3].split("-")[-1])+1))
     O=f"{O}/{sh}"; os.makedirs(O,exist_ok=True); R=[f for f in R if not os.path.exists(f"{O}/{f:04d}.png")]
     if not R: print("NOTHING TO DO",sh); sys.exit()
