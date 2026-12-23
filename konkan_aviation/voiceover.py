@@ -1,5 +1,5 @@
-"""Hinglish voiceover -> phrases placed on the picture, original engine/action bed underneath, captions.
-usage: voiceover.py <vo.mp3> <bed.wav>   (writes remotion/public/narration.m4a, remotion/src/captions.json)"""
+"""Hinglish voiceover -> phrases placed on the picture, sound effects (sfx.py) and score (music.py) underneath, captions.
+usage: voiceover.py <vo.mp3> <sfx.wav> <music.wav>   (writes remotion/public/narration.m4a, remotion/src/captions.json)"""
 import json, os, re, subprocess, sys
 import numpy as np
 SR = 48000; DUR = 1243 / 30; HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,10 +44,11 @@ def put(p, a): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-a
 put(tmp + '_v.wav', v[None]); put(tmp + '_b.wav', bed)
 r = subprocess.run(['ffmpeg', '-i', tmp + '_v.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
 g = -14.8 - float(re.findall(r'I:\s+(-[\d.]+) LUFS', r)[-1])
-fc = (f"[0]highpass=f=70,volume={g:.2f}dB,acompressor=threshold=-16dB:ratio=2.5:attack=8:release=120:makeup=1.3,volume=4.2dB,aformat=channel_layouts=stereo,asplit[v][k];"
+fc = (f"[0]highpass=f=70,volume={g:.2f}dB,acompressor=threshold=-16dB:ratio=2.5:attack=8:release=120:makeup=1.3,volume=4.2dB,aformat=channel_layouts=stereo,asplit=3[v][k][k2];"
       "[1][k]sidechaincompress=threshold=0.03:ratio=1.8:attack=30:release=350[b];"
-      "[v][b]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0,afade=t=out:st=41.25:d=0.18")
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp + '_v.wav', '-i', tmp + '_b.wav', '-filter_complex', fc, '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', HERE + '/remotion/public/narration.m4a'], check=True)
+      "[2]volume=-4dB[m0];[m0][k2]sidechaincompress=threshold=0.03:ratio=2.6:attack=25:release=280[m];"
+      "[v][b][m]amix=inputs=3:normalize=0,alimiter=limit=0.84:level=0,afade=t=out:st=41.25:d=0.18")
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp + '_v.wav', '-i', tmp + '_b.wav', '-i', sys.argv[3], '-filter_complex', fc, '-ar', str(SR), '-c:a', 'aac', '-b:a', '256k', HERE + '/remotion/public/narration.m4a'], check=True)
 C = [[t + c - a, None, x, i] for i, (a, b, t, cs) in enumerate(PH) for x, c in cs]
 for i, c in enumerate(C):
     end = PH[c[3]][2] + PH[c[3]][1] - PH[c[3]][0]; nx = C[i + 1][0] if i + 1 < len(C) else DUR
