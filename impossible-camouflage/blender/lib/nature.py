@@ -178,7 +178,7 @@ def headland(c, r, top, seed, density=1.): return Island(c, r, top, False, seed,
 
 def plane(loc=(0, 0, 0), rot=(0, 0, 0), s=1):
     """Stylised single-engine recon plane; nose to -Y."""
-    g = empty('plane'); gr = mat('pl', '#55703f', .3, .5, scale=1.2); bl = mat('cowl', '#20222b', .2, .4); red = mat('disc', '#c9242b', .12, .6); gl = mat('glass', '#9fd0e6', .1, .12)
+    g = empty('plane'); gr = mat('pl', '#f4f2ea', .08, .45, scale=1.2); bl = mat('cowl', '#20222b', .2, .4); red = mat('disc', '#d0142c', .06, .6); gl = mat('glass', '#9fd0e6', .1, .12)
     prof = [(.02, -3.0), (.55, -2.9), (.66, -2.2), (.64, -.8), (.55, .6), (.36, 2.4), (.12, 3.9), (.02, 4.0)]
     b = lathe([(r, z) for r, z in prof[2:]], gr, 20, g); b.rotation_euler = (R(-90), 0, 0); ink(b, .035); c = lathe([(.02, -3.0), (.56, -2.95), (.70, -2.7), (.70, -1.9), (.66, -1.85)], bl, 20, g); c.rotation_euler = (R(-90), 0, 0); ink(c, .035)
     ink(sphere(.42, (0, .1, .55), gl, 16, (.8, 2.2, .9), g), .03)
@@ -188,7 +188,23 @@ def plane(loc=(0, 0, 0), rot=(0, 0, 0), s=1):
         F = [(i*4+j, i*4+(j+1) % 4, i*4+4+(j+1) % 4, i*4+4+j) for i in range(n-1) for j in range(4)]+[(3, 2, 1, 0), tuple(range(4*n-4, 4*n))]; ink(mesh('w', V, F, m, smooth=False, parent=g), .035)
     wing(5.4, 2.0, -.7, -.2, gr); wing(1.9, 1.0, 3.3, .12, gr, 0, .06)
     for sx in (-1, 1):
-        for zz, sg in ((.13, 1), (-.12, -1)): d = lathe([(.01, 0), (.62, 0), (.62, .015), (.01, .015)], red, 24, g); d.location = (sx*3.5, -.72, -.2+.175+zz); d.rotation_euler = (0, -sx*.05, 0)
+        for sg in (1, -1):   # wing roundels follow the wing's own folded surface
+            def wz(x, y): a = abs(x)/5.4; q = 2.0*(1-a**5)**.5*(1-.35*a); e = y+.7; k = max(0, 1-(abs(e)/(q*.45 if e < 0 else q*.55))); return -.2+a*.05*5.4+(.11*k+.014 if sg > 0 else -.077*k-.014)
+            cx, cy, rr = sx*2.75, -.64, .72; V = [(cx, cy, wz(cx, cy))]; F = []
+            for k in range(1, 13):
+                for j in range(40): a = j/40*2*math.pi; x = cx+rr*k/12*math.cos(a); y = cy+rr*k/12*math.sin(a); V.append((x, y, wz(x, y)))
+            for j in range(40):
+                F.append((0, 1+j, 1+(j+1) % 40))
+                for k in range(11): F.append((1+k*40+j, 1+k*40+40+j, 1+k*40+40+(j+1) % 40, 1+k*40+(j+1) % 40))
+            mesh('roundel', V, F, red, parent=g)
+        # fuselage roundel, wrapped on the tapering body so it reads from the side
+        yc, rr = 1.45, .40; rad = lambda y: .55+(y-.6)/1.8*(.36-.55)+.014; V = [(sx*rad(yc), yc, 0)]; F = []
+        for k in range(1, 5):
+            for j in range(28): a = j/28*2*math.pi; y = yc+rr*k/4*math.cos(a); h = rr*k/4*math.sin(a); r_ = rad(y); V.append((sx*r_*math.cos(h/r_), y, r_*math.sin(h/r_)))
+        for j in range(28):
+            F.append((0, 1+j, 1+(j+1) % 28))
+            for k in range(3): F.append((1+k*28+j, 1+k*28+28+j, 1+k*28+28+(j+1) % 28, 1+k*28+(j+1) % 28))
+        mesh('roundel', V, F, red, smooth=True, parent=g)
     ink(mesh('fin', [(-.04, 2.6, .3), (-.04, 3.9, .2), (-.04, 4.05, 1.25), (-.04, 3.5, 1.35), (.04, 2.6, .3), (.04, 3.9, .2), (.04, 4.05, 1.25), (.04, 3.5, 1.35)], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 3, 7, 4), (3, 2, 6, 7), (2, 1, 5, 6)], gr, parent=g), .03)
     sp = sphere(.2, (0, -3.1, 0), mat('spin', '#d9dbd6', .1, .3), 12, (1, 1.6, 1), g); g['prop'] = 1; pr = empty('prop', (0, -3.2, 0), g)
     for i in range(3): box((.16, .05, 1.35), (0, 0, 0), bl, .02, parent=pr).matrix_local = Matrix.Rotation(i*2.094, 4, 'Y')@Matrix.Translation((0, 0, .7))

@@ -132,8 +132,8 @@ def h1():
     def f(t): k=ease(t,.9,1.3); idle(a,t,1,hr=mixv((.16,-.50,.97),(.20,-.16,1.50),k),hl=(-.40,-.05,.66),head=(6-4*k,6*k,0)); a.place((-.12,.95,0),0); face(a,'stern' if t<1 else 'worry',(0,-.8 if t<1.2 else .1),blinks(t,2)); idle(b,t,3,hl=(-.33,-.05,.62),hr=(.42,-.22,.95)); b.place((1.02,.98,0),-22); face(b,'worry',(-.7,-.1),blinks(t,4)); idle(d,t,6,hr=(.40,-.25,1.0),hl=(-.40,-.25,1.0)); d.place((-1.10,1.0,0),20); say(d,t,1.4,2.4,'worry',(.7,0),6); q=ease(t,0,3.2); aim(c,lerp((0,-2.3,2.5),(0,-2.75,1.75),q),lerp((0,-.1,.9),(0,.55,1.28),q))
     return f
 def h2():
-    day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(30); g=flyer(26,1.3)
-    def f(t): s.at(RF.BERTH,t,.25); k=t/3; g.location=lerp((-34,70,40),(22,-58,21),k); d=V3(56,-128,-19); g.rotation_euler=(R(6),R(7*math.sin(t*1.6)),math.atan2(d.y,d.x)+math.pi/2); spin(g,t); q=ease(t,0,3); aim(c,lerp((22,-54,9),(20,-56,10),q),lerp((-12,-2,14),(-6,-8,15),q))
+    day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(30); g=flyer(26,1.55)
+    def f(t): s.at(RF.BERTH,t,.25); k=t/3; g.location=lerp((-21,-30,27),(13,-3,25),k); d=V3(34,27,-2); g.rotation_euler=(R(3),R(-66+8*math.sin(t*1.6)),math.atan2(d.y,d.x)+math.pi/2); spin(g,t); q=ease(t,0,3); aim(c,lerp((22,-54,9),(20,-56,10),q),lerp((-14,-4,17),(-7,-8,17),q))
     return f
 def h3():
     night(); s,c=deckship(isl=True,on=True); cp=crew(s,'captain',-6.6,-.55,84,'calm'); z=D(-6)+1.75; ln=S.lantern(S.mats(),(-6.2,.62,z-.55),s.root,.62,True); tube([(-6.2,.62,z),(-6.2,.62,z+2.2)],.02,S.mats()['rope'] if 'rope' in S.mats() else None,6,s.root); l=bpy.data.lights.new('ln','POINT'); l.color=(1,.66,.30); l.shadow_soft_size=.15; lo=link(bpy.data.objects.new('ln',l),s.root); lo.location=(-5.95,.5,z-.35); lm=next(n for n in bpy.data.materials['lamp'].node_tree.nodes if n.bl_idname=='ShaderNodeBsdfPrincipled')
