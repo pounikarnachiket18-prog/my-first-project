@@ -328,14 +328,14 @@ def grow(k, n):
     vv, ff = [], []; PR.lathe(vv, ff, [(.42, -2.2), (.42, 2.2)], 40); wipe = PR.mesh("WipeTrunk", vv, ff, V.barkmat("bark_oak", "jolcham_oak_bark_01", (1, .95, .88), moss=.6)); wipe.visible_shadow = False
     cam = S.camera((0, -4, 1.3), (0, 0, 1), 38, 3.2, 4)
     for f in range(1, n+1):
-        gf = G0+f; p = phi(gf); u = ease((gf-150)/46) if k == 3 else 0; R = 4.3-.5*u; c = Vector((R*math.sin(p), -R*math.cos(p), (1.05, 1.15, 1.25, 1.30)[k]*0+1.05+.0016*gf+3.1*u)); tg = Vector((0, 0, 1.02+.0012*gf+6.4*u)); S.keycam(cam, f, c, tg, focus=(Vector((0, 0, min(5.5, 1.1+4*u)))+mid*(1-u)*.5-c).length)
+        gf = G0+f; p = phi(gf); u = ease((gf-150)/46) if k == 3 else 0; R = 4.3+.5*u; c = Vector((R*math.sin(p), -R*math.cos(p), (1.05, 1.15, 1.25, 1.30)[k]*0+1.05+.0016*gf+.15*u)); tg = Vector((0, 0, 1.02+.0012*gf+4.3*u)); S.keycam(cam, f, c, tg, focus=(Vector((0, 0, min(5.5, 1.1+4*u)))+mid*(1-u)*.5-c).length)
         x = min((.11*(e-gf) for e in (48.5, 96.5, 144.5)), key=abs); Cm = Matrix.Translation(c)@(tg-c).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); keyob(wipe, f, Cm@Matrix.Translation((x, 0, -1.02))@Matrix.Rotation(-math.pi/2, 4, 'X')); wipe.hide_render = abs(x) > 1.0; wipe.keyframe_insert("hide_render", frame=f)
     if k in (1, 2):     # the whole valley follows the season
         nt = bpy.data.materials["ground"].node_tree; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); old = b.inputs['Base Color'].links[0].from_socket; nt.links.new(M.mix(nt, old, ((.36, .25, .09), (.80, .84, .90))[k-1], (.45, .80)[k-1]), b.inputs['Base Color'])
     k == 2 or S.country(); sk = S.sky(("morning", "golden", "mist", "morning")[k]); S.aim_sun(sk, math.degrees(-ph)*0+(-75, -80, -70, 96)[k], (34, 22, 20, 25)[k])
     if k == 1: sk['sun'].data.energy = 6
-    if k == 3: sk['sun'].data.energy = 5.2; sk['sun'].data.color = (1, .86, .66); sk['bg'].inputs[1].default_value = 1.25
-    S.haze(1000, ((.80, .83, .84), (.86, .76, .62), (.80, .84, .90), (.78, .84, .84))[k], .72); return dict(exposure=-.3) if k == 2 else {}
+    if k == 3: sk['sun'].data.energy = 5.2; sk['sun'].data.color = (1, .86, .66); sk['bg'].inputs[1].default_value = 2.1
+    S.haze(1000, ((.80, .83, .84), (.86, .76, .62), (.80, .84, .90), (.78, .84, .84))[k], .72); return dict(exposure=(0, 0, -.3, .35)[k])
 def s09a(n): return grow(0, n)
 def s09b(n): return grow(1, n)
 def s09c(n): return grow(2, n)
