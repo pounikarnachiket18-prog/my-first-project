@@ -5,7 +5,7 @@ import film from './film.json';
 type Bub = {src: string; from: number; cx: number; cy: number; rx: number; ry: number; tail: [number, number]; w: number; y: number};
 // Thought bubbles, in frame pixels. They swell in puff by puff, drift gently, and close with the cut.
 const BUBBLES: Record<string, Bub> = {
-  S07: {src: 'fam', from: 8, cx: 400, cy: 420, rx: 300, ry: 235, tail: [600, 770], w: 860, y: -10},
+  S07: {src: 'fam', from: 8, cx: 400, cy: 420, rx: 300, ry: 235, tail: [600, 770], w: 830, y: 14},
   S27: {src: 'bubw', from: 14, cx: 540, cy: 350, rx: 270, ry: 235, tail: [540, 830], w: 640, y: 30},
 };
 const circle = (x: number, y: number, rx: number, ry = rx) => `M${x - rx},${y} a${rx},${ry} 0 1,0 ${2 * rx},0 a${rx},${ry} 0 1,0 ${-2 * rx},0 Z`;
