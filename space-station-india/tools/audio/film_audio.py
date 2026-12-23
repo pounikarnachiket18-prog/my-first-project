@@ -4,7 +4,7 @@ import json,os,sys,wave,subprocess; sys.path.insert(0,os.path.dirname(os.path.ab
 import numpy as np
 from scipy.signal import resample_poly
 from dsp import *
-R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=80.8; ST=R+"/audio/stems"; os.makedirs(ST,exist_ok=True); r=RNG
+R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D=101.8; ST=R+"/audio/stems"; os.makedirs(ST,exist_ok=True); r=RNG
 LIB=os.environ.get("SFX","/home/user/data/sfx")
 def fade(x,a=.02,b=.05): x=np.array(x,np.float32); a,b=int(a*SR),int(b*SR); x[...,:a]*=np.linspace(0,1,a); x[...,-b:]*=np.linspace(1,0,b); return x
 def nz(d,a,b,col="pink"): return bp(noise(d,col),a,b)
@@ -154,9 +154,17 @@ def sfx():
     A(p_+1.36,rec("smash",1.95,1.9,.002,.4),1.25); A(p_+1.36,rec("blast_real",0,1.9,.002,.4),.90); A(p_+1.36,boom(2.,100,30,1.4),1.0); A(p_+1.8,rec("gravel",2.,1.4,.02,.1),.45); A(p_+1.4,rec("creak",7.2,2.,.1,.05),.45); A(p_+2.35,rec("feet",2.1,1.05,.03,.04),.55); A(p_+1.9,rec("riser",4.1,1.5,.1,.01),.60)
     for t,p in((.3,-.6),(.75,.5),(1.9,.7),(2.3,-.5),(2.7,.2),(3.0,-.7)): A(p_+t,pan(rec("plates",6.95,.6,.002,.3).mean(0),p),.42)
     x=B.x; i=int(64.78*SR); k=int(.05*SR); x[:,i-k:i]*=np.linspace(1,0,k); x[:,i:]=0      # hard cut to silence
+    # ================= part 2, the real story. Same street as the ending, but on fire
+    h=64.8; A(h+.35,ride(rec("rocket",20,2.7,.25,.06,(0,900)),[(0,.4),(2.6,1.2)]),.85); A(h+.35,rec("fire",10,2.7,.3,.06),.55); A(h+.3,rec("traffic_in",31,2.75,.2,.08),.34); A(h+.9,rec("creak",7.2,2.1,.2,.2,(0,1800)),.55); A(h+1.3,rec("gasp",0,1.2,.05,.4),.35)
+    h=67.8; A(h-.1,rec("flyby",.9,1.9,.05,.6,(0,2600)),.75); A(h,rec("crowd",7,3.5,.15,.2,None,1.,1.4),.30); A(h+1.9,rec("dock",0,1.8,.004,.8,(0,1400)),.55); A(h+1.9,boom(1.8,70,34,.7),.55); A(h+2.2,rec("creak",0,1.3,.2,.4,(0,900)),.30)
+    h=71.3; A(h,ride(nz(2.5,250,4200)[None].repeat(2,0),[(0,.9),(1.3,.5),(2.3,.03),(2.5,0)]),.50); [A(h+u,beep(1500-i*18,.03),.20) for i,u in enumerate(np.cumsum(.045+.012*np.arange(17)))]; A(h+2.2,boom(1.4,80,40,.7),.6)
+    h=73.8; A(h-.05,ride(rec("fire",14,4.1,.1,.1),[(0,.9),(2.,1.4),(4.,1.)]),.95); A(h,rec("rocket",44,4.,.15,.15,(0,300)),.55); A(h+.2,rec("creak",7.2,2.4,.2,.4,(0,1600)),.55)
+    for t,v,z in((.75,1.,8.9),(1.2,.7,4.1),(1.55,.95,7.2),(2.1,1.1,11.6)): A(h+t,rec("metal_blow",z,1.6,.004,.7),.85*v); A(h+t,boom(1.8,95,34,.8*v),.55); A(h+t+.05,rec("plates",7.,.8,.002,.4),.26)
+    h=77.8; A(h,wind(4.5,1.),.75); A(h+.5,rec("creak",0,2.2,.4,.9,(0,1400)),.22); A(h+2.6,rec("gravel",2.,1.2,.2,.6,(500,8000)),.14)
+    h=82.3; A(h,rec("birds",30,.82,.05,.02,(0,2400)),.16); A(h+.55,rec("flyby",1.4,.27,.05,.01),.55); A(h+.8,rec("smash",1.95,1.6,.002,.5),1.25); A(h+.8,boom(1.4,105,38,1.1),.85); A(h+.83,rec("plates",.03,.7,.002,.3),.75); A(h+.9,rec("gravel",0,2.0,.02,.7),.60); A(h+1.38,rec("plates",7.,.6,.002,.3),.38); A(h+1.75,rec("plates",13.,.6,.002,.3),.22)
     # ---- the real plan, Point Nemo, home
-    A(65.3,rec("steam",0,1.1,.05,.6,(110,2600)),.40); A(66.9,rec("creak",0,2.2,.4,.9,(0,700)),.28); A(65.3,ride(rec("rocket",30,3.9,.6,.6,(0,500)),[(0,.4),(2,1.),(3.9,.6)]),.42); A(69.4,reverb(rec("blast_far",4.45,2.6,.3,1.2,(0,200)),4.,.5,900),.32); A(69.2,rec("rocket",40,4.2,.9,1.2,(0,260)),.30)
-    A(73.4,rec("seawall",0,7.4,.4,.8),.34); A(73.6,rec("traffic_in",0,4.5,.5,1.4,(0,2600)),.16); A(77.0,rec("logo",0,3.6,.02,.8),.50)
+    A(86.3,rec("steam",0,1.1,.05,.6,(110,2600)),.40); A(87.9,rec("creak",0,2.2,.4,.9,(0,700)),.28); A(86.3,ride(rec("rocket",30,3.9,.6,.6,(0,500)),[(0,.4),(2,1.),(3.9,.6)]),.42); A(90.4,reverb(rec("blast_far",4.45,2.6,.3,1.2,(0,200)),4.,.5,900),.32); A(90.2,rec("rocket",40,4.2,.9,1.2,(0,260)),.30)
+    A(94.4,rec("seawall",0,7.4,.4,.8),.34); A(94.6,rec("traffic_in",0,4.5,.5,1.4,(0,2600)),.16); A(98.0,rec("logo",0,3.6,.02,.8),.50)
     return x[:,:int(D*SR)]
 def wread(p):
     with wave.open(p) as w: sr,ch=w.getframerate(),w.getnchannels(); x=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768

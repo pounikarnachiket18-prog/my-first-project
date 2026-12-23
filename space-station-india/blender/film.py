@@ -3,7 +3,7 @@ import shapely,sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__
 import fx; from fx import *
 FPS=24
 #  shot: (start, end) seconds on the film timeline
-SHOTS=dict(dock=(0,13.0),hero=(13.0,16.6),asteroid=(16.6,19.2),strike=(19.2,23.0),breakup=(23.0,26.8),reentry=(26.8,29.8),fanout=(29.8,32.0),marine=(32.0,34.6),sealink=(34.6,37.8),pune=(37.8,40.4),crash=(40.4,43.6),zeromile=(43.6,45.4),delhi=(45.4,48.6),flee=(48.6,51.2),plumes=(51.2,53.8),match=(53.8,57.0),stadium=(57.0,61.4),pitch=(61.4,64.8),deorbit=(64.8,69.2),nemo=(69.2,73.4),night=(73.4,80.8))
+SHOTS=dict(dock=(0,13.0),hero=(13.0,16.6),asteroid=(16.6,19.2),strike=(19.2,23.0),breakup=(23.0,26.8),reentry=(26.8,29.8),fanout=(29.8,32.0),marine=(32.0,34.6),sealink=(34.6,37.8),pune=(37.8,40.4),crash=(40.4,43.6),zeromile=(43.6,45.4),delhi=(45.4,48.6),flee=(48.6,51.2),plumes=(51.2,53.8),match=(53.8,57.0),stadium=(57.0,61.4),pitch=(61.4,64.8),deorbit=(64.8,69.2),nemo=(69.2,73.4),night=(73.4,80.8),hook=(90,93),scale=(93,96.5),rewind=(96.5,99),skylab=(99,103),outback=(103,107.5),roof=(107.5,111))
 L=lambda a,b,k:a+(b-a)*k
 E=lambda k:(lambda k:k*k*(3-2*k))(min(1,max(0,k)))
 V=Vector
@@ -336,12 +336,13 @@ def shot_night():
         C.drive(t); k=t/7.4; c.location=p0+h*22*k; e=math.radians(L(20,37,t/7.4)); az=math.radians(L(17,-9,t/7.4)); d=h*math.cos(e)*math.cos(az)-n_*math.cos(e)*math.sin(az)+V((0,0,math.sin(e))); S_.location=c.location+d*2600; tl=E((t-.9)/5.0); aim(c,c.location+h*200+n_*4+V((0,0,L(10,118,tl))),L(1,-1,k))
     return up,[c,S_],0.
 
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'story.py')).read(),'story.py','exec'))
 import direct
 if __name__=="__main__":
     a=[x for x in sys.argv[1:]]; O="/home/user/data/film"
     if "--out" in a: i=a.index("--out"); O=a[i+1]; del a[i:i+2]
     sh,W,SPP=a[0],int(a[1]),int(a[2]); s0,s1=SHOTS[sh]; F0,F1=round(s0*FPS),round(s1*FPS); N=F1-F0; R=range(N)
-    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{N-1}|set(dict(dock=(95,160,244),strike=range(16,44),breakup=(39,),plumes=range(38,62),match=range(16,50),marine=range(0,20),stadium=range(26,56),sealink=range(14,32),pune=range(4,37),delhi=range(34,44),crash=range(12,40),flee=range(22,32)).get(sh,())))   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
+    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{N-1}|set(dict(dock=(95,160,244),strike=range(16,44),breakup=(39,),plumes=range(38,62),match=range(16,50),marine=range(0,20),stadium=range(26,56),sealink=range(14,32),pune=range(4,37),delhi=range(34,44),crash=range(12,40),flee=range(22,32),rewind=range(0,34),roof=range(16,36),skylab=range(16,56)).get(sh,())))   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
     elif len(a)>3: R=[int(x) for x in a[3].split(",")] if "," in a[3] else range(int(a[3].split("-")[0]),min(N,int(a[3].split("-")[-1])+1))
     O=f"{O}/{sh}"; os.makedirs(O,exist_ok=True); R=[f for f in R if not os.path.exists(f"{O}/{f:04d}.png")]
     if not R: print("NOTHING TO DO",sh); sys.exit()

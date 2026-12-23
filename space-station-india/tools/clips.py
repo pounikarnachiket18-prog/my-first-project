@@ -4,7 +4,7 @@ import sys,os,ast,re,subprocess,numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F="/home/user/data/film"; T="/home/user/data/film_tween"; O=R+"/edit/public/clips"; os.makedirs(O,exist_ok=True)
-SH=eval(re.search(r"^SHOTS=(dict\(.*\))$",open(R+"/blender/film.py").read(),re.M).group(1)); rng=np.random.default_rng(1)
+SH=eval(re.search(r"^SHOTS=(dict\(.*?\)\))",open(R+"/blender/film.py").read(),re.M).group(1)); rng=np.random.default_rng(1)
 yy,xx=np.mgrid[-1:1:1920j,-1:1:1080j]; V=(1-.17*np.clip((xx**2*.55+yy**2*.75),0,1.3)**1.5)[...,None].astype(np.float32); G=[gaussian_filter(rng.standard_normal((1920,1080)).astype(np.float32),.7)*.016 for _ in range(6)]
 def grade(p,i,s):
     im=Image.open(p).convert("RGB"); x=np.asarray(im,np.float32)/255; h=np.clip(x-.80,0,1)*(1.6 if s=="night" else 1.); sm=h[::4,::4]; b=sum(np.stack([gaussian_filter(sm[...,c],q) for c in range(3)],-1)*g for q,g in((2,.5),(7,.6),(18,.7))); b=np.asarray(Image.fromarray((np.clip(b,0,1)*255).astype(np.uint8)).resize((1080,1920),Image.BICUBIC),np.float32)/255

@@ -1,14 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame} from 'remotion';
 
+import timeline from './timeline.json';
+
 const FPS = 24;
-// same table as blender/film.py (seconds on the film timeline)
-const SHOTS: [string, number, number][] = [
-  ['dock', 0, 13.0], ['hero', 13.0, 16.6], ['asteroid', 16.6, 19.2], ['strike', 19.2, 23.0], ['breakup', 23.0, 26.8], ['reentry', 26.8, 29.8],
-  ['fanout', 29.8, 32.0], ['marine', 32.0, 34.6], ['sealink', 34.6, 37.8], ['pune', 37.8, 40.4], ['crash', 40.4, 43.6], ['zeromile', 43.6, 45.4],
-  ['delhi', 45.4, 48.6], ['flee', 48.6, 51.2], ['plumes', 51.2, 53.8], ['match', 53.8, 57.0], ['stadium', 57.0, 61.4], ['pitch', 61.4, 64.8],
-  ['deorbit', 64.8, 69.2], ['nemo', 69.2, 73.4], ['night', 73.4, 80.8],
-];
+// written by tools/timeline.py: [shot, first frame, end frame]
+const SHOTS = timeline as [string, number, number][];
+const at = (n: string, d = 0) => SHOTS.find((s) => s[0] === n)![1] / FPS + d;
+const END = SHOTS[SHOTS.length - 1][2];
 const f = (s: number) => Math.round(s * FPS);
 const ease = Easing.bezier(0.16, 1, 0.3, 1);
 const cl = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -36,9 +35,9 @@ const PLACES: [string, string, number, number][] = [
   ['Mumbai', 'Marine Drive', 32.05, 34.55], ['Pune', 'Mumbai–Pune highway', 37.85, 40.35], ['Nagpur', 'Zero Mile', 43.65, 45.35],
   ['New Delhi', 'India Gate', 45.45, 48.5], ['Ahmedabad', 'Narendra Modi Stadium. Night match, live.', 53.85, 55.6],
 ];
-const Tag: React.FC<{dur: number}> = ({dur}) => {
+const Tag: React.FC<{dur: number; text: string}> = ({dur, text}) => {
   const t = useCurrentFrame();
-  return <div style={{position: 'absolute', top: 212, left: 84, fontFamily: 'JK', fontWeight: 500, fontSize: 30, color: '#fff', opacity: 0.82 * interpolate(t, [0, 10, dur - 10, dur], [0, 1, 1, 0], cl), textShadow: '0 1px 12px rgba(0,0,0,.7)'}}>CGI simulation. This has not happened.</div>;
+  return <div style={{position: 'absolute', top: 212, left: 84, fontFamily: 'JK', fontWeight: 500, fontSize: 30, color: '#fff', opacity: 0.82 * interpolate(t, [0, 10, dur - 10, dur], [0, 1, 1, 0], cl), textShadow: '0 1px 12px rgba(0,0,0,.7)'}}>{text}</div>;
 };
 const EndCard: React.FC = () => {
   const t = useCurrentFrame();
@@ -49,24 +48,46 @@ const EndCard: React.FC = () => {
     </AbsoluteFill>
   );
 };
+const FACTS: [string, string, number, number][] = [
+  ['What if it fell on your city?', '', at('hook', 0.3), at('hook', 2.95)],
+  ['109 metres', 'Almost as big as a cricket field. It weighs about 420 tonnes.', at('scale', 0.5), at('scale', 3.45)],
+  ['Skylab', 'In July 1979, NASA’s first station fell over Western Australia.', at('skylab', 0.2), at('skylab', 3.95)],
+  ['A $400 fine', 'For littering. Nobody was hurt.', at('outback', 0.5), at('outback', 4.4)],
+  ['Florida, 2024', 'A small piece from today’s station went through a roof.', at('roof', 1.0), at('roof', 3.45)],
+  ['The real plan', 'NASA is paying up to $843 million for a ship that will guide it down.', at('deorbit', 0.4), at('deorbit', 4.2)],
+  ['Point Nemo', 'South Pacific. The farthest place from any land.', at('nemo', 0.3), at('nemo', 3.9)],
+];
+const TAGS: [string, number, number][] = [
+  ['CGI simulation. This has not happened.', 13.2, 64.6], ['CGI simulation. This has not happened.', at('hook', 0.3), at('hook', 2.95)], ['CGI reconstruction.', at('skylab', 0.2), at('roof', 3.45)],
+];
+const Rewind: React.FC<{dur: number}> = ({dur}) => {
+  const t = useCurrentFrame();
+  const k = interpolate(t, [4, 50], [0, 1], {...cl, easing: Easing.bezier(0.3, 0, 0.15, 1)});
+  return (
+    <AbsoluteFill style={{alignItems: 'center', opacity: interpolate(t, [0, 5, dur - 4, dur], [0, 1, 1, 0], cl)}}>
+      <div style={{position: 'absolute', top: 1410, fontFamily: 'JK', fontWeight: 700, fontSize: 210, letterSpacing: -6, color: '#fff', fontVariantNumeric: 'tabular-nums'}}>{Math.round(2026 - 47 * k)}</div>
+    </AbsoluteFill>
+  );
+};
 export const Film: React.FC<{audio: string}> = ({audio}) => {
   const t = useCurrentFrame();
   return (
     <AbsoluteFill style={{background: '#000'}}>
       {SHOTS.map(([n, a, b]) => (
-        <Sequence key={n} from={f(a)} durationInFrames={f(b) - f(a)} premountFor={12}>
+        <Sequence key={n} from={a} durationInFrames={b - a} premountFor={12}>
           <OffthreadVideo muted src={staticFile(`clips/${n}.mp4`)} style={{width: 1080, height: 1920}} />
         </Sequence>
       ))}
       <Sequence from={f(1.2)} durationInFrames={f(4.6) - f(1.2)}><Place name="408 km up" sub="International Space Station" dur={f(4.6) - f(1.2)} /></Sequence>
-      <Sequence from={f(13.2)} durationInFrames={f(64.6) - f(13.2)}><Tag dur={f(64.6) - f(13.2)} /></Sequence>
-      {PLACES.map(([n, s, a, b]) => (
+      {TAGS.map(([x, a, b]) => (
+        <Sequence key={a} from={f(a)} durationInFrames={f(b) - f(a)}><Tag text={x} dur={f(b) - f(a)} /></Sequence>
+      ))}
+      {[...PLACES, ...FACTS].map(([n, s, a, b]) => (
         <Sequence key={n} from={f(a)} durationInFrames={f(b) - f(a)}><Place name={n} sub={s} dur={f(b) - f(a)} /></Sequence>
       ))}
-      <Sequence from={f(65.2)} durationInFrames={f(69.0) - f(65.2)}><Place name="The real plan" sub="NASA will guide it down, over empty ocean." dur={f(69.0) - f(65.2)} /></Sequence>
-      <Sequence from={f(69.5)} durationInFrames={f(73.1) - f(69.5)}><Place name="Point Nemo" sub="South Pacific. The farthest place from any land." dur={f(73.1) - f(69.5)} /></Sequence>
-      <Sequence from={f(78.0)}><EndCard /></Sequence>
-      <AbsoluteFill style={{background: '#000', opacity: Math.max(interpolate(t, [0, 10], [1, 0], cl), interpolate(t, [1923, 1938], [0, 1], cl))}} />
+      <Sequence from={f(at('rewind'))} durationInFrames={60}><Rewind dur={60} /></Sequence>
+      <Sequence from={f(at('night', 4.6))}><EndCard /></Sequence>
+      <AbsoluteFill style={{background: '#000', opacity: Math.max(interpolate(t, [0, 10], [1, 0], cl), interpolate(t, [END - 16, END - 1], [0, 1], cl))}} />
       <Audio src={staticFile(audio)} />
     </AbsoluteFill>
   );
