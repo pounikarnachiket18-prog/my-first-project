@@ -92,7 +92,7 @@ def beep(f=880,d=.16): t=t_(d); return fade(np.sin(2*np.pi*f*t)+.3*np.sin(2*np.p
 def waves(d,v=1.): t=t_(d); return fade(np.vstack([nz(d,200,1800)*(.6+.4*np.sin(2*np.pi*.14*t+k)) for k in(0,1.3)]),.2,.3)*v*.5
 def wind(d,v=1.): t=t_(d); return fade(np.vstack([nz(d,150,900)*(1+.4*np.sin(2*np.pi*.3*t+k)) for k in(0,2)]),.1,.2)*v*.4
 def riser(d,v=1.): t=np.linspace(0,1,int(d*SR)); f=80*2**(t*2.2); return fade((nz(d,300,6000)*.5+(2*((np.cumsum(f)/SR)%1)-1)*.15)*t**2.4,.02,.02)*v
-RC={}
+RC={}; PG=[(.17,.40),(.53,.32)]
 def rec(name,t0=0.,d=2.,a=.02,b=.15,f=None,rate=1.,w=1.):
     """a slice of a real recording, level-matched to -14 dB RMS (peaks caught by the mix limiter)"""
     if name not in RC:
@@ -193,6 +193,11 @@ def sfx():
     # ---- the real plan, Point Nemo, home
     f=TL["usdv"][0]; G=B.add; G(f,ride(rec("rocket",30,3.2,.4,.2,(0,300)),[(0,.5),(3.,.8)]),.42); G(f+.1,rec("creak",0,2.4,.4,.8,(0,700)),.25); [G(f+u,rec("steam",0,.35,.004,.2,(200,4000)),.34) for u in(.5,1.3,2.2)]; G(f-.1,rec("flyby",1.1,2.0,.1,.7,(0,2200)),.50)
     f=TL["deorbit"][0]; G(f+.42,ride(rec("rocket",12,2.05,.03,.12,(0,1600)),[(0,1.3),(.5,1.),(2.,.85)]),1.0); G(f+.42,boom(2.6,85,28,1.4),.95); G(f+.42,ride(nz(2.0,200,3000)[None].repeat(2,0),[(0,.9),(.6,.5),(2.,.3)]),.40); G(f+.6,rec("creak",7.2,2.2,.1,.4,(0,1400)),.45)
+    # ---- the wall calendar: pages flying back to July 1979, then March 2024; the marker rings the day
+    c=TL["rewind"][0]+.91; G(c-.12,rec("flyby",1.75,.5,.1,.1,(300,6000)),.22)
+    for i in range(10): G(c+.22+1.18*(i/9)**.9+.05,pan(rec(("page1","page2")[i%2],*PG[i%2],.004,.08,None,1.+.05*(i%3)).mean(0),(-.3,.3)[i%2]),.36+.02*i)
+    G(c+1.86,rec("page1",*PG[0],.004,.1,(0,1800)),.55); G(c+2.08,rec("marker",.05,.42,.01,.08),.75)
+    c=TL["roof"][0]+.02; [G(c+t,rec(n,*PG[j],.004,.08),.70) for t,n,j in((.05,"page1",0),(.24,"page2",1))]; G(c+.83,rec("marker",.05,.42,.01,.08),.80)
     f=TL["push"][0]; G(f-.05,ride(rec("rocket",12,3.4,.05,.10,(0,1500)),[(0,.8),(3.3,1.1)]),.95); G(f+1.1,ride(rec("fire",6,2.25,.5,.08),[(0,.3),(2.2,1.7)]),.95); G(f+1.2,ride(nz(2.15,400,5200)[None].repeat(2,0),[(0,.1),(2.1,.9)]),.30); G(f+.9,rec("creak",7.2,2.3,.1,.3,(0,1800)),.60); G(f+2.0,rec("screech",0,1.3,.2,.2,None,.7),.35)
     f=TL["sea"][0]; h=f+1.35; G(f-.15,rec("seawall",4,3.9,.15,.25),.42); G(f-.1,wind(3.8,1.),.45); G(f+.05,ride(rec("fire",6,1.35,.2,.03),[(0,.2),(1.3,1.)]),.45); G(h-1.45,rec("flyby",.95,1.5,.1,.05),.85); G(h,rec("water_blast",0,2.2,.002,.6),1.25); G(h,rec("blast_real",0,1.8,.002,.6),.55); G(h+.15,rec("water_blast",5.,2.,.01,.5),.80); G(h,boom(3.,80,25,1.3),.9)
     A(94.4,rec("seawall",0,7.4,.4,.8),.34); A(94.6,rec("traffic_in",0,4.5,.5,1.4,(0,2600)),.16); B.add(TL["night"][0]+6.5,rec("logo",0,2.8,.02,.8),.20)
