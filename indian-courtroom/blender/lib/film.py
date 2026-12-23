@@ -141,7 +141,7 @@ def _(A, t, d, T): judge(A, t, {"stern": 1.}); return cam(dict(cam=(.27, -.44, 1
 @film("S11", "home", ("HUSBAND",))
 def _(A, t, d, T):
     tap = .010*max(0, math.sin(t*13)); hh = {"L": ((-1.72, -.50, .798+tap*.4), (-.4, -1, -.05), UP, 16+tap*900), "R": HH["R"]}; husband(A, t, {"cold": 1.}, hands=hh, lean=4)
-    return cam(dict(cam=(-1.62, .20, 1.40), at=(-1.91, -.86, .92), lens=60, f=3.5, focus=(-1.9, -.85, .94), scr={"j": feed("fj11", t)}), dict(cam=(-1.63, .15, 1.385), lens=62), ease(t/d*.8+.1), .003, t)
+    return cam(dict(cam=(-1.66, .16, 1.36), at=(-1.955, -.86, .845), lens=66, f=3.5, focus=(-1.9, -.85, .94), scr={"j": feed("fj11", t)}), dict(cam=(-1.68, .09, 1.335), lens=69), ease(t/d*.8+.1), .003, t)
 @film("S12", "home", ("HUSBAND",))
 def _(A, t, d, T):
     v, e = speak("L08", T); s = path(t, [(0, 0.), (.88, 1.), (1.17, 0.)], .13); q = ss(2.3, 2.7, t)       # his eyes slip to her just before the lie
