@@ -7,3 +7,4 @@ __pycache__/
 *.blend1
 node_modules/
 remotion/public/
+renders/lookdev/*_[ve][0-9].png
