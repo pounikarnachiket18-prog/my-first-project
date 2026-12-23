@@ -9,7 +9,5 @@ for f in range(a, b+1, step):
     p = f"{out}/{f:04d}.jpg"
     if os.path.exists(p): continue
     t0 = time.time(); t = (f-1)/FPS
-    for o in [o for o in bpy.data.objects if o.name.startswith("TMP_") and o.name != "TMP_l"]: bpy.data.objects.remove(o)
-    fr = sh["f"](A, t, N/FPS, START.get(sid, 0)+t); [x.apply(1) for x in A.values()]; s.frame_set(1); R.camera(fr); R.area(fr); R.hide(A, fr.get("hide", ()))
-    if "scr" in fr: R.screens(lambda k: fr["scr"].get(k))
+    R.frame(sh, A, t, N/FPS, START.get(sid, 0))
     t1 = time.time(); s.render.filepath = p; bpy.ops.render.render(write_still=True); print("FRAME", sid, f, "pose %.1f render %.1f" % (t1-t0, time.time()-t1), flush=True)

@@ -25,7 +25,15 @@ def hide(A, names):
     for a in A.values():
         for o in [a.rig]+list(a.rig.children_recursive): o.hide_render = a.rig.name.split("_")[0] in names
     for o in bpy.data.objects:
+        if any(q in o.name for q in ('_wire', '_bud1', '_bud-1', '_stem')) and 'ear' in names: o.hide_render = True
         if o.name.startswith('Mon'): o.hide_render = 'Mon' in names
 def area(fr):
     if "light" in fr and not bpy.data.objects.get("TMP_l"):
         lo, to, pw = fr["light"]; l = bpy.data.lights.new("TMP_l", 'AREA'); l.size = .7; l.energy = pw; l.color = (1, .87, .72); o = bpy.data.objects.new("TMP_l", l); bpy.context.scene.collection.objects.link(o); o.location = lo; o.rotation_euler = (Vector(to)-Vector(lo)).to_track_quat('-Z', 'Y').to_euler()
+def frame(sh, A, t, d, T0):
+    """pose everything for one moment of a shot"""
+    for o in [o for o in bpy.data.objects if o.name.startswith("TMP_") and o.name != "TMP_l"]: bpy.data.objects.remove(o)
+    for m in [m for m in bpy.data.meshes if not m.users]: bpy.data.meshes.remove(m)
+    fr = sh["f"](A, t, d, T0+t); [x.apply(1) for x in A.values()]; bpy.context.scene.frame_set(1); camera(fr); area(fr); hide(A, fr.get("hide", ()))
+    if "scr" in fr: screens(lambda k: fr["scr"].get(k))
+    return fr

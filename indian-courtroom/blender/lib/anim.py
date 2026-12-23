@@ -36,7 +36,7 @@ class Pose:
         w = s.head("wrist."+S); a = s.head("finger2-1."+S)-w; b = s.head("finger5-1."+S)-w; pn = a.cross(b).normalized()
         for f in range(1, 6):
             for k in range(1, 4):
-                n = f"finger{f}-{k}.{S}"; d = (s.tail(n)-s.head(n)).normalized(); ax = d.cross(pn).normalized()*(1 if S == "L" else -1)
+                n = f"finger{f}-{k}.{S}"; d = (s.tail(n)-s.head(n)).normalized(); ax = d.cross(pn).normalized()*(1 if S == "L" else -1) if k == 1 or f == 1 else ax   # one hinge axis per finger, so a fist can close past 90 degrees
                 c = (thumb if thumb is not None else curl*.45) if f == 1 else (index if f == 2 and index is not None else curl*(1+.10*(f-2)))
                 s.axis(n, ax*s.fs, c*(1 if k == 1 else 1.15))
     fs = -1
