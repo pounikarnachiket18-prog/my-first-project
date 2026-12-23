@@ -19,7 +19,7 @@
       { "n": 4, "name": "1995", "seconds": 6, "fadeOut": 0, "shots": [{"id": "04", "dir": "film/04", "prefix": "04_", "frames": 144, "fade": 0}]},
       { "n": 5, "name": "The first oak", "seconds": 7, "fadeOut": 0, "shots": [{"id": "05", "dir": "film/05", "prefix": "05_", "frames": 168, "fade": 0}]},
       { "n": 6, "name": "Row on row", "seconds": 5, "fadeOut": 0, "shots": [{"id": "06", "dir": "film/06", "prefix": "06_", "frames": 120, "fade": 0}]},
-      { "n": 7, "name": "On purpose", "seconds": 8, "fadeOut": 0 },
+      { "n": 7, "name": "On purpose", "seconds": 8, "fadeOut": 0, "shots": [{"id": "07", "dir": "film/07", "prefix": "07_", "frames": 192, "fade": 0}]},
       { "n": 8, "name": "Hedge, daffodils, bench", "seconds": 9, "fadeOut": 0 },
       { "n": 9, "name": "Knee, shoulder, sky", "seconds": 8, "fadeOut": 0 },
       { "n": 10, "name": "Only a wood", "seconds": 6, "fadeOut": 0 },
