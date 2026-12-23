@@ -5,6 +5,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from mathutils import Vector, Matrix
 from lib import sets as S, cast, characters as ch, anim as an
 SHOTS = dict(A=dict(frames=76), B=dict(frames=62), C=dict(frames=78))
+def tuck_hem(A):
+    """seated: the jumper's side and back hem folds away under the gilet instead of catching on the thighs"""
+    import bmesh
+    o = next(o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("jumper") and o.name.startswith(A["rig"].name.split("_rig")[0][:6]))
+    hip = A["rig"].data.bones["upperleg01.L"].head_local.z; bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < hip+.06 and (abs(v.co.x) > .09 or v.co.y > .02)], context="VERTS"); bm.to_mesh(o.data); bm.free()
 def setup(shot):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; n = SHOTS[shot]["frames"]; s.frame_start, s.frame_end = 1, n; s.render.fps = 24
     A = ch.build(cast.ARTHUR_OLD); rig = A["rig"]; kb = A["body"].data.shape_keys.key_blocks; P = an.Pose(rig)
@@ -32,6 +38,7 @@ def setup(shot):
         rig.location = (.30, -.02, 0)
         for f in range(1, n+1):
             t = f/24; b = math.sin(t*1.35-.6); an.sit(P, breath=b); k = an.ss(1.0, 2.4, t); an.head_look(P, yaw=-7+5*k+.8*math.sin(t*.9), pitch=9-13*k, roll=1.5-1.5*k, eyes=(4-4*k, 5-5*k)); P.key(f)
+        tuck_hem(A)
         ks = [(1, 0), (30, .02), (60, 1), (78, 1)]
         for f, v in ks:
             for e, a, bb in (("mouth-corner-puller", .15, 1.0), ("eye-left-slit", .05, .28), ("eye-right-slit", .05, .28), ("eyebrows-left-inner-up", .55, .30), ("eyebrows-right-inner-up", .55, .30), ("eyebrows-left-up", 0, .18), ("eyebrows-right-up", 0, .18)): an.keyval(kb, e, f, a+(bb-a)*v)
