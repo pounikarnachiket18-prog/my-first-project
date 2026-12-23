@@ -68,6 +68,7 @@ export const Film: React.FC<{audio: string}> = ({audio}) => {
       {PLACES.map(([n, s, a, b]) => (
         <Sequence key={n} from={f(a)} durationInFrames={f(b) - f(a)}><Place name={n} sub={s} dur={f(b) - f(a)} /></Sequence>
       ))}
+      <Sequence from={f(61.6)} durationInFrames={f(65.4) - f(61.6)}><Place name="The real plan" sub="NASA will guide it down, over empty ocean." dur={f(65.4) - f(61.6)} /></Sequence>
       <Sequence from={f(65.9)} durationInFrames={f(69.4) - f(65.9)}><Place name="Point Nemo" sub="South Pacific. The farthest place from any land." dur={f(69.4) - f(65.9)} /></Sequence>
       <Sequence from={f(75.9)}><EndCard /></Sequence>
       <AbsoluteFill style={{background: '#000', opacity: Math.max(interpolate(t, [0, 10], [1, 0], cl), interpolate(t, [1880, 1895], [0, 1], cl))}} />
