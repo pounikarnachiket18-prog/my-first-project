@@ -2,7 +2,7 @@
 import sys, numpy as np
 from scipy.ndimage import gaussian_filter as G
 from PIL import Image
-PRE = dict(street=dict(haze=(.74, .66, .54), d0=26, d1=230, hmax=.46, exp=1.12, sat=1.0, warm=.05), room=dict(haze=(.5, .4, .3), d0=1e4, d1=2e4, hmax=0, exp=2.1, sat=.95, warm=.04))
+PRE = dict(msk=dict(haze=(.60, .57, .52), d0=24, d1=200, hmax=.3, exp=1.5, sat=.85, warm=.02, sky=0), dusk=dict(haze=(.10, .14, .24), d0=18, d1=200, hmax=.30, exp=2.5, sat=.95, warm=.01, sky=0), flat=dict(haze=(.50, .53, .56), d0=15, d1=220, hmax=.55, exp=1.25, sat=.8, warm=.0, sky=0), glow=dict(haze=(.5, .4, .3), d0=1e4, d1=2e4, hmax=0, exp=1.3, sat=.9, warm=-.02), street=dict(haze=(.74, .66, .54), d0=26, d1=230, hmax=.46, exp=1.12, sat=1.0, warm=.05), room=dict(haze=(.5, .4, .3), d0=1e4, d1=2e4, hmax=0, exp=2.1, sat=.95, warm=.04), day=dict(haze=(.5, .4, .3), d0=1e4, d1=2e4, hmax=0, exp=1.5, sat=.85, warm=.015), lamp=dict(haze=(.5, .4, .3), d0=1e4, d1=2e4, hmax=0, exp=2.0, sat=.95, warm=.04))
 
 
 def load(p):
@@ -21,7 +21,7 @@ def tone(x):
 def grade(c, z, preset='street', seed=0):
     P = PRE[preset]; h = c.shape[0]; c = np.nan_to_num(c); c = np.minimum(c, 30)
     t = np.clip((np.minimum(z, P['d1']) - P['d0']) / (P['d1'] - P['d0']), 0, 1) ** .62 * P['hmax']; t = np.where(z > 700, .18 * (P['hmax'] > 0), t)[..., None]; c = c * (1 - t) + np.array(P['haze'], 'f4') * t
-    if P['hmax']:                                       # sky: pale gold at the horizon to soft blue overhead
+    if P['hmax'] and P.get('sky', 1):                                       # sky: pale gold at the horizon to soft blue overhead
         v = np.linspace(0, 1, h)[:, None, None] / .5; v = np.clip(v, 0, 1) ** .8; k = np.array((.74, .98, 1.30), 'f4') * (1 - v) + np.array((1.42, 1.20, .92), 'f4') * v; c = np.where((z > 700)[..., None], c * k * 1.12, c)
     hi = np.maximum(c - 1.1, 0); s = h / 1920; b = sum(G(hi, (r * s, r * s, 0)) for r in (6, 22, 70)) / 3; c = c + b * np.array((.42, .30, .20), 'f4'); c = tone(c * P['exp'] * .62) ** (1 / 2.2)
     L = (c * (.3, .59, .11)).sum(2, keepdims=True); c = L + (c - L) * P['sat']; w = P['warm']; m = L ** 1.2; c = c + m * np.array((w, w * .35, -w * .7)) + (1 - m) * .5 * np.array((-w * .5, 0, w * .55)); c = c * .965 + .018

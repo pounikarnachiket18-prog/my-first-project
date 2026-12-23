@@ -358,6 +358,30 @@ class Person:
         pb.rotation_quaternion = (r.inverted() @ Matrix.Rotation(math.radians(deg), 3, ax) @ r).to_quaternion()
         if frame is not None: pb.keyframe_insert('rotation_quaternion', frame=frame)
 
+    # ---- hands --------------------------------------------------------
+    def _def(s, n):
+        """Accumulated deform rotation of a bone in armature space."""
+        return s.arm.pose.bones[n].matrix.to_3x3() @ s.arm.data.bones[n].matrix_local.to_3x3().inverted()
+
+    def reach(s, sd, tgt, pole=(0, .3, -1), fwd=None, palm=(0, 0, -1), curl=12, thumb=10):
+        """Put the wrist at a world point (two-bone solve after the spine is posed). fwd: finger direction, palm: palm normal (world). curl: degrees per finger joint."""
+        B = s.arm.data.bones; PB = s.arm.pose.bones; sg = 1 if sd == 'L' else -1; h = lambda n: B[n + '.' + sd].head_local; up = lambda: bpy.context.view_layer.update()
+        PB['upperarm01.' + sd].rotation_mode = PB['lowerarm01.' + sd].rotation_mode = 'QUATERNION'; PB['upperarm01.' + sd].rotation_quaternion = (1, 0, 0, 0); PB['lowerarm01.' + sd].rotation_quaternion = (1, 0, 0, 0); up()
+        W = s.arm.matrix_world; WR = W.to_3x3().normalized(); Q = s._def('upperarm01.' + sd); d = Q.transposed() @ (W.inverted() @ Vector(tgt) - PB['upperarm01.' + sd].head); a = (h('lowerarm01') - h('upperarm01')).length; b = (h('wrist') - h('lowerarm01')).length
+        L = min(d.length, (a + b) * .998); s.short = d.length - L; n = d.normalized(); c = (a * a - b * b + L * L) / (2 * L); q = Q.transposed() @ WR.transposed() @ Vector((pole[0] + sg * .5, pole[1], pole[2])); q = (q - n * q.dot(n)).normalized(); e = n * c + q * math.sqrt(max(0, a * a - c * c)); s.aim(sd, e, n * L - e); up()
+        f0 = (h('finger3-1') - h('wrist')).normalized(); ac = h('finger5-1') - h('finger2-1'); ac = (ac - f0 * ac.dot(f0)).normalized(); pn = f0.cross(ac) * -sg
+        if fwd:
+            f = WR.transposed() @ Vector(fwd).normalized(); p = WR.transposed() @ Vector(palm); p = (p - f * p.dot(f)).normalized(); R = Matrix((f, p, f.cross(p))).transposed() @ Matrix((f0, pn, f0.cross(pn))); r = s.rest['wrist.' + sd]; Qp = s._def('lowerarm02.' + sd); k = PB['wrist.' + sd]; k.rotation_mode = 'QUATERNION'; k.rotation_quaternion = (r.transposed() @ Qp.transposed() @ R @ r).to_quaternion()
+        x = f0.cross(pn)
+        for i in range(2, 6):
+            for j in range(1, 4): s.rotax(f'finger{i}-{j}.{sd}', x, curl * (.7 + .15 * i / 5 + .15 * j))
+        for j in (2, 3): s.rotax(f'finger1-{j}.{sd}', x, thumb)
+
+    def sit(s, turn=0, nod=0, lean=0, knee=82):
+        s.arm.delta_location.z = 0
+        for sd, g in (('L', 1), ('R', -1)): s.rot('upperleg01.' + sd, x=-knee, z=g * 3); s.rot('lowerleg01.' + sd, x=knee); s.arms(sd, 22, 55, cross=25)
+        s.rot('spine03', x=lean, z=turn * .3); s.rot('neck01', z=turn * .3); s.rot('head', z=turn * .5, x=nod)
+
     STANCE = .60
 
     def leg(s):
