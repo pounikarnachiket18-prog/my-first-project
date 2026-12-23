@@ -66,12 +66,12 @@ def arthur_wardrobe(ctx):
             shape=jshape, trims=[(nk, [(.002, .012), (.004, .022), (.010, .010), (.007, -.008), (.004, -.022)], 1), (hem, [(-.001, .012), (0, .022), (0, .014)], 1), (cuff, [(-.013, .006), (-.002, .018), (0, .018)], 1)])
     # quilted gilet, open front
     q = M.cloth(N+"_gilet", sp["c_gilet"], "quilt", rough=.62, sheen=.1); lin = M.cloth(N+"_gilet_trim", sp["c_gilet2"], "cord", scale=1.2)
-    M.stitched_logo(q, .146, neck[2]-.165, .082)
+    if sp.get("logo", 1): M.stitched_logo(q, .146, neck[2]-.165, .082)
     front = C[:,1] < neck[1]
     sel = (z > hipz-.01) & (z < neck[2]+.005) & (armw < .62) & ~((np.abs(C[:,0]) < np.interp(z, [hipz, neck[2]-.06, neck[2]], [.042, .042, .062])) & front)
     def gshape(c):
         c = jshape(c); f = c[:,1] < neck[1]; w = smoothstep(neck[2]-.10, hipz, c[:,2]); c[:,0] += np.sign(c[:,0])*f*.018*w*np.exp(-(np.abs(c[:,0])/.12)**2); return c
-    gl = garment(ctx, "gilet", sel, .031, [q, lin], smooth=8, fold=.006, foldfreq=(6, 6, 12), seed=2, thick=.014, shape=gshape, edges=26)
+    if sp.get("gilet", 1): gl = garment(ctx, "gilet", sel, .031, [q, lin], smooth=8, fold=.006, foldfreq=(6, 6, 12), seed=2, thick=.014, shape=gshape, edges=26)
     # corduroy trousers
     tr = M.cloth(N+"_trousers", sp["c_trousers"], "tweed", col2="#3a2c22", scale=.8)
     kn, an, hp = ctx["knee"], ctx["ank"], J["joint-l-upper-leg"]
@@ -113,6 +113,7 @@ def arthur_groom(ctx):
         return d+n*(.55*h*max(f, 0)*(1-t))
     ln = lambda p: (.030+.062*smoothstep(e[2]+.01, top-.01, np.array([p[2]]))[0])*hs*sp.get("hair_len", 1)
     hair(b, ctx["rig"], ctx["N"]+"_hair", P, Nn, uv, flow, ln, 520, .00036*sp.get("hair_thick", 1), hm, steps=11, clump=.72, lift=.007, seed=1, jitter=.12, hug=.8)
+    if sp.get("beard_len", 1) == 0: brows(ctx, hm, n=380, thick=.0062, length=.014, arch=.3); return
     # beard: jaw, chin, moustache
     jaw = (z < m[2]+.032*hs) & (z > m[2]-.060*hs) & (y < ey-.004)
     line = m[2]+.012*hs+.030*hs*smoothstep(.030*hs, .062*hs, np.abs(x))+.03*hs*smoothstep(ey-.045*hs, ey-.012, y)
@@ -256,10 +257,21 @@ def clara_groom(ctx):
         def cflow(p, n, t): s = 1 if p[0] > part else -1; return np.array([s*(1.0+.05*math.sin(p[1]*60)), .45*np.clip((p[1]-cen[1])/(.08*hs), -1, 1), -.55])
         o = hair(b, ctx["rig"], ctx["N"]+"_crown", P, Nn, uv, cflow, lambda p: .125*hs, 420, .00038, hm, steps=12, clump=.6, lift=.0032, seed=8, jitter=.04, hug=.95); ctx["parts"].append(o)
     brows(ctx, hm, n=230, thick=.0042, length=.012, arch=.55, lift=.002, rad=.00034)
-    straw_hat(ctx, M.cloth(ctx["N"]+"_ribbon", sp["c_ribbon"], "plain", rough=.5))
+    if sp.get("hat", 1): straw_hat(ctx, M.cloth(ctx["N"]+"_ribbon", sp["c_ribbon"], "plain", rough=.5))
 
 CLARA = dict(name="Clara", macro=dict(gender=0.0, age=.70, muscle=.42, weight=.50, proportions=.70, height=.52, cupsize=.42, firmness=.6),
     face={"head/head-oval": .5, "cheek/l-cheek-bones-incr": .5, "cheek/l-cheek-volume-incr": .45, "nose/nose-point-up": .35, "nose/nose-scale-vert-decr": .25, "nose/nose-width2-decr": .2, "eyes/l-eye-corner2-up": .2,
           "mouth/mouth-scale-horiz-incr": .45, "mouth/mouth-angles-up": .45, "mouth/mouth-lowerlip-volume-incr": .3, "chin/chin-width-decr": .2, "chin/chin-height-decr": .15, "mouth/mouth-dimples-in": .5, "eyes/l-eye-bag-decr": .6, "head/head-age-decr": .35, "torso/torso-scale-horiz-decr": .45, "arms/l-upperarm-fat-decr": .4, "arms/l-upperarm-shoulder-muscle-decr": .5},
     head=1.31, eye=1.32, skin="#e3b08c", blush="#d9705c", blush_amt=.55, lip="#bf5f57", lip_amt=.75, iris="#6d4a24", freckle=.8, lash_col=(.03, .018, .012), scalp="#3a2519",
     hair="#20130d", hair_tip="#3a2216", grey=.03, c_dress="#efe4cd", c_dress2="#6f8f63", c_cardi="#d0694f", c_boot="#8a5733", c_ribbon="#5f8a6a", hide=clara_hide, wardrobe=clara_wardrobe, groom=clara_groom)
+
+# ================================================================= friends and passers-by (recognisable at a glance by build, hair and colour)
+_F = {k: v for k, v in ARTHUR["face"].items() if not k.startswith(("nose/nose-hump", "head/head-rect"))}
+BEN = {**ARTHUR, "name": "Ben", "macro": dict(gender=1.0, age=.72, muscle=.62, weight=.70, proportions=.55, height=.44), "face": {**_F, "head/head-round": .6, "nose/nose-scale-horiz-incr": .5, "cheek/l-cheek-volume-incr": .5, "chin/chin-width-incr": .5}, "skin": "#dba084", "blush_amt": .8, "iris": "#5b4a2c",
+    "hair": "#7a4424", "hair_tip": "#a8683a", "grey": .10, "hair_len": .72, "beard_len": 0, "scalp": "#a06a48", "c_jumper": "#a4532c", "gilet": 0, "logo": 0, "c_trousers": "#4c5560", "c_boot": "#4a3526"}
+_G = {k: v for k, v in CLARA["face"].items()}
+MAEVE = {**CLARA, "name": "Maeve", "macro": dict(gender=0.0, age=.92, muscle=.45, weight=.40, proportions=.62, height=.74, cupsize=.38, firmness=.5), "face": {**_G, "head/head-age-decr": 0., "nose/nose-scale-vert-incr": .3, "head/head-oval": .7}, "skin": "#dba98c", "freckle": .3, "iris": "#4c6a52",
+    "hair": "#b9b6ae", "hair_tip": "#e4e1d8", "grey": .7, "scalp": "#cfa287", "hat": 0, "crown": 1, "c_jumper": "#e2d3b2", "c_gilet": "#5d6b3c", "c_gilet2": "#8a5a34", "logo": 0, "c_trousers": "#5a4638", "c_boot": "#5e3d27", "hide": arthur_hide, "wardrobe": arthur_wardrobe}
+IMOGEN = {**CLARA, "name": "Imogen", "macro": dict(gender=0.0, age=.62, muscle=.5, weight=.44, proportions=.68, height=.56, cupsize=.40, firmness=.6), "face": {**_G, "head/head-round": .3, "cheek/l-cheek-bones-incr": .7}, "skin": "#9a6747", "blush": "#8c3f34", "lip": "#8a463f", "freckle": 0., "iris": "#3a2413",
+    "hair": "#17100c", "hair_tip": "#2c1d14", "grey": .0, "scalp": "#2a1a12", "hat": 0, "crown": 1, "c_jumper": "#c9793a", "c_gilet": "#e3d6b8", "c_gilet2": "#8a5a34", "logo": 0, "c_trousers": "#3f4a57", "c_boot": "#5e3d27", "hide": arthur_hide, "wardrobe": arthur_wardrobe}
+WALKER = {**CLARA, "name": "Walker", "macro": dict(gender=0.0, age=.60, muscle=.5, weight=.48, proportions=.62, height=.50, cupsize=.40, firmness=.6), "face": {**_G}, "hair": "#8a5a2e", "hair_tip": "#c08a4c", "scalp": "#8a6244", "hat": 0, "crown": 1, "c_jumper": "#7a8f9c", "gilet": 0, "c_gilet": "#b8862f", "c_gilet2": "#8a5a34", "logo": 0, "c_trousers": "#3e4652", "c_boot": "#5a5f3c", "hide": arthur_hide, "wardrobe": arthur_wardrobe}

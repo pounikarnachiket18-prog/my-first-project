@@ -7,7 +7,7 @@ from lib import sets as S, vegetation as V, materials as M, cast, characters as 
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
-FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "12": 288}
+FRAMES = {"01": 168, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "12": 288}
 
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
     """camera by angles, safe when looking straight down (pitch 0 = down with +Y up, 90 = level)"""
@@ -165,6 +165,97 @@ def s04(n):
     cam = S.camera((0, -4, 1.4), (0, 1, 1.2), 44, 3.5, 4)
     for f in range(1, n+1, 6): u = (f-1)/(n-1); c = Vector((0, -5.0+.40*u, 1.40-.02*u)); S.keycam(cam, f, c, (0, .8, 1.20+.04*u), focus=(Vector((0, .7, 1.4))-c).length)
     return dict(exposure=.35)
+
+# ---------------------------------------------------------------- 05-07 the field
+def wm(x, y, deg): return Matrix.Translation((x, y, 0))@Matrix.Rotation(math.radians(deg), 4, 'Z')
+def expr(c, n, **kv):
+    """facial keys: name=[(frame, value), ...] with _ for -"""
+    kb = c["body"].data.shape_keys.key_blocks
+    for k, seq in kv.items():
+        for f, v in seq: an.keyval(kb, k.replace("_", "-"), f, v)
+def field_edge(rng, soilbox, view=None):
+    """rough grass round the worked ground, first pale-sun country behind"""
+    x0, y0, x1, y1 = soilbox; P = rng.uniform((x0-7, y0-7), (x1+7, y1+16), (42000, 2)); o = (P[:,0] < x0+.3) | (P[:,0] > x1-.3) | (P[:,1] < y0+.3) | (P[:,1] > y1-.3); V.scatter("G", [V.grass(i, .13) for i in range(6)], Z(P[o]), (.6, 1.15), 3)
+    Q = rng.uniform((x0, y0), (x1, y1), (900, 2)); V.scatter("Weeds", [V.grass(30+i, .06, 12) for i in range(4)], Z(Q, .03), (.6, 1.1), 4, amp=.06)
+def fieldlight(): sk = S.sky("morning"); S.aim_sun(sk, 128, 27); sk['sun'].data.color = (1, .87, .70); sk['sun'].data.energy = 3.9; S.haze(1000, (.80, .83, .84), .74); return sk
+def s05(n):
+    rng = np.random.default_rng(12); S.terrain(); PR.soil(-9, -6, 9, 12, 300, holes=((0, -.52, .26, .035),)); field_edge(rng, (-9, -6, 9, 12))
+    A, B, D = ch.build(cast.ARTHUR), ch.build(cast.BEN), ch.build(cast.MAEVE); PA, PB, PD = (an.Pose(c["rig"]) for c in (A, B, D)); WA, WB, WD = wm(0, 0, 0), wm(-.74, .46, 20), wm(.78, .56, -20); ss, ease = an.ss, an.ease
+    for c, W in ((A, WA), (B, WB), (D, WD)): c["rig"].matrix_world = W
+    s0 = PR.sapling(0, ball=False); s0.location = (0, -.52, .055); sp = PR.spade(); held = PR.sapling(2); PR.crate((.80, -.30, .03), -.25, seed=1); PR.crate((1.5, .30, .03), .25, seed=3)
+    clods = [PR.mesh(f"Clod{i}", *(lambda V_, F_: (V_, F_))(*blob(i)), bpy.data.materials["soil"]) for i in range(16)]
+    for i, o in enumerate(clods): a = rng.uniform(0, 6.283); q = rng.uniform(.10, .34); o.location = (q*math.cos(a), -.52+q*math.sin(a), .045); o.scale = (rng.uniform(.6, 1.3),)*3
+    for f in range(1, n+1):
+        t = (f-1)/24; press = max(0, math.sin((t-.2)*4.4))*(1-ss(2.5, 3.1, t)); up = ease((t-2.6)/1.6); wob = .035*press
+        an.kneel(PA, lean=44-26*up-2*press, breath=math.sin(t*1.6)); ang = .55*math.sin(t*2.1)*(1-ss(2.3, 2.9, t))
+        for sd, sg in (("L", 1), ("R", -1)):
+            a = ang*sg; c = Vector((sg*(.115+.02*math.cos(a)), -.44+.05*math.sin(a), .125-.028*press)); kneeh = Vector((.17, -.33, .60)) if sd == "L" else Vector((-.13, -.36, .52)); an.hand(PA, sd, c.lerp(kneeh, up), (sg*.9, .35, .1), Vector((-.42*sg, -.72, -.42)).lerp(Vector((-.25*sg, -.8, -.5)), up), 14+12*up, thumb=8, twist=-15)
+        an.head_look(PA, yaw=-16*ss(3.4, 4.2, t)+34*ss(5.0, 5.8, t), pitch=20-14*up-4*ss(3.4, 4.2, t), eyes=(-6*ss(3.2, 3.8, t)+12*ss(4.9, 5.4, t), 8*(1-up))); PA.key(f)
+        s0.rotation_euler = (wob*.5*math.sin(t*3), .02*math.sin(t*1.7)+wob*math.cos(t*4.4), 0); s0.keyframe_insert("rotation_euler", frame=f)
+        an.stand(PB, lean=10, sway=.012*math.sin(t*.8), breath=math.sin(t*1.4+1)); IB = WB.inverted(); tip = Vector((-.58, .03, 1.02)); keyob(sp, f, Matrix.Translation(tip+Vector((0, 0, -.96)))@Matrix.Rotation(math.radians(20), 4, 'Z')@Matrix.Rotation(-.06, 4, 'X')) if f == 1 else None
+        for sd, sg in (("L", 1), ("R", -1)): an.hand(PB, sd, IB@(tip+Vector((sg*.030, .085, .065+.030*(sg > 0)))), (sg*.9, .5, -.4), (-.12*sg, -.85, -.42), 44, thumb=20, twist=-10)
+        an.head_look(PB, yaw=8+6*ss(3, 4, t), pitch=17-5*ss(3, 4, t), eyes=(4, 5)); PB.key(f)
+        an.stand(PD, lean=5, sway=-.01*math.sin(t*.7), breath=math.sin(t*1.5+2)); ho = Vector((.02, -.31, 1.02+.004*math.sin(t*1.5+2))); keyob(held, f, WD@Matrix.Translation(ho)@Matrix.Rotation(.10, 4, 'X')@Matrix.Rotation(.8, 4, 'Z'))
+        an.hand(PD, "L", ho+Vector((.115, .055, -.085)), (.8, .5, -.5), (-.80, -.42, .30), 34, thumb=16, twist=30); an.hand(PD, "R", ho+Vector((-.105, .050, .085)), (-.8, .5, -.5), (.80, -.42, -.10), 40, thumb=16, twist=0)
+        an.head_look(PD, yaw=-14, pitch=16-5*ss(3.4, 4.4, t), eyes=(-5, 5)); PD.key(f)
+    smile(A, n, .7, ((1, .1), (84, .15), (112, .7), (n, .8))); smile(B, n, .8, ((1, .4), (90, .5), (120, 1))); smile(D, n, .75, ((1, .5), (90, .6), (118, 1)))
+    expr(A, n, eyebrows_left_inner_up=[(1, .4), (112, .6)], eyebrows_right_inner_up=[(1, .4), (112, .6)]); [an.blink(c["body"].data.shape_keys.key_blocks, f) for c, f in ((A, 78), (A, 126), (B, 100), (D, 112), (B, 150))]
+    S.country(); S.tower((20, S.HILL[1]-14, float(S.height(20, S.HILL[1]-14))-1), 2.0); S.obj("oak", V.tree("oak", 11), (-13, 21, 0), 1, 1.7)
+    cam = S.camera((0, -2, .5), (0, 0, .5), 42, 2.6, 2)
+    for f in range(1, n+1, 2):
+        t = (f-1)/24; u = ease((t-2.1)/2.6); d = .12*t; c = Vector((.46-.42*u, -1.72+d*.5-2.75*u, .52+.72*u)); tg = Vector((0, -.46, .13)).lerp(Vector((.02, .05, 1.02)), u); S.keycam(cam, f, c, tg, focus=(Vector((0, -.48, .2)).lerp(Vector((0, -.25, 1.05)), u)-c).length)
+    fieldlight(); return {}
+def blob(seed):
+    r = np.random.default_rng(seed); V_, F_ = [], []; PR.lathe(V_, F_, [(.001, -.016), (.018, -.012), (.026, 0), (.019, .012), (.001, .016)], 9); return [tuple(np.array(v)*r.uniform(.8, 1.25)) for v in V_], F_
+
+def rows(name, P, t0, scale=(.95, 1.25), seed=3):
+    """staked whips that spring up at time t0 (seconds), in planting order"""
+    if os.environ.get('LITE') and len(P) > 900: P, t0 = P[::3], t0[::3]
+    me = [PR.staked(i) for i in range(4)]; r = np.random.default_rng(seed); col = bpy.data.collections.new(name); bpy.context.scene.collection.children.link(col)
+    for i, (p, t) in enumerate(zip(P, t0)):
+        o = bpy.data.objects.new(name, me[i % 4]); col.objects.link(o); o.location = (p[0], p[1], .03); o.rotation_euler[2] = r.uniform(0, 6.28); s = r.uniform(*scale); o.scale = (s,)*3
+        if t is not None and t > 0:
+            f = 1+t*24
+            for ff, q in ((f-.01, .001), (f+5, 1.12), (f+9, 1.0)): o.scale = (s*q,)*3; o.keyframe_insert("scale", frame=ff)
+def s06(n):
+    rng = np.random.default_rng(13); S.terrain(); PR.soil(-34, -9, 34, 62, 420, amp=.03); A, B, D = ch.build(cast.ARTHUR), ch.build(cast.BEN), ch.build(cast.MAEVE); ss, ease = an.ss, an.ease
+    pl = [(A, wm(-1.3, 0, 0), 0.), (B, wm(.9, 1.5, 8), .9), (D, wm(2.2, -.9, -10), 1.7)]; saps = []
+    for c, W, ph in pl:
+        P = an.Pose(c["rig"]); c["rig"].matrix_world = W; hp = c is not A
+        s_ = S.obj("Mine", PR.staked(len(saps))); s_.matrix_world = W@Matrix.Translation((0, -.52, .03)); saps.append(s_)
+        for f in range(1, n+1, 2):
+            t = (f-1)/24; pr = max(0, math.sin(t*4.2+ph)); an.kneel(P, lean=38-3*pr+6*math.sin(t*1.1+ph), front="L" if c is not D else "R", breath=math.sin(t*1.6+ph))
+            for sd, sg in (("L", 1), ("R", -1)): an.hand(P, sd, Vector((sg*.12, -.44, .14-.03*pr)), (sg*.9, .35, .1), (-.42*sg, -.72, -.42), 14, thumb=8, twist=-15)
+            an.head_look(P, pitch=16, yaw=10*math.sin(t*.9+ph)); P.key(f)
+    PR.crate((-.35, -.9, .03), .3, seed=1); PR.crate((1.9, .8, .03), -.3, seed=2); PR.crate((1.2, -1.75, .03), .5, seed=5)
+    g = np.arange(-30, 31, 1.75); gy = np.arange(-6, 58, 1.9); X, Y = np.meshgrid(g, gy); P = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.07; dd = np.hypot(P[:,0]-.9, P[:,1]-.6); near = np.array([min(np.hypot(p[0]-W.translation.x, p[1]-W.translation.y) for _, W, _ in pl) for p in P]); keep = near > 1.05
+    keep &= ~(np.hypot(P[:,0]-22, (P[:,1]-46)*1.0) < 11)      # the start of the empty place, just touching the frame edge
+    P = P[keep]; dd = dd[keep]; t0 = .15+4.1*np.clip((dd/62), 0, 1)**.62+rng.random(len(P))*.10; rows("Rows", P, t0)
+    field_edge(rng, (-34, -9, 34, 62)); S.country(); S.tower((6, S.HILL[1]-14, float(S.height(6, S.HILL[1]-14))-1), 2.0)
+    cam = S.camera((0, -5, 3), (0, 0, 1), 34, 5, 6)
+    for f in range(1, n+1, 2): t = (f-1)/24; u = ease((t+.5)/6.0); c = Vector((-3.4-1.6*u, -5.2-7.5*u, 3.0+8.2*u)); tg = Vector((.75, .5, .35)).lerp(Vector((1.6, 15, 1.4)), u); S.keycam(cam, f, c, tg, focus=(Vector((.6, .4, .5))-c).length)
+    sk = fieldlight(); return {}
+def s07(n):
+    """1-100 over Ben's shoulder; 101- close on Arthur"""
+    rng = np.random.default_rng(14); S.terrain(); PR.soil(-9, -7, 9, 9, 260); A, B = ch.build(cast.ARTHUR), ch.build(cast.BEN); PA, PB = an.Pose(A["rig"]), an.Pose(B["rig"]); WA, WB = wm(0, .46, 0), wm(.02, -.40, 180); IA, IB = WA.inverted(), WB.inverted(); ss, ease = an.ss, an.ease; A["rig"].matrix_world = WA; B["rig"].matrix_world = WB; s_ = PR.sapling(1)
+    for f in range(1, n+1):
+        t = (f-1)/24; off = ease((t-.2)/1.3); cl = ease((t-2.0)/1.0); bk = ease((t-5.6)/1.4)
+        ball = Vector((.02, -.13, .98)).lerp(Vector((.01, .02, 1.10)), off)+Vector((0, -.07, -.05))*cl; keyob(s_, f, Matrix.Translation(ball)@Matrix.Rotation(.10*math.sin(t*1.3), 4, 'Y')@Matrix.Rotation(.5, 4, 'Z')@Matrix.Scale(.60, 4))
+        an.stand(PB, lean=5+3*off-2*cl, breath=math.sin(t*1.5), sway=.01*math.sin(t*.9))
+        for sd, wx, wz, pt in (("L", -.100, -.075, (.75, .55, .30)), ("R", .100, -.055, (-.75, .55, .22))): sg = 1 if sd == "L" else -1; an.hand(PB, sd, IB@(ball+Vector((wx, -.070, wz))), (sg*.8, .5, -.5), WB.to_3x3().inverted()@Vector(pt), 34, thumb=16, twist=25)
+        an.head_look(PB, yaw=0, pitch=2-9*off+3*cl, eyes=(0, 0)); PB.key(f)
+        an.stand(PA, lean=3+4*cl-2*bk, breath=math.sin(t*1.2+.5), sway=-.008*math.sin(t*.7)); side = IA.inverted()@Vector((-.30, -.06, .94)); top = ball+Vector((-.085, .125, .055))
+        an.hand(PA, "R", IA@side.lerp(top, cl), (-.8, .5, -.4), Vector((0, -.15, -1)).lerp(Vector((.62, -.72, -.18)), cl), 18+22*cl, thumb=14, twist=-10); side = IA.inverted()@Vector((.30, -.06, .94)); top = ball+Vector((.095, .130, -.045)); an.hand(PA, "L", IA@side.lerp(top, ease((t-2.4)/1.0)), (.8, .5, -.4), Vector((0, -.15, -1)).lerp(Vector((-.70, -.62, .05)), ease((t-2.4)/1.0)), 18+20*cl, thumb=14, twist=0)
+        no = ss(3.2, 3.5, t)*(1-ss(4.9, 5.4, t)); an.head_look(PA, yaw=9*no*math.sin((t-3.2)*5.2)+16*bk, pitch=9*off*(1-ss(1.7, 2.3, t))-3*ss(1.8, 2.4, t)*(1-bk)+11*bk, roll=2*no, eyes=(6*bk, 5*off*(1-ss(1.6, 2.1, t))+9*bk)); PA.key(f)
+    expr(A, n, eyebrows_left_inner_up=[(1, .15), (50, .2), (84, .6), (n, .75)], eyebrows_right_inner_up=[(1, .15), (50, .2), (84, .6), (n, .75)], mouth_corner_puller=[(1, .15), (70, .2), (104, .55), (140, .6), (n, .45)], eye_left_slit=[(1, 0), (110, .2), (n, .3)], eye_right_slit=[(1, 0), (110, .2), (n, .3)], mouth_part_later=[(76, 0), (82, .35), (88, .05), (112, 0), (117, .4), (122, .1), (127, .35), (134, 0)])
+    expr(B, n, eyebrows_left_up=[(1, 0), (24, .7), (90, .4)], eyebrows_right_up=[(1, 0), (24, .7), (90, .4)]); [an.blink(A["body"].data.shape_keys.key_blocks, f) for f in (46, 95, 144)]
+    q = np.stack([a.ravel() for a in np.meshgrid(np.arange(-8.4, 8.5, 1.6), np.arange(3.4, 30, 1.8))], 1).astype(float); rows("Rows", q+rng.normal(size=q.shape)*.06, [None]*len(q)); q = np.stack([a.ravel() for a in np.meshgrid(np.arange(-8.4, -2.9, 1.6), np.arange(-4, 3.3, 1.8))], 1).astype(float); rows("RowsL", q, [None]*len(q), seed=5)
+    field_edge(rng, (-9, -7, 9, 9)); S.country(); S.tower((26, S.HILL[1]-14, float(S.height(26, S.HILL[1]-14))-1), 2.0); PR.crate((-.95, .95, .03), .5, seed=1)
+    cam = S.camera((0, -3, 1.5), (0, 0, 1.4), 50, 2.4, 2)
+    for f in range(1, n+1, 1):
+        if f <= 100: u = (f-1)/99; c = Vector((-1.78+.14*u, -1.22+.06*u, 1.50)); tg = Vector((.0, .04, 1.27)); S.keycam(cam, f, c, tg, focus=(Vector((-.05, .22, 1.35))-c).length, lens=42)
+        else: u = (f-101)/(n-101); c = Vector((.52-.06*u, -1.02+.10*u, 1.66-.02*u)); tg = Vector((.0, .40, 1.62-.03*u)); S.keycam(cam, f, c, tg, focus=(Vector((.02, .30, 1.68))-c).length, lens=58)
+    fieldlight(); return {}
 
 # ---------------------------------------------------------------- 12 the heart, and where its point leads
 def s12(n):

@@ -80,3 +80,53 @@ def kitchen():
     K, KF = [], []; S.box(K, KF, (-1.05, d1-.02, 1.68), (.62, .035, .09))
     for k in range(3): tube(K, KF, [(-1.27+.22*k, d1-.03, 1.68), (-1.27+.22*k, d1-.11, 1.70)], .011)
     mesh("Pegs", K, KF, pine, smooth=False)
+def stencil(name, base=("#9a7a50", "#c9a878"), ink=(.035, .03, .028), w=.34):
+    """pale planed board with the Just KnowIt mark stencilled on its -Y face"""
+    import os
+    m = wood(name, *base, sc=(3, 24, 24)); nt = m.node_tree
+    if m.get("logo"): return m
+    m["logo"] = 1; L = nt.links; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); tc = M.N(nt, 'ShaderNodeTexCoord'); s = M.N(nt, 'ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], s.inputs[0]); c = M.N(nt, 'ShaderNodeCombineXYZ'); h = w*342/791
+    for k, (src, d) in enumerate(((s.outputs[0], w), (s.outputs[2], h))): a = M.N(nt, 'ShaderNodeMath', operation='MULTIPLY_ADD'); L.new(src, a.inputs[0]); a.inputs[1].default_value = 1/d; a.inputs[2].default_value = .5; L.new(a.outputs[0], c.inputs[k])
+    i = M.N(nt, 'ShaderNodeTexImage'); i.image = bpy.data.images.load(os.path.abspath(S.A+"/brand/justknowit-white.png"), check_existing=True); i.extension = 'CLIP'; L.new(c.outputs[0], i.inputs[0]); f = M.N(nt, 'ShaderNodeMath', operation='LESS_THAN'); L.new(s.outputs[1], f.inputs[0]); f.inputs[1].default_value = 0
+    g = M.N(nt, 'ShaderNodeMath', operation='MULTIPLY'); L.new(f.outputs[0], g.inputs[0]); L.new(i.outputs['Alpha'], g.inputs[1]); n = M.noise(nt, 60, 3, tc.outputs['Object']); q = M.N(nt, 'ShaderNodeMath', operation='MULTIPLY'); L.new(g.outputs[0], q.inputs[0]); L.new(M.ramp(nt, n.outputs[0], [(.30, (.45,)*3), (.5, (1,)*3)]), q.inputs[1])
+    old = b.inputs['Base Color'].links[0].from_socket; L.new(M.mix(nt, old, ink, q.outputs[0]), b.inputs['Base Color']); return m
+def crate(loc, rot=0, w=.62, d=.40, h=.30, plants=9, seed=0):
+    """nursery crate of young oaks; the front board carries the mark"""
+    from . import vegetation as V
+    par = S.link(bpy.data.objects.new("Crate", None)); pine = wood("cratepine", "#9a7a50", "#c9a878", (3, 24, 24)); V_, F_ = [], []
+    for z in (.05, .155, .26): S.box(V_, F_, (0, d/2, z), (w, .014, .088)); [S.box(V_, F_, (s*w/2, 0, z), (.014, d, .088)) for s in (-1, 1)]
+    S.box(V_, F_, (0, 0, .012), (w, d, .014)); [S.box(V_, F_, (sx*(w/2-.02), sy*(d/2-.02), h/2), (.035, .035, h)) for sx in (-1, 1) for sy in (-1, 1)]
+    a = mesh("CrateBody", V_, F_, pine, smooth=False, bev=.003); a.parent = par; V_, F_ = [], []; S.box(V_, F_, (0, 0, 0), (w, .016, .215)); b = mesh("CrateFront", V_, F_, stencil("cratefront"), smooth=False, bev=.003); b.parent = par; b.location = (0, -d/2, .165)
+    r = np.random.default_rng(seed)
+    for i in range(plants): o = sapling(i % 4); o.parent = par; o.location = (-w/2+.09+(w-.18)*(i % 5)/4+r.normal()*.01, -.08+.17*(i//5), .06); o.rotation_euler = (r.normal()*.10, r.normal()*.10, r.uniform(0, 6)); o.scale = (r.uniform(.75, .95),)*3
+    par.location = loc; par.rotation_euler[2] = rot; return par
+def sapling(seed=0, ball=True):
+    """young oak whip, roots wrapped in hessian; origin at the collar"""
+    from . import vegetation as V
+    o = S.obj("Sapling", V.tree("whip", 70+seed, 90)); 
+    if ball:
+        V_, F_ = [], []; lathe(V_, F_, [(.001, -.13), (.035, -.125), (.052, -.09), (.048, -.045), (.024, -.012), (.018, .004), (.026, .022)], 18); m, nt, b = M.new("hessian")
+        if nt: tc = M.N(nt, 'ShaderNodeTexCoord'); n = M.noise(nt, 220, 2, tc.outputs['Object']); nt.links.new(M.ramp(nt, n.outputs[0], [(.3, M.srgb("#6e5434")), (.7, M.srgb("#b99a68"))]), b.inputs['Base Color']); nt.links.new(M.bump(nt, n.outputs[0], .6, .003), b.inputs['Normal']); b.inputs['Roughness'].default_value = .95
+        q = mesh("Hessian", V_, F_, m); q.parent = o
+    return o
+def spade():
+    """planting spade, origin at the blade tip, shaft up +Z"""
+    V_, F_ = [], []; tube(V_, F_, [(0, 0, .26), (0, .004, .6), (0, 0, .98)], .0165, 12); tube(V_, F_, [(-.055, 0, 1.02), (.055, 0, 1.02)], .014, 12); tube(V_, F_, [(0, 0, .96), (-.03, 0, 1.0), (-.052, 0, 1.02)], .010); tube(V_, F_, [(0, 0, .96), (.03, 0, 1.0), (.052, 0, 1.02)], .010); k = len(F_)
+    n = 7; o = len(V_)
+    for i in range(n):
+        for j in range(n): x = (j/(n-1)*2-1); z = i/(n-1); V_.append((x*.082*(1 if z > .25 else .80+.8*z), .014*x*x-.006, z*.27))
+    F_ += [(o+i*n+j, o+i*n+j+1, o+(i+1)*n+j+1, o+(i+1)*n+j) for i in range(n-1) for j in range(n-1)]; ob = mesh("Spade", V_, F_, [wood("ash", "#8a6a42", "#b8945f", (20, 20, 2)), M.simple("steel", (.32, .31, .30), .35, .9)], [0]*k+[1]*(len(F_)-k)); s = ob.modifiers.new("s", 'SOLIDIFY'); s.thickness = .003; return ob
+def soil(x0, y0, x1, y1, n=260, amp=.035, holes=()):
+    """worked bare ground with shallow furrows and clods"""
+    from mathutils import noise
+    xs, ys = np.linspace(x0, x1, n), np.linspace(y0, y1, n); X, Y = np.meshgrid(xs, ys); f = lambda x, y: amp*(.55*math.sin(x*5.2+.6*noise.noise(Vector((x*.4, y*.4, 0))))+1.3*noise.noise(Vector((x*3, y*3, 1)))+.7*noise.noise(Vector((x*9, y*9, 2))))
+    H = np.array([f(a, b) for a, b in zip(X.ravel(), Y.ravel())]); 
+    for (hx, hy, r_, up) in holes: d = np.hypot(X.ravel()-hx, Y.ravel()-hy); H = H*np.clip(d/r_, .25, 1)+up*np.exp(-(d/r_)**2*2.2)
+    e = np.minimum.reduce([X.ravel()-x0, x1-X.ravel(), Y.ravel()-y0, y1-Y.ravel()]); H = H*np.clip(e, 0, 1)+.03-.05*(1-np.clip(e*1.5, 0, 1)); G_ = np.asarray(S.height(X.ravel(), Y.ravel()), float); H = np.where(e > .6, np.maximum(H, G_+.014), H); m, nt, b = M.new("soil")
+    if nt: g = M.N(nt, 'ShaderNodeNewGeometry'); im = M.image(nt, "brown_mud_leaves_01_col.jpg", M.scaled(nt, g.outputs[0], .8)); n1 = M.noise(nt, 14, 6, g.outputs[0]); c = M.mix(nt, M.mix(nt, M.srgb("#4a3220"), M.srgb("#8a6644"), n1.outputs[0]), im, .35); nt.links.new(c, b.inputs['Base Color']); nt.links.new(M.bump(nt, n1.outputs[0], .8, .02), b.inputs['Normal']); b.inputs['Roughness'].default_value = .95
+    i = np.arange(n*n).reshape(n, n); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], 2).reshape(-1, 4); return mesh("Soil", np.stack([X.ravel(), Y.ravel(), H], 1).tolist(), F.tolist(), m)
+def staked(seed):
+    """planted whip with its stake, one mesh, for rows"""
+    from . import vegetation as V
+    t = V.tree("whip", 70+seed, 90); a = bpy.data.objects.new("tmp", t); V_, F_ = [], []; S.box(V_, F_, (.05, .02, .42), (.035, .035, .95)); me = bpy.data.meshes.new(f"staked{seed}"); nv = len(t.vertices); co = np.zeros(nv*3); t.vertices.foreach_get("co", co); P = [tuple(q) for q in co.reshape(-1, 3)]+V_; F = [tuple(p.vertices) for p in t.polygons]+[tuple(i+nv for i in f) for f in F_]; mi = [p.material_index for p in t.polygons]+[2]*len(F_)
+    me.from_pydata(P, [], F); [me.materials.append(m) for m in t.materials]; me.materials.append(wood("stake", "#a88a5c", "#d6bb88", (20, 20, 2))); me.polygons.foreach_set("material_index", mi); at = me.attributes.new("lv", 'FLOAT', 'POINT'); src = t.attributes.get("lv"); lv = np.zeros(nv, np.float32); src and src.data.foreach_get("value", lv); at.data.foreach_set("value", np.concatenate([lv, np.zeros(len(V_), np.float32)])); bpy.data.objects.remove(a); return me

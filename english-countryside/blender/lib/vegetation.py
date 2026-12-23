@@ -98,6 +98,7 @@ SPEC = {
  "cherry": dict(levels=3, n=(7, 6, 5), start=(.42, .25, .2), ang=(56, 48, 45), ratio=(.95, .60, .55), gnarl=(.09, .16, .20, .22), trop=(.05, .08, .03, .0), taper=(.45, .6, .7, .85), H=(2.4, .19), bark=("sakura_bark", (.9, .8, .78)), leaf=("petal", 16, .11, .30), col=("#f3b9c6", "#fff0f1")),
  "willow": dict(levels=2, n=(9, 7), start=(.5, .3), ang=(56, 50), ratio=(.95, .62), gnarl=(.08, .14, .16), trop=(.05, .10, .03), taper=(.45, .6, .8), H=(3.9, .36), bark=("bark_willow", (1, 1, .95)), leaf=None, col=("#8fa83e", "#cfd77a")),
  "maple": dict(levels=3, n=(7, 5, 5), start=(.25, .2, .2), ang=(58, 50, 45), ratio=(.75, .6, .5), gnarl=(.12, .2, .22, .25), trop=(.03, -.02, -.05, 0), taper=(.45, .6, .7, .85), H=(1.5, .10), bark=("bark_brown_02", (.9, .85, .8)), leaf=("maple", 6, .10, .22), col=("#a8321f", "#e08a4a")),
+    "whip": dict(levels=2, n=(5, 2), start=(.48, .3), ang=(42, 45), ratio=(.36, .5), gnarl=(.05, .12, .2), trop=(.05, .08, .02), taper=(.6, .7, .8), H=(.78, .0095), bark=("jolcham_oak_bark_01", (1, .95, .9)), leaf=("oak", 2, .058, .045), col=("#6f9a32", "#c3cf62")),
  "sapling": dict(levels=2, n=(5, 4), start=(.35, .2), ang=(45, 45), ratio=(.5, .5), gnarl=(.05, .12, .2), trop=(.05, .08, .02), taper=(.6, .7, .8), H=(.7, .012), bark=("jolcham_oak_bark_01", (1, .95, .9)), leaf=("oak", 3, .085, .06), col=("#6f9a32", "#c3cf62"))}
 def tree(kind, seed, leafcap=30000, scale=1.0, lsize=1.0):
     key = (kind, seed, leafcap, lsize)

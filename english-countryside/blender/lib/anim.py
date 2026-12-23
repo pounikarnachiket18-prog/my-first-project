@@ -112,3 +112,11 @@ def hand(P, S, tgt, pole=None, point=None, curl=18, thumb=None, twist=0, shrug=4
 def carried(P, bone, rest_world):
     """armature-space matrix of something fixed to a bone, given where it sat at rest"""
     return P.M(bone)@P.inv[bone]@rest_world
+def kneel(P, lean=30, front="L", hip=.50, breath=0., turn=0.):
+    """one knee down, the other foot planted ahead"""
+    P.reset(); r = P.rest; hz = r["upperleg01.L"].to_translation().z; k = hz/1.02; P.move("root", (0, .06, hip*k-hz)); P.rot("root", x=lean*.35, z=turn)
+    for n, w in (("spine05", .2), ("spine04", .25), ("spine03", .25), ("spine02", .2), ("spine01", .1)): P.rot(n, x=(lean-breath*.7)*w*.8)
+    for S in "LR":
+        sg = 1 if S == "L" else -1; a = r["foot."+S].to_translation()
+        if S == front: P.ik("upperleg01."+S, "lowerleg01."+S, "foot."+S, Vector((sg*.17*k, -.34*k, a.z)), (sg*.35, -1, .8)); P.orient("foot."+S, Matrix.Rotation(math.radians(10*sg), 3, 'Z').to_quaternion())
+        else: P.ik("upperleg01."+S, "lowerleg01."+S, "foot."+S, Vector((sg*.14*k, .46*k, a.z+.045)), (sg*.15, -1, -1.6)); P.orient("foot."+S, Matrix.Rotation(math.radians(62), 3, 'X').to_quaternion())
