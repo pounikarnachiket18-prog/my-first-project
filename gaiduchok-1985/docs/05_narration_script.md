@@ -8,7 +8,7 @@ Voice: male or female, 40+, low and close to the microphone, never "horror". Spe
 
 | Time | Narration | Delivery | Pause | Music and effects |
 |---|---|---|---|---|
-| opening, about 18 s, to be timed to the recording | एक आदमी, जो फ्यूचर से आया। … ये कहानी रशिया की है, जिसने पूरे वर्ल्ड को हिला के रख दिया। … फॉलो कीजिए, सब्सक्राइब कीजिए। … सोवियत संघ। साल उन्नीस सौ पचासी। एक छोटा तेल नगर, झिरनोव्स्क। | First line flat and certain; follow line quick and light | 0.8 s after "आया" | Wind, bus engine, deep hit; no music. The first three sentences are the user's own hook, not sourced facts; the time-travel claim is attributed in the third section |
+| opening, about 21 s, to be timed to the recording | एक आदमी, जो फ्यूचर से आया है। … जिसने पूरे वर्ल्ड को हिला के रख दिया। … ये कहानी रशिया की है। … फॉलो कीजिए, सब्सक्राइब कीजिए। आपके एक क्लिक से हमको बहुत मदद होती है। … सोवियत संघ। साल उन्नीस सौ पचासी। एक छोटा तेल नगर, झिरनोव्स्क। | First line flat and certain; follow line quick and light | 0.6 s after "आया है" | Wind, bus engine, deep hit; no music. Everything before "सोवियत संघ" is the user's own hook, not sourced facts; the time-travel claim is attributed in the third section |
 | 10.5-22 | नाम, येवगेनी गैदुचोक। दूसरे विश्व युद्ध का सैनिक। संस्कृति भवन का कलाकार। शहर के छोटे-से संग्रहालय का शुरुआती साथी। … पुराने अख़बारों की कतरनें जमा करने वाला, एक शांत बुज़ुर्ग। | Warm, respectful | 0.5 s before "पुराने" | Scissors, paper, clock. Felt piano theme |
 | 23.5-39 | शोधकर्ता वादिम चेर्नोब्रोव के मुताबिक़, गैदुचोक का दावा था, वो तेईसवीं सदी से आए हैं। बचपन में, एक लड़की के साथ, समय की मशीन… और हादसा। लड़की का क्या हुआ? हर संस्करण अलग है। … लड़का, यहीं रह गया। | Slow down on "हादसा"; last line nearly whispered | 1.0 s before "लड़का" | Glassy pad, then a cut to silence at the separation, then wind |
 | 40.5-61 | दावे के अनुसार, उसने नई ज़िंदगी शुरू की। ऐसे दौर में, जो उसका था ही नहीं। किताबें। … युद्ध। … फिर शांति। लड़का बूढ़ा हो गया। लेकिन वो बीते हुए वक़्त को सहेजता रहा। उन्नीस सौ उन्यासी में एक सोवियत अख़बार ने भी इस संग्रह का ज़िक्र किया। | One breath per era | 0.7 s between the three single words | Page, steam, hammer on each word; cello enters |
@@ -20,7 +20,7 @@ Voice: male or female, 40+, low and close to the microphone, never "horror". Spe
 ### Paste-ready for ElevenLabs (option A)
 
 ```
-एक आदमी, जो फ्यूचर से आया। <break time="0.8s" /> ये कहानी रशिया की है, जिसने पूरे वर्ल्ड को हिला के रख दिया। <break time="0.6s" /> फॉलो कीजिए, सब्सक्राइब कीजिए। <break time="0.8s" />
+एक आदमी, जो फ्यूचर से आया है। <break time="0.6s" /> जिसने पूरे वर्ल्ड को हिला के रख दिया। <break time="0.8s" /> ये कहानी रशिया की है। <break time="0.6s" /> फॉलो कीजिए, सब्सक्राइब कीजिए। आपके एक क्लिक से हमको बहुत मदद होती है। <break time="0.8s" />
 
 सोवियत संघ। साल उन्नीस सौ पचासी। एक छोटा तेल नगर, झिरनोव्स्क। <break time="1.0s" />
 
