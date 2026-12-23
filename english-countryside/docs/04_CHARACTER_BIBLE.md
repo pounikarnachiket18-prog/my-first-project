@@ -9,7 +9,7 @@ Sheets: `renders/lookdev/sheet_*.png`. Source of truth: `blender/lib/cast.py` (t
 | Face | Long rectangular face, strong nose, high cheekbones, large ears | Same, heavier eye bags and laugh lines | Oval, full cheeks, small upturned nose, dimples, freckles |
 | Eyes | Slate blue | Slate blue | Chestnut |
 | Hair | Swept-back dark brown, greying; short beard | White, longer; fuller white beard | Dark bob, side parting |
-| Clothes | Oatmeal roll-neck jumper, navy quilted gilet, brown corduroys, tan boots | Same clothes: he has not changed much, only aged | Coral cardigan, cream dress with green spots, sage sash, ankle boots |
+| Clothes | Oatmeal roll-neck jumper, navy quilted gilet with a stitched Just KnowIt mark, brown herringbone tweed trousers, tan boots | Same clothes: he has not changed much, only aged | Coral cardigan, cream dress with green spots, sage sash, ankle boots |
 | Signature prop | – | Clara's sage hat ribbon in his buttonhole (to be added) | Straw sun hat with sage ribbon |
 | Palette | `#D8C9A8` `#24394A` `#6A5240` `#7A4A28` | same + `#EFEBE0` | `#D0694F` `#EFE4CD` `#6F8F63` `#5F8A6A` |
 | Movement | Long even stride, economical hands | Shorter step, 5° stoop, unhurried; settles before he looks up | Light, quick hands, leads with her chin when amused |

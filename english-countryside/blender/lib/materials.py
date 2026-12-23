@@ -102,7 +102,7 @@ def eye(nm, iris):
     L.new(c, b.inputs['Base Color']); val(b, Roughness=.35, Coat_Weight=1.0, Coat_Roughness=.03)
     return m
 
-def cloth(name, col, kind="plain", col2=None, rough=.85, scale=1.0, sheen=.25):
+def cloth(name, col, kind="plain", col2=None, rough=.85, scale=1.0, sheen=.25, soft=0.):
     """uses the 'rco' rest-coordinate attribute (metres) so pattern sticks to the garment"""
     m, nt, b = new(name)
     if not nt: return m
@@ -123,8 +123,8 @@ def cloth(name, col, kind="plain", col2=None, rough=.85, scale=1.0, sheen=.25):
         st = N(nt, 'ShaderNodeMath', operation='SINE'); L.new(ph.outputs[0], st.inputs[0])
         h = N(nt, 'ShaderNodeMath', operation='MULTIPLY_ADD'); L.new(ab.outputs[0], h.inputs[0]); h.inputs[1].default_value = 1.0 if kind == "knit" else 2.0
         hh = N(nt, 'ShaderNodeMath', operation='MULTIPLY'); L.new(st.outputs[0], hh.inputs[0]); hh.inputs[1].default_value = .35 if kind == "knit" else .1; L.new(hh.outputs[0], h.inputs[2])
-        nor = bump(nt, h.outputs[0], .55, .004*scale)
-        c = mix(nt, tuple(x*.62 for x in c1), c, ramp(nt, h.outputs[0], [(.05, (0,0,0)), (.6, (1,1,1))]))
+        nor = bump(nt, h.outputs[0], .55*(1-.5*soft), .004*scale)
+        c = mix(nt, tuple(x*(.62+.26*soft) for x in c1), c, ramp(nt, h.outputs[0], [(.05, (0,0,0)), (.6, (1,1,1))]))
     elif kind == "quilt":
         q = sinw(s.outputs[2], 3.1416*2/.075); a = N(nt, 'ShaderNodeMath', operation='ABSOLUTE'); q = sinw(s.outputs[2], 3.1416/.062); L.new(q, a.inputs[0])
         pw = N(nt, 'ShaderNodeMath', operation='POWER'); L.new(a.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = .35

@@ -26,7 +26,7 @@ def setup(shot):
         rig.location = (.30, -.02, 0)
         for f in range(1, n+1, 2): t = f/24; an.sit(P, breath=math.sin(t*1.5)); an.head_look(P, yaw=-3*an.ss(.5, 2.2, t), pitch=-2-3*an.ss(.6, 2, t)); P.key(f)
         S.heart_garden((0, -3.2), view=(0, -4.6, 0, 34)); cam = S.camera((0, 0, 1), (0, 1, 1), 38, 2.8, 3)
-        for f in range(1, n+1, 6): t = ease = an.ease((f-1)/(n-1)); S.keycam(cam, f, (-.95+.25*t, -3.35+.45*t, 1.50+.10*t), (.10+.05*t, 8, 2.0+.12*t), focus=3.6)
+        for f in range(1, n+1, 6): t = ease = an.ease((f-1)/(n-1)); S.keycam(cam, f, (-.95+.25*t, -3.35+.45*t, 1.50+.10*t), (1.05-.15*t, 8, 2.0+.12*t), focus=3.6)
         S.country(view=(0, -4.6, 0, 30)); sk = S.sky("golden"); S.aim_sun(sk, -58, 24)
     if shot == "C":     # close: memory turns into a smile
         rig.location = (.30, -.02, 0)

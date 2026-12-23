@@ -61,17 +61,17 @@ def arthur_wardrobe(ctx):
     def jshape(c):
         c = c.copy(); w = smoothstep(hipz+.32, hipz+.02, c[:,2])*(np.abs(c[:,0]) < .3)
         # drop straight from chest, relaxed fit
-        c[:,0] *= 1+.05*w; c[:,1] = c[:,1]*(1+.05*w); return c
+        c[:,0] *= 1+.07*w; c[:,1] = c[:,1]*(1+.10*w)+.012*w*(c[:,1] > 0); return c
     jmp = garment(ctx, "jumper", (z > hipz-.03) & (z < neck[2]+.005) & ~past, .013, [knit, rib], smooth=6, fold=.008, foldfreq=(7, 7, 16), seed=1, thick=.006,
-            shape=jshape, trims=[(nk, [(.002, .012), (.004, .022), (.010, .010), (.007, -.008), (.004, -.022)], 1), (hem, [(-.006, .012), (0, .022), (0, .014)], 1), (cuff, [(-.013, .006), (-.002, .018), (0, .018)], 1)])
+            shape=jshape, trims=[(nk, [(.002, .012), (.004, .022), (.010, .010), (.007, -.008), (.004, -.022)], 1), (hem, [(-.001, .012), (0, .022), (0, .014)], 1), (cuff, [(-.013, .006), (-.002, .018), (0, .018)], 1)])
     # quilted gilet, open front
     q = M.cloth(N+"_gilet", sp["c_gilet"], "quilt", rough=.62, sheen=.1); lin = M.cloth(N+"_gilet_trim", sp["c_gilet2"], "cord", scale=1.2)
     M.stitched_logo(q, .128, neck[2]-.165, .084)
     front = C[:,1] < neck[1]
     sel = (z > hipz-.01) & (z < neck[2]+.005) & (armw < .62) & ~((np.abs(C[:,0]) < np.interp(z, [hipz, neck[2]-.06, neck[2]], [.042, .042, .062])) & front)
     def gshape(c):
-        c = c.copy(); f = c[:,1] < neck[1]; w = smoothstep(neck[2]-.10, hipz, c[:,2]); c[:,0] += np.sign(c[:,0])*f*.018*w*np.exp(-(np.abs(c[:,0])/.12)**2); return c
-    gl = garment(ctx, "gilet", sel, .029, [q, lin], smooth=8, fold=.006, foldfreq=(6, 6, 12), seed=2, thick=.014, shape=gshape, edges=26)
+        c = jshape(c); f = c[:,1] < neck[1]; w = smoothstep(neck[2]-.10, hipz, c[:,2]); c[:,0] += np.sign(c[:,0])*f*.018*w*np.exp(-(np.abs(c[:,0])/.12)**2); return c
+    gl = garment(ctx, "gilet", sel, .031, [q, lin], smooth=8, fold=.006, foldfreq=(6, 6, 12), seed=2, thick=.014, shape=gshape, edges=26)
     # corduroy trousers
     tr = M.cloth(N+"_trousers", sp["c_trousers"], "tweed", col2="#3a2c22", scale=.8)
     kn, an, hp = ctx["knee"], ctx["ank"], J["joint-l-upper-leg"]
@@ -79,15 +79,15 @@ def arthur_wardrobe(ctx):
         c = c.copy()
         for s in (1, -1):
             m = (c[:,0]*s > .0); t = c[m]; zz = t[:,2]
-            cx = np.interp(zz, [an[2], kn[2], hp[2]], [an[0], kn[0], hp[0]])*s; cy = np.interp(zz, [an[2], kn[2], hp[2]], [an[1], kn[1], hp[1]])
+            cx = np.interp(zz, [an[2], kn[2], hp[2]], [an[0], kn[0], hp[0]])*s; cy = np.interp(zz, [an[2], kn[2], hp[2]], [an[1]+.004, kn[1], hp[1]])
             d = np.stack([t[:,0]-cx, t[:,1]-cy], 1); r = np.linalg.norm(d, axis=1)+1e-6
-            w = smoothstep(hp[2]-.02, hp[2]-.22, zz); tgt = np.interp(zz, [an[2], kn[2], hp[2]-.1], [.066, .074, .092])
+            w = smoothstep(hp[2]-.02, hp[2]-.22, zz); tgt = np.interp(zz, [an[2], kn[2], hp[2]-.1], [.086, .079, .093])
             r2 = r*(1-w)+np.maximum(r, r*.35+tgt*.65)*w
             t[:,0] = cx+d[:,0]/r*r2; t[:,1] = cy+d[:,1]/r*r2; c[m] = t
         return c
     fm = lambda c: .35+.5*np.exp(-((c[:,2]-kn[2])/.07)**2)+1.6*np.exp(-((c[:,2]-an[2]-.06)/.06)**2)
     garment(ctx, "trousers", (z < hipz+.09) & (z > an[2]+.015) & (armw < .1), .010, [tr, tr], smooth=5, fold=.010, foldfreq=(6, 6, 24), seed=3, thick=.005, shape=tshape, foldmask=fm, trims=[(lambda c: (0, 0, -1) if c.z < .3 else None, [(.0, .012), (-.001, .010)], 1)])
-    boots(ctx, M.leather(N+"_boot", sp["c_boot"]), M.simple(N+"_sole", (.06, .045, .035), .8))
+    boots(ctx, M.leather(N+"_boot", sp["c_boot"]), M.simple(N+"_sole", (.06, .045, .035), .8), height=.128, puff=.008)
     _rco(ctx)
 
 def arthur_groom(ctx):
@@ -156,21 +156,46 @@ def clara_wardrobe(ctx):
     for s in "lr":
         a, b = J[f"joint-{s}-elbow"], J[f"joint-{s}-hand"]; d = (b-a)/np.linalg.norm(b-a); past |= ((C-b)@d > -.055) & (armw > .5)
     dr = M.cloth(N+"_dress", sp["c_dress"], "sprig", col2=sp["c_dress2"], rough=.8, sheen=.15); band = M.cloth(N+"_band", sp["c_dress"], "plain")
-    waist = hipz+.115
-    garment(ctx, "bodice", (z > waist-.10) & (z < neck[2]+.012-.055*np.exp(-(C[:,0]/.06)**2)*(C[:,1] < neck[1])) & (armw < .45), .007, [dr, band], edges=20, smooth=4, fold=.003, foldfreq=(12, 12, 8), seed=5, thick=.004)
-    garment(ctx, "sash", (z > waist-.040) & (z < waist+.030) & (armw < .2), .021, [M.cloth(N+"_ribbon", sp["c_ribbon"], "plain", rough=.5)]*2, smooth=8, fold=.004, foldfreq=(10, 10, 60), seed=8, thick=.004, edges=20)
+    waist = hipz+.115; torso = (armw < .2) & (z > .3) & (z < waist+.05)
+    # body envelope as ellipses per height, never narrowing on the way down: the skirt hangs from the widest point above it
+    zs = np.linspace(waist, kn[2]-.13, 24); cy0 = None; env = []
+    base = C[:len(ctx["tights"])][ctx["tights"][:len(C)] & torso]
+    for zz in zs:
+        q = base[np.abs(base[:,2]-zz) < .022]
+        env.append((np.abs(q[:,0]).max(), q[:,1].min(), q[:,1].max()) if len(q) > 6 else env[-1])
+    env = np.array(env); env[:,0] = np.maximum.accumulate(env[:,0]); env[:,1] = np.minimum.accumulate(env[:,1]); env[:,2] = np.maximum.accumulate(env[:,2]); cyw = (env[0,1]+env[0,2])/2
+    for _ in range(3): env[1:-1] = env[1:-1]*.5+(env[2:]+env[:-2])*.25
+    garment(ctx, "bodice", (z > waist-.03) & (z < neck[2]+.012-.055*np.exp(-(C[:,0]/.06)**2)*(C[:,1] < neck[1])) & (armw < .45), .007, [dr, band], edges=20, smooth=4, fold=.003, foldfreq=(12, 12, 8), seed=5, thick=.004)
+    def ring(c, off):
+        th = np.arctan2(c[:,0], -(c[:,1]-cyw)); ax_, bf, bb = env[0,0]+off, cyw-env[0,1]+off, env[0,2]-cyw+off; by = np.where(np.cos(th) > 0, bf, bb)
+        r = 1/np.sqrt((np.sin(th)/ax_)**2+(np.cos(th)/by)**2); return th, r
+    # sash: a clean band closing the bodice/skirt join, weighted to the hips and lower spine
+    A_ = 96; prof = [(-.030, .021), (-.026, .027), (-.010, .0295), (.008, .029), (.022, .024), (.026, .017)]; th0 = np.linspace(-math.pi, math.pi, A_, endpoint=False); V = []
+    for dz, off in prof:
+        _, r = ring(np.stack([np.sin(th0), cyw-np.cos(th0), th0*0], 1), off); V += [(math.sin(a)*q, cyw-math.cos(a)*q, waist+dz+.0015*math.sin(a*5+dz*90)) for a, q in zip(th0, r)]
+    F = [(k*A_+i, k*A_+(i+1) % A_, (k+1)*A_+(i+1) % A_, (k+1)*A_+i) for k in range(len(prof)-1) for i in range(A_)]
+    me = bpy.data.meshes.new(N+"_sash"); me.from_pydata(V, [], F); sash = bpy.data.objects.new(N+"_sash", me); ctx["body"].users_collection[0].objects.link(sash)
+    me.materials.append(M.cloth(N+"_ribbon", sp["c_ribbon"], "plain", rough=.5)); me.polygons.foreach_set("use_smooth", np.ones(len(F), bool))
+    g = sash.vertex_groups.new(name="spine05" if "spine05" in ctx["rig"].data.bones else "root"); g.add(range(len(V)), 1., 'REPLACE'); _arm(sash, ctx["rig"])
+    q = sash.modifiers.new("t", 'SOLIDIFY'); q.thickness = .003; ctx["parts"].append(sash)
     # full skirt from the skirt guide, re-shaped into soft pleats
     sk = C[ctx["skirt"]]; zt, zb = sk[:,2].max(), sk[:,2].min()
     def sshape(c):
-        c = c.copy(); t = np.clip((waist-c[:,2])/(waist-zb), 0, 1); th = np.arctan2(c[:,0], -(c[:,1]-.01)); cy = .01
-        r0 = np.hypot(c[:,0], c[:,1]-cy); r = r0*(1-.0*t)+.0
-        r = np.maximum(r0+.012, .115+.17*t**.85); pl = 1+(.055*np.sin(th*17+2*np.sin(th*3))+.03*np.sin(th*7+1))*t**.8
-        c[:,0] = np.sin(th)*r*pl; c[:,1] = cy-np.cos(th)*r*pl*.94; c[:,2] = np.where(c[:,2] > waist-.0, c[:,2], waist-(waist-(kn[2]-.13))*t); return c
-    garment(ctx, "skirt", z > -1, .006, [dr, dr], smooth=2, fold=.004, foldfreq=(8, 8, 3), seed=6, thick=.004, shape=sshape, src=ctx["skirt"], sub=2)
+        c = c.copy(); t = np.clip((c[:,2].max()-c[:,2])/(c[:,2].max()-c[:,2].min()), 0, 1); th = np.arctan2(c[:,0], -(c[:,1]-cyw)); u = np.linspace(0, 1, 24)
+        fl = .016+.105*t**1.05; ax_ = np.interp(t, u, env[:,0])+fl; bf = cyw-np.interp(t, u, env[:,1])+fl; bb = np.interp(t, u, env[:,2])-cyw+fl*.9
+        by = np.where(np.cos(th) > 0, bf, bb); r = 1/np.sqrt((np.sin(th)/ax_)**2+(np.cos(th)/by)**2)
+        pl = 1+(.045*np.sin(th*17+2*np.sin(th*3))+.025*np.sin(th*7+1))*np.clip(t*1.4, 0, 1)**.8
+        c[:,0] = np.sin(th)*r*pl; c[:,1] = cyw-np.cos(th)*r*pl; c[:,2] = waist-(waist-(kn[2]-.13))*t; return c
+    skirt = garment(ctx, "skirt", z > -1, .006, [dr, dr], smooth=2, fold=.004, foldfreq=(8, 8, 3), seed=6, thick=.004, shape=sshape, src=ctx["skirt"], sub=2)
+    # smooth, continuous skirt weights: hips at the waist, easing into both thighs lower down (no step at the seat)
+    c = coords(skirt.data); wl = .75*smoothstep(waist-.04, waist-.45, c[:,2]); left = smoothstep(-.12, .12, c[:,0])
+    hipw = "spine05" if "spine05" in ctx["rig"].data.bones else "root"; skirt.vertex_groups.clear()
+    for nm, ww in ((hipw, 1-wl), ("upperleg01.L", wl*left), ("upperleg01.R", wl*(1-left))):
+        g = skirt.vertex_groups.new(name=nm); [g.add([i], float(q), 'REPLACE') for i, q in enumerate(ww) if q > 1e-3]
     # cardigan
-    kn_m = M.cloth(N+"_cardigan", sp["c_cardi"], "knit", scale=1.15, sheen=.45); rb = M.cloth(N+"_cardi_rib", sp["c_cardi"], "rib", scale=1.1, sheen=.45)
-    front = C[:,1] < neck[1]; opening = np.interp(z, [waist-.06, neck[2]-.1, neck[2]], [.052, .046, .058])
-    sel = (z > waist-.055) & (z < neck[2]+.004) & ~past & ~((np.abs(C[:,0]) < opening) & front)
+    kn_m = M.cloth(N+"_cardigan", sp["c_cardi"], "knit", scale=1.15, sheen=.45, soft=.8); rb = M.cloth(N+"_cardi_rib", sp["c_cardi"], "rib", scale=1.1, sheen=.45)
+    front = C[:,1] < neck[1]; opening = np.interp(z, [waist, neck[2]-.1, neck[2]], [.052, .046, .058])
+    sel = (z > waist+.022) & (z < neck[2]+.004) & ~past & ~((np.abs(C[:,0]) < opening) & front)
     def cuff(c):
         if abs(c.x) < .2: return None
         d = Vector(ax); d.x *= math.copysign(1, c.x); return d
@@ -205,7 +230,7 @@ def straw_hat(ctx, ribbon):
     for zz, r in ((-.001, .0925), (.004, .0935), (.022, .0915), (.027, .0895)):
         for i in range(A): th = 2*math.pi*i/A; RV.append((r*hs*math.sin(th)*.97*.985, r*hs*math.cos(th)*1.08*.985, zz*hs))
     RF = [(k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i) for k in range(3) for i in range(n)]; rb = mk(N+"_ribbon", RV, RF, ribbon, RV); s = rb.modifiers.new("t", 'SOLIDIFY'); s.thickness = .0015
-    T = Matrix.Translation((0, cen[1]+.012*hs, top-.047*hs))@Matrix.Rotation(math.radians(-13), 4, 'X')@Matrix.Rotation(math.radians(4), 4, 'Y')
+    T = Matrix.Translation((0, cen[1]+.012*hs, top-.043*hs))@Matrix.Rotation(math.radians(-13), 4, 'X')@Matrix.Rotation(math.radians(4), 4, 'Y')
     for o in (hat, rb):
         o.parent = ctx["rig"]; o.parent_type = 'BONE'; o.parent_bone = "head"; bpy.context.view_layer.update(); o.matrix_world = T; ctx["parts"].append(o)
 
@@ -216,7 +241,7 @@ def clara_groom(ctx):
     scal = ((z > e[2]+.052*hs) & (y > cen[1]-.073*hs)) | ((y > ey-.006) & (z > ez-.022*hs)) | ((np.abs(x) > .052*hs) & (y > ey-.034*hs) & (z > e[2]+.006))
     from mathutils.kdtree import KDTree
     kd = KDTree(len(ear)); [kd.insert(p, i) for i, p in enumerate(ear)]; kd.balance(); earm = np.array([kd.find(p)[2] < .001 for p in v])
-    w = (scal & ~earm & (z < top-.046*hs)).astype(float); P, Nn, uv = sample(b, w, 21000, 1)
+    w = (scal & ~earm & (z < top-.056*hs)).astype(float); P, Nn, uv = sample(b, w, 21000, 1)
     part = .022*hs; zend = m[2]-.034*hs
     def flow(p, n, t):
         s = 1 if p[0] > part else -1
@@ -231,6 +256,6 @@ def clara_groom(ctx):
 
 CLARA = dict(name="Clara", macro=dict(gender=0.0, age=.70, muscle=.42, weight=.50, proportions=.70, height=.52, cupsize=.42, firmness=.6),
     face={"head/head-oval": .5, "cheek/l-cheek-bones-incr": .5, "cheek/l-cheek-volume-incr": .45, "nose/nose-point-up": .35, "nose/nose-scale-vert-decr": .25, "nose/nose-width2-decr": .2, "eyes/l-eye-corner2-up": .2,
-          "mouth/mouth-scale-horiz-incr": .45, "mouth/mouth-angles-up": .45, "mouth/mouth-lowerlip-volume-incr": .3, "chin/chin-width-decr": .2, "chin/chin-height-decr": .15, "mouth/mouth-dimples-in": .5, "eyes/l-eye-bag-decr": .6, "head/head-age-decr": .35},
+          "mouth/mouth-scale-horiz-incr": .45, "mouth/mouth-angles-up": .45, "mouth/mouth-lowerlip-volume-incr": .3, "chin/chin-width-decr": .2, "chin/chin-height-decr": .15, "mouth/mouth-dimples-in": .5, "eyes/l-eye-bag-decr": .6, "head/head-age-decr": .35, "torso/torso-scale-horiz-decr": .45, "arms/l-upperarm-fat-decr": .4, "arms/l-upperarm-shoulder-muscle-decr": .5},
     head=1.31, eye=1.32, skin="#e3b08c", blush="#d9705c", blush_amt=.55, lip="#bf5f57", lip_amt=.75, iris="#6d4a24", freckle=.8, lash_col=(.03, .018, .012), scalp="#3a2519",
     hair="#20130d", hair_tip="#3a2216", grey=.03, c_dress="#efe4cd", c_dress2="#6f8f63", c_cardi="#d0694f", c_boot="#8a5733", c_ribbon="#5f8a6a", hide=clara_hide, wardrobe=clara_wardrobe, groom=clara_groom)

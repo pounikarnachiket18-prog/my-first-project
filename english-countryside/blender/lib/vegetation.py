@@ -94,6 +94,7 @@ def leaves(tips, kind, per, size, spread, seed, droop=.3, up=.5, cap=None):
     m = len(lvV); F = [tuple(i*m+k for k in f) for i in range(N) for f in lF]; return V.reshape(-1, 3), F, np.repeat(rng.random(N), m)
 SPEC = {
  "oak": dict(levels=3, n=(9, 6, 5), start=(.42, .25, .2), ang=(66, 50, 48), ratio=(1.02, .56, .52), gnarl=(.07, .20, .24, .25), trop=(.05, .10, .06, .0), taper=(.45, .6, .7, .85), H=(3.7, .40), bark=("jolcham_oak_bark_01", (1, .95, .88)), leaf=("oak", 8, .23, .62), col=("#4c7a22", "#a9bf4a")),
+ "woodoak": dict(levels=3, n=(8, 5, 5), start=(.66, .25, .2), ang=(58, 50, 48), ratio=(.52, .58, .52), gnarl=(.05, .20, .24, .25), trop=(.03, .10, .06, .0), taper=(.45, .6, .7, .85), H=(8.5, .30), bark=("jolcham_oak_bark_01", (1.5, 1.35, 1.15)), leaf=("oak", 6, .24, .7), col=("#5f8f26", "#c4d653")),
  "cherry": dict(levels=3, n=(7, 6, 5), start=(.42, .25, .2), ang=(56, 48, 45), ratio=(.95, .60, .55), gnarl=(.09, .16, .20, .22), trop=(.05, .08, .03, .0), taper=(.45, .6, .7, .85), H=(2.4, .19), bark=("sakura_bark", (.9, .8, .78)), leaf=("petal", 16, .11, .30), col=("#f3b9c6", "#fff0f1")),
  "willow": dict(levels=2, n=(9, 7), start=(.5, .3), ang=(56, 50), ratio=(.95, .62), gnarl=(.08, .14, .16), trop=(.05, .10, .03), taper=(.45, .6, .8), H=(3.9, .36), bark=("bark_willow", (1, 1, .95)), leaf=None, col=("#8fa83e", "#cfd77a")),
  "maple": dict(levels=3, n=(7, 5, 5), start=(.25, .2, .2), ang=(58, 50, 45), ratio=(.75, .6, .5), gnarl=(.12, .2, .22, .25), trop=(.03, -.02, -.05, 0), taper=(.45, .6, .7, .85), H=(1.5, .10), bark=("bark_brown_02", (.9, .85, .8)), leaf=("maple", 6, .10, .22), col=("#a8321f", "#e08a4a")),
@@ -103,7 +104,7 @@ def tree(kind, seed, leafcap=30000, scale=1.0, lsize=1.0):
     if key in _c: return _c[key]
     sp = SPEC[kind]; t = Tree(seed); t.limb(Vector((0, 0, -.15)), Vector((t.r.gauss(0, .05), t.r.gauss(0, .05), 1)).normalized(), sp["H"][0]*t.r.uniform(.9, 1.1), sp["H"][1], 0, sp)
     V = np.array([v[:] for v in t.V]); F = list(t.F); mi = [0]*len(F); lv = np.zeros(len(V))
-    bk = barkmat("bark_"+kind, sp["bark"][0], sp["bark"][1], moss=.6 if kind == "oak" else .25); lm = leafmat("leaf_"+kind, *sp["col"], trans=.42)
+    bk = barkmat("bark_"+kind, sp["bark"][0], sp["bark"][1], moss=.6 if "oak" in kind else .25); lm = leafmat("leaf_"+kind, *sp["col"], trans=.42)
     if kind == "willow":
         rng = np.random.default_rng(seed); LV, LF, LL = [], [], []; base, bf = leaf_geo("slim"); nn = 0; tips = [t.tips[i] for i in rng.choice(len(t.tips), min(620, len(t.tips)), replace=False)]
         for p, d, _ in tips:

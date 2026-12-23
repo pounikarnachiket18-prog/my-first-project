@@ -161,7 +161,7 @@ def cottage(loc, rot=0, w=8.5, d=5.4, h=4.6, pitch=52, gables=1, seed=0, door="#
     for s in (-1, 1):
         for k in range(int(H/.36)): B("trim", (s*(w/2-.13), f-.015, .18+k*.36), (.34 if k % 2 else .22, .07, .32))
     for s in chim: B("wall", (s*(w/2-.45), 0, H+rise+.35), (.8, .95, 2.2)); B("trim", (s*(w/2-.45), 0, H+rise+1.4), (.96, 1.1, .16)); [B("door", (s*(w/2-.45), y, H+rise+1.7), (.24, .24, .5)) for y in (-.25, .25)]
-    mt = dict(wall=tex("cotswold_wall", "rustic_stone_wall_02", .38, (1.55, 1.18, .72), var=.35, bumpd=.05), roof=tex("stoneslate", "grey_roof_tiles_02", .5, (.95, .82, .66), moss=.4), trim=tex("dressed_stone", "sandstone_brick_wall_01", .05, (1.35, 1.15, .85), var=.25, bumpd=.005), glass=M.simple("winglass", (.03, .045, .05), .04), frame=M.simple("winframe", (.75, .73, .66), .5), door=M.simple("door"+door, M.srgb(door), .45)); out = []
+    mt = dict(wall=tex("cotswold_wall", "rustic_stone_wall_02", .38, (1.95, 1.62, 1.12), var=.45, bumpd=.05), roof=tex("stoneslate_c", "grey_roof_tiles_02", .5, (1.9, 1.62, 1.25), moss=.45, var=.2), trim=tex("dressed_stone", "sandstone_brick_wall_01", .05, (2.1, 1.85, 1.45), var=.25, bumpd=.005), glass=M.simple("winglass", (.03, .045, .05), .04), frame=M.simple("winframe", (.75, .73, .66), .5), door=M.simple("door"+door, M.srgb(door), .45)); out = []
     R = Matrix.Translation(loc)@Matrix.Rotation(rot, 4, 'Z')
     for k, (V_, F_) in G.items():
         if not V_: continue
@@ -199,7 +199,7 @@ def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flow
     if carpet:     # colour seen between blooms from height
         m, nt, b = M.new("carpet")
         if nt:
-            g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 9, 2, g.outputs[0]); n2 = M.noise(nt, .22, 4, g.outputs[0]); c2 = M.mix(nt, M.srgb("#6f8a2c"), M.srgb("#ffcf2e"), M.ramp(nt, n1.outputs[0], [(.40, (0,)*3), (.52, (1,)*3)])); c2 = M.mix(nt, c2, M.srgb("#fff0b0"), M.ramp(nt, n2.outputs[0], [(.5, (0,)*3), (.68, (.55,)*3)])); nt.links.new(c2, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
+            g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 9, 2, g.outputs[0]); n2 = M.noise(nt, .22, 4, g.outputs[0]); c2 = M.mix(nt, M.srgb("#7c8f22"), (1.0, .60, .0), M.ramp(nt, n1.outputs[0], [(.40, (.25,)*3), (.52, (1,)*3)])); c2 = M.mix(nt, c2, (1.0, .74, .10), M.ramp(nt, n2.outputs[0], [(.52, (0,)*3), (.72, (.35,)*3)])); nt.links.new(c2, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
         hh = H*.975; me = bpy.data.meshes.new("carpet"); q = np.arange(-50, 50, .5); XX, YY = np.meshgrid(q, q); CP = np.stack([XX.ravel(), YY.ravel()], 1); CP = CP[inside(CP, hh) & ok(CP)]
         me.from_pydata([(x+a, y+b_, .25) for x, y in CP for a, b_ in ((-.25, -.25), (.25, -.25), (.25, .25), (-.25, .25))], [], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(len(CP))]); me.materials.append(m); obj("Carpet", me)
     # hedge
