@@ -68,10 +68,16 @@ const Film: React.FC = () => {
     </Grade>
   );
 };
+const FilmWithSound: React.FC = () => (
+  <>
+    <Film />
+    {film.film.audio.map((a) => <Audio key={a.file} src={staticFile(a.file)} volume={a.volume} />)}
+  </>
+);
 
 export const Root: React.FC = () => (
   <>
     <Composition id="TestScene" component={TestScene} durationInFrames={total(testShots)} fps={fps} width={width} height={height} />
-    <Composition id="Film" component={Film} durationInFrames={Math.round(scenes.reduce((a, s) => a + s.seconds, 0) * fps)} fps={fps} width={width} height={height} />
+    <Composition id="Film" component={FilmWithSound} durationInFrames={Math.round(scenes.reduce((a, s) => a + s.seconds, 0) * fps)} fps={fps} width={width} height={height} />
   </>
 );

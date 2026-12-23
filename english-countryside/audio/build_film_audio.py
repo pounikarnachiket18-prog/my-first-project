@@ -1,6 +1,6 @@
 """Original score, ambience and foley for the whole film, synthesised from scratch (no samples, no reference audio).
 Every cue is placed from the scene lengths in remotion/src/film.json, so it re-times itself when the voice-over changes them.
-usage: build_film_audio.py outdir   -> music.wav ambience.wav foley.wav mix.wav (48k stereo)"""
+usage: build_film_audio.py outdir   -> music.wav ambience.wav foley.wav narration.wav mix.wav (48k stereo)"""
 import numpy as np, sys, os, json
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
@@ -43,6 +43,8 @@ def reverb(x, sec=2.8, wet=.3):
 def env(pts):
     p = sorted(pts); return np.interp(T, [a for a, _ in p], [b for _, b in p])
 def at(n, u): return AT[n]+LEN[n]*u        # u in 0..1 of a scene
+PIC = {1: 7, 2: 6, 3: 4, 4: 6, 5: 7, 6: 5, 7: 8, 8: 9, 9: 8, 10: 6, 11: 6, 12: 12, 13: 8, 14: 6}
+def pic(n, u): return AT[n]+PIC[n]*u      # moments tied to the animation: these do not move when a scene is held longer
 
 # ------------------------------------------------------------------ music. One theme (Clara's), D major, slow three; it is broken in 1995, planted back note by note, and only whole at the heart
 mus = np.zeros((N, 2)); THEME = [(0, 78), (1, 76), (2, 74), (3, 69), (4.5, 71), (5.5, 74), (6.5, 73), (7.5, 78), (9, 81), (10.5, 78)]
@@ -117,33 +119,52 @@ def wood(t, g=.06, f=190): x = tt(.22); put(fol, (np.sin(2*np.pi*f*x)*np.exp(-x*
 def cup(t, g=.02): x = tt(.35); put(fol, sum(np.sin(2*np.pi*f*x)*np.exp(-x*q)*a for f, q, a in ((2150, 26, 1), (3480, 34, .6), (5230, 48, .35)))+noise(.35, 300, 1500)*np.exp(-x*60)*.4, t, .15, g)
 def soil(t, d=.6, g=.05, pan=0): x = tt(d); put(fol, noise(d, 250, 3800)*bell(d, .8)*(.45+.55*(rng.random(len(x)) > .985).astype(float).cumsum() % 2), t, pan, g)
 # the village (first half of scene 1): shoes on stone, a small old engine coming up the lane, the church clock a long way off; then grass
-MID = AT[1]+LEN[1]/2
+MID = AT[1]+106/24
 def tap(v): x = tt(.16); return (np.sin(2*np.pi*(150+60*np.exp(-x*70))*x)*np.exp(-x*48)*.5+noise(.16, 1400, 6500)*(np.exp(-((x-.012)/.006)**2)+.45*np.exp(-((x-.075)/.014)**2))*.22)*v
 for k in range(int((MID-AT[1])/.66)+1):
     if AT[1]+.3+k*.66 < MID-.12: put(fol, tap(rng.uniform(.85, 1.1)), AT[1]+.3+k*.66, .1*(-1)**k, .060)
 def engine(d):
     x = tt(d); r = 27+1.2*np.sin(2*np.pi*.7*x); ph = 2*np.pi*np.cumsum(r)/SR; e = sum(np.sin(ph*k+k*k)*a for k, a in ((1, .5), (2, 1), (3, .45), (4, .7), (6, .35), (8, .2)))
     return filt(e*(.75+.25*np.sin(ph/2)), 45, 900)+noise(d, 200, 1500)*(.5+.5*np.sin(ph*2))*.18
-d_ = MID-AT[1]+.12; x_ = tt(d_); put(fol, engine(d_)*(1/(1+(29-6.2*x_)/5)**1.4)*np.minimum(1, x_/.3)*np.minimum(1, (d_-x_)/.14), AT[1], .28, .075)
+d_ = MID-AT[1]+.12; x_ = tt(d_); put(fol, engine(d_)*(1/(1+np.maximum(6, 29-6.2*x_)/5)**1.4)*np.minimum(1, x_/.3)*np.minimum(1, (d_-x_)/.35), AT[1], .28, .075)
 b_ = tt(3.4); put(fol, sum(np.sin(2*np.pi*392*q*b_)*np.exp(-b_*w)*a for q, w, a in ((.5, .9, .5), (1, 1.2, 1), (1.19, 1.7, .5), (1.5, 2, .35), (2, 2.6, .4), (2.67, 4, .2)))*np.minimum(1, b_/.004)*np.minimum(1, (3.4-b_)/.8), AT[1]+.75, -.15, .014)
 walk(MID, AT[1]+LEN[1], .66, .22, .050, .085)
-cloth(at(2, .36), 1.0, .022); cup(at(3, .30), .022); cup(at(3, .78), .016); cloth(at(3, .5), .5, .010)
-cup(at(4, .58), .040); x = LEN[4]; [put(fol, noise(.03, 1800, 6000)*bell(.03), AT[4]+k*1.0+.2, -.4, .010) for k in range(int(x))]     # kitchen clock
-soil(at(5, .30), .7, .05); soil(at(5, .55), .8, .045); cloth(at(5, .8), .6)
-for i in range(6): soil(at(6, .06+.155*i), .4, .034-.002*i, rng.uniform(-.7, .7))
-cloth(at(7, .15), .5); cloth(at(7, .60), .6)
-soil(at(8, .12), .6, .045); soil(at(8, .32), .7, .040); put(fol, noise(1.6, 700, 3800)*bell(1.6, 1.2), at(8, .72), .1, .020)       # palm along the bench
+cloth(pic(2, .36), 1.0, .022); cup(pic(3, .30), .022); cup(pic(3, .78), .016); cloth(pic(3, .5), .5, .010)
+cup(pic(4, .58), .040); x = LEN[4]; [put(fol, noise(.03, 1800, 6000)*bell(.03), AT[4]+k*1.0+.2, -.4, .010) for k in range(int(x))]     # kitchen clock
+soil(pic(5, .30), .7, .05); soil(pic(5, .55), .8, .045); cloth(pic(5, .8), .6)
+for i in range(6): soil(pic(6, .06+.155*i), .4, .034-.002*i, rng.uniform(-.7, .7))
+cloth(pic(7, .15), .5); cloth(pic(7, .60), .6)
+soil(pic(8, .12), .6, .045); soil(pic(8, .32), .7, .040); put(fol, noise(1.6, 700, 3800)*bell(1.6, 1.2), pic(8, .72), .1, .020)       # palm along the bench
 for k in range(4): walk(at(9, k/4), at(9, (k+1)/4)-.05, .64, .2, .06)
-walk(AT[10], at(10, .62), .56, .1, .055, .025)
-d = LEN[10]*.7; x = tt(d); u = x/d; car = (np.sin(2*np.pi*np.cumsum(58-7*u)/SR)+.6*np.sin(2*np.pi*np.cumsum(116-14*u)/SR)+.35*np.sin(2*np.pi*np.cumsum(29-3*u)/SR))*(.8+.2*np.sin(2*np.pi*14*x))+noise(d, 200, 1500)*.5
+walk(AT[10], pic(10, .62), .56, .1, .055, .025)
+d = PIC[10]*.7; x = tt(d); u = x/d; car = (np.sin(2*np.pi*np.cumsum(58-7*u)/SR)+.6*np.sin(2*np.pi*np.cumsum(116-14*u)/SR)+.35*np.sin(2*np.pi*np.cumsum(29-3*u)/SR))*(.8+.2*np.sin(2*np.pi*14*x))+noise(d, 200, 1500)*.5
 i0 = int(AT[10]*SR); m = min(len(x), N-i0); e = np.exp(-((u-.42)/.24)**2); fol[i0:i0+m, 0] += (car*e*np.cos(np.pi/2*np.clip(u*1.2, 0, 1)))[:m]*.05; fol[i0:i0+m, 1] += (car*e*np.sin(np.pi/2*np.clip(u*1.2, 0, 1)))[:m]*.05
-for a, dd in ((.04, 1.2),): put(fol, noise(dd, 90, 1300)*np.minimum(1, tt(dd)/.08)*np.minimum(1, (dd-tt(dd))/.35), at(11, a), .1, .085)                 # burner
-[put(fol, filt(np.sign(np.sin(2*np.pi*(140+30*c_)*c_))*rng.uniform(.4, 1, len(c_)), 250, 1500)*bell(.4, 2), at(11, .5), -.2, .010) for c_ in (tt(.4),)]          # wicker
-put(fol, noise(3.0, 150, 900)*bell(3.0, 1.5), at(12, .52), 0, .035)
-walk(AT[13], at(13, .30), .66, .35, .09); cloth(at(14, .10), .7, .014); wood(at(14, .24), .030, 210); put(fol, noise(3.2, 500, 3200)*bell(3.2, 1.6), at(14, .42), 0, .022)
+for a, dd in ((.04, 1.2),): put(fol, noise(dd, 90, 1300)*np.minimum(1, tt(dd)/.08)*np.minimum(1, (dd-tt(dd))/.35), pic(11, a), .1, .085)                 # burner
+[put(fol, filt(np.sign(np.sin(2*np.pi*(140+30*c_)*c_))*rng.uniform(.4, 1, len(c_)), 250, 1500)*bell(.4, 2), pic(11, .5), -.2, .010) for c_ in (tt(.4),)]          # wicker
+put(fol, noise(3.0, 150, 900)*bell(3.0, 1.5), pic(12, .52), 0, .035)
+walk(AT[13], pic(13, .30), .66, .35, .09); cloth(pic(14, .10), .7, .014); wood(pic(14, .24), .030, 210); put(fol, noise(3.2, 500, 3200)*bell(3.2, 1.6), pic(14, .42), 0, .022)
 fol = reverb(fol, .5, .12)
 
 edge = np.minimum(1, T/.35)*np.minimum(1, (D-T)/1.6); hush = env([(0, 1), (at(4, 0)-.3, 1), (at(4, .06), .8), (at(4, .95), .8), (at(5, .1), 1), (AT[12]-.25, 1), (AT[12]+.02, .22), (AT[12]+.36, .22), (AT[12]+.50, 1), (D, 1)])
-st = dict(music=mus*.85*edge[:, None], ambience=2.2*amb*(edge*hush)[:, None], foley=2.4*fol*edge[:, None]); mix = sum(st.values()); g = .80/np.abs(mix).max(); st["mix"] = mix
+st = dict(music=mus*.85*edge[:, None], ambience=2.2*amb*(edge*hush)[:, None], foley=2.4*fol*edge[:, None])
+# ------------------------------------------------------------------ the recorded voice: each line starts on its scene; music, air and foley step back under it
+import subprocess
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); F = json.load(open(os.path.join(root, "remotion", "src", "film.json")))["film"]; nar = F.get("narration"); VO = np.zeros(N)
+if nar:
+    raw = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(root, nar["file"]), "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
+    for c in nar["cues"]:
+        a, b = (int(v*SR) for v in c["src"]); x = raw[a:b].astype(float); lv_ = np.sqrt((x[np.abs(x) > .02]**2).mean()); x *= (.17/lv_)**.65; k = int(.02*SR); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k); i = int((AT[c["scene"]]+c["delay"])*SR); assert i+len(x) <= N, c; VO[i:i+len(x)] += x
+    VO = filt(VO, 65); act = np.abs(VO) > .02; VO *= 10**(-17/20)/np.sqrt((VO[act]**2).mean())
+    over = np.abs(VO) > .55; VO[over] = np.sign(VO[over])*(.55+.33*np.tanh((np.abs(VO[over])-.55)/.33))       # soft ceiling on the loudest syllables
+    h_ = SR//100; e = np.sqrt(np.add.reduceat(VO**2, np.arange(0, N, h_))/h_); on = np.convolve((e > .012).astype(float), np.ones(41), 'same') > 0; d_ = np.zeros(len(on)); q = 0.
+    for i_, v in enumerate(on): q += ((1. if v else 0.)-q)*(1/18 if v else 1/45); d_[i_] = q       # quick to step back, slow to return
+    duck = np.interp(np.arange(N)/h_, np.arange(len(d_)), d_)
+    more = per({n: {3: -4.5, 12: -7, 13: -4.5, 2: -1.5, 10: -1, 8: -1}.get(n, 0) for n in AT}, .3)      # the fullest music gives the most room
+    st["music"] = st["music"]*10**(more*duck/20)[:, None]
+    for k_, dB in (("music", -5.5), ("ambience", -4), ("foley", -4)): st[k_] = st[k_]*10**(dB*duck/20)[:, None]
+bed = sum(st.values()); gb = .30/np.sqrt((bed**2).mean())*10**(-14/20) if nar else .80/np.abs(bed).max()
+for k_ in st: st[k_] = st[k_]*gb
+if nar: st["narration"] = np.stack([VO, VO], 1)
+mix = sum(st.values()); g = min(1, .89/np.abs(mix).max()); st["mix"] = mix
 for n, x in st.items(): wavfile.write(f"{out}/{n}.wav", SR, (np.clip(x*g, -1, 1)*32767).astype(np.int16)); print(n, "rms dB", round(20*np.log10(np.sqrt(((x*g)**2).mean())+1e-9), 1))
 m = st["mix"]*g; print("duration", D); print("per scene rms dB", {n: round(float(20*np.log10(np.sqrt((m[int(AT[n]*SR):int((AT[n]+LEN[n])*SR)]**2).mean())+1e-9)), 1) for n in AT}, "peak at s", round(float(np.abs(m).max(1).argmax()/SR), 2))
