@@ -223,7 +223,7 @@ def _(A, t, d, T):
 def _(A, t, d, T):
     v, e = speak("L17", T); h, i, c = A["Husband"], A["Inspector"], A["Constable"]; door(1.47); ar = ease((t-.75)/.55); hit = bump(t, 1.34, .10)
     husband(A, t, {"shock": .55, "fear": .35, "nervous": .3}, v, look=AH+V((0, 0, .03-.02*hit)), lean=5+2.5*hit, hands=HG, gaze=AH.lerp(V((-1.2, .3, 1.3)), .55*ss(1.45, 1.55, t)*(1-ss(1.9, 2.0, t))), bl=blink(t, (.12, 1.36, 2.3)), ev=1.4, extra={"eyebrows-left-inner-up": .2, "eyebrows-right-inner-up": .2}); gun(h)
-    s = ease(t/.7); place(i, V((-1.40, 1.10, 0)).lerp(V((-1.52, .78, 0)), s), -.30); i.stand(); i.look((-1.9, .05, 1.1)); i.mix({"stern": 1.}, {}, blink(t, (.9,))); i.hand("R", V((-1.66, .50, 1.02)).lerp(V((-1.70, .20, 1.215-.012*hit)), ar), V((-.1, -.9, -.4)).lerp(V((-.12, -1, -.38)), ar), (-.1, -.2, 1), lerp(24, 18, ar))
+    s = ease(t/.7); place(i, V((-1.40, 1.10, 0)).lerp(V((-1.53, .50, 0)), s), -.30); i.stand(); i.P.rot("spine03", x=9*ar); i.look((-1.9, .05, 1.1)); i.mix({"stern": 1.}, {}, blink(t, (.9,))); i.hand("R", V((-1.70, .42, 1.06)).lerp(V((-1.735, .135, 1.195-.010*hit)), ar), V((-.1, -.9, -.4)).lerp(V((-.04, -1, -.50)), ar), (.05, -.2, 1), lerp(24, 22, ar))
     place(c, (-.35, 2.25, 0), .1); c.stand(); c.look((1.5, 0, 1.1)); c.mix({"stern": 1.}, {}); return cam(dict(cam=(-2.14, -1.36, 1.12), at=(-1.80, -.19, 1.215), lens=41, f=3.2, focus=h.eyes()), dict(cam=(-2.12, -1.24, 1.12), lens=43), ease(t/d*.8+.1), .005, t, focus=h.eyes())
 @film("S26", "courtroom", ("JUDGE",))
 def _(A, t, d, T):
