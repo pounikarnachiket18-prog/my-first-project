@@ -6,7 +6,8 @@ from mathutils import Vector, Matrix
 from lib import sets as S, vegetation as V, materials as M, cast, characters as ch, anim as an
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
-FRAMES = {"01": 168, "12": 288}
+if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
+FRAMES = {"01": 168, "02": 144, "12": 288}
 
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
     """camera by angles, safe when looking straight down (pitch 0 = down with +Y up, 90 = level)"""
@@ -51,6 +52,56 @@ def s01(n):
         sd.location = p; sd.rotation_euler = (.35*math.sin(t*1.9), .30*math.sin(t*1.4+1), t*.7); sd.keyframe_insert("location", frame=f); sd.keyframe_insert("rotation_euler", frame=f); S.keycam(cam, f, c, tg, focus=(p-c).length+.9*an.ss(.5, 1, u)*6)
     sk = S.sky("morning"); S.aim_sun(sk, 14, 40); sk['bg'].inputs[1].default_value = 1.6; sk['sun'].data.energy = 9; S.haze(85, (.95, .90, .58), .85, start=7); return dict(exposure=.9)
 
+# ---------------------------------------------------------------- 02 Arthur and Clara at the gate
+def face(c, **kv):
+    for k, x in kv.items(): c["body"].data.shape_keys.key_blocks[k.replace("_", "-")].value = x
+def s02(n):
+    rng = np.random.default_rng(6); S.terrain(); A = ch.build(cast.ARTHUR); C = ch.build({**cast.CLARA, "crown": 1}); crown = next(o for o in C["parts"] if o.name.endswith("_crown")); PA, PC = an.Pose(A["rig"]), an.Pose(C["rig"]); GY = .47
+    hat = [o for o in C["parts"] if o.name.endswith(("_hat", "_ribbon"))]; bpy.context.view_layer.update(); T0 = hat[0].matrix_world.copy()
+    for o in hat: o.parent = None; o.matrix_world = T0; o.rotation_mode = 'QUATERNION'
+    bod, sash = (next(o for o in C["parts"] if o.name.endswith(q)) for q in ("_bodice", "_sash")); zz = [v.co.z for v in sash.data.vertices]; vg = sash.vertex_groups.new(name="topedge")
+    for v in sash.data.vertices: vg.add([v.index], min(1, max(0, (v.co.z-min(zz))/(max(zz)-min(zz))*1.6-.35)), 'REPLACE')
+    sw = sash.modifiers.new("hug", 'SHRINKWRAP'); sw.target = bod; sw.wrap_mode = 'ON_SURFACE'; sw.offset = .004; sw.vertex_group = "topedge"
+    flip = Matrix.Rotation(math.pi, 4, 'Z'); WA, WC = Matrix.Translation((-.36, 0, 0))@flip, Matrix.Translation((.33, -.02, 0))@flip
+    for c, W in ((A, WA), (C, WC)): c["rig"].matrix_world = W
+    ease, ss = an.ease, an.ss
+    for f in range(1, n+1):
+        t = (f-1)/24; g = ss(1.7, 2.3, t)*(1-ss(4.6, 5.6, t))
+        # Clara: gust, hands fly half up, then a laugh towards him
+        an.stand(PC, lean=5-3*ss(2.1, 2.7, t), sway=.012*math.sin(t*.9), breath=math.sin(t*1.7), turn=15*ss(2.6, 3.6, t))
+        an.hand(PC, "R", (-.20, -.45, 1.215), (-.9, .1, -.6), (.75, -.6, -.12), 26, twist=-20); up = ss(2.15, 2.6, t)*(1-ss(3.6, 4.6, t))
+        an.hand(PC, "L", Vector((.10, -.45, 1.215)).lerp(Vector((.26, -.24, 1.56)), up), (.9, .2, -.5), (-.55+.4*up, -.7+.3*up, -.12+.9*up), 26-12*up, twist=-20)
+        k = ss(2.7, 3.5, t); an.head_look(PC, yaw=-6*(1-k)+58*k, pitch=1+4*g*(1-k)-6*k, roll=-5*k, eyes=(-3+10*k, -3*k)); PC.key(f)
+        W0 = WC@an.carried(PC, "head", T0)      # hat where it belongs on her head
+        lift = ease((t-2.05)/.62)*(1-ease((t-3.15)/1.35)); fl = math.sin(t*9)*.25*ss(2.1, 2.4, t)*(1-ss(2.7, 2.95, t))
+        H = Matrix.Translation(Vector((-.07, .04, .25))*lift)@W0@Matrix.Rotation(.42*lift+.25*fl, 4, 'Y')@Matrix.Rotation(-.30*lift+.3*fl, 4, 'X')
+        for o in hat: o.matrix_world = H; o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_quaternion", frame=f)
+        crown.hide_render = lift < .06; crown.keyframe_insert("hide_render", frame=f)
+        # Arthur: his near hand meets the brim in the air and sets it back
+        an.stand(PA, lean=11-6*ss(2.2, 2.8, t), sway=-.02*ss(2.2, 2.8, t)*(1-ss(4.8, 5.8, t)), breath=math.sin(t*1.5+1), turn=-12*ss(2.3, 3, t))
+        an.hand(PA, "L", (.16, -.45, 1.225), (.9, .1, -.6), (-.75, -.6, -.12), 26, twist=-20)
+        brim = WA.inverted()@(H@Vector((.215, .02, -.012))); rest = Vector((-.13, -.45, 1.225)); r_ = ease((t-2.25)/.62)*(1-ease((t-4.75)/1.1)); w = Vector((-1, -.12, .25)).normalized()
+        grip = brim-w*.140; tgt = rest.lerp(grip, r_)+Vector((0, -.10, .05))*math.sin(math.pi*r_)*(t < 3)
+        an.hand(PA, "R", tgt, (-.35, .5, -.85), Vector((.75, -.6, -.12)).lerp(w, r_), 26+20*r_, thumb=26-6*r_, twist=-20+35*r_)
+        k = ss(2.0, 2.6, t); an.head_look(PA, yaw=5*(1-k)-44*k, pitch=2-4*k+7*ss(3.4, 4.4, t), roll=3*k, eyes=(-9*k, -2*k)); PA.key(f)
+    for c, d in ((A, .55), (C, .6)):
+        kb = c["body"].data.shape_keys.key_blocks
+        for e, v in (("mouth-corner-puller", 1.), ("eye-left-slit", .25), ("eye-right-slit", .25)):
+            for f, x in ((1, d*v), (60, d*v), (84, v), (n, v)): an.keyval(kb, e, f, x)
+    kb = C["body"].data.shape_keys.key_blocks
+    for f, x in ((62, 0), (82, .55), (118, .45), (n, .2)): an.keyval(kb, "mouth-part-later", f, x)
+    an.blink(kb, 30); an.blink(A["body"].data.shape_keys.key_blocks, 44); an.blink(kb, 122)
+    # the hill pasture and the valley with Larkfold in it
+    S.gate((0, GY, 0)); S.drywall((-9.5, GY+.05, 0), (-1.86, GY, 0), 1.05, 3); S.drywall((1.86, GY, 0), (9.5, GY+.05, 0), 1.05, 5)
+    P = rng.uniform((-7, -5), (7, 13), (46000, 2)); P = P[np.abs(P[:,1]-GY) > .14]; V.scatter("G", [V.grass(i, .15) for i in range(6)], Z(P), (.6, 1.15), 3); P = rng.uniform((-7, -4), (7, 14), (1900, 2)); P = P[(np.hypot(P[:,0], P[:,1]) > .6) & (np.abs(P[:,1]-GY) > .2)]
+    V.scatter("F", [V.daisy(i, H=.15) for i in range(4)]+[V.daisy(i, ("#f2cf3a", "#ffe97a"), .17, "buttercup") for i in range(3)], Z(P), (.8, 1.2), 4)
+    for i, (x, y, r, w, gb) in enumerate(((-26, 104, .3, 9, 1), (-9, 118, -.2, 8, 2), (10, 108, .15, 10, 1), (27, 124, -.35, 9, 2), (-20, 137, .1, 11, 2), (17, 143, -.1, 8, 1))): S.cottage((x, y, 0), r, w=w, gables=gb, seed=i+1)
+    q = np.array([(-36, 112), (-17, 101), (1, 126), (19, 100), (35, 114), (-30, 128), (6, 140), (-3, 100), (26, 138), (-12, 146), (40, 132)], float); V.scatter("VillageTrees", [V.tree("oak", 60+i, 4000, lsize=2.2) for i in range(3)], Z(q), (.8, 1.2), 5, amp=0)
+    S.obj("oak", V.tree("oak", 11), (-8.5, 15, 0), 1, 1.55); S.obj("cherry", V.tree("cherry", 5), (7.6, 12, 0), 0, 1.25); S.country(); S.tower((6, S.HILL[1]-14, float(S.height(6, S.HILL[1]-14))-1), 2.0)
+    cam = S.camera((0, -5, 3), (0, 1, 1), 40, 4, 5)
+    for f in range(1, n+1, 2): u = ease((f-1)/24/4.4); c = Vector((.95-.10*u, -6.6+3.35*u, 4.3-2.55*u)); S.keycam(cam, f, c, (.02, 3.2-2.2*u, 1.55-.02*u), focus=(Vector((0, 0, 1.6))-c).length)
+    sk = S.sky("morning"); S.aim_sun(sk, 118, 34); S.haze(1000, (.74, .82, .90), .72); return {}
+
 # ---------------------------------------------------------------- 12 the heart, and where its point leads
 def s12(n):
     V.STATIC = True
@@ -72,8 +123,8 @@ def s12(n):
 def setup(sc):
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; n = FRAMES[sc]; s.frame_start, s.frame_end = 1, n; s.render.fps = FPS; return s, globals()["s"+sc](n)
 if __name__ == "__main__":
-    sc, out, rx, ry, spp, a, b = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:8]); step = int(sys.argv[8]) if len(sys.argv) > 8 else 1; t = time.time(); s, kw = setup(sc); os.makedirs(out, exist_ok=True); S.render(rx, ry, spp, threads=int(os.environ.get("TH", 0)), **kw); print("built", round(time.time()-t, 1), flush=True)
-    for f in range(a, b+1, step):
+    sc, out, rx, ry, spp = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6]); fl = [int(x) for x in sys.argv[6].split(',')]; a = fl[0]; b = int(sys.argv[7]) if len(sys.argv) > 7 else a; step = int(sys.argv[8]) if len(sys.argv) > 8 else 1; t = time.time(); s, kw = setup(sc); os.makedirs(out, exist_ok=True); S.render(rx, ry, spp, threads=int(os.environ.get("TH", 0)), **kw); print("built", round(time.time()-t, 1), flush=True)
+    for f in (fl if len(fl) > 1 else range(a, b+1, step)):
         p = os.path.abspath(f"{out}/{sc}_{f:04d}.png")
         if os.path.exists(p): continue
         t = time.time(); s.frame_set(f); s.render.filepath = p[:-4]+".part.png"; bpy.ops.render.render(write_still=True); os.replace(p[:-4]+".part.png", p); print("frame", sc, f, round(time.time()-t, 1), flush=True)

@@ -213,3 +213,14 @@ def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flow
     nr = np.hypot(*(T-c).T); hi = nr < (0 if V.STATIC else 75)
     ts = 1.0; Z = height(T[:,0], T[:,1]); hi.any() and V.scatter("OaksNear", [V.tree("oak", 10+i, 22000) for i in range(5)], np.column_stack([T, Z])[hi], (.85*ts, 1.15*ts), 7, amp=.006, tilt=.03); V.scatter("OaksFar", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], np.column_stack([T, Z])[~hi], (.85*ts, 1.15*ts), 8, amp=0, tilt=.03)
     return dict(heart=H, trees=len(T))
+def gate(loc=(0, 0, 0), rot=0, w=3.1, h=1.16):
+    """five-bar field gate in weathered oak, with posts"""
+    V_, F_ = [], []; zs = [.16, .36, .58, .82, h-.045]
+    for i, z in enumerate(zs): box(V_, F_, (0, 0, z), (w, .034 if i < 4 else .062, .085 if i < 4 else .09))
+    for x in (-w/2+.045, w/2-.045, 0): box(V_, F_, (x, -.028, (h+.12)/2), (.09, .034, h-.06))
+    L = math.hypot(w/2, h-.3); an = math.atan2(h-.3, w/2)
+    for s in (-1, 1): box(V_, F_, (s*w/4, .028, .60), (L, .026, .075), Matrix.Rotation(-s*an if s < 0 else -an, 3, 'Y') if False else Matrix.Rotation(s*an, 3, 'Y'))
+    for s in (-1, 1): box(V_, F_, (s*(w/2+.14), 0, .62), (.17, .17, 1.52)); box(V_, F_, (s*(w/2+.14), 0, 1.40), (.13, .13, .06))
+    m = bpy.data.materials.get("oakwood")
+    if not m: tmp = bench((0, 0, -50)); m = tmp.data.materials[0]; [bpy.data.objects.remove(c) for c in list(tmp.children)]; bpy.data.objects.remove(tmp)
+    me = bpy.data.meshes.new("gate"); me.from_pydata(V_, [], F_); me.materials.append(m); o = obj("Gate", me, loc, rot); b = o.modifiers.new("b", 'BEVEL'); b.width = .007; b.segments = 2; return o

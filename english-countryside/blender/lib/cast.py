@@ -251,6 +251,10 @@ def clara_groom(ctx):
         return d
     ln = lambda p: np.clip((p[2]-zend)*1.05+.050*hs*np.clip((p[2]-e[2])/(.09*hs), 0, 1), .045, .30)
     hair(b, ctx["rig"], ctx["N"]+"_hair", P, Nn, uv, flow, ln, 620, .00036, hm, steps=18, clump=.66, lift=.0042, seed=3, jitter=.05, hug=.92)
+    if sp.get("crown"):    # only for shots where the hat comes off; kept as its own object so it can be hidden under the hat
+        w = (scal & ~earm & (z > top-.066*hs)).astype(float); P, Nn, uv = sample(b, w, 11000, 5)
+        def cflow(p, n, t): s = 1 if p[0] > part else -1; return np.array([s*(1.0+.05*math.sin(p[1]*60)), .45*np.clip((p[1]-cen[1])/(.08*hs), -1, 1), -.55])
+        o = hair(b, ctx["rig"], ctx["N"]+"_crown", P, Nn, uv, cflow, lambda p: .125*hs, 420, .00038, hm, steps=12, clump=.6, lift=.0032, seed=8, jitter=.04, hug=.95); ctx["parts"].append(o)
     brows(ctx, hm, n=230, thick=.0042, length=.012, arch=.55, lift=.002, rad=.00034)
     straw_hat(ctx, M.cloth(ctx["N"]+"_ribbon", sp["c_ribbon"], "plain", rough=.5))
 

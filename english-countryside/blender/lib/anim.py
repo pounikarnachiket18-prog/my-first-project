@@ -97,3 +97,18 @@ def blink(kb, f, base=0.):
     for S in ("left", "right"):
         n = f"eye-{S}-closure"
         for df, v in ((-3, base), (0, 1), (1, 1), (5, base)): keyval(kb, n, f+df, v)
+def stand(P, lean=4, sway=0., hipz=0., turn=0., breath=0., feet=.60, stag=.03):
+    """weight on planted feet; lean pitches the trunk from the hips, sway shifts the pelvis sideways"""
+    P.reset(); r = P.rest; P.move("root", (sway, .012*lean/6, -.014+hipz)); P.rot("root", x=lean*.35, y=-sway*60, z=turn)
+    for n, w in (("spine05", .2), ("spine04", .25), ("spine03", .25), ("spine02", .2), ("spine01", .1)): P.rot(n, x=(lean-breath*.7)*w, y=sway*70*w)
+    for S in "LR":
+        sg = 1 if S == "L" else -1; a = r["foot."+S].to_translation(); P.ik("upperleg01."+S, "lowerleg01."+S, "foot."+S, Vector((a.x*feet, a.y-sg*stag, a.z)), (sg*.12, -1, 0)); P.orient("foot."+S, Matrix.Rotation(math.radians(7*sg), 3, 'Z').to_quaternion())
+def hand(P, S, tgt, pole=None, point=None, curl=18, thumb=None, twist=0, shrug=4):
+    """put a wrist somewhere; point = direction the fingers run, twist = forearm roll in degrees"""
+    sg = 1 if S == "L" else -1; P.rot("clavicle."+S, y=shrug*sg); P.ik("upperarm01."+S, "lowerarm01."+S, "wrist."+S, Vector(tgt), pole or (sg*.8, .5, -.5))
+    d = (P.head("wrist."+S)-P.head("lowerarm01."+S)).normalized(); P.axis("lowerarm01."+S, d, twist*sg)
+    if point: w = P.head("wrist."+S); P.aim("wrist."+S, P.head("finger3-1."+S), w+Vector(point).normalized())
+    P.fingers(S, curl, thumb=thumb)
+def carried(P, bone, rest_world):
+    """armature-space matrix of something fixed to a bone, given where it sat at rest"""
+    return P.M(bone)@P.inv[bone]@rest_world
