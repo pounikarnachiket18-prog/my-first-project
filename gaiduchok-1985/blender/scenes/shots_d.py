@@ -6,6 +6,7 @@ from mathutils import Vector
 import s05_street as S, people as P, town as T, shots_b
 from shots_a import E, L, area, world, hide
 from shots_c import fresh, emit
+from machine import Machine
 
 PW, PH, TOP = .30, .38, 1.69                                                       # page size and hinge height, metres
 #        years on the pages, time the last one is in place, True = time runs backwards
@@ -63,15 +64,11 @@ def cal(k):
 
 
 def sH0():
-    """The hook: a man in a hat walks out of a tear of light. A picture of the claim, not of an event."""
-    sc, c = fresh('hook'); p = P.person(c, 'g', kind='coat', top='dgrey', bottom='dgrey', hat='fedora', hatc='grey', old=.85, hairt=(9, 9, 9.3), bag=('R', 'case', 'dbrown')); q = T.Batch(c, 'sl'); q.quad(emit('slit', (.86, .95, 1), 5), (-.5, 3.4, -1), (.5, 3.4, -1), (.5, 3.4, 5), (-.5, 3.4, 5)); sl = q.flush()[0]; f = T.Batch(c, 'fl'); f.quad(T.flat((.05, .055, .065), .16), (-9, -9, 0), (9, -9, 0), (9, 6, 0), (-9, 6, 0)); f.flush()
-    world(sc, (.45, .65, 1), .04); bk = area(c, (0, 3.2, 2.0), (0, 0, 1.2), 90, (.82, .93, 1), .7, 3); fc = area(c, (-1.2, -4.6, 2.2), (0, -1.2, 1.55), 24, (.75, .85, 1), .5, .5); rnd = random.Random(8); PT = []; pm = emit('pt', (.9, .97, 1), 8)
-    for i in range(110): z = T.Batch(c, f'p{i}'); s = rnd.uniform(.002, .005); z.box(pm, -s, s, -s, s, -s, s); PT.append((z.flush()[0], rnd.uniform(-1.7, 1.7), rnd.uniform(.4, 3.2), rnd.uniform(.1, 2.6), rnd.uniform(.3, 1.4)))
-    S.camera(sc, (0, -5, 1), (0, 0, 1), 35, 5, 5.6)
+    """The hook: a man in a hat walks away from the running machine. A picture of the claim, not of an event."""
+    sc, c = fresh('hook'); M = Machine(c, 3.2); p = P.person(c, 'g', kind='coat', top='dgrey', bottom='dgrey', hat='fedora', hatc='grey', old=.85, hairt=(9, 9, 9.3), bag=('R', 'case', 'dbrown')); world(sc, (.45, .65, 1), .08); fc = area(c, (-1.2, -4.6, 2.2), (0, -1.2, 1.55), 52, (.75, .85, 1), .5, .5); S.camera(sc, (0, -5, 1), (0, 0, 1), 35, 5, 5.6)
     def pose(u, t):
-        p.walk(.1 + t / 1.12, 1., hold='R'); y = 2.0 - p.stride() * t / 1.12; p.arm.location = (0, y, 0); p.arm.rotation_euler.z = 0
-        w = E((u - .74) / .24); sl.scale.x = .22 + 1.0 * E(u / .45) + 4.5 * w; bk.data.energy = 120 + 160 * w; fc.location = (-1.1, y - 2.2, 2.1); fc.rotation_euler = (Vector(fc.location) - Vector((0, y, 1.6))).to_track_quat('Z', 'Y').to_euler(); sc.world.node_tree.nodes['Background'].inputs[1].default_value = .04 + .5 * w
-        for o, x, yy, z, v in PT: o.location = (x * (1 + 1.6 * w), yy - v * t * .12, z + .1 * math.sin(t * v * 3))
+        p.walk(.1 + t / 1.12, 1., hold='R'); y = 2.0 - p.stride() * t / 1.12; p.arm.location = (0, y, 0); p.arm.rotation_euler.z = 0; w = E((u - .74) / .10) * (1 - .55 * E((u - .84) / .16)); M.set(t, .75 + 1.5 * w, .28 + .1 * u)
+        fc.location = (-1.1, y - 2.2, 2.1); fc.rotation_euler = (Vector(fc.location) - Vector((0, y, 1.6))).to_track_quat('Z', 'Y').to_euler()
     return sc, pose, 'glow'
 
 

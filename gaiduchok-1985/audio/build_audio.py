@@ -104,6 +104,13 @@ sys.path.insert(0, H); from calendar_times import FLIPS
 for k, L_ in FLIPS.items(): A(k); [flick(S[k][0] + t + .10, .20, .35 * (-1) ** i) for i, t in enumerate(L_)]; e = S[k][0] + L_[-1] + .34; add(X, e, hit, .22); slam(e, .20)
 CUR[0] = None; add(X, P('H0', 2.10), hit, .22); suck(P('H0', 3.30), .8, .2); add(X, P('H0', 3.30), hit, .36); slam(P('H0', 3.30), .28); heart(.2, P('H0', 3.2), .8, .5, .5)
 
+# ---- the machine: transformer hum, spinning rings, a rising whine, arcs when it fails
+def machine(t0, t1, p0, p1, g):
+    n = int((t1 - t0) * SR); q = np.linspace(0, 1, n); p = p0 + (p1 - p0) * q ** 1.6; w = lambda f: np.sin(2 * np.pi * np.cumsum(f) / SR); hum = w(50 + 0 * q) + .7 * w(100 + 0 * q) + .4 * w(150 + 0 * q) + .22 * w(300 + 0 * q); spin = .5 + .5 * w(2.2 + 5 * p); air = bp(noise(n / SR + .001), 180, 1400)[:n] * (.35 + .65 * spin) * p; wh = (w(240 + 520 * p) + .5 * w(363 + 780 * p)) * .10 * p; e_ = env(n, .12, .10)
+    add(X, t0, (hum * .16 * (.5 + p) + air * .55 + wh) * e_, g)
+def arc(t, g, p): n = int(.16 * SR); q = np.arange(n) / SR; x = hp(noise(.16), 1800)[:n] * (rng.random(n) < .25) * np.exp(-q * 26) * (np.sin(2 * np.pi * 100 * q) > -.2); add(X, t, x, g, p)
+machine(0, S['H0'][1] + .1, .55, 1., .19); machine(S['3B'][0] - .05, S['3B'][1], .15, .8, .40); machine(S['3B'][1], tx, .8, 1.0, .30); machine(tx + .55, S['3C'][1], .5, 1.3, .22); [arc(tx + .6 + i * .21, .34, (-1) ** i * .6) for i in range(9)]
+
 # ---- room, silences, mix
 ir = np.stack([noise(2.6) * np.exp(-tm(2.6) * 2.7) for _ in 'lr'], 1); ir = np.stack([lp(hp(ir[:, i], 180), 4200) for i in (0, 1)], 1); ir /= np.sqrt((ir ** 2).sum(0))
 wet = lambda x, k: x + k * np.stack([fftconvolve(x[:, i], ir[:, i])[:N] for i in (0, 1)], 1)

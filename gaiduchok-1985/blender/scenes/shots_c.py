@@ -2,6 +2,7 @@
 import bpy, math, os, random
 from mathutils import Matrix, Vector
 import s05_street as S, s04_museum as R4, people as P, town as T
+from machine import Machine
 from shots_a import E, L, area, world, hide
 
 
@@ -46,28 +47,27 @@ G = (30, 15, 30, 15)  # clasp: finger curl, thumb (boy, then girl)
 
 
 def s3B():
-    sc, c = fresh('mach'); b = T.Batch(c, 'm'); dk = T.flat((.045, .05, .055), .35, .3); b.quad(dk, (-3, .9, 0), (3, .9, 0), (3, .9, 3), (-3, .9, 3)); [b.box(T.flat((.10, .11, .12), .3, .6), x, x + .05, .84, .9, 0, 3) for x in (-1.1, -.55, 0, .55, 1.1)]; b.quad(dk, (-3, -3, 0), (3, -3, 0), (3, .9, 0), (-3, .9, 0)); b.flush(); a, g = pair(c); world(sc, (.4, .6, .8), .05); LT = [area(c, (0, -1.2, 1.6), (0, 0, .8), 14, (.72, .92, 1), .1, 1.2) for _ in range(3)]
+    """Two children in front of the machine as it wakes, then their hands."""
+    sc, c = fresh('mach'); M = Machine(c, 3.0); a, g = pair(c); world(sc, (.4, .6, .85), .10); fc = area(c, (-1.6, -2.6, 2.3), (0, 0, .9), 46, (.72, .84, 1), .7, .7); S.camera(sc, (0, -4, 1), (0, 0, 1), 40, 4, 2.8)
     def pose(u, t):
-        sh = .004 * math.sin(t * 31) * E((t - 2.4) / 1.2); k = E(t / 1.7); m = (0 + sh, -.20, .74 + sh)
-        for p, x, r in ((a, .34, 8), (g, -.34, -8)): p.arm.location = (x, 0, 0); p.arm.rotation_euler.z = math.radians(r); p.stand(nod=8, turn=-r * 2)
+        sh = .004 * math.sin(t * 31) * E((t - 2.4) / 1.2); k = E((t - .5) / 1.2); m = (0 + sh, -.20, .74 + sh); M.set(t + 3, .32 + .65 * E(t / 3.6), .16 + .18 * u)
+        for p, x, r in ((a, .34, 8), (g, -.34, -8)): p.arm.location = (x, 0, 0); p.arm.rotation_euler.z = math.radians(r); p.stand(nod=4, turn=-r * 2)
         op = 1 - k; a.reach('R', (m[0] + .070 + .11 * op, m[1] - .020, m[2] + .020 + .02 * op), fwd=(-1, .06, -.16), palm=(0, 1, -.35), curl=8 + G[0] * k, thumb=G[1])  # palm to palm, like a handshake
         g.reach('L', (m[0] - .070 - .11 * op, m[1] + .022, m[2] - .004 - .02 * op), fwd=(1, -.06, -.05), palm=(0, -1, .35), curl=8 + G[2] * k, thumb=G[3])
-        for i, l in enumerate(LT): q = ((t * 1.1 + i / 3) % 1); l.location = (-1.9 + 3.8 * q, -1.1, 1.5); l.rotation_euler = (Vector(l.location) - Vector((0, -.1, .75))).to_track_quat('Z', 'Y').to_euler(); l.data.energy = 44 * math.sin(math.pi * q) ** 2
-        S.camera(sc, (.03 * math.sin(t * 1.3), -1.55 + .15 * u, .92 + .01 * math.sin(t * 2.1)), (sh * 2, -.12, .77), 62, 1.36 - .15 * u, 2.8)
     return sc, pose, 'glow'
 
 
 def s3C():
-    sc, c = fresh('sep'); a, g = pair(c); em = emit('tear', (.80, .95, 1), 0); b = T.Batch(c, 't'); b.quad(em, (-6, 3.2, -2), (6, 3.2, -2), (6, 3.2, 5), (-6, 3.2, 5)); b.flush(); q = T.Batch(c, 'sl'); sm = emit('slit', (.9, .97, 1), 30); q.quad(sm, (-.5, 2.2, -1), (.5, 2.2, -1), (.5, 2.2, 4), (-.5, 2.2, 4)); sl = q.flush()[0]; fl = T.Batch(c, 'fl'); fl.quad(T.flat((.06, .07, .08), .15), (-6, -4, 0), (6, -4, 0), (6, 3.2, 0), (-6, 3.2, 0)); fl.flush()
-    world(sc, (.5, .75, 1), .06); k1 = area(c, (0, 1.6, 1.5), (0, 0, .8), 30, (.8, .95, 1), .6, 2); k2 = area(c, (-1.5, -2.2, 1.7), (0, 0, .8), 9, (.7, .85, 1), 1, 1); st = em.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; rnd = random.Random(8); PT = []; pm = emit('pt', (.9, .97, 1), 9)
-    for i in range(130): z = T.Batch(c, f'p{i}'); s = rnd.uniform(.001, .0028); z.box(pm, -s * 2, s * 2, -s, s, -s, s); PT.append((z.flush()[0], rnd.uniform(-.8, .8), rnd.uniform(-1, 1.4), rnd.uniform(.1, 1.7), rnd.uniform(.4, 1.8)))
+    """The machine overloads: the field bursts out between the two children and pulls them apart."""
+    sc, c = fresh('sep'); M = Machine(c, 3.6); a, g = pair(c); world(sc, (.5, .72, 1), .07); area(c, (-1.5, -2.6, 1.9), (0, 0, .8), 16, (.7, .85, 1), .8, .8); wr = area(c, (2.8, .6, 3.4), (0, 1.5, 1), 20, (1, .28, .10), .6, .6); rnd = random.Random(8); PT = []; pm = emit('pt', (1, .74, .40), 14); S.camera(sc, (0, -4, 1), (0, 0, 1), 40, 4, 2.8)
+    for i in range(110): z = T.Batch(c, f'p{i}'); s = rnd.uniform(.0014, .0032); z.box(pm, -s * 4, s * 4, -s, s, -s, s); w = rnd.uniform(0, 6.28); PT.append((z.flush()[0], w, rnd.uniform(1.2, 1.7), rnd.uniform(.8, 2.6), rnd.uniform(.4, 3.8)))
     def pose(u, t):
-        k = E((t - .7) / 2.4); d = .34 + .42 * k ** 1.4; dy = 1.2 * k ** 2
+        k = E((t - .7) / 2.4); d = .34 + .42 * k ** 1.4; dy = 1.0 * k ** 2; w = E((t - 3.3) / 1.1); M.set(t * (1 + .5 * k) + 6, .55 + .7 * k + 2.6 * w + .25 * k * math.sin(t * 29), .30 + .55 * k)
         for p, sg, y in ((a, 1, 0), (g, -1, dy)): p.arm.location = (sg * d, y, 0); p.arm.rotation_euler.z = math.radians(-90 * sg); p.stand(nod=-2, lean=4 + 7 * k)
         gap = .03 + .50 * k ** 1.3; a.reach('R', (gap * .5 + .10, -.05, .83), fwd=(-1, 0, .05), palm=(0, .1, -1), curl=18 - 13 * k); a.reach('L', (d + .02, .24, .72), fwd=(-.6, 0, -.8), palm=(-1, 0, 0), curl=10); g.reach('L', (-gap * .5 - .10, dy - .02, .80), fwd=(1, 0, .05), palm=(0, 0, 1), curl=18 - 13 * k); g.reach('R', (-d - .02, dy + .24, .70), fwd=(.6, 0, -.8), palm=(1, 0, 0), curl=10)
-        sl.scale.x = .03 + 1.0 * k ** 2; w = E((t - 3.2) / 1.2); st.default_value = .25 * k + 14 * w ** 2; k1.data.energy = 30 + 90 * k + 500 * w; sc.world.node_tree.nodes['Background'].inputs[1].default_value = .06 + 1.6 * w
-        for o, x, y, z, v in PT: o.location = (x + math.copysign(v * k * 1.6, x), y, z + .1 * math.sin(t * v)); o.scale.x = 1 + 6 * k * (1 - k) * v
-        S.camera(sc, (0, -3.6 - .7 * k, .98), (0, .5, .92), 44, 3.6 + .7 * k, 2.8)
+        wr.data.energy = 40 * (math.sin(t * 9) > 0); sc.world.node_tree.nodes['Background'].inputs[1].default_value = .07 + .9 * w
+        for o, an, r0, v, t0 in PT:                                              # sparks thrown off the ring
+            q = (t - t0) % 1.1; on = t > .7; hide(o, not on); R_ = r0 + v * q; o.location = (R_ * math.sin(an), 3.3 - 2.6 * q * v * .6, max(.02, 1.5 + R_ * math.cos(an) - 2.6 * q * q)); o.rotation_euler = (0, an - math.pi / 2, 0)
     return sc, pose, 'glow'
 
 
