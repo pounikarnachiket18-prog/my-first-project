@@ -80,7 +80,8 @@ def s01a(n):
     for f in range(1, n+1): t = (f-1)/24; u = (f-1)/(n-1); c = Vector((.35-.25*u, -13.9+2.0*u, 1.32-.08*u)); tg = Vector((-.35, 6, 2.6)); S.keycam(cam, f, c, tg, focus=5.6)
     sk = S.sky("morning"); S.aim_sun(sk, 238, 30); S.haze(700, (.86, .84, .76), .75, start=14); return {}
 
-def s01b(n): return dict(off=84, **s01(168))      # the wood: second half of the original seven-second shot
+def s01b(n):      # the wood: second half of the original seven-second shot, without the seed (it would hang on Arthur's back)
+    kw = s01(168); bpy.data.objects["Seed"].hide_render = True; return dict(off=84, **kw)
 
 # ---------------------------------------------------------------- 02 Arthur and Clara at the gate
 def face(c, **kv):
@@ -460,8 +461,15 @@ def s14(n):
         S.keycam(cam, f, tg+Vector((0, d*math.cos(el), d*math.sin(el))), tg, focus=max(.5, d-.05), lens=40-14*ss(.1, .9, u))
     S.country(); goldlight(-62, 27); return {}
 
+def open_ends():
+    """cameras and props are keyed every few frames: run the first and last step straight on, so no shot brakes into its cut"""
+    for act in bpy.data.actions:
+        for fc in [fc for l in act.layers for st in l.strips for cb in st.channelbags for fc in cb.fcurves]:
+            k = fc.keyframe_points
+            if len(k) < 6 or k[-1].interpolation == 'CONSTANT' or k[1].co.x-k[0].co.x > 4.5 or k[1].co.x-k[0].co.x < 1.5: continue
+            k[0].interpolation = k[-2].interpolation = 'LINEAR'; fc.extrapolation = 'LINEAR'
 def setup(sc):
-    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; n = FRAMES[sc]; s.frame_start, s.frame_end = 1, n; s.render.fps = FPS; return s, globals()["s"+sc](n)
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; n = FRAMES[sc]; s.frame_start, s.frame_end = 1, n; s.render.fps = FPS; kw = globals()["s"+sc](n); open_ends(); return s, kw
 if __name__ == "__main__":
     sc, out, rx, ry, spp = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6]); fl = [int(x) for x in sys.argv[6].split(',')]; a = fl[0]; b = int(sys.argv[7]) if len(sys.argv) > 7 else a; step = int(sys.argv[8]) if len(sys.argv) > 8 else 1; t = time.time(); s, kw = setup(sc); off = kw.pop('off', 0); os.makedirs(out, exist_ok=True); S.render(rx, ry, spp, threads=int(os.environ.get("TH", 0)), **kw); print("built", round(time.time()-t, 1), flush=True)
     for f in (fl if len(fl) > 1 else range(a, b+1, step)):

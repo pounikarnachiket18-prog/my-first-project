@@ -13,9 +13,9 @@
   "film": {
     "narration": null,
     "scenes": [
-      { "n": 1, "name": "The wood with one empty place", "seconds": 7, "fadeOut": 12 },
+      { "n": 1, "name": "The wood with one empty place", "seconds": 7, "fadeOut": 12, "shots": [{"id": "01a", "dir": "film/01a", "prefix": "01a_", "frames": 84, "fade": 0}, {"id": "01b", "dir": "film/01b", "prefix": "01b_", "frames": 84, "fade": 0}]},
       { "n": 2, "name": "Arthur and Clara", "seconds": 6, "fadeOut": 0, "shots": [{"id": "02", "dir": "film/02", "prefix": "02_", "frames": 144, "fade": 0}]},
-      { "n": 3, "name": "Two cups", "seconds": 4, "fadeOut": 16 },
+      { "n": 3, "name": "Two cups", "seconds": 4, "fadeOut": 16, "shots": [{"id": "03", "dir": "film/03", "prefix": "03_", "frames": 96, "fade": 0}]},
       { "n": 4, "name": "1995", "seconds": 6, "fadeOut": 0 },
       { "n": 5, "name": "The first oak", "seconds": 7, "fadeOut": 0 },
       { "n": 6, "name": "Row on row", "seconds": 5, "fadeOut": 0 },

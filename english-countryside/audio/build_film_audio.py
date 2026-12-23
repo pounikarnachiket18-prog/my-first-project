@@ -116,7 +116,17 @@ def cloth(t, d=.5, g=.010, pan=0): put(fol, noise(d, 900, 4800)*bell(d, 2), t, p
 def wood(t, g=.06, f=190): x = tt(.22); put(fol, (np.sin(2*np.pi*f*x)*np.exp(-x*38)+.5*np.sin(2*np.pi*f*2.7*x)*np.exp(-x*60))+noise(.22, 400, 3000)*np.exp(-x*90)*.2, t, .1, g)
 def cup(t, g=.02): x = tt(.35); put(fol, sum(np.sin(2*np.pi*f*x)*np.exp(-x*q)*a for f, q, a in ((2150, 26, 1), (3480, 34, .6), (5230, 48, .35)))+noise(.35, 300, 1500)*np.exp(-x*60)*.4, t, .15, g)
 def soil(t, d=.6, g=.05, pan=0): x = tt(d); put(fol, noise(d, 250, 3800)*bell(d, .8)*(.45+.55*(rng.random(len(x)) > .985).astype(float).cumsum() % 2), t, pan, g)
-walk(AT[1], AT[1]+LEN[1], .66, .3, .018, .085)
+# the village (first half of scene 1): shoes on stone, a small old engine coming up the lane, the church clock a long way off; then grass
+MID = AT[1]+LEN[1]/2
+def tap(v): x = tt(.16); return (np.sin(2*np.pi*(150+60*np.exp(-x*70))*x)*np.exp(-x*48)*.5+noise(.16, 1400, 6500)*(np.exp(-((x-.012)/.006)**2)+.45*np.exp(-((x-.075)/.014)**2))*.22)*v
+for k in range(int((MID-AT[1])/.66)+1):
+    if AT[1]+.3+k*.66 < MID-.12: put(fol, tap(rng.uniform(.85, 1.1)), AT[1]+.3+k*.66, .1*(-1)**k, .060)
+def engine(d):
+    x = tt(d); r = 27+1.2*np.sin(2*np.pi*.7*x); ph = 2*np.pi*np.cumsum(r)/SR; e = sum(np.sin(ph*k+k*k)*a for k, a in ((1, .5), (2, 1), (3, .45), (4, .7), (6, .35), (8, .2)))
+    return filt(e*(.75+.25*np.sin(ph/2)), 45, 900)+noise(d, 200, 1500)*(.5+.5*np.sin(ph*2))*.18
+d_ = MID-AT[1]+.12; x_ = tt(d_); put(fol, engine(d_)*(1/(1+(29-6.2*x_)/5)**1.4)*np.minimum(1, x_/.3)*np.minimum(1, (d_-x_)/.14), AT[1], .28, .075)
+b_ = tt(3.4); put(fol, sum(np.sin(2*np.pi*392*q*b_)*np.exp(-b_*w)*a for q, w, a in ((.5, .9, .5), (1, 1.2, 1), (1.19, 1.7, .5), (1.5, 2, .35), (2, 2.6, .4), (2.67, 4, .2)))*np.minimum(1, b_/.004)*np.minimum(1, (3.4-b_)/.8), AT[1]+.75, -.15, .014)
+walk(MID, AT[1]+LEN[1], .66, .22, .050, .085)
 cloth(at(2, .36), 1.0, .022); cup(at(3, .30), .022); cup(at(3, .78), .016); cloth(at(3, .5), .5, .010)
 cup(at(4, .58), .040); x = LEN[4]; [put(fol, noise(.03, 1800, 6000)*bell(.03), AT[4]+k*1.0+.2, -.4, .010) for k in range(int(x))]     # kitchen clock
 soil(at(5, .30), .7, .05); soil(at(5, .55), .8, .045); cloth(at(5, .8), .6)
