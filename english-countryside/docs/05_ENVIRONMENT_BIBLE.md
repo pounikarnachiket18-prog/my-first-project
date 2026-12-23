@@ -1,4 +1,5 @@
 # 05 · Environment bible
+**Look approved by the user 2026-12-23.** Names (Arthur, Clara, Wren Hill) confirmed the same day.
 Fictional region: **the Larkfold Hills**. Look frames: `renders/lookdev/env_*.png`.
 
 | Location | Identity | Key species and materials | Light |
