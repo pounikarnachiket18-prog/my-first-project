@@ -4,13 +4,13 @@ from .core import *
 from . import ship as S
 from .realisland import nfbm, smooth, scatter, sample
 PALM = range(0, 4); BROAD = range(4, 6); BUSH = range(6, 9); DOME = range(9, 12); ROCK = range(12, 14); FERN = 14; BLOB = 15
-ROOT = Vector((0, 0, 0))
+TONES = {}
 def kit(wilt=0):
     key = f'refkit{wilt}'
     if key in CACHE: return CACHE[key]
     rs = random.Random(5); col = CACHE[key] = bpy.data.collections.new(key); out = []
     def tone(a, b): return '#'+''.join('%02x' % int(int(a[i:i+2], 16)*(1-wilt)+int(b[i:i+2], 16)*wilt) for i in (1, 3, 5))
-    def lm(n, a, b, tr=.25, sc=1.6): return mat(f'rf_{n}_{wilt}', tone(a, b), .34, .55, scale=sc, rnd=.30, trans=tr)
+    def lm(n, a, b, tr=.25, sc=1.6): TONES[f'rf_{n}_{wilt}'] = (a, b); return mat(f'rf_{n}_{wilt}', tone(a, b), .34, .55, scale=sc, rnd=.30, trans=tr)
     green = lm('green', '#578f2d', '#b8701f'); lime = lm('lime', '#97bb30', '#d8962c'); gold = lm('gold', '#d0c63c', '#e0a63a'); deep = lm('deep', '#33692a', '#8f4f1c'); rib = lm('rib', '#ece468', '#f0cf6a', .1); trunk = mat('rf_trunk', '#8a5636', .4, .85, scale=3)
     domeA = lm('domeA', '#699636', '#b86f22', 0, .9); domeB = lm('domeB', '#3c7430', '#93551f', 0, .9); domeC = lm('domeC', '#97b03c', '#d39331', 0, .9); rock = mat('rf_rock', '#8b6353', .45, .85, scale=.9, rnd=.3)
     def frond(V, F, M, az, L, rise, droop, base, m, W=.27, nl=11, broad=False):
@@ -110,4 +110,16 @@ def v_island():
     islet([(0, 80, -62, -45, 21, 14), (0, 80, 66, -40, 21, 15)], [(0, 88, 19, 19), (-32, 24, 11, 14), (36, 26, 13, 15), (-56, -30, 6, 11), (56, -22, 8, 12)], 1)
 def far_islets():
     islet([(-150, 150, -120, 172, 24, 18)], [(-140, 158, 17, 18)], 4, 2., dens=.8); islet([(120, 190, 160, 210, 26, 20)], [(135, 198, 20, 20)], 6, 2., dens=.8); islet([(-20, 300, 40, 310, 28, 22)], [(5, 305, 22, 24)], 8, 2., dens=.8)
-def sea_time(t): bpy.data.materials['refsea'].node_tree.nodes['seaT'].outputs[0].default_value = t*.16
+def set_wilt(key, w):
+    """Turn one kit's leaves from green (0) to dry orange (1) while the camera runs."""
+    for n, (a, b) in TONES.items():
+        if not n.endswith(f'_{key}'): continue
+        A, B = hx(a), hx(b); c = [x+(y-x)*w for x, y in zip(A, B)][:3]; r = next(x for x in bpy.data.materials[n].node_tree.nodes if x.bl_idname == 'ShaderNodeValToRGB').color_ramp.elements
+        for e, q in zip(r, ([x*.66 for x in c], c, [min(1, x*1.34+.01) for x in c])): e.color = (*q, 1)
+def growable(ob):
+    """Plants scale up as a front sweeps along +X of the object's own space. Returns the front's value socket."""
+    g = ob.modifiers[0].node_group; t = NT(g); ip = next(n for n in g.nodes if n.bl_idname == 'GeometryNodeInstanceOnPoints'); src = ip.inputs['Scale'].links[0].from_socket
+    v = t.node('ShaderNodeValue'); s = t.node('ShaderNodeSeparateXYZ'); t.l.new(t.node('GeometryNodeInputPosition').outputs[0], s.inputs[0]); r = t.node('FunctionNodeRandomValue', data_type='FLOAT'); lo, hi = [q for q in r.inputs if q.enabled and q.name in ('Min', 'Max')]; lo.default_value = -2.2; hi.default_value = 2.2
+    k = t.step(t.math('SUBTRACT', t.math('SUBTRACT', v.outputs[0], s.outputs[0]), next(o for o in r.outputs if o.enabled)), 0, 1.6); t.l.new(t.math('MULTIPLY', src, k), ip.inputs['Scale']); return v.outputs[0]
+def sea_time(t):
+  if 'refsea' in bpy.data.materials: bpy.data.materials['refsea'].node_tree.nodes['seaT'].outputs[0].default_value = t*.16
