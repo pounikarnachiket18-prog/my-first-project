@@ -1,0 +1,139 @@
+"""Original score, ambience and foley for the whole film, synthesised from scratch (no samples, no reference audio).
+Every cue is placed from the scene lengths in remotion/src/film.json, so it re-times itself when the voice-over changes them.
+usage: build_film_audio.py outdir   -> music.wav ambience.wav foley.wav mix.wav (48k stereo)"""
+import numpy as np, sys, os, json
+from scipy.signal import butter, sosfilt, fftconvolve
+from scipy.io import wavfile
+SR = 48000; out = sys.argv[1]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(21)
+sc = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "remotion", "src", "film.json")))["film"]["scenes"]
+LEN = {s["n"]: s["seconds"] for s in sc}; AT = {}; D = 0
+for s in sc: AT[s["n"]] = D; D += s["seconds"]
+N = int(D*SR); T = np.arange(N)/SR
+def filt(x, lo=None, hi=None, o=2):
+    if lo: x = sosfilt(butter(o, lo, 'hp', fs=SR, output='sos'), x, axis=0)
+    if hi: x = sosfilt(butter(o, hi, 'lp', fs=SR, output='sos'), x, axis=0)
+    return x
+def noise(d, lo, hi): return filt(rng.normal(size=int(d*SR)), lo, hi)
+def tt(d): return np.arange(int(d*SR))/SR
+def bell(d, p=1.): t = np.linspace(0, 1, int(d*SR)); return np.sin(np.pi*t)**p
+def hz(n): return 440*2**((n-69)/12)
+def put(buf, x, t, pan=0, g=1.):
+    i = int(t*SR)
+    if i >= len(buf): return
+    if i < 0: x = x[-i:]; i = 0
+    x = x[:len(buf)-i]; a = (pan+1)*np.pi/4; buf[i:i+len(x), 0] += x*np.cos(a)*g*1.3; buf[i:i+len(x), 1] += x*np.sin(a)*g*1.3
+def piano(n, d=4.5, v=.6):
+    t = tt(d); f = hz(n); y = 0
+    for k in range(1, 13):
+        fk = f*k*np.sqrt(1+.00035*k*k)
+        if fk > 9000: break
+        y = y+np.sin(2*np.pi*fk*t+rng.random()*6)*np.exp(-t*(.55+.33*k*(1.2-v)+f/900))*k**(-1.55-.7*(1-v))*(1+.25*np.sin(k*1.9))
+    ham = filt(rng.normal(size=len(t)), 200, 1400)*np.exp(-t*85)*.05; return (y+ham)*np.minimum(1, t/.004)*v*np.minimum(1, (d-t)/.3)
+def strings(n, d, v=.3, att=1.1, hi=2300):
+    t = tt(d); y = 0
+    for det in (-.06, -.02, .03, .07):
+        vb = .10*np.sin(2*np.pi*(4.9+det*3)*t+rng.random()*6)*np.minimum(1, t/1.2); ph = 2*np.pi*np.cumsum(hz(n+det+vb*.35))/SR; y = y+sum(np.sin(ph*k+rng.random()*6)/k**1.45 for k in range(1, 11))
+    return filt(y, 70, hi)*np.minimum(1, t/att)*np.minimum(1, (d-t)/1.4)*v*.25
+def flute(n, d, v=.3):
+    t = tt(d); vb = .16*np.sin(2*np.pi*5.1*t)*np.clip((t-.35)/.6, 0, 1); ph = 2*np.pi*np.cumsum(hz(n+vb))/SR
+    return (np.sin(ph)+.28*np.sin(2*ph)+.10*np.sin(3*ph)+filt(rng.normal(size=len(t)), hz(n)*.9, hz(n)*2.4)*.05)*np.minimum(1, t/.11)*np.minimum(1, (d-t)/.22)*v
+def harp(n, v=.4): t = tt(2.6); f = hz(n); return sum(np.sin(2*np.pi*f*k*t)*np.exp(-t*(1.5+k*1.1))/k**1.7 for k in range(1, 8))*np.minimum(1, t/.003)*v*np.minimum(1, (2.6-t)/.3)
+def reverb(x, sec=2.8, wet=.3):
+    n = int(sec*SR); t = np.arange(n)/SR; ir = filt(rng.normal(size=(n, 2)), 180, 5200)*np.exp(-t*2.3)[:, None]; ir /= np.sqrt((ir**2).sum(0)); return x+wet*np.stack([fftconvolve(x[:, c], ir[:, c])[:len(x)] for c in (0, 1)], 1)
+def env(pts):
+    p = sorted(pts); return np.interp(T, [a for a, _ in p], [b for _, b in p])
+def at(n, u): return AT[n]+LEN[n]*u        # u in 0..1 of a scene
+
+# ------------------------------------------------------------------ music. One theme (Clara's), D major, slow three; it is broken in 1995, planted back note by note, and only whole at the heart
+mus = np.zeros((N, 2)); THEME = [(0, 78), (1, 76), (2, 74), (3, 69), (4.5, 71), (5.5, 74), (6.5, 73), (7.5, 78), (9, 81), (10.5, 78)]
+def theme(t0, beat, notes=THEME, inst=piano, v=.5, tr=0, g=.16, pan=.1, d=4.2):
+    for b, n in notes: put(mus, inst(n+tr, d, v*rng.uniform(.9, 1.08)), t0+b*beat+rng.normal()*.008, pan, g)
+def chord(t, ns, v=.36, g=.13, sp=.36, d=5):
+    for i, n in enumerate(ns): put(mus, piano(n, d, v), t+i*sp+rng.normal()*.008, -.18, g)
+def pad(t, d, ns, v=.3, g=.18, att=1.1, hi=2300):
+    for i, n in enumerate(ns): put(mus, strings(n, d, v, att, hi), t, np.linspace(-.55, .55, len(ns))[i] if len(ns) > 1 else 0, g)
+G2, A2, B2, D3, E3, Fs3, G3, A3, B3, Cs4, D4, E4, Fs4, G4, A4, B4 = 43, 45, 47, 50, 52, 54, 55, 57, 59, 61, 62, 64, 66, 67, 69, 71
+# 1 the wood: a question, two notes that do not resolve
+pad(at(1, 0)-.2, LEN[1]+1.2, (D3, A3, E4), .26, .17, 1.8); theme(at(1, .10), .95, [(0, 78), (1, 76), (3, 74), (4.6, 76)], v=.46); chord(at(1, .55), (B2, Fs3, D4), .3)
+# 2-3 the two of them: the theme, warm, flute answering
+b = (LEN[2]+LEN[3])/12.5; theme(AT[2]+.1, b); chord(AT[2]+.1, (D3, A3, Fs4)); chord(AT[2]+3*b, (B2, Fs3, D4)); chord(AT[2]+6*b, (G2, D3, B3, Fs4)); chord(AT[3]+.05, (A2, E3, Cs4)); pad(AT[2]+1.2, LEN[2]+LEN[3]-1.4, (Fs3, D4), .26, .16); put(mus, flute(81, 1.7, .22), at(3, .35), .35, .11)
+# 4 1995: almost nothing. The theme starts and stops
+put(mus, piano(78, 5, .34), at(4, .12), .1, .15); put(mus, piano(76, 5, .28), at(4, .32), .1, .15); put(mus, piano(B2, 6, .30), at(4, .52), -.1, .15); pad(at(4, .45), LEN[4]*.62+1, (B2, Fs3), .22, .15, 2.2, 900)
+# 5 first oak: a cello line and single notes
+pad(at(5, 0)-.2, LEN[5]*.55+1, (G2, D3, B3), .26, .16, 1.4, 1500); pad(at(5, .5), LEN[5]*.55+.8, (A2, E3, Cs4), .27, .16, 1.2, 1700); theme(at(5, .25), .8, [(0, 69), (1, 71), (2, 74), (4, 73)], v=.40)
+# 6-7 row on row: a harp pulse that multiplies, then stops dead for his answer
+n = int(LEN[6]*3.4)
+for i in range(n): put(mus, harp((62, 69, 66, 74, 67, 71, 78, 74)[i % 8], .24+.16*i/n), AT[6]+i*LEN[6]/n, .5*np.sin(i), .13)
+pad(AT[6], LEN[6]+1, (D3, A3, Fs4), .28, .16); chord(at(7, .02), (G2, D3, B3), .32); pad(at(7, .05), LEN[7]*.5, (G2, D3), .22, .13, 1.2, 1400); put(mus, piano(74, 5, .34), at(7, .56), .1, .15); put(mus, piano(69, 5, .32), at(7, .68), .1, .15); pad(at(7, .62), LEN[7]*.38+.8, (B2, Fs3, D4), .24, .15, 1.4, 1500)
+# 8 the secret garden: theme an octave down, close and private
+theme(AT[8]+.2, LEN[8]/12.2, tr=-12, v=.44, g=.17); pad(AT[8]+.2, LEN[8]*.5+.6, (D3, A3), .24, .15); pad(at(8, .5), LEN[8]*.5+.8, (G2, D3, B3), .25, .15)
+# 9 growing: four seasons, each one adds an octave of strings
+for i, ns in enumerate(((D3, A3), (G2, D3, B3), (B2, Fs3, D4), (A2, E3, Cs4, A4))):
+    t = at(9, i/4); pad(t-.1, LEN[9]/4+1.3, ns, .27+.03*i, .16, .7, 1700+300*i); [put(mus, harp(q, .3), t+j*.17, .4, .12) for j, q in enumerate((ns[0]+12, ns[1]+12, ns[1]+17, ns[0]+24))]
+# 10 only a wood: light, a little ordinary
+theme(at(10, .05), LEN[10]/8, [(0, 74), (1, 78), (2, 76), (3, 74), (4.5, 71), (5.5, 69)], flute, .20, 0, .12, .2, .95); chord(at(10, .03), (D3, A3, Fs4), .28); chord(at(10, .5), (G2, D3, B3), .28)
+# 11 the balloon: suspended, rising, no bass
+pad(AT[11], LEN[11]+.4, (A3, E4), .25, .15, 1.6); pad(at(11, .45), LEN[11]*.55+.35, (B4, 76), .22, .13, 1.6, 3200); [put(mus, harp(q, .24+.02*i), at(11, .45)+i*LEN[11]*.065, -.4+.1*i, .12) for i, q in enumerate((57, 61, 64, 69, 71, 73, 76, 78))]
+# 12 the heart: one breath of silence, then all of it; second half turns towards the hill
+h = AT[12]+.45; L = LEN[12]-.45; bt = L/13.2
+for i, ns in enumerate(((D3-12, D3, A3, Fs4, A4), (B2, Fs3, D4, Fs4), (G2, D3, B3, G4, B4), (A2, E3, Cs4, A4), (D3-12, A2, D3, Fs4))): pad(h+i*3*bt*.93, 3*bt+1.5, ns, .33, .175, .35 if i == 0 else .9, 3000)
+theme(h, bt, v=.62, g=.18); theme(h, bt, inst=strings, v=.34, tr=0, g=.13, pan=-.1, d=bt*1.7); [put(mus, harp(q, .4), h-.32+j*.045, -.5+.12*j, .11) for j, q in enumerate((50, 57, 62, 66, 69, 74, 78))]; chord(h, (38, D3, A3), .55, .17, .02)
+# 13 every spring: as in the approved scene, bare again
+theme(AT[13]+.3, LEN[13]/11.6, v=.46); chord(at(13, .03), (D3, A3, Fs4), .3); chord(at(13, .36), (B2, Fs3, D4), .3); chord(at(13, .70), (G2, D3, B3), .3); pad(at(13, .2), LEN[13]*.8+.4, (Fs3, D4), .24, .14)
+# 14 never empty: the last four notes come home
+pad(at(14, 0), LEN[14]*1.0, (D3-12, A2, D3, Fs4, A4), .28, .15, 1.6); theme(at(14, .10), LEN[14]/7.5, [(0, 81), (1, 78), (2, 76), (3.3, 74)], v=.46); put(mus, piano(38, 6, .4), at(14, .57), -.1, .15)
+mus = reverb(mus, 3.0, .38)
+
+# ------------------------------------------------------------------ ambience: outdoors level per scene, indoors for 1995, height for the balloon and the heart
+OUT = {1: .9, 2: 1, 3: .8, 4: .10, 5: .9, 6: 1, 7: .7, 8: .8, 9: 1, 10: 1, 11: .7, 12: .65, 13: 1, 14: .9}; BIRD = {1: .9, 2: 1, 3: .9, 4: .10, 5: .5, 6: .6, 7: .35, 8: .7, 9: .8, 10: 1, 11: .12, 12: .15, 13: 1, 14: .5}
+def per(d, x=.35): return env([p for n in AT for p in ((AT[n]+(x if n > 1 else 0), d[n]), (AT[n]+LEN[n]-(x if n < 14 else 0), d[n]))])
+br = .55+.45*np.sin(2*np.pi*T/6.1-.8)*np.sin(2*np.pi*T/9.7+1); lv = per(OUT)
+amb = filt(rng.normal(size=(N, 2)), 110, 620)*(br*lv)[:, None]*.042+filt(rng.normal(size=(N, 2)), 2600, 8000)*(br**2*lv)[:, None]*.010
+HIGH = {n: 0. for n in AT}; HIGH[11] = 1; HIGH[12] = .8; HIGH[14] = .35; amb += filt(rng.normal(size=(N, 2)), 180, 900)*(per(HIGH)*(.7+.3*np.sin(2*np.pi*T/3.7)))[:, None]*.040
+def chirp(f0, f1, d, wob=0): t = tt(d); f = f0+(f1-f0)*(t/d)+wob*np.sin(2*np.pi*31*t); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t/d)**1.4
+birds = np.zeros((N, 2)); t = .3
+while t < D-.4:
+    k = rng.integers(3); pan = rng.uniform(-.9, .9); g = rng.uniform(.25, 1)*.030
+    if k == 0:
+        for i in range(rng.integers(3, 6)): f = rng.uniform(1900, 3100); d = rng.uniform(.09, .20); put(birds, chirp(f, f*rng.uniform(.82, 1.2), d), t, pan, g); t += d+.03
+    elif k == 1:
+        f = rng.uniform(4600, 5600)
+        for i in range(rng.integers(7, 14)): put(birds, chirp(f*1.12, f, .042), t, pan, g*.45); t += .056
+    else:
+        for i in range(3): put(birds, chirp(4100, 4080, .10), t, pan, g*.55); put(birds, chirp(3300, 3290, .12), t+.13, pan, g*.55); t += .30
+    t += rng.uniform(.5, 1.5)
+amb += reverb(birds*per(BIRD)[:, None], 1.8, .5)
+
+# ------------------------------------------------------------------ foley, only where the picture shows a cause
+fol = np.zeros((N, 2))
+def step(v): t = tt(.26); return (np.sin(2*np.pi*(62+38*np.exp(-t*45))*t)*np.exp(-t*26)*.7+noise(.26, 900, 5200)*(np.exp(-((t-.03)/.022)**2)+.7*np.exp(-((t-.12)/.045)**2))*.20)*v
+def walk(t0, t1, T0, off=0, g=.10, g1=None):
+    k = 0
+    while k*T0-off < t1-t0:
+        ts = k*T0-off; k += 1
+        if ts >= 0: put(fol, step(rng.uniform(.85, 1.1)), t0+ts, .1*(-1)**k, g+((g if g1 is None else g1)-g)*ts/(t1-t0))
+def cloth(t, d=.5, g=.010, pan=0): put(fol, noise(d, 900, 4800)*bell(d, 2), t, pan, g)
+def wood(t, g=.06, f=190): x = tt(.22); put(fol, (np.sin(2*np.pi*f*x)*np.exp(-x*38)+.5*np.sin(2*np.pi*f*2.7*x)*np.exp(-x*60))+noise(.22, 400, 3000)*np.exp(-x*90)*.2, t, .1, g)
+def cup(t, g=.02): x = tt(.35); put(fol, sum(np.sin(2*np.pi*f*x)*np.exp(-x*q)*a for f, q, a in ((2150, 26, 1), (3480, 34, .6), (5230, 48, .35)))+noise(.35, 300, 1500)*np.exp(-x*60)*.4, t, .15, g)
+def soil(t, d=.6, g=.05, pan=0): x = tt(d); put(fol, noise(d, 250, 3800)*bell(d, .8)*(.45+.55*(rng.random(len(x)) > .985).astype(float).cumsum() % 2), t, pan, g)
+walk(AT[1], AT[1]+LEN[1], .66, .3, .018, .085)
+cloth(at(2, .36), 1.0, .022); cup(at(3, .30), .022); cup(at(3, .78), .016); cloth(at(3, .5), .5, .010)
+cup(at(4, .58), .040); x = LEN[4]; [put(fol, noise(.03, 1800, 6000)*bell(.03), AT[4]+k*1.0+.2, -.4, .010) for k in range(int(x))]     # kitchen clock
+soil(at(5, .30), .7, .05); soil(at(5, .55), .8, .045); cloth(at(5, .8), .6)
+for i in range(6): soil(at(6, .06+.155*i), .4, .034-.002*i, rng.uniform(-.7, .7))
+cloth(at(7, .15), .5); cloth(at(7, .60), .6)
+soil(at(8, .12), .6, .045); soil(at(8, .32), .7, .040); put(fol, noise(1.6, 700, 3800)*bell(1.6, 1.2), at(8, .72), .1, .020)       # palm along the bench
+for k in range(4): walk(at(9, k/4), at(9, (k+1)/4)-.05, .64, .2, .06)
+walk(AT[10], at(10, .62), .56, .1, .055, .025)
+d = LEN[10]*.7; x = tt(d); u = x/d; car = (np.sin(2*np.pi*np.cumsum(58-7*u)/SR)+.6*np.sin(2*np.pi*np.cumsum(116-14*u)/SR)+.35*np.sin(2*np.pi*np.cumsum(29-3*u)/SR))*(.8+.2*np.sin(2*np.pi*14*x))+noise(d, 200, 1500)*.5
+i0 = int(AT[10]*SR); m = min(len(x), N-i0); e = np.exp(-((u-.42)/.24)**2); fol[i0:i0+m, 0] += (car*e*np.cos(np.pi/2*np.clip(u*1.2, 0, 1)))[:m]*.05; fol[i0:i0+m, 1] += (car*e*np.sin(np.pi/2*np.clip(u*1.2, 0, 1)))[:m]*.05
+for a, dd in ((.04, 1.2),): put(fol, noise(dd, 90, 1300)*np.minimum(1, tt(dd)/.08)*np.minimum(1, (dd-tt(dd))/.35), at(11, a), .1, .085)                 # burner
+[put(fol, filt(np.sign(np.sin(2*np.pi*(140+30*c_)*c_))*rng.uniform(.4, 1, len(c_)), 250, 1500)*bell(.4, 2), at(11, .5), -.2, .010) for c_ in (tt(.4),)]          # wicker
+put(fol, noise(3.0, 150, 900)*bell(3.0, 1.5), at(12, .52), 0, .035)
+walk(AT[13], at(13, .30), .66, .35, .09); cloth(at(14, .10), .7, .014); wood(at(14, .24), .030, 210); put(fol, noise(3.2, 500, 3200)*bell(3.2, 1.6), at(14, .42), 0, .022)
+fol = reverb(fol, .5, .12)
+
+edge = np.minimum(1, T/.35)*np.minimum(1, (D-T)/1.6); hush = env([(0, 1), (at(4, 0)-.3, 1), (at(4, .06), .8), (at(4, .95), .8), (at(5, .1), 1), (AT[12]-.25, 1), (AT[12]+.02, .22), (AT[12]+.36, .22), (AT[12]+.50, 1), (D, 1)])
+st = dict(music=mus*.85*edge[:, None], ambience=2.2*amb*(edge*hush)[:, None], foley=2.4*fol*edge[:, None]); mix = sum(st.values()); g = .80/np.abs(mix).max(); st["mix"] = mix
+for n, x in st.items(): wavfile.write(f"{out}/{n}.wav", SR, (np.clip(x*g, -1, 1)*32767).astype(np.int16)); print(n, "rms dB", round(20*np.log10(np.sqrt(((x*g)**2).mean())+1e-9), 1))
+m = st["mix"]*g; print("duration", D); print("per scene rms dB", {n: round(float(20*np.log10(np.sqrt((m[int(AT[n]*SR):int((AT[n]+LEN[n])*SR)]**2).mean())+1e-9)), 1) for n in AT}, "peak at s", round(float(np.abs(m).max(1).argmax()/SR), 2))

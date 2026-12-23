@@ -50,6 +50,9 @@ def s01(n):
         ahead = y+7; c = Vector((cx, y, .62+.30*an.ss(.15, .95, u))); tg = Vector((float(path(ahead))*.85+.1*(1-u), ahead, 1.28+.02*math.sin(t)))
         ya = y+1.15+1.5*an.ss(.45, 1, u); p = Vector((cx+.12+.16*math.sin(t*1.15)+.5*(float(path(ya))-float(path(y))), ya, c.z+.20+.09*math.sin(t*1.7+.6)+.10*u))
         sd.location = p; sd.rotation_euler = (.35*math.sin(t*1.9), .30*math.sin(t*1.4+1), t*.7); sd.keyframe_insert("location", frame=f); sd.keyframe_insert("rotation_euler", frame=f); S.keycam(cam, f, c, tg, focus=(p-c).length+.9*an.ss(.5, 1, u)*6)
+    # the narration opens on his name, so he is there from the first frame, walking to the one gap in the hedge
+    A = ch.build(cast.ARTHUR_OLD); PA = an.Pose(A["rig"]); W = an.Walk(PA, step=.46, T=.66); A["rig"].matrix_world = wm(float(path(16.6)), 16.6, 184)
+    for f in range(1, n+1): t = (f-1)/24; W.pose(t+.3, look=(9*math.sin(t*.55), -6*an.ss(3.5, 5.5, t))); PA.key(f)
     sk = S.sky("morning"); S.aim_sun(sk, 14, 40); sk['bg'].inputs[1].default_value = 1.6; sk['sun'].data.energy = 9; S.haze(85, (.95, .90, .58), .85, start=7); return dict(exposure=.9)
 
 # ---------------------------------------------------------------- 02 Arthur and Clara at the gate
