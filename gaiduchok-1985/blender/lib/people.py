@@ -358,20 +358,38 @@ class Person:
         pb.rotation_quaternion = (r.inverted() @ Matrix.Rotation(math.radians(deg), 3, ax) @ r).to_quaternion()
         if frame is not None: pb.keyframe_insert('rotation_quaternion', frame=frame)
 
+    STANCE = .60
+
+    def leg(s):
+        B = s.arm.data.bones; h = lambda n: B[n].head_local; return (h('lowerleg01.L') - h('upperleg01.L')).length + (h('foot.L') - h('lowerleg01.L')).length
+
+    def stride(s):
+        """Ground covered by one full cycle (two steps). Move the body exactly this far per cycle and feet do not slide."""
+        return 1.32 * s.leg()
+
+    def step(s, sd, u, drop, frame=None):
+        """Two-bone leg solve. u: 0 heel strike, STANCE toe off. The stance ankle travels back at body speed, so it is still in the world."""
+        B = s.arm.data.bones; P = s.arm.pose.bones; k = s.leg() / .85; D = s.stride(); q = s.STANCE; r = q * D / 2; e = lambda t: t * t * (3 - 2 * t)
+        H, K, A = (B[n + '.' + sd].head_local.copy() for n in ('upperleg01', 'lowerleg01', 'foot')); u %= 1
+        if u < q: y = -r + D * u; z = 0; pitch = -16 * max(0, 1 - u / .09) + 38 * e(max(0, (u - .38) / (q - .38)))
+        else: t = (u - q) / (1 - q); y = r - 2 * r * e(t); z = .055 * k * math.sin(math.pi * t) ** 1.2; pitch = 38 * (1 - e(min(1, t / .6))) - 16 * e(max(0, (t - .5) / .5))
+        z += (.125 * math.sin(math.radians(max(0, pitch))) + .035 * math.sin(math.radians(max(0, -pitch)))) * k
+        T = Vector((A.x, A.y + y, A.z + z + drop)); d = T - H; a, b = (K - H).length, (A - K).length; L = min(d.length, (a + b) * .9985); n = d.normalized(); c = (a * a - b * b + L * L) / (2 * L); f = Vector((0, -1, 0)); f = (f - n * f.dot(n)).normalized(); Kn = H + n * c + f * math.sqrt(max(0, a * a - c * c)); An = H + n * L
+        R1 = (K - H).rotation_difference(Kn - H).to_matrix(); R2 = (A - K).rotation_difference(R1.transposed() @ (An - Kn)).to_matrix(); R3 = (R1 @ R2).transposed() @ Matrix.Rotation(math.radians(pitch), 3, 'X')
+        for m, R_ in (('upperleg01', R1), ('lowerleg01', R2), ('foot', R3)):
+            g = B[m + '.' + sd].matrix_local.to_3x3(); pb = P[m + '.' + sd]; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = (g.transposed() @ R_ @ g).to_quaternion()
+            if frame is not None: pb.keyframe_insert('rotation_quaternion', frame=frame)
+
     def walk(s, ph, amp=1.0, frame=None, hold=None, stoop=4):
-        """ph 0..1 gait phase. hold: 'L'/'R' arm kept still (carrying)."""
-        k = dict(frame=frame); sn = math.sin
-        for sd, o in (('L', 0), ('R', .5)):
-            p = 2 * math.pi * (ph + o); sg = 1 if sd == 'L' else -1
-            s.rot('upperleg01.' + sd, x=-25 * amp * sn(p) - 3, **k)
-            s.rot('lowerleg01.' + sd, x=max(4, 52 * amp * max(0, sn(p + 1.15 + math.pi / 2 - .3)) ** 1.6), **k)
-            s.rot('foot.' + sd, x=-10 * sn(p + .4) * amp, **k)
-            sw = 0 if hold == sd else 20 * amp
-            s.arms(sd, sw * sn(p) if hold != sd else 3, 5 if hold == sd else 16 + 8 * sn(p), **k)
-        s.rot('spine03', x=stoop, z=4 * amp * sn(2 * math.pi * ph), **k); s.rot('head', x=-stoop * .5, **k)
+        """ph 0..1 gait phase, 0 = left heel strike. hold: 'L'/'R' arm kept still (carrying)."""
+        k = dict(frame=frame); c = math.cos(2 * math.pi * ph); L = s.leg(); B = s.arm.data.bones; h = B['upperleg01.L'].head_local.z - B['foot.L'].head_local.z; r = s.STANCE * s.stride() / 2
+        drop = max(0, h - math.sqrt((.992 * L) ** 2 - r * r)) - .016 * L * (1 - math.cos(4 * math.pi * ph)) / 2; s.arm.delta_location.z = -drop + (.008 if s.kind in ('girl', 'boy') else .020)
+        s.step('L', ph, drop, frame); s.step('R', ph + .5, drop, frame)
+        for sd, g in (('L', 1), ('R', -1)): sw = -17 * amp * c * g; s.arms(sd, 3 if hold == sd else sw, 5 if hold == sd else 13 + sw * .35, **k)      # arm opposes leg
+        s.rot('spine03', x=stoop, z=-4 * amp * c, **k); s.rot('head', x=-stoop * .5, z=2.5 * amp * c, **k)
 
     def stand(s, armL=2, armR=2, elbowL=9, elbowR=5, turn=0, nod=0, lean=0, frame=None, w=0):
-        k = dict(frame=frame)
+        k = dict(frame=frame); s.arm.delta_location.z = 0
         for sd, a, e, g in (('L', armL, elbowL, 1), ('R', armR, elbowR, -1)):
             s.arms(sd, -a, e, **k)
             s.rot('upperleg01.' + sd, x=-2, y=-g * 1.5, **k); s.rot('lowerleg01.' + sd, x=3, **k)

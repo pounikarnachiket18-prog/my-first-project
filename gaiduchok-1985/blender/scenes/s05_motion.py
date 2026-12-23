@@ -11,8 +11,8 @@ ease = lambda t: t * t * (3 - 2 * t)
 def pose(f):
     t = f / 24
     for (p, act, ph, hold), (l, r) in zip(M['folk'], base):
-        k = .55 if p.kind in ('girl', 'boy') else 1.; T = 1.12 * (.86 if k < 1 else 1.)
-        if act == 'w': p.walk(ph + t / T, .72 if k < 1 else 1., hold=hold); d = 1.43 * k * t / T; p.arm.location = l + Vector((math.sin(r) * d, -math.cos(r) * d, abs(math.sin(2 * math.pi * (ph + t / T))) * .02 * k - .012))
+        kid = p.kind in ('girl', 'boy'); T = .92 if kid else 1.12
+        if act == 'w': p.walk(ph + t / T, .9 if kid else 1., hold=hold); d = p.stride() * t / T; p.arm.location = l + Vector((math.sin(r) * d, -math.cos(r) * d, 0))
         else: p.stand(turn=ph + 6 * math.sin(t * 1.1 + ph), nod=3 * math.sin(t * .8 + ph))
     for k, v, s in (('car', 7.5, 1), ('car2', 7.0, -1)):
         o = M[k]; o.root.location = vb[k] + Vector((0, s * v * t, .006 * math.sin(t * 9))); [setattr(e, 'rotation_euler', (0, v * t / q, 0)) for e, q in o.wheels]
