@@ -8,7 +8,7 @@ World: an alternate 1942. USS EVERGREEN is an old wooden sailing warship, the la
 | 1 | 0-8 | They turned a warship into an island, just to get home to America. There was only one problem: the island was dying. | sails and crew; overhead of the disguised ship under a plane; green leaves turn orange |
 | 2 | 8-18 | In an alternate 1942, the USS Evergreen was the last American ship in these waters. She was old. She was wooden. And home was an ocean away. | aerial descent to the ship; crew at work; captain reveal |
 | 3 | 18-27 | Japanese commanders had already drawn her route. Planes by day, patrols on every lane. She could never outrun them. | command room; tokens on the chart; animated Pacific map |
-| 4 | 27-34 | So she slipped behind an island no patrol had bothered to name. | waterfall reveal; coastline track; ship entering the lagoon |
+| 4 | 27-34 | Then the lookout spotted it: an island shaped like a V, with a hidden inlet just wide enough for a ship. | high aerial of the V-shaped rainforest island; coastline track; ship sailing into the notch |
 | 5 | 34-43 | The captain stared at the jungle. Then at his ship. "Bring me trees." "How many, sir?" "All of them." | captain with spyglass; officers; sailor close-up |
 | 6 | 43-54 | They cut branches. They hauled palms. They covered the guns, the decks, even the masts, until the Evergreen finally lived up to her name. | jungle carry; hands tying rope; guns vanish; wide of whole crew |
 | 7 | 54-60 | From the air, she was gone. Just one more little island. | overhead pull-back; side profile |

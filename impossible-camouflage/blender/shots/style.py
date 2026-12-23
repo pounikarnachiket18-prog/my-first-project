@@ -24,16 +24,17 @@ if what=='sailors':
     camera((x+.05,-3.95,z+1.32),(x+.02,.6,z+1.12),33,4.35,2.8)
 if what=='ship':
     day(12,40,1100); K=S.build(); dress(K); N.headland((-75,150),60,36,5); N.headland((40,260),50,30,8,.6); N.ocean(wake=S.wake_fn(),shallow=[(-75,150,74),(40,260,60)]); camera((69,-66,21),(5.4,0,7.6),39)
-if what=='camo':
-    day(8,46,900); K=S.build(sails=False,struck=True,on=False); S.camouflage(K); N.headland((-78,92),46,28,5); N.headland((20,230),46,26,8,.7); N.ocean(shallow=[(-78,92,58),(20,230,56),(0,0,36)]); camera((60,-80,40),(-3,4,5.5),42)
-if what=='island':
+if what in ('island','cove','camo'):
     from lib import realisland as RI
-    sky('#3f7fc0','#cfe2ea',.50,1.,seed=3); sun(42,-42,5.2,'#fff0d4',.6); set_haze(9000,'#bcd8ea'); K=S.build(); K['root'].location=(8,-250,0); K['root'].rotation_euler=(0,0,R(112))
-    RI.build(wake=S.wake_fn(8,-250,112,.6)); camera((95,-800,205),(2,0,40),42)
-if what=='falls':
-    from lib import realisland as RI
-    sky('#3f7fc0','#cfe2ea',.50,1.,seed=3); sun(46,-38,5.2,'#fff0d4',.6); set_haze(5000,'#bcd8ea'); K=S.build(); K['root'].location=(-6,-95,0); K['root'].rotation_euler=(0,0,R(108))
-    RI.build(wake=S.wake_fn(-6,-95,108,.5)); camera((34,-262,30),(0,0,44),36)
+    sky('#2f7fd0','#cfe8f4',.53,1.,seed=3); sun(48,-46,5.6,'#fff1d6',.6); set_haze(9000,'#c4e2f2'); hide=what=='camo'; bx,by,yaw=RI.BERTH
+    if what=='island': by=-262
+    if what=='camo': by+=6
+    K=S.build(sails=not hide,struck=hide,on=not hide); K['root'].location=(bx,by,0); K['root'].rotation_euler=(0,0,R(yaw))
+    if hide: RI.disguise(K)
+    RI.build(wake=S.wake_fn(bx,by,yaw,0 if hide else .5))
+    if what=='island': camera((40,-880,640),(-2,-44,0),42)
+    elif what=='cove': camera((26,-345,62),(-2,40,34),30)
+    else: camera((44,-300,150),(3,-46,6),40)
 if what=='japan':
     sky('#28344f','#8a6a6a',.6,.10); set_haze(1e6); P.command_room()
     c=cast('jp_commander','stern'); c.expr('stern',(0,-.6)); c.pose(hr=(.20,-.50,.97),hl=(-.40,-.05,.66),lean=(6,0,0),head=(4,0,4)); c.place((-.12,.95,0),0)
