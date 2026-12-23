@@ -8,7 +8,7 @@ Voice: male or female, 40+, low and close to the microphone, never "horror". Spe
 
 | Time | Narration | Delivery | Pause | Music and effects |
 |---|---|---|---|---|
-| 0.8-9.5 | सोवियत संघ। साल उन्नीस सौ पचासी। … एक छोटा तेल नगर, झिरनोव्स्क। और एक आदमी… जिसकी कहानी आज तक सुलझी नहीं। | Calm, almost factual | 0.8 s after "पचासी" | Wind, bus engine, one low piano note on "एक आदमी" |
+| 0.8-10.3 | एक आदमी, जो फ्यूचर से आया था। … कम से कम, कहानी तो यही है। … सोवियत संघ। साल उन्नीस सौ पचासी। एक छोटा तेल नगर, झिरनोव्स्क। | First line flat and certain, second line lower, with doubt | 0.8 s after "था" | Wind, bus engine, deep hit; no music. First line is the user's own choice; the second keeps it a story, not a fact |
 | 10.5-22 | नाम, येवगेनी गैदुचोक। दूसरे विश्व युद्ध का सैनिक। संस्कृति भवन का कलाकार। शहर के छोटे-से संग्रहालय का शुरुआती साथी। … पुराने अख़बारों की कतरनें जमा करने वाला, एक शांत बुज़ुर्ग। | Warm, respectful | 0.5 s before "पुराने" | Scissors, paper, clock. Felt piano theme |
 | 23.5-39 | शोधकर्ता वादिम चेर्नोब्रोव के मुताबिक़, गैदुचोक का दावा था, वो तेईसवीं सदी से आए हैं। बचपन में, एक लड़की के साथ, समय की मशीन… और हादसा। लड़की का क्या हुआ? हर संस्करण अलग है। … लड़का, यहीं रह गया। | Slow down on "हादसा"; last line nearly whispered | 1.0 s before "लड़का" | Glassy pad, then a cut to silence at the separation, then wind |
 | 40.5-61 | दावे के अनुसार, उसने नई ज़िंदगी शुरू की। ऐसे दौर में, जो उसका था ही नहीं। किताबें। … युद्ध। … फिर शांति। लड़का बूढ़ा हो गया। लेकिन वो बीते हुए वक़्त को सहेजता रहा। उन्नीस सौ उन्यासी में एक सोवियत अख़बार ने भी इस संग्रह का ज़िक्र किया। | One breath per era | 0.7 s between the three single words | Page, steam, hammer on each word; cello enters |
@@ -20,7 +20,7 @@ Voice: male or female, 40+, low and close to the microphone, never "horror". Spe
 ### Paste-ready for ElevenLabs (option A)
 
 ```
-सोवियत संघ। साल उन्नीस सौ पचासी। <break time="0.8s" /> एक छोटा तेल नगर, झिरनोव्स्क। और एक आदमी… जिसकी कहानी आज तक सुलझी नहीं। <break time="1.0s" />
+एक आदमी, जो फ्यूचर से आया था। <break time="0.8s" /> कम से कम, कहानी तो यही है। <break time="0.6s" /> सोवियत संघ। साल उन्नीस सौ पचासी। एक छोटा तेल नगर, झिरनोव्स्क। <break time="1.0s" />
 
 नाम, येवगेनी गैदुचोक। दूसरे विश्व युद्ध का सैनिक। संस्कृति भवन का कलाकार। शहर के छोटे-से संग्रहालय का शुरुआती साथी। <break time="0.5s" /> पुराने अख़बारों की कतरनें जमा करने वाला, एक शांत बुज़ुर्ग। <break time="1.2s" />
 
