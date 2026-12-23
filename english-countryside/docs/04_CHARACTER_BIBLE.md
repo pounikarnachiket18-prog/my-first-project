@@ -1,4 +1,6 @@
 # 04 · Character bible
+**Approved by the user 2026-12-23.** Do not change the designs without asking.
+
 Sheets: `renders/lookdev/sheet_*.png`. Source of truth: `blender/lib/cast.py` (the film rebuilds each character from this spec, so identity cannot drift).
 
 | | Arthur, 1995 | Arthur, 2012 onward | Clara |

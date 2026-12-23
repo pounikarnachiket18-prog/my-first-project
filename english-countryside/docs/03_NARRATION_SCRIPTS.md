@@ -1,6 +1,6 @@
 # 03 · New narration scripts
 
-Original wording; same facts and order. Pick one (or mix), then record. Scene numbers match the plan.
+Original wording; same facts and order. **Chosen 2026-12-23: Option A**; the user records it (`audio/vo/recording_script.txt` is the clean copy). Scene numbers match the plan.
 
 ## Option A · Hinglish, quiet storyteller (recommended)
 1. Chhe hazaar oak. Ek-ek ped haath se lagaya gaya. Bas ek jagah chhod di gayi… aur woh galti nahi thi.
