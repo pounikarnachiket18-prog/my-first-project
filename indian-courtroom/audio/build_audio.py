@@ -1,9 +1,11 @@
 """Temporary sound design + suspense bed for the animatic, synthesised from scratch (no samples, no reference audio).
-build_audio.py VO_DIR OUT_DIR -> animatic.wav (mix)"""
+build_audio.py VO_DIR OUT_DIR -> film.wav (mix)"""
 import numpy as np, sys, os, json, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
 SR = 48000; vo, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(7); R = os.path.dirname(os.path.abspath(__file__)); F = json.load(open(R+"/../remotion/src/film.json")); fps = F["fps"]; D = F["frames"]/fps; N = int(D*SR); T = np.arange(N)/SR
 S = {s["id"]: s["start"]/fps for s in F["shots"]}; E = {s["id"]: (s["start"]+s["frames"])/fps for s in F["shots"]}; HOME = [(S["S06"], E["S07"]), (S["S11"], E["S12"]), (S["S14"], E["S14"]), (S["S18"], E["S20"]), (S["S22"], E["S25"])]
+MP = {s["id"]: s["map"] for s in F["shots"]}
+def at(k, a): return S[k]+np.interp(a, [q[1] for q in MP[k]], [q[0] for q in MP[k]])       # film time of a moment of the acting
 def filt(x, lo=None, hi=None, o=2):
     if lo: x = sosfilt(butter(o, lo, 'hp', fs=SR, output='sos'), x, axis=0)
     if hi: x = sosfilt(butter(o, hi, 'lp', fs=SR, output='sos'), x, axis=0)
@@ -35,14 +37,14 @@ def click(): t = t_(.05); return (np.sin(2*np.pi*1900*t)*np.exp(-t*190)+filt(rng
 def paper(d, v=1): t = t_(d); e = np.interp(t, np.linspace(0, d, 14), np.r_[0, rng.uniform(.1, 1, 12), 0]); return filt(rng.normal(size=len(t)), 1400, 9000)*e*.16*v
 def knock(): t = t_(.4); return (np.sin(2*np.pi*(128*t+5*(1-np.exp(-t*60))))*np.exp(-t*24)+.5*np.sin(2*np.pi*310*t)*np.exp(-t*45)+filt(rng.normal(size=len(t)), 300, 2600)*np.exp(-t*120)*.7)*np.minimum(1, t/.0012)
 def step(): t = t_(.22); return np.sin(2*np.pi*(80*t+3*(1-np.exp(-t*70))))*np.exp(-t*32)*.8+filt(rng.normal(size=len(t)), 700, 4200)*np.exp(-t*60)*.22
-put(fx, click(), S["S02"]+.75, .30); t = t_(.12); put(fx, np.sin(2*np.pi*520*t)*np.exp(-t*30), S["S02"]+.78, .06); put(fx, paper(.7), S["S04"]+1.1, .55); put(fx, paper(.25), S["S05"]+.3, .4)
-put(fx, paper(.8, 1.3), S["S16"]+.3, .7); put(fx, step(), S["S16"]+1.5, .5)
-for a in (.35, 1.45, 2.5): put(fx, paper(.45, 1.1), S["S17"]+a*.55, .5)
-cr = t_(.5); put(fx, filt(np.sign(np.sin(2*np.pi*np.cumsum(62+18*np.sin(cr*9))/SR))*np.exp(-((cr-.25)/.12)**2), 300, 1500), S["S18"]+.5, .03)
-for a in (.10, .32, .54): put(fx, knock(), S["S20"]+a, .85, .15)
-cr = t_(.8); put(fx, filt(rng.normal(size=len(cr)), 90, 1400)*np.exp(-((cr-.15)/.10)**2), S["S22"]-.05, .30); put(fx, knock(), S["S22"]+.35, .5, .4)
+put(fx, click(), at("S02", .75), .30); t = t_(.12); put(fx, np.sin(2*np.pi*520*t)*np.exp(-t*30), at("S02", .78), .06); put(fx, paper(.7), at("S04", 1.1), .55); put(fx, paper(.25), at("S05", .3), .4)
+put(fx, paper(.8, 1.3), at("S16", .3), .7); put(fx, step(), at("S16", 1.5), .5)
+for a in (.35, 1.45, 2.5): put(fx, paper(.45, 1.1), at("S17", a*.55), .5)
+cr = t_(.5); put(fx, filt(np.sign(np.sin(2*np.pi*np.cumsum(62+18*np.sin(cr*9))/SR))*np.exp(-((cr-.25)/.12)**2), 300, 1500), at("S18", .5), .03)
+for a in (.10, .32, .54): put(fx, knock(), at("S20", a), .85, .15)
+cr = t_(.8); put(fx, filt(rng.normal(size=len(cr)), 90, 1400)*np.exp(-((cr-.15)/.10)**2), S["S22"]-.05, .30); put(fx, knock(), at("S22", .35), .5, .4)
 for i in range(9): put(fx, step(), S["S22"]+.25+i*.21+rng.normal()*.012, .34, .2*(-1)**i)
-t = t_(.10); put(fx, np.sin(2*np.pi*2600*t)*np.exp(-t*60)+np.sin(2*np.pi*3900*t)*np.exp(-t*80)*.6, S["S24"]+.25, .05); put(fx, beat(1), S["S24"], .5); fx = rev(fx, .9, .22)
+t = t_(.10); put(fx, np.sin(2*np.pi*2600*t)*np.exp(-t*60)+np.sin(2*np.pi*3900*t)*np.exp(-t*80)*.6, at("S24", .25), .05); put(fx, beat(1), S["S24"], .5); fx = rev(fx, .9, .22)
 # voices: laptop/monitor colouring for the couple when heard through the call
 V = np.zeros((N, 2))
 for l in F["lines"]:
@@ -51,4 +53,4 @@ for l in F["lines"]:
     if l["who"] == "J": x = x+.5*filt(x, None, 180)
     put(V, x, l["start"], .105)
 V = rev(V, .5, .05); env = np.sqrt(np.convolve((V[::480]**2).sum(1), np.ones(40)/40, 'same')); duck = 1-.45*np.minimum(1, env/.05); duck = np.interp(np.arange(N), np.arange(len(duck))*480, duck)
-m = V+(mus*1.0+fx*.8+amb)*duck[:,None]; m = np.tanh(m*1.5)/1.5; m *= .84/np.abs(m).max(); sf.write(out+"/animatic.wav", m, SR, subtype="PCM_16"); print("ok", D, np.sqrt((m**2).mean()))
+m = V+(mus*1.0+fx*.8+amb)*duck[:,None]; m = np.tanh(m*1.5)/1.5; m *= .84/np.abs(m).max(); sf.write(out+"/film.wav", m, SR, subtype="PCM_16"); print("ok", D, np.sqrt((m**2).mean()))

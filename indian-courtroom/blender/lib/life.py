@@ -4,6 +4,13 @@ from mathutils import Vector
 from . import stage
 from .anim import ss, ease
 _L = None; FILM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "remotion", "src", "film.json"))); FPS = FILM["fps"]; START = {s["id"]: s["start"]/FPS for s in FILM["shots"]}; LEN = {s["id"]: s["frames"] for s in FILM["shots"]}; LINE = {l["id"]: l for l in FILM["lines"]}
+MAP = {s["id"]: s["map"] for s in FILM["shots"]}; NOW = [0.]      # NOW: real seconds into the shot being posed
+def acted(k, t):
+    """real seconds in a shot -> seconds of the original acting (smooth monotone curve through the knots of film.json)"""
+    m = MAP.get(k)
+    if not m: return t
+    h = [b[0]-a[0] for a, b in zip(m, m[1:])]; s = [(b[1]-a[1])/q for a, b, q in zip(m, m[1:], h)]; g = [s[0]]+[2*a*b/(a+b) for a, b in zip(s, s[1:])]+[s[-1]]; t = min(max(t, 0), m[-1][0]); i = next(j for j in range(len(h)) if t <= m[j+1][0]+1e-9); u = (t-m[i][0])/h[i]
+    return m[i][1]*(1+2*u)*(1-u)**2+h[i]*g[i]*u*(1-u)**2+m[i+1][1]*u*u*(3-2*u)+h[i]*g[i+1]*u*u*(u-1)
 def lips():
     global _L
     if _L is None: _L = json.load(open(os.path.join(stage.B, "lips.json")))
@@ -31,4 +38,5 @@ def speak(line, T):
     """mouth weights, loudness and phrase nod for a line at film time T"""
     L = lips(); d = L["lines"][line]; x = (T-LINE[line]["start"])*FPS; i = math.floor(x); n = len(d["w"])
     if i < 0 or i+1 >= n: return {}, 0.
-    k = x-i; w = [a+(b-a)*k for a, b in zip(d["w"][i], d["w"][i+1])]; return dict(zip(L["keys"], w)), d["e"][i]+(d["e"][i+1]-d["e"][i])*k
+    k = x-i; w = dict(zip(L["keys"], [a+(b-a)*k for a, b in zip(d["w"][i], d["w"][i+1])])); c = ss(.30, .62, w["M"]); w = {q: x*(1-.75*c) for q, x in w.items()} | {"M": max(w["M"], c)}     # lips really meet on m, b, p
+    return w, d["e"][i]+(d["e"][i+1]-d["e"][i])*k

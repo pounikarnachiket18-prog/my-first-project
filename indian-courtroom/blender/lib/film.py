@@ -5,7 +5,7 @@ from .life import *; from .life import START, LEN, FPS
 from .anim import ss, ease
 F = {}
 def film(id, st, who=None, **kw):
-    def g(f): F[id] = dict(set=st, f=f, who=who, **kw); return f
+    def g(f): F[id] = dict(id=id, set=st, f=f, who=who, **kw); return f
     return g
 def lerp(a, b, k): return a+(b-a)*k
 def V3(*a): return Vector(a)
@@ -46,7 +46,7 @@ def mixh(a, b, k): return {S: tuple(V(p).lerp(V(q), k) if not isinstance(p, (int
 _BW = [("M", 1), ("A", 2), ("T", 1), ("E", 1.6), ("S", 1), ("O", 1.6), ("T", 1), ("I", 1.4), ("F", 1), ("a", 1.4), ("M", 1), ("U", 1.3), ("a", 1), ("T", 1), ("A", 2), ("_", 1.8)]
 def babble(t, seed=0., rate=11.):
     """silent talking, for people we see but do not hear"""
-    L = sum(w for _, w in _BW); o = {}; a = .62+.38*math.sin(t*2.1+seed*3)
+    t = NOW[0]; L = sum(w for _, w in _BW); o = {}; a = .62+.38*math.sin(t*2.1+seed*3)
     for off in (-.035, 0, .035):
         x = ((t+off)*rate+seed*7.7) % L
         for n, w in _BW:
@@ -77,25 +77,25 @@ def gun(h):
 from . import sets as S
 def door(a): bpy.data.objects["DoorPivot"].rotation_euler[2] = a
 FR = lambda k, f: __import__("os").path.join(stage.B, "..", "..", "frames", k+"_ui", f"{max(1, f):04d}.jpg")
-def feed(k, t, off=0): return FR(k, min(LEN2[k], int(round(t*FPS))+1+off))
+def feed(k, t, off=0): return FR(k, min(LEN2[k], int(round(NOW[0]*FPS))+1+off))
 
 # ================================================================ live feeds seen on the screens (rendered first)
-LEN2 = {"fw02": 50, "fw08": 80, "fh08": 80, "fw10": 49, "fj11": 27, "fw21": 80, "fh21": 80}
+LIKE = dict(fw02="S02", fw08="S08", fh08="S08", fw10="S10", fj11="S11", fw21="S21", fh21="S21", fam="S07"); LEN2 = {k: LEN[s] for k, s in LIKE.items()}
 FW, FH = dict(cam=(1.9, -.98, 1.12), at=(1.9, -.19, 1.075), lens=33), dict(cam=(-1.9, -.98, 1.12), at=(-1.9, -.19, 1.105), lens=33)
-@film("fw02", "home", ("WOMAN",), res=(480, 624), n=50, ui=lambda f: "live" if f < 24 else "muted")
+@film("fw02", "home", ("WOMAN",), res=(480, 624), n=LEN2["fw02"], like="S02", ui=lambda f: "live" if f < 27 else "muted")
 def _(A, t, d, T): woman(A, t, {"pleading": .7, "nervous": .4}, babble(t, 1), bl=blink(t, (.55, 1.4)), roll=1.5*wob(t, 7, .5)); return dict(FW)
-@film("fw08", "home", ("WOMAN",), res=(480, 624), n=80, ui=lambda f: "muted")
+@film("fw08", "home", ("WOMAN",), res=(480, 624), n=LEN2["fw08"], like="S08", ui=lambda f: "muted")
 def _(A, t, d, T): k = ss(1.5, 1.9, t)*(1-ss(2.2, 2.5, t)); woman(A, t, {"pleading": .8, "nervous": .3}, {} if t > 1.55 else babble(t, 2.2), look=AW, gaze=AW.lerp(V((.5, -.4, 1.05)), .5*k), bl=blink(t, (.4, 1.5, 2.45))); return dict(FW)
-@film("fh08", "home", ("HUSBAND",), res=(480, 624), n=80, ui=lambda f: "live")
+@film("fh08", "home", ("HUSBAND",), res=(480, 624), n=LEN2["fh08"], like="S08", ui=lambda f: "live")
 def _(A, t, d, T): husband(A, t, {"cold": 1.}, bl=blink(t, (1.05,)), roll=2.5*ss(1.3, 2.1, t)); return dict(FH)
-@film("fw10", "home", ("WOMAN",), res=(480, 624), n=49, ui=lambda f: "muted")
+@film("fw10", "home", ("WOMAN",), res=(480, 624), n=LEN2["fw10"], like="S10", ui=lambda f: "muted")
 def _(A, t, d, T): v, e = speak("L06", START["S10"]+t); woman(A, t, {"pleading": .7, "nervous": .4}, v, look=AW+V((0, 0, -.05*bump(t, .3, .15))), gaze=AW.lerp(V((.5, -.4, 1.05)), .45*bump(t, .62, .12)), bl=blink(t, (.6, 1.45)), extra={"eyebrows-left-inner-up": .15*e, "eyebrows-right-inner-up": .15*e}); return dict(FW)
-@film("fj11", "courtroom", ("JUDGE",), res=(960, 615), n=27, ui=lambda f: "live")
+@film("fj11", "courtroom", ("JUDGE",), res=(960, 615), n=LEN2["fj11"], like="S11", ui=lambda f: "live")
 def _(A, t, d, T): v, e = speak("L07", START["S11"]+t); judge(A, t, {"stern": .6}, v, look=(.12, -1.05, 1.27), extra={"eyebrows-left-up": .35*ss(.3, .55, t), "eyebrows-right-up": .25*ss(.3, .55, t)}); return dict(cam=(.12, -1.05, 1.30), at=(0, -.20, 1.23), lens=26, hide=("Mon",))
 def turn(t): return ease((t-1.05)/.34)
-@film("fw21", "home", ("WOMAN",), res=(480, 624), n=80, ui=lambda f: "muted")
+@film("fw21", "home", ("WOMAN",), res=(480, 624), n=LEN2["fw21"], like="S21", ui=lambda f: "muted")
 def _(A, t, d, T): k = turn(t); w = woman(A, t, {"nervous": .7*(1-k), "fear": k}, look=AW.lerp(V((1.0, 2.5, 1.5)), k), gaze=AW.lerp(V((.9, 2.5, 1.5)), ease((t-.98)/.12)), lean=6-6*k, twist=38*k, head=lerp(.8, .62, k), bl=blink(t, (.35, 1.12))); return dict(cam=(1.9, -.98, 1.12), at=(1.9, lerp(-.19, 0, k), lerp(1.075, 1.13, k)), lens=33)
-@film("fh21", "home", ("HUSBAND",), res=(480, 624), n=80, ui=lambda f: "live")
+@film("fh21", "home", ("HUSBAND",), res=(480, 624), n=LEN2["fh21"], like="S21", ui=lambda f: "live")
 def _(A, t, d, T): k = turn(t); husband(A, t, {"cold": 1-k, "shock": .8*k}, look=AH.lerp(V((-1.0, 2.5, 1.5)), k), gaze=AH.lerp(V((-.9, 2.5, 1.5)), ease((t-.98)/.12)), lean=6-6*k, twist=-38*k, head=lerp(.8, .62, k), bl=blink(t, (1.10,))); return dict(cam=(-1.9, -.98, 1.12), at=(-1.9, lerp(-.19, 0, k), lerp(1.105, 1.16, k)), lens=33)
 
 # ================================================================ the film
@@ -233,7 +233,7 @@ def _(A, t, d, T):
 def _(A, t, d, T):
     v, e = speak("L18", T); k = ss(2.55, 3.1, t); judge(A, t, {"stern": .35*(1-k), "neutral": 1-k, "knowing": .25+.65*k}, v, look=V((.05, -2, 1.28))+V((0, 0, -.10*bump(t, .9, .25)-.12*bump(t, 2.85, .3))), hands=steeple(), lean=8-4*ss(2.5, 3.4, t), roll=2*k, bl=blink(t, (.5, 1.9, 3.05)), extra={"eyebrows-left-up": .15*e, "eyebrows-right-up": .15*e})
     return cam(dict(cam=(.0, -1.50, 1.34), at=(0, -.20, 1.33), lens=42, f=2.8, focus=A["Judge"].eyes(), hide=("Mon",)), dict(cam=(.0, -1.78, 1.37), at=(0, -.2, 1.355), lens=40), ease(t/d*.95+.03), .002, t, focus=A["Judge"].eyes())
-@film("fam", "home", ("WOMAN", "HUSBAND", "GIRL", "BOY"), res=(760, 640), n=74)
+@film("fam", "home", ("WOMAN", "HUSBAND", "GIRL", "BOY"), res=(760, 640), n=LEN2["fam"], like="S07")
 def _(A, t, d, T):
     door(0); P_ = (("Woman", (.34, 1.62, 0), -.12, 1.1), ("Husband", (-.40, 1.72, 0), .15, 2.4), ("Girl", (.20, 1.22, 0), -.08, 3.7), ("Boy", (-.24, 1.26, 0), .08, 5.2))
     for n, loc, rz, sd in P_:

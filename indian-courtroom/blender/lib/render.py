@@ -1,7 +1,7 @@
 """Scene loading and per-frame set-up shared by the still and film renderers."""
 import bpy, math, os
 from mathutils import Vector, Quaternion
-from . import stage, act
+from . import stage, act, life
 CAST = {"courtroom": ("JUDGE", "CLERK"), "home": ("WOMAN", "HUSBAND", "INSPECTOR", "CONSTABLE")}
 def load(n):
     with bpy.data.libraries.load(f"{stage.B}/chr_{n}.blend") as (a, b): b.collections = [c for c in a.collections if c.startswith("CHR_")]
@@ -34,6 +34,6 @@ def frame(sh, A, t, d, T0):
     """pose everything for one moment of a shot"""
     for o in [o for o in bpy.data.objects if o.name.startswith("TMP_") and o.name != "TMP_l"]: bpy.data.objects.remove(o)
     for m in [m for m in bpy.data.meshes if not m.users]: bpy.data.meshes.remove(m)
-    fr = sh["f"](A, t, d, T0+t); [x.apply(1) for x in A.values()]; bpy.context.scene.frame_set(1); camera(fr); area(fr); hide(A, fr.get("hide", ()))
+    life.NOW[0] = t; k = sh.get("like", sh["id"]); fr = sh["f"](A, life.acted(k, t), life.acted(k, d), T0+t); [x.apply(1) for x in A.values()]; bpy.context.scene.frame_set(1); camera(fr); area(fr); hide(A, fr.get("hide", ()))
     if "scr" in fr: screens(lambda k: fr["scr"].get(k))
     return fr
