@@ -3,12 +3,12 @@ import { AbsoluteFill, Audio, Composition, Img, Sequence, interpolate, staticFil
 import film from "./film.json";
 
 const { fps, width, height, grade } = film;
-type Shot = { id: string; dir: string; prefix: string; frames: number; fade: number };
+type Shot = { id: string; dir: string; prefix: string; frames: number; fade: number; first?: number };
 
 // A shot plays its Blender frames 1:1. No scaling moves or fake camera work happens here.
 const Frames: React.FC<{ shot: Shot }> = ({ shot }) => {
   const f = useCurrentFrame();
-  const n = Math.min(shot.frames, f + 1);
+  const n = Math.min(shot.frames, f + 1) + (shot.first ?? 1) - 1;
   const opacity = shot.fade ? interpolate(f, [0, shot.fade], [0, 1], { extrapolateRight: "clamp" }) : 1;
   return (
     <AbsoluteFill style={{ opacity }}>

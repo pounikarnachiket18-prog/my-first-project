@@ -118,19 +118,24 @@ def cloth(t, d=.5, g=.010, pan=0): put(fol, noise(d, 900, 4800)*bell(d, 2), t, p
 def wood(t, g=.06, f=190): x = tt(.22); put(fol, (np.sin(2*np.pi*f*x)*np.exp(-x*38)+.5*np.sin(2*np.pi*f*2.7*x)*np.exp(-x*60))+noise(.22, 400, 3000)*np.exp(-x*90)*.2, t, .1, g)
 def cup(t, g=.02): x = tt(.35); put(fol, sum(np.sin(2*np.pi*f*x)*np.exp(-x*q)*a for f, q, a in ((2150, 26, 1), (3480, 34, .6), (5230, 48, .35)))+noise(.35, 300, 1500)*np.exp(-x*60)*.4, t, .15, g)
 def soil(t, d=.6, g=.05, pan=0): x = tt(d); put(fol, noise(d, 250, 3800)*bell(d, .8)*(.45+.55*(rng.random(len(x)) > .985).astype(float).cumsum() % 2), t, pan, g)
-# the village (first half of scene 1): shoes on stone, a small old engine coming up the lane, the church clock a long way off; then grass
-MID = AT[1]+106/24
+# scene 1: the valley (falls, a distant engine), then the lane, the car, the rush between the trunks, stillness
 def tap(v): x = tt(.16); return (np.sin(2*np.pi*(150+60*np.exp(-x*70))*x)*np.exp(-x*48)*.5+noise(.16, 1400, 6500)*(np.exp(-((x-.012)/.006)**2)+.45*np.exp(-((x-.075)/.014)**2))*.22)*v
-for k in range(int((MID-AT[1])/.66)+1):
-    if AT[1]+.3+k*.66 < MID-.12: put(fol, tap(rng.uniform(.85, 1.1)), AT[1]+.3+k*.66, .1*(-1)**k, .060)
 def engine(d):
     x = tt(d); r = 27+1.2*np.sin(2*np.pi*.7*x); ph = 2*np.pi*np.cumsum(r)/SR; e = sum(np.sin(ph*k+k*k)*a for k, a in ((1, .5), (2, 1), (3, .45), (4, .7), (6, .35), (8, .2)))
     return filt(e*(.75+.25*np.sin(ph/2)), 45, 900)+noise(d, 200, 1500)*(.5+.5*np.sin(ph*2))*.18
-d_ = MID-AT[1]+.12; x_ = tt(d_); put(fol, engine(d_)*(1/(1+np.maximum(6, 29-6.2*x_)/5)**1.4)*np.minimum(1, x_/.3)*np.minimum(1, (d_-x_)/.35), AT[1], .28, .075)
-b_ = tt(3.4); put(fol, sum(np.sin(2*np.pi*392*q*b_)*np.exp(-b_*w)*a for q, w, a in ((.5, .9, .5), (1, 1.2, 1), (1.19, 1.7, .5), (1.5, 2, .35), (2, 2.6, .4), (2.67, 4, .2)))*np.minimum(1, b_/.004)*np.minimum(1, (3.4-b_)/.8), AT[1]+.75, -.15, .014)
-walk(MID, AT[1]+LEN[1], .66, .22, .050, .085)
-cloth(pic(2, .36), 1.0, .022); cup(pic(3, .30), .022); cup(pic(3, .78), .016); cloth(pic(3, .5), .5, .010)
-cup(pic(4, .58), .040); x = LEN[4]; [put(fol, noise(.03, 1800, 6000)*bell(.03), AT[4]+k*1.0+.2, -.4, .010) for k in range(int(x))]     # kitchen clock
+A1, RD = AT[1], AT[1]+84/24; x_ = tt(4.3); put(fol, noise(4.3, 160, 4200)*np.minimum(1, x_/.5)*np.minimum(1, (4.3-x_)/1.0), A1, -.25, .055)
+for k in range(9): c_ = tt(.30); put(fol, noise(.30, 250, 2200)*np.exp(-c_*14)*np.minimum(1, c_/.02), A1+.15+k*.37, .5, .022*(1 if k % 4 else 1.5))
+c_ = tt(1.1); put(fol, sum(np.sin(2*np.pi*f_*c_*(1-.01*np.exp(-c_*9))) for f_ in (587, 740, 880))*np.minimum(1, c_/.08)*np.minimum(1, (1.1-c_)/.5), A1+.7, .5, .0045)      # whistle, far off
+d_ = 5.2; x_ = tt(d_); s_ = 9*(x_-2.35); put(fol, engine(d_)*(1/(1+np.abs(s_)/5)**1.35)*np.minimum(1, x_/.4)*np.minimum(1, (d_-x_)/.8), RD, .15, .070); put(fol, noise(1.6, 300, 2600)*bell(1.6, 2.2), RD+1.75, .3, .040)
+x_ = tt(4.6); put(fol, noise(4.6, 140, 1300)*bell(4.6, 1.4)*(1+.55*np.sin(2*np.pi*2.55*x_)), RD+2.7, 0, .060)
+# scene 2: the village, shoes on stone, the same old car, a church bell a long way off; then the gate
+A2_, GT = AT[2], AT[2]+92/24
+for k in range(6): put(fol, tap(rng.uniform(.85, 1.1)), A2_+.3+k*.66, .1*(-1)**k, .055)
+d_ = 92/24+.12; x_ = tt(d_); put(fol, engine(d_)*(1/(1+np.maximum(6, 29-6.2*x_)/5)**1.4)*np.minimum(1, x_/.3)*np.minimum(1, (d_-x_)/.35), A2_, .28, .070)
+b_ = tt(3.4); put(fol, sum(np.sin(2*np.pi*392*q*b_)*np.exp(-b_*w)*a for q, w, a in ((.5, .9, .5), (1, 1.2, 1), (1.19, 1.7, .5), (1.5, 2, .35), (2, 2.6, .4), (2.67, 4, .2)))*np.minimum(1, b_/.004)*np.minimum(1, (3.4-b_)/.8), A2_+.75, -.15, .012); put(fol, sum(np.sin(2*np.pi*330*q*b_)*np.exp(-b_*w)*a for q, w, a in ((.5, .8, .6), (1, 1.1, 1), (1.19, 1.7, .5), (2, 2.6, .4)))*np.minimum(1, b_/.004)*np.minimum(1, (3.4-b_)/.8), AT[4]+.35, -.2, .016)      # one low bell in the churchyard
+cloth(AT[4]+.9, .8, .016); put(fol, noise(5.4, 300, 1600)*bell(5.4, .8), AT[4], 0, .012); KT = AT[4]+132/24-19/24
+cloth(GT+1.16, 1.0, .022); cup(pic(3, .30), .022); cup(pic(3, .78), .016); cloth(pic(3, .5), .5, .010)
+cup(KT+3.48, .040); x = LEN[4]-132/24; [put(fol, noise(.03, 1800, 6000)*bell(.03), AT[4]+132/24+k*1.0+.2, -.4, .010) for k in range(int(x))]     # kitchen clock
 soil(pic(5, .30), .7, .05); soil(pic(5, .55), .8, .045); cloth(pic(5, .8), .6)
 for i in range(6): soil(pic(6, .06+.155*i), .4, .034-.002*i, rng.uniform(-.7, .7))
 cloth(pic(7, .15), .5); cloth(pic(7, .60), .6)
@@ -139,8 +144,8 @@ for k in range(4): walk(at(9, k/4), at(9, (k+1)/4)-.05, .64, .2, .06)
 walk(AT[10], pic(10, .62), .56, .1, .055, .025)
 d = PIC[10]*.7; x = tt(d); u = x/d; car = (np.sin(2*np.pi*np.cumsum(58-7*u)/SR)+.6*np.sin(2*np.pi*np.cumsum(116-14*u)/SR)+.35*np.sin(2*np.pi*np.cumsum(29-3*u)/SR))*(.8+.2*np.sin(2*np.pi*14*x))+noise(d, 200, 1500)*.5
 i0 = int(AT[10]*SR); m = min(len(x), N-i0); e = np.exp(-((u-.42)/.24)**2); fol[i0:i0+m, 0] += (car*e*np.cos(np.pi/2*np.clip(u*1.2, 0, 1)))[:m]*.05; fol[i0:i0+m, 1] += (car*e*np.sin(np.pi/2*np.clip(u*1.2, 0, 1)))[:m]*.05
-for a, dd in ((.04, 1.2),): put(fol, noise(dd, 90, 1300)*np.minimum(1, tt(dd)/.08)*np.minimum(1, (dd-tt(dd))/.35), pic(11, a), .1, .085)                 # burner
-[put(fol, filt(np.sign(np.sin(2*np.pi*(140+30*c_)*c_))*rng.uniform(.4, 1, len(c_)), 250, 1500)*bell(.4, 2), pic(11, .5), -.2, .010) for c_ in (tt(.4),)]          # wicker
+for a, dd in ((.04, 1.7),): put(fol, noise(dd, 90, 1300)*np.minimum(1, tt(dd)/.08)*np.minimum(1, (dd-tt(dd))/.35), AT[11]+.5, .1, .075)                 # burner
+[put(fol, filt(np.sign(np.sin(2*np.pi*(140+30*c_)*c_))*rng.uniform(.4, 1, len(c_)), 250, 1500)*bell(.4, 2), AT[11]+88/24+1.6, -.2, .010) for c_ in (tt(.4),)]          # wicker
 put(fol, noise(3.0, 150, 900)*bell(3.0, 1.5), pic(12, .52), 0, .035)
 walk(AT[13], pic(13, .30), .66, .35, .09); cloth(pic(14, .10), .7, .014); wood(pic(14, .24), .030, 210); put(fol, noise(3.2, 500, 3200)*bell(3.2, 1.6), pic(14, .42), 0, .022)
 fol = reverb(fol, .5, .12)

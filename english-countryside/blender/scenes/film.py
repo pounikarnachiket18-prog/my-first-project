@@ -7,7 +7,7 @@ from lib import sets as S, vegetation as V, materials as M, cast, characters as 
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
-FRAMES = {"01": 168, "01a": 84, "01b": 84, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 124, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 160, "11": 172, "14": 216, "12": 288}
+FRAMES = {"01w": 84, "01r": 250, "04g": 132, "11a": 88, "01": 168, "01a": 84, "01b": 84, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 124, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 160, "11": 172, "14": 216, "12": 252}
 EXT = {"01a": 22, "01b": 60, "02": 12, "03": 29, "04": 48, "07": 29}; X = 0      # frames added after the original end so a scene can hold its line of the voice-over; earlier frames stay identical
 
 
@@ -84,6 +84,134 @@ def s01a(n):
 
 def s01b(n):      # the wood: second half of the original seven-second shot, without the seed (it would hang on Arthur's back)
     kw = s01(168); bpy.data.objects["Seed"].hide_render = True; return dict(off=84, **kw)
+
+# ---------------------------------------------------------------- 01w old England: waterfall, bridge, mill, viaduct, steam train
+def s01w(n):
+    from lib import heritage as HR
+    from mathutils import noise as mn
+    rng = np.random.default_rng(51); S.terrain(); N = n+X; ss, ease = an.ss, an.ease; xs = lambda y: -2.6*np.sin(np.asarray(y, float)*.055)*np.clip((np.asarray(y, float)-2)/20, 0, 1)*np.clip((60-np.asarray(y, float))/30, 0, 1)*0-7*np.clip((np.asarray(y, float)-25)/18, 0, 1)**1.5; s_ = lambda a, b, v: (lambda q: q*q*(3-2*q))(np.clip((v-a)/(b-a), 0, 1))
+    def hv(x, y):
+        x, y = np.asarray(x, float), np.asarray(y, float); d = np.abs(x-xs(y)); h = .05+2.45*s_(3.6, 8.6, d)+1.2*s_(9, 40, d)+.18*np.sin(x*.7+y*.4)*s_(4, 7, d); pl = s_(46.5, 47.8, y)*(1-s_(-3.4, 7, x)); return h*(1-pl)+15.1*pl+3.0*s_(20, 70, x)*s_(30, 80, y)
+    gx, gy = np.concatenate([np.arange(-90, -30, 3), np.arange(-30, 30, .55), np.arange(30, 120, 3)]), np.concatenate([np.arange(-30, 70, .55), np.arange(70, 170, 3)]); GX, GY = np.meshgrid(gx, gy); g = HR.grid("Valley", np.stack([GX, GY, hv(GX, GY)], 2), bpy.data.materials["ground"])
+    HR.cliff(-46, 5.5, 45.6, 15.2, at=-7, seed=2); HR.waterfall(-7, 45.0, 15.25, .3, 4.2, N); H1 = lambda P, dz=0: np.column_stack([P, hv(P[:,0], P[:,1])+dz])
+    # river: moving ripples, white where the fall lands
+    m, nt, b = M.new("river"); ge = M.N(nt, 'ShaderNodeNewGeometry'); mp = M.N(nt, 'ShaderNodeMapping'); nt.links.new(ge.outputs[0], mp.inputs[0]); mp.inputs['Scale'].default_value = (1.7, .55, 1)
+    for f in (1, N): mp.inputs['Location'].default_value[1] = 1.5*(f-1)/24; mp.inputs['Location'].keyframe_insert("default_value", frame=f)
+    for l in nt.animation_data.action.layers: [setattr(q, "interpolation", 'LINEAR') for st in l.strips for cb in st.channelbags for fc in cb.fcurves for q in fc.keyframe_points]
+    n1 = M.noise(nt, 1.3, 5, mp.outputs[0]); sp = M.N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(ge.outputs[0], sp.inputs[0]); mr = M.N(nt, 'ShaderNodeMapRange'); nt.links.new(sp.outputs[1], mr.inputs[0]); mr.inputs[1].default_value = 22; mr.inputs[2].default_value = 43; mr.inputs[3].default_value = -.10; mr.inputs[4].default_value = .30; ad = M.N(nt, 'ShaderNodeMath', operation='ADD'); nt.links.new(n1.outputs[0], ad.inputs[0]); nt.links.new(mr.outputs[0], ad.inputs[1])
+    fo = M.ramp(nt, ad.outputs[0], [(.56, (0,)*3), (.70, (1,)*3)]); nt.links.new(M.mix(nt, (.035, .085, .075), (.86, .92, .93), fo), b.inputs['Base Color']); nt.links.new(M.mix(nt, (.06,)*3, (.7,)*3, fo), b.inputs['Roughness']); nt.links.new(M.bump(nt, n1.outputs[0], .55, .05), b.inputs['Normal'])
+    yy = np.linspace(-30, 46, 60); HR.grid("River", np.array([[(float(xs(y))+o, y, .36) for o in (-7, -3, 0, 3, 7)] for y in yy]), m)
+    HR.puffs("Spray", 9, N, lambda i, t: (Vector((-7+2.6*math.sin(i*2.4)+.3*math.sin(t+i), 42.6-.5*(i % 3), .9+.55*(i % 4)+.25*math.sin(t*1.3+i))), 1.25+.35*math.sin(i*1.7)+.18*math.sin(t*1.6+i*2)), HR.puffmat("spray", (.95, .98, 1), .62, 1.6))
+    # stones in and beside the water
+    me = []; rk = S.tex("riverstone", "rustic_stone_wall_02", .9, (1.0, .95, .85), var=.3, bumpd=.03, moss=.6)
+    for k in range(5):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4, radius=.5); o = bpy.context.object; q = o.data; bpy.data.objects.remove(o); q.materials.append(rk); q.polygons.foreach_set("use_smooth", np.ones(len(q.polygons), bool)); me.append(q)
+        for v in q.vertices: v.co = Vector((v.co.x*1.25, v.co.y, v.co.z*.72))*(1+.45*mn.noise(v.co*2.2+Vector((k*5, 0, 0))))
+    y = rng.uniform(-8, 44, 420); P = np.stack([xs(y)+rng.choice([-1, 1], 420)*rng.uniform(2.9, 5.6, 420), y], 1); P = P[np.abs(P[:,1]-20) > 3.4]; V.scatter("Stones", me, np.column_stack([P, np.full(len(P), .28)]), (.3, 1.15), 3, amp=0, tilt=.3)
+    # bridge and the car on it
+    BY = 20.; deck = HR.bridge(BY); car = PR.estate(); m2 = S.tex("cobble", "rustic_stone_wall_02", .55, (1.35, 1.22, 1.02), rough=.75, var=.25, bumpd=.03, moss=.25); dz = lambda x: deck(x) if abs(x) < 9 else float(hv(x, BY)); sm = lambda x: sum(dz(x+q) for q in (-1.2, -.6, 0, .6, 1.2))/5+.05
+    rx = np.concatenate([np.arange(-60, 60, 1.)]); HR.grid("BridgeLane", np.array([[(x, BY+o, max(sm(x), float(hv(x, BY+o))+.03 if abs(x) > 9.5 else 0)) for o in (-1.9, 0, 1.9)] for x in rx]), m2)
+    for f in range(1, N+1):
+        x = -10.5+4.8*(f-1)/24; car.location = (x, BY-.3, sm(x)); car.rotation_euler = (0, -math.atan((sm(x+1)-sm(x-1))/2), 0); car.keyframe_insert("location", frame=f); car.keyframe_insert("rotation_euler", frame=f)
+        for w in car["wheels"]: o = bpy.data.objects[w]; o.rotation_euler[1] = x/.31; o.keyframe_insert("rotation_euler", frame=f)
+    # the works of older hands
+    HR.windmill((-17.5, 53, 15.1), .35, N, .95); HR.viaduct(-2, 10, 118, 28.); T_ = HR.train(); vx = lambda t: 38-7.5*t
+    for f in (1, N): T_.location = (vx((f-1)/24), 118, 28.1); T_.keyframe_insert("location", frame=f)
+    for l in T_.animation_data.action.layers: [setattr(q, "interpolation", 'LINEAR') for st in l.strips for cb in st.channelbags for fc in cb.fcurves for q in fc.keyframe_points]
+    def smoke(i, t): age = (i*.27+t) % 4.6; b0 = vx(t-age)-4.4; return Vector((b0+.9*age, 118+.25*age, 32.4+2.6*age**.75+.3*math.sin(i*2))), .45+.95*age**.8 if age < 4.1 else max(.01, (4.6-age)*6.6)
+    HR.puffs("Smoke", 17, N, smoke, HR.puffmat("steam", (.96, .96, .97), .80, 1.3))
+    S.cottage((-14.5, 33, float(hv(-14.5, 33))-.1), .30, w=9, gables=1, seed=61, door="#5f8a7a"); S.cottage((19, 47, float(hv(19, 47))-.1), -.35, w=9, gables=2, seed=62, door="#7a4a3a"); S.cottage((27, 74, float(hv(27, 74))-.1), -.2, w=9, gables=1, seed=63, door="#4f6f8f"); PR.lamppost((9.8, 23.4, float(hv(9.8, 23.4)))); pass
+    # green
+    P = rng.uniform((-16, -7), (16, 19), (90000, 2)); d_ = np.abs(P[:,0]-xs(P[:,1])); P = P[(d_ > 4.4) & (np.abs(P[:,1]-BY) > 2.6)]; V.scatter("G", [V.grass(i, .20) for i in range(6)], H1(P), (.6, 1.25), 3); P = rng.uniform((-24, 19), (24, 45), (60000, 2)); d_ = np.abs(P[:,0]-xs(P[:,1])); P = P[(d_ > 4.8) & (np.abs(P[:,1]-BY) > 2.4)]; V.scatter("G2", [V.grass(i, .26, 16) for i in range(5)], H1(P), (.8, 1.5), 4)
+    P = rng.uniform((-9, -6), (9, 12), (5200, 2)); d_ = np.abs(P[:,0]-xs(P[:,1])); P = P[(d_ > 4.8) & (d_ < 8.5)]; V.scatter("Daff", [V.daffodil(i, i < 5) for i in range(9)], H1(P), (.9, 1.25), 8, amp=.12); P = rng.uniform((-16, -6), (16, 44), (1500, 2)); d_ = np.abs(P[:,0]-xs(P[:,1])); P = P[(d_ > 4.6) & (np.abs(P[:,1]-BY) > 2.6)]; V.scatter("Dais", [V.daisy(i, H=.2) for i in range(4)]+[V.bluebell(i) for i in range(4)], H1(P), (.9, 1.4), 9)
+    with bpy.data.libraries.load(os.path.abspath("assets/models/fern_02/fern_02.blend")) as (a, bb): bb.objects = a.objects
+    fm = [o.data for o in bb.objects if o and o.type == 'MESH']; P = rng.uniform((-9, -5), (9, 44), (260, 2)); d_ = np.abs(P[:,0]-xs(P[:,1])); P = P[(d_ > 4.2) & (d_ < 7) & (np.abs(P[:,1]-BY) > 3)]; V.scatter("Ferns", fm, H1(P), (1., 1.8), 5)
+    S.obj("Willow", V.tree("willow", 4), (10.4, 15, float(hv(10.4, 15))-.1), .4, .95); T = np.array([(-21, 38), (-24, 27), (-22, 43), (24, 34), (11, 60), (33, 60)], float); old, V.STATIC = V.STATIC, True; V.scatter("Trees", [V.tree("oak", 10+i, 14000) for i in range(3)], H1(T, -.1), (.8, 1.1), 7, amp=0, tilt=.03)
+    q = np.stack([rng.uniform(-60, 3, 60), rng.uniform(51, 76, 60)], 1); q = q[(np.abs(q[:,0]+7) > 3.4) & (np.hypot(q[:,0]+17.5, q[:,1]-53) > 6.5)]; V.scatter("TopTrees", [V.tree("oak", 20+i, 5000, lsize=1.8) for i in range(4)], H1(q, -.1), (.7, 1.05), 8, amp=0, tilt=.03); q = np.stack([rng.uniform(-10, 110, 90), rng.uniform(70, 150, 90)], 1); q = q[(np.abs(q[:,1]-118) > 9) & (np.hypot(q[:,0]-30, q[:,1]-90) > 14) & ((q[:,1] > 118) | (q[:,0] > 46))]; V.scatter("FarTrees", [V.tree("oak", 50+i, 1500, lsize=3.4) for i in range(4)], H1(q, -.3), (.8, 1.2), 9, amp=0, tilt=.03); V.STATIC = old; S.country()
+    cam = S.camera((0, -7, 2), (0, 20, 5), 30, 8, 20)
+    for f in range(1, N+1): u = ss(-1.0, 4.6, (f-1)/24); c = Vector((1.5-1.1*u, -8.5+5.2*u, 2.0+2.6*u)); S.keycam(cam, f, c, (-1.6+2.6*u, 30, 6.0+1.0*u), focus=24)
+    sk = S.sky("morning"); S.aim_sun(sk, 232, 34); sk['sun'].data.energy = 5; sk['bg'].inputs[1].default_value = 1.35; S.haze(620, (.84, .86, .86), .80, start=20); return dict(exposure=.15)
+
+# ---------------------------------------------------------------- 01r the opening, one unbroken move: old car on the lane, through the planted oaks, out into the empty place
+def s01r(n):
+    from scipy.interpolate import PchipInterpolator as PI
+    rng = np.random.default_rng(41); S.terrain(); ss, ease = an.ss, an.ease; EDGE = 31.0; th = math.radians(-28); d = np.array([math.cos(th), math.sin(th)]); nr = np.array([-d[1], d[0]]); C0 = np.array([0, -12.5]); R = lambda s, o: C0+np.outer(np.atleast_1d(s), d)+np.outer(np.atleast_1d(o), nr); off = lambda P: (P-C0)@nr; along = lambda P: (P-C0)@d
+    # the lane, its walls with one gap, and what stands beside it
+    m, nt, b = M.new("lane"); g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 90, 3, g.outputs[0]); n2 = M.noise(nt, .8, 4, g.outputs[0]); nt.links.new(M.mix(nt, M.mix(nt, (.15, .145, .14), (.23, .22, .20), n1.outputs[0]), (.30, .26, .19), M.ramp(nt, n2.outputs[0], [(.45, (0,)*3), (.7, (.7,)*3)])), b.inputs['Base Color']); nt.links.new(M.bump(nt, n1.outputs[0], .4, .004), b.inputs['Normal']); b.inputs['Roughness'].default_value = .85
+    sv = np.linspace(-70, 60, 70); PR.mesh("Lane", [(*R(s, o)[0], .02+.03*(1-abs(k-1))) for s in sv for k, o in enumerate((-2.7, 0, 2.7))], [(3*i+j, 3*i+3+j, 3*i+4+j, 3*i+1+j) for i in range(69) for j in range(2)], m)
+    for a, b_, sd in ((-46, -4.9, 4), (.7, 26, 5)): S.drywall((*R(a, 4.1)[0], 0), (*R(b_, 4.1)[0], 0), .95, sd)
+    PR.fingerpost((*R(-5.6, 3.35)[0], 0)); PR.kiosk((*R(-9.6, 3.35)[0], 0), th); tr = PR.tractor(); tr.location = (*R(6.8, 5.9)[0], 0); tr.rotation_euler[2] = th+.35
+    car = PR.estate(); car.rotation_euler[2] = th
+    for f in range(1, n+1+X):
+        s = 9.0*((f-1)/24-2.35); car.location = (*R(s, 1.3)[0], .035); car.keyframe_insert("location", frame=f)
+        for w in car["wheels"]: o = bpy.data.objects[w]; o.rotation_euler[1] = s/.31; o.keyframe_insert("rotation_euler", frame=f)
+    # the wood, planted in rows; the place left empty beyond it
+    m, nt, b = M.new("forestfloor"); g = M.N(nt, 'ShaderNodeNewGeometry'); nt.links.new(M.mix(nt, M.image(nt, "forest_leaves_02_col.jpg", M.scaled(nt, g.outputs[0], .4)), M.srgb("#4d6a2a"), .45), b.inputs['Base Color']); b.inputs['Roughness'].default_value = 1
+    fl = np.array([(-60, 26), (60, -26), (60, EDGE), (-60, EDGE)], float); fl[:2] = R([-52, 52], 8.4); PR.mesh("Floor", [(x, y, .012) for x, y in fl], [(0, 1, 2, 3)], m, smooth=False)
+    gx = np.concatenate([-2.5-4.3*np.arange(16), 2.5+4.3*np.arange(16)]); Xg, Yg = np.meshgrid(gx, np.arange(-34, 128, 4.7)); T = np.stack([Xg.ravel(), Yg.ravel()], 1)+rng.normal(size=(Xg.size, 2))*np.array([.22, .45]); clear = np.hypot(T[:,0]/27, (T[:,1]-EDGE-32)/31.5) < 1; lane = (T[:,1] > EDGE-3) & (np.abs(T[:,0]) < 6) & (T[:,1] < EDGE+30)
+    T = T[(off(T) > 8.6) & ~clear & ~lane]; vis = np.abs(np.degrees(np.arctan2(T[:,0]+2, T[:,1]+32))) < 62; T = T[vis]; near = (T[:,1] < EDGE+6) & (np.abs(T[:,0]) < 13)
+    V.scatter("Oaks", [V.tree("woodoak", 30+i, 8000) for i in range(6)], Z(T[near]), (1.0, 1.3), 1, amp=.004, tilt=.03); old, V.STATIC = V.STATIC, True; V.scatter("OaksB", [V.tree("woodoak", 40+i, 5000) for i in range(4)], Z(T[~near]), (1.0, 1.3), 11, amp=0, tilt=.03); V.STATIC = old
+    P = rng.uniform((-15, -14), (15, EDGE+1), (62000, 2)); P = P[(np.abs(P[:,0]) > .55+.45*rng.random(len(P))) & (off(P) > 7.6)]; V.scatter("Bells", [V.bluebell(i) for i in range(8)], Z(P), (.9, 1.35), 2)
+    P = rng.uniform((-10, -14), (10, EDGE+1), (26000, 2)); P = P[off(P) > 6.5]; V.scatter("Gr", [V.grass(i, .12) for i in range(5)], Z(P), (.6, 1.1), 3)
+    with bpy.data.libraries.load(os.path.abspath("assets/models/fern_02/fern_02.blend")) as (a, bb): bb.objects = a.objects
+    fm = [o.data for o in bb.objects if o and o.type == 'MESH']; P = rng.uniform((-10, -10), (10, EDGE-1), (240, 2)); P = P[(np.abs(P[:,0]) > 1.7) & (off(P) > 8)]; V.scatter("Ferns", fm, Z(P), (.9, 1.5), 5)
+    P = rng.uniform((-16, -30), (12, 0), (60000, 2)); o_ = off(P); P = P[(o_ < -2.75) | ((o_ > 2.75) & (o_ < 7.6) & (np.abs(o_-4.1) > .26))]; V.scatter("Verge", [V.grass(i, .19) for i in range(6)], Z(P), (.6, 1.3), 13)
+    P = rng.uniform((-13, -29), (10, -2), (2600, 2)); o_ = off(P); P = P[(o_ < -2.9) | ((o_ > 2.9) & (o_ < 3.8))]; V.scatter("VDaisy", [V.daisy(i, H=.20) for i in range(4)]+[V.daisy(i, ("#d8402c", "#f0603c"), .24, "poppy") for i in range(2)]+[V.daisy(i, ("#f2cf3a", "#ffe97a"), .2, "buttercup") for i in range(2)], Z(P), (.8, 1.35), 14)
+    P = np.vstack([rng.uniform((-16, EDGE), (16, EDGE+34), (52000, 2)), rng.uniform((-5, EDGE+4), (5, EDGE+18), (12000, 2))]); V.scatter("Glade", [V.grass(9+i, .17) for i in range(6)], Z(P), (.6, 1.25), 9); P = rng.uniform((-14, EDGE+1), (14, EDGE+34), (1500, 2)); V.scatter("GDaisy", [V.daisy(20+i, H=.18) for i in range(4)]+[V.daisy(20+i, ("#f2cf3a", "#ffe97a"), .2, "buttercup") for i in range(2)], Z(P), (.8, 1.25), 15)
+    A = ch.build(cast.ARTHUR_OLD); PA = an.Pose(A["rig"]); A["rig"].matrix_world = wm(-.75, EDGE+20.5, 168)
+    for f in range(1, n+1+X): t = (f-1)/24; an.stand(PA, lean=4, breath=math.sin(t*1.4), sway=.012*math.sin(t*.6)); [an.rest_arm(PA, sd, fwd=.02, out=.06, bend=.25) for sd in "LR"]; an.head_look(PA, yaw=-24*ease((t-7.6)/1.8)+8, pitch=2, eyes=(-4, 0)); PA.key(f)
+    # camera: speed is a smooth curve, so nothing starts, stops or corners suddenly
+    vt = PI([0, 2.0, 3.7, 6.0, 7.9, 10.45], [3.4, 5.2, 12.0, 12.2, 3.4, .9]); fine = np.linspace(0, 10.5, 4201); yy = -28+np.concatenate([[0], np.cumsum((vt(fine[1:])+vt(fine[:-1]))/2*np.diff(fine))]); cx = PI([0, 1.6, 3.3, 5, 6.8, 10.5], [-3.6, -2.2, -.12, .10, -.05, .25]); cz = PI([0, 1.8, 3.4, 5.5, 7.4, 10.5], [3.7, 2.7, 1.5, 1.45, 1.75, 2.15]); yaw = PI([0, 1.5, 3.1, 5, 10.5], [-19, -8, 1.2, 0, -1]); pit = PI([0, 2, 3.8, 6, 8, 10.5], [-3.5, -2.5, 2.0, 2.2, 1.5, .8])
+    cam = S.camera((0, -28, 3), (0, 0, 2), 27, 5.6, 9); print("cam y", [(round(q, 1), round(float(np.interp(q, fine, yy)), 1)) for q in (0, 2, 3, 3.7, 4.4, 6, 7, 8, 10.4)], flush=True)
+    for f in range(1, n+1+X):
+        t = (f-1)/24; c = Vector((float(cx(t)), float(np.interp(t, fine, yy)), float(cz(t)))); a, e = math.radians(float(yaw(t))), math.radians(float(pit(t))); tg = c+Vector((math.sin(a)*math.cos(e), math.cos(a)*math.cos(e), math.sin(e)))*10; S.keycam(cam, f, c, tg, focus=13-4*ss(3, 4, t)+ss(6.3, 8, t)*1.0)
+    S.country(); S.tower((14, S.HILL[1]-14, float(S.height(14, S.HILL[1]-14))-1), 2.0); sk = S.sky("morning"); S.aim_sun(sk, 62, 40); sk['bg'].inputs[1].default_value = 1.35; sk['sun'].data.energy = 6.2
+    for f in range(1, n+1+X, 3): u = ss(3.0, 4.6, (f-1)/24)*(1-ss(6.2, 7.5, (f-1)/24)); sk['bg'].inputs[1].default_value = 1.35+8.0*u; sk['bg'].inputs[1].keyframe_insert("default_value", frame=f); sk['sun'].data.energy = 6.2+22*u; sk['sun'].data.keyframe_insert("energy", frame=f)       # the eye opens as it goes in under the leaves
+    S.haze(330, (.93, .92, .74), .80, start=10); r = bpy.context.scene.render; r.use_motion_blur = True; r.motion_blur_shutter = .22
+    keep = {car.name, *(o.name for o in car.children_recursive)}
+    for o in bpy.data.objects:
+        if o.name not in keep and o.type == 'MESH': o.cycles.use_motion_blur = False
+    return dict(exposure=.35)
+
+# ---------------------------------------------------------------- 04g the churchyard: daffodils for Emily
+def gravemat():
+    m, nt, b = M.new("gravestone")
+    if nt: tc = M.N(nt, 'ShaderNodeTexCoord'); a = M.noise(nt, 3.2, 6, tc.outputs['Object']); c = M.noise(nt, 60, 4, tc.outputs['Object']); g = M.noise(nt, 7, 5, tc.outputs['Object']); k = M.mix(nt, M.srgb("#b9ab8c"), M.srgb("#d8ccb0"), a.outputs[0]); k = M.mix(nt, k, M.srgb("#7d8a55"), M.ramp(nt, g.outputs[0], [(.54, (0,)*3), (.70, (.55,)*3)])); nt.links.new(k, b.inputs['Base Color']); nt.links.new(M.bump(nt, c.outputs[0], .5, .003), b.inputs['Normal']); b.inputs['Roughness'].default_value = .92
+    return m
+def headstone(name, w=.64, h=.98, d=.12, seed=0, kind=0):
+    a = np.linspace(math.pi, 0, 15); top = [(w/2*math.cos(q), h-w*.36+w*.36*math.sin(q)) for q in a] if kind == 0 else [(-w/2, h*.86), (-w*.34, h*.86), *[(w*.34*math.cos(q), h*.86+w*.30*math.sin(q)) for q in a], (w*.34, h*.86), (w/2, h*.86)]
+    pr = [(-w/2, -.1), *top, (w/2, -.1)]; k = len(pr); V_ = [(x, -d/2, z) for x, z in pr]+[(x, d/2, z) for x, z in pr]; F_ = [tuple(range(k)), tuple(range(2*k-1, k-1, -1))]+[(i, i+k, (i+1) % k+k, (i+1) % k) for i in range(k)]
+    return PR.mesh(name, V_, F_, gravemat(), smooth=False, bev=.012)
+def s04g(n):
+    rng = np.random.default_rng(44); S.terrain(); ss, ease = an.ss, an.ease; F0 = Vector((-.12, .06, 0)); face_ = Vector((-.8, .6, 0)); W = wm(.46, -.25, -122); I = W.inverted(); D = I.to_3x3()
+    rot = -.30; Rs = Matrix.Translation((-.02, .47, 0))@Matrix.Rotation(rot, 4, 'Z'); st = headstone("EmilyStone"); st.matrix_world = Rs@Matrix.Rotation(-.02, 4, 'X')
+    ink = M.simple("cutletters", (.055, .048, .040), .9); fp = next((p for p in ("/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf") if os.path.exists(p)), None); fo = bpy.data.fonts.load(fp) if fp else None
+    for tx, z, sz in (("EMILY", .665, .125), ("1945 \u2013 1995", .545, .062), ("beloved wife", .435, .054), ("of Henry", .370, .054)):
+        c = bpy.data.curves.new("Txt", 'FONT'); c.body = tx; c.size = sz; c.align_x = 'CENTER'; c.extrude = .0012; c.materials.append(ink)
+        if fo: c.font = fo
+        o = S.link(bpy.data.objects.new("Txt", c)); o.matrix_world = st.matrix_world@Matrix.Translation((0, -.0605, z))@Matrix.Rotation(math.pi/2, 4, 'X')
+    # the bunch he carries: garden daffodils tied with her green ribbon
+    B = S.link(bpy.data.objects.new("Bunch", None)); dm = [V.daffodil(i, True) for i in range(6)]
+    zt = max(v.co.z for v in dm[0].vertices); k_ = .34/zt
+    for i in range(13): a = i*2.4; r_ = .030*math.sqrt(i); o = S.obj("BD", dm[i % 6], (.35*r_*math.cos(a), .35*r_*math.sin(a), -.13), 0, k_*rng.uniform(.92, 1.06)); o.rotation_euler = (-1.5*r_*math.sin(a)*2.2, 1.5*r_*math.cos(a)*2.2, a); o.parent = B
+    V_, F_ = [], []; PR.lathe(V_, F_, [(.021, -.018), (.023, 0), (.021, .018)], 16); rb = PR.mesh("Tie", V_, F_, M.simple("ribbongreen", M.srgb("#5f8a6a"), .5)); rb.parent = B
+    A = ch.build(cast.ARTHUR); P = an.Pose(A["rig"]); A["rig"].matrix_world = W; [setattr(o, "hide_render", True) for o in A["parts"] if o.name.endswith("_gilet")]; qa = (Matrix.Rotation(rot, 3, 'Z')@Matrix.Rotation(math.radians(38), 3, 'X')@Matrix.Rotation(math.radians(-14), 3, 'Y')).to_quaternion(); qb = (Matrix.Rotation(rot-.15, 3, 'Z')@Matrix.Rotation(math.radians(-32), 3, 'X')).to_quaternion(); top = Rs@Vector((.20, -.03, .955)); lay = Vector((-.02, .15, .155))
+    for f in range(1, n+1+X):
+        t = (f-1)/24; dn = ease((t-.35)/1.6); bk = ease((t-2.25)/1.5); to = ease((t-2.5)/1.35); br = math.sin(t*1.25)
+        an.kneel(P, lean=24+26*dn-20*bk, front="R", hip=.47, breath=br, turn=0)
+        hold = Vector((-.08, -.12, .62)).lerp(lay, dn); q = qa.slerp(qb, dn); BM = Matrix.Translation(hold)@q.to_matrix().to_4x4(); keyob(B, f, BM)
+        rest = Vector((.02, -.36, .50)); at = hold.lerp(rest, bk)+Vector((0, 0, .05*math.sin(math.pi*bk))); an.grab(P, "L", I@at, I@(at+Vector((.10, -.10, .07))), pole=(.8, .4, -.4), point=D@Vector((-.62, .60, -.42)), curl=42-22*bk, thumb=26-10*bk, twist=-10)
+        r0 = W@Vector((-.17, -.30, .60)); an.hand(P, "R", I@(r0.lerp(top+Vector((.06, -.09, .045)), to)+Vector((.03, -.05, .10))*math.sin(math.pi*to)), (-.8, .5, -.3), (D@Vector((-.45, .75, -.35))).lerp(D@Vector((-.62, .75, -.16)), to), 24-12*to, thumb=12)
+        an.head_look(P, yaw=4-8*to, pitch=10+8*dn-2*bk+7*ss(3.6, 4.8, t), roll=-3*bk, eyes=(0, 9)); P.key(f)
+    expr(A, n, eyebrows_left_inner_up=[(1, .5), (60, .8), (n, 1.)], eyebrows_right_inner_up=[(1, .5), (60, .8), (n, 1.)], eye_left_slit=[(1, .2), (n, .35)], eye_right_slit=[(1, .2), (n, .35)]); kb = A["body"].data.shape_keys.key_blocks; an.blink(kb, 40, .12); an.blink(kb, 92, .12)
+    # the yard around her: older stones, the church, yews, a wall
+    for i, (x, y, r_, kd, sc) in enumerate(((2.3, 1.3, -.1, 1, 1), (3.9, .8, .08, 0, .9), (2.0, 4.0, .05, 0, 1.05), (4.2, 4.4, -.12, 1, 1.1), (6.3, 3.4, .1, 0, .9), (.1, 5.6, .06, 1, .95), (6.6, 7.0, -.06, 0, 1.1), (2.9, 7.6, .1, 0, 1.), (-2.4, 6.4, -.05, 0, .95), (-.6, 9.4, .08, 1, 1.05), (5.0, 10.4, -.04, 0, 1.))): o = headstone(f"Old{i}", .58+.05*(i % 3), .82+.10*(i % 4), .11, i, kd); o.location = (x, y, 0); o.rotation_euler = (rng.normal()*.05, rng.normal()*.05, r_); o.scale = (sc,)*3
+    PR.church((13.5, 27, 0), -.55); S.drywall((-9, 15.5, 0), (24, 14, 0), 1.0, 8)
+    P2 = rng.uniform((-4.5, -4), (10, 14), (62000, 2)); gm = (np.abs(P2[:,0]-.02) < .33) & (np.abs(P2[:,1]-.47) < .09); V.scatter("G", [V.grass(i, .11) for i in range(6)], Z(P2[~gm]), (.6, 1.15), 3); P2 = rng.uniform((-4, -3), (9, 12), (420, 2)); P2 = P2[np.hypot(P2[:,0], P2[:,1]) > .7]; V.scatter("Dais", [V.daisy(i, H=.11) for i in range(4)], Z(P2), (.8, 1.2), 5)
+    q = np.array([(1.5, 17.5), (-6, 19), (6.2, 19.5), (-12, 14), (24, 20)], float); old, V.STATIC = V.STATIC, True; V.scatter("YardTrees", [V.tree("oak", 10+i, 14000) for i in range(3)], Z(q), (.8, 1.1), 7, amp=0, tilt=.03); V.STATIC = old; S.country()
+    cam = S.camera((-2.3, -2.4, 1), (0, 0, .7), 50, 2.8, 3)
+    for f in range(1, n+1+X): u = ss(-1.2, 6.6, (f-1)/24); c = Vector((-2.62+.42*u, -2.55+.35*u, 1.12-.10*u)); S.keycam(cam, f, c, (.10+.02*u, .02, .74-.03*u), focus=(Vector((.0, .15, .75))-c).length)
+    sk = S.sky("mist"); S.aim_sun(sk, 285, 26); sk['sun'].data.energy = 2.2; sk['sun'].data.color = (.95, .93, .90); sk['bg'].inputs[1].default_value = 1.15; S.haze(260, (.72, .78, .84), .72, start=8); return dict(exposure=.1)
 
 # ---------------------------------------------------------------- 02 Arthur and Clara at the gate
 def face(c, **kv):
@@ -416,14 +544,29 @@ def s11(n):
         S.country()
     S.tower((14, S.HILL[1]-14, float(S.height(14, S.HILL[1]-14))-1), 2.0); sk = S.sky("golden"); S.aim_sun(sk, 78, 20); sk['sun'].data.energy = 6.5; S.haze(2600, (.86, .77, .66), .62); return {}
 
+# ---------------------------------------------------------------- 11a the balloon over the valley at first light
+def s11a(n):
+    S.terrain(); ss, ease = an.ss, an.ease; B = PR.balloon(); fl = B["flame"]; A = ch.build(cast.IMOGEN); P = an.Pose(A["rig"]); N = n+X
+    for f in range(1, N+1):
+        t = (f-1)/24; bk = Matrix.Translation(Vector((9-2.6*t, 62-6.0*t, 71+.5*t+.15*math.sin(t*.9))))@Matrix.Rotation(.45+.05*t, 4, 'Z')@Matrix.Rotation(.012*math.sin(t*1.1), 4, 'X'); keyob(B["root"], f, bk); LM = Matrix.Translation((.04, .16, .10))@Matrix.Rotation(math.pi*.9, 4, 'Z'); keyob(A["rig"], f, bk@LM); I = LM.inverted()
+        an.stand(P, lean=2, breath=math.sin(t*1.5), feet=.7); an.hand(P, "R", I@Vector((.12, -.07, 1.99)), (-.8, .5, -.4), (0, -.3, 1), 52, thumb=20); an.rest_arm(P, "L", fwd=.03, out=.05, bend=.2); an.head_look(P, yaw=10, pitch=-8); P.key(f)
+        burn = ss(.5, .62, t)*(1-ss(2.1, 2.3, t)); fl.scale = (1.3, 1.3, max(.001, 1.4*burn*(1+.14*math.sin(f*2.7)))); fl.keyframe_insert("scale", frame=f); B["light"].data.energy = 5200*burn*(1+.2*math.sin(f*2.7)); B["light"].data.keyframe_insert("energy", frame=f)
+    if not os.environ.get("LITE"):
+        rng = np.random.default_rng(4); Xg, Yg = np.meshgrid(np.arange(-150, 150, 6.0), np.arange(90, 330, 6.0)); T = np.stack([Xg.ravel(), Yg.ravel()], 1)+rng.normal(size=(Xg.size, 2))*.6; q = (T[:,0]/150)**2+((T[:,1]-205)/112)**2 < 1+.12*np.sin(np.arctan2(T[:,0], T[:,1]-205)*5); T = T[q]; V.STATIC = True; V.scatter("Oaks", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], Z(T, 0)+np.column_stack([np.zeros((len(T), 2)), S.height(T[:,0], T[:,1])]), (.85, 1.15), 8, amp=0, tilt=.03); S.country()
+    S.tower((14, S.HILL[1]-14, float(S.height(14, S.HILL[1]-14))-1), 2.0); cam = S.camera((0, 0, 70), (0, 60, 80), 30)
+    for f in range(1, N+1): u = ss(-1.2, 5.0, (f-1)/24); c = Vector((-7+4*u, 8+5*u, 70.5+2*u)); S.keycam(cam, f, c, (6.0-6.5*u, 62, 77.5+2.5*u))
+    sk = S.sky("golden"); S.aim_sun(sk, 236, 17); sk['sun'].data.energy = 6.8; S.haze(1500, (.92, .80, .68), .70); return {}
+
 # ---------------------------------------------------------------- 12 the heart, and where its point leads
 def s12(n):
     V.STATIC = True
     S.heart_garden((0, 0), detail=.5, near_r=3, carpet=True); S.bench((0, 0, 0), math.pi); S.country(); S.tower((6, S.HILL[1]-8, float(S.height(6, S.HILL[1]-8))-1), 2.2)
     cam = S.camera((0, 0, 150), (0, 1, 0), 23)
     for f in range(1, n+1+X):
-        t = (f-1)/24; a = an.ease((t-4.6)/6.6); d = .5*an.ss(0, 5, t)
+        t = (f-1)/24; a = an.ease((t-4.3)/6.1); d = .5*an.ss(0, 5, t)
         pitchcam(cam, f, (0, 5-1.5*d-112*a, 158-9*t*.35*(1-a)-46*a), 79.5*a)
+    B = PR.balloon(); B["flame"].hide_render = True; B["light"].hide_render = True      # we look down past the balloon: it drifts off the heart like a lid being lifted
+    for f in range(1, n+1+X): t = (f-1)/24; k = an.ss(-.6, 5.4, t); keyob(B["root"], f, Matrix.Translation((3-86*k, 7+34*k, 104-6*k))@Matrix.Rotation(.25*t, 4, 'Z')@Matrix.Rotation(.02*math.sin(t), 4, 'X'))
     sk = S.sky("golden"); az, el = -62, 32; S.aim_sun(sk, az, el); sk['sun'].data.color = (1, .80, .52); sk['sun'].data.energy = 5.6
     # a cloud's shadow slides away: soft-edged sheet between sun and wood, never seen by the camera
     m, nt, b = M.new("cloudshadow"); out = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); tc = M.N(nt, 'ShaderNodeTexCoord'); ln = M.N(nt, 'ShaderNodeVectorMath', operation='LENGTH'); nt.links.new(tc.outputs['Object'], ln.inputs[0]); nz = M.noise(nt, .012, 4, tc.outputs['Object'])
