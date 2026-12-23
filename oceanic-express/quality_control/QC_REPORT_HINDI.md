@@ -20,3 +20,10 @@ The planned full render of every frame was stopped at the user's request for spe
 - `blender/film/render_final.sh` can still render the missing frames; it takes about 2 days on 4 CPU cores.
 
 `scripts/build_hindi_final.sh` records the exact build steps (paths are from the original machine).
+
+# Version with Just KnowIt signs, 2026-12-23
+`oceanic_express_hindi_justknowit.mp4` (171 MB, sent to the user); copy here: `final_output/oceanic_express_hindi_justknowit_small.mp4`.
+- 1080×1920, 30 fps, 2,136 frames, 71.2 s; sound stream identical (MD5) to `reference/hindi_fitted.m4a`; no decode errors, black or frozen pictures: pass.
+- Signs on every heritage tram, sides and both ends; none on the steel trains or inside the carriage. Stills from every outdoor scene viewed; sign brightness follows the tram paint without flicker.
+- Method: `blender/film/brand.py` renders exact sign masks from the real scenes, `scripts/brand_comp.py` paints them into the frames, `scripts/build_hindi_justknowit.sh` builds the film.
+- Not done: listening test.
