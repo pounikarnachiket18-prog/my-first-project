@@ -10,3 +10,5 @@ audio/*.wav
 remotion/public/shots/
 remotion/public/audio/
 renders/preview/
+renders/cut/
+audio/vo/*.wav
