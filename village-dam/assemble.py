@@ -1,6 +1,6 @@
 """usage: assemble.py framedir out.mp4 [--step N] [--h 1920]   Joins the shots with short dissolves, loops the ending into the opening, adds a silent audio track."""
-import sys, os, subprocess, argparse, numpy as np, cv2
-ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('out'); ap.add_argument('--step', type=int, default=1); ap.add_argument('--h', type=int, default=1920); ap.add_argument('--crf', default='15'); ap.add_argument('--range'); a = ap.parse_args()
+import sys, os, json, subprocess, argparse, numpy as np, cv2
+ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('out'); ap.add_argument('--step', type=int, default=1); ap.add_argument('--h', type=int, default=1920); ap.add_argument('--crf', default='15'); ap.add_argument('--range'); ap.add_argument('--signs'); a = ap.parse_args()
 OF, N = 24, 1560
 SH = [('A', 0, 288), ('B', 288, 346), ('C', 346, 379), ('D', 379, 647), ('E', 647, 816), ('F', 816, 965), ('G', 965, 1026), ('H', 1026, 1085), ('J', 1085, 1121), ('W', 1121, 1181), ('I', 1181, 1560)]
 HALF, LOOP = 6, 24          # half-length of a dissolve, length of the closing dissolve into the opening (frames)
@@ -14,6 +14,13 @@ def fr(s, f):
         miss.append(p); return np.zeros((H, W, 3), np.float32)
     if im.shape[0] != H: im = np.clip(cv2.resize(im.astype(np.float32), (W, H), interpolation=cv2.INTER_LANCZOS4), 0, 255)
     im = im.astype(np.float32)
+    if s == 'I' and a.signs and os.path.exists(f'{a.signs}/I_{f:04d}.png'):      # lay the rendered logo signs into the frame
+        j = json.load(open(f'{a.signs}/I_{f:04d}.json')); x0, y0, x1, y1 = j['box']; g = cv2.imread(f'{a.signs}/I_{f:04d}.png').astype(np.float32); assert g.shape[:2] == (y1 - y0, x1 - x0) and H == 1920
+        m = np.zeros((H, W), np.uint8)
+        for q in j['hulls']:
+            q = np.float32(q); k = max(2, int(.03 * np.ptp(q[:, 0]))); n = np.zeros_like(m); cv2.fillConvexPoly(n, np.int32(np.round(cv2.convexHull(q))), 255); m |= cv2.dilate(n, np.ones((2 * k + 1, 2 * k + 1), np.uint8))
+        m = cv2.GaussianBlur(m, (0, 0), 1.2)[y0:y1, x0:x1, None] / 255.
+        im[y0:y1, x0:x1] = m * g + (1 - m) * im[y0:y1, x0:x1]
     if s == 'I' and f > 1350: g = 1 - .20 * min((f - 1350) / 90, 1); im = 255 * (im / 255) ** g      # lift the dusk scenes for phone screens
     if a.step == 1: b = cv2.GaussianBlur(im, (0, 0), 1.3); im = np.clip(im + .38 * (im - b), 0, 255)
     return im
