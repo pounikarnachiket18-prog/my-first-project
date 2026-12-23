@@ -291,21 +291,19 @@ def balloon():
     for r, z in prof:
         for i in range(G*SUB): t_ = i % SUB/SUB; a = 6.2832*i/(G*SUB); rr = r*(1+.022*math.sin(math.pi*t_)); V_.append((rr*math.cos(a), rr*math.sin(a), z+.0))
     n = G*SUB
-    def daff(u, v):
-        """a daffodil seen from above: apricot crown, white petals folding down over gold, a coral and plum skirt"""
-        q = (u*6) % 1; pt = .57*(1-abs(2*q-1)**2.4)+.035; q2 = (u*6+.5) % 1; pb = .52*(1-abs(2*q2-1)**2.4)
-        if v < .10: return 3 if .075 < v < .088 else 2
-        if v < pt: return 0 if (abs(2*q-1) > .05 or v > pt-.10) else 5
-        if v < pt+.018: return 3
-        if v < pb: return 5
-        w = v+.022*abs(2*((u*24) % 1)-1); return 1 if w < .74 else 3 if w < .80 else 0 if w < .825 else 4
     for k in range(K):
-        for i in range(n): F_.append((k*n+i, (k+1)*n+i, (k+1)*n+(i+1) % n, k*n+(i+1) % n)); mi.append(daff(i/n, k/K))
-    def cloth(nm, c):
-        m, nt, b = M.new(nm)
-        if nt: L = nt.links; tr = M.N(nt, 'ShaderNodeBsdfTranslucent'); tr.inputs[0].default_value = (*M.srgb(c)[:3], 1); mx = M.N(nt, 'ShaderNodeMixShader'); mx.inputs[0].default_value = .55; b.inputs['Base Color'].default_value = (*M.srgb(c)[:3], 1); b.inputs['Roughness'].default_value = .5; o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
-        return m
-    e = mesh("Envelope", V_, F_, [cloth("creamcloth", "#fdf6e6"), cloth("goldcloth", "#f7b526"), cloth("apricotcloth", "#ef7f1f"), cloth("coralcloth", "#d9482f"), cloth("plumcloth", "#5b2a4e"), cloth("lemoncloth", "#fbe08a")], mi); e.parent = root
+        for i in range(n): F_.append((k*n+i, (k+1)*n+i, (k+1)*n+(i+1) % n, k*n+(i+1) % n))
+    # a daffodil seen from above, painted once for a sixth of the turn and repeated: apricot crown, white petals folding down over gold, a coral and plum skirt
+    tw, th, ss = 2048, 4096, 2; q, v = np.meshgrid((np.arange(tw*ss, dtype=np.float32)+.5)/(tw*ss), (np.arange(th*ss, dtype=np.float32)+.5)/(th*ss)); c = np.abs(2*q-1)
+    pt = .57*(1-c**2.4)+.035; pb = .52*(1-np.abs(2*((q+.5) % 1)-1)**2.4); w = v+.022*np.abs(2*((q*4) % 1)-1)
+    ix = np.select([(v > .075) & (v < .088), v < .10, (v < pt) & (c <= .05) & (v <= pt-.10), v < pt, v < pt+.018, v < pb, w < .74, w < .80, w < .825], [3, 2, 5, 0, 3, 5, 1, 3, 0], 4).astype(np.uint8); del q, v, c, pt, pb, w
+    pal = np.array([[int(h[j:j+2], 16) for j in (1, 3, 5)] for h in ("#fdf6e6", "#f7b526", "#ef7f1f", "#d9482f", "#5b2a4e", "#fbe08a")], np.uint8)
+    from PIL import Image as PI; import tempfile, os
+    fn = os.path.join(tempfile.mkdtemp(), "envelope.png"); PI.fromarray(pal[ix]).resize((tw, th), PI.BOX).transpose(PI.FLIP_TOP_BOTTOM).save(fn); img = bpy.data.images.load(fn); img.pack()
+    m, nt, b = M.new("envelopecloth")
+    if nt: L = nt.links; tx = M.N(nt, 'ShaderNodeTexImage'); tx.image = img; tx.extension = 'REPEAT'; tr = M.N(nt, 'ShaderNodeBsdfTranslucent'); mx = M.N(nt, 'ShaderNodeMixShader'); mx.inputs[0].default_value = .55; b.inputs['Roughness'].default_value = .5; o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); L.new(tx.outputs[0], b.inputs['Base Color']); L.new(tx.outputs[0], tr.inputs[0]); L.new(b.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
+    e = mesh("Envelope", V_, F_, m); e.parent = root; uv = e.data.uv_layers.new(name="UVMap"); ii, kk = np.meshgrid(np.arange(n), np.arange(K)); ii, kk = ii.ravel(), kk.ravel()
+    uv.data.foreach_set("uv", np.stack([np.stack([ii, ii, ii+1, ii+1], 1)*6/n, np.minimum(np.stack([kk, kk+1, kk+1, kk], 1)/K, .9998)], -1).astype(np.float32).ravel())
     wk, nt, b = M.new("wicker")
     if nt: tc = M.N(nt, 'ShaderNodeTexCoord'); mp = M.N(nt, 'ShaderNodeMapping'); nt.links.new(tc.outputs['Object'], mp.inputs[0]); w = M.N(nt, 'ShaderNodeTexBrick'); w.inputs['Scale'].default_value = 26; w.inputs['Brick Width'].default_value = .62; w.inputs['Row Height'].default_value = .26; w.inputs['Mortar Size'].default_value = .045; w.inputs['Mortar Smooth'].default_value = 1; w.inputs['Color1'].default_value = (*M.srgb("#c49a5e")[:3], 1); w.inputs['Color2'].default_value = (*M.srgb("#b0844a")[:3], 1); w.inputs['Mortar'].default_value = (.17, .09, .035, 1); g = M.N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], g.inputs[0]); ad = M.N(nt, 'ShaderNodeMath', operation='ADD'); nt.links.new(g.outputs[0], ad.inputs[0]); nt.links.new(g.outputs[1], ad.inputs[1]); cb = M.N(nt, 'ShaderNodeCombineXYZ'); nt.links.new(ad.outputs[0], cb.inputs[0]); nt.links.new(g.outputs[2], cb.inputs[1]); nt.links.new(cb.outputs[0], w.inputs[0]); nt.links.new(w.outputs[0], b.inputs['Base Color']); nt.links.new(M.bump(nt, w.outputs[0], .8, .015), b.inputs['Normal']); b.inputs['Roughness'].default_value = .7
     V_, F_ = [], []; X, Y = .74, .56
