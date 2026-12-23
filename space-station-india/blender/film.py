@@ -3,7 +3,7 @@ import shapely,sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__
 import fx; from fx import *
 FPS=24
 #  shot: (start, end) seconds on the film timeline
-SHOTS=dict(dock=(0,14.7),hero=(14.7,19.9),strike=(19.9,23.4),breakup=(23.4,26.4),reentry=(26.4,29.2),fanout=(29.2,32.0),marine=(32.0,34.6),sealink=(34.6,37.8),pune=(37.8,40.4),crash=(40.4,43.6),zeromile=(43.6,45.4),delhi=(45.4,48.6),flee=(48.6,51.2),plumes=(51.2,53.8),match=(53.8,57.0),stadium=(57.0,61.4),pitch=(61.4,64.8),deorbit=(64.8,69.2),nemo=(69.2,73.4),night=(73.4,80.8))
+SHOTS=dict(dock=(0,13.0),hero=(13.0,16.6),asteroid=(16.6,19.2),strike=(19.2,23.0),breakup=(23.0,26.8),reentry=(26.8,29.8),fanout=(29.8,32.0),marine=(32.0,34.6),sealink=(34.6,37.8),pune=(37.8,40.4),crash=(40.4,43.6),zeromile=(43.6,45.4),delhi=(45.4,48.6),flee=(48.6,51.2),plumes=(51.2,53.8),match=(53.8,57.0),stadium=(57.0,61.4),pitch=(61.4,64.8),deorbit=(64.8,69.2),nemo=(69.2,73.4),night=(73.4,80.8))
 L=lambda a,b,k:a+(b-a)*k
 E=lambda k:(lambda k:k*k*(3-2*k))(min(1,max(0,k)))
 V=Vector
@@ -13,11 +13,15 @@ def earthshine(e=.35): fl=bpy.data.lights.new("earthshine","SUN"); fl.energy=e; 
 def flash(p,col=(1,.75,.45),r=.3): l=bpy.data.lights.new("fl","POINT"); l.color=col; l.shadow_soft_size=r; l.energy=0; o=link(bpy.data.objects.new("fl",l)); o.location=p; return l
 class Fly:
     """fragment + burning trail on a ballistic-looking path p0->p1 reached at t1 (extrapolates before/after)"""
-    def __init__(s,f,p0,p1,t1,trail,sag=0.,spin=1.2,axis=(.3,.5,.8),t0=0.,face=None): s.f,s.p0,s.p1,s.t0,s.t1,s.tr,s.sag,s.spin,s.ax=f,V(p0),V(p1),t0,t1,trail,sag,spin,V(axis).normalized(); s.D=(s.p1-s.p0).length
+    def __init__(s,f,p0,p1,t1,trail,sag=0.,spin=1.2,axis=(.3,.5,.8),t0=0.,comp=1.,back=7.):
+        s.f,s.p0,s.p1,s.t0,s.t1,s.tr,s.sag,s.spin,s.ax=f,V(p0),V(p1),t0,t1,trail,sag,spin,V(axis).normalized(); s.D=(s.p1-s.p0).length; s.back=back; s.cw=[]
+        if comp:
+            for kd,N,sz,sd in(('metal',70,1.5*comp,31),('cell',50,1.9*comp,32),('foil',26,1.1*comp,33)):
+                w=Swarm('cmp'+kd+f.name,shard(kd),N,sz,sd); s.cw.append((w,w.r.uniform(-.10,.55,N)**1.0,w.r.normal(size=(N,3))*np.array([11,11,9])*comp,w.r.normal(size=(N,3))*5))
     def pos(s,t): k=(t-s.t0)/(s.t1-s.t0); return s.p0.lerp(s.p1,k)+V((0,0,s.sag*k*(1-k)*4))
     def update(s,t):
-        t_=min(t,s.t1); p=s.pos(t_); v=s.pos(t_+.02)-s.pos(t_-.02); s.f.location=p; s.f.rotation_quaternion=Quaternion(s.ax,.6+s.spin*t_); 
-        if s.tr: s.tr.put(p,v,s.D*(t_-s.t0)/(s.t1-s.t0)); s.tr.k.outputs[0].default_value=1 if t<s.t1 else math.exp(-(t-s.t1)*.55); s.tr.f.outputs[0].default_value=s.tr.f0*(1 if t<s.t1 else math.exp(-(t-s.t1)*5))
+        t_=min(t,s.t1); [w.set(np.array(s.p0)+np.array(s.p1-s.p0)*(((t-lg)-s.t0)/(s.t1-s.t0))[:,None]+of+dv*t+np.array((0,0,1.))*(s.sag*4*((t-lg-s.t0)/(s.t1-s.t0))*(1-(t-lg-s.t0)/(s.t1-s.t0)))[:,None],t,(t-lg)<s.t1) for w,lg,of,dv in s.cw]; p=s.pos(t_); v=s.pos(t_+.02)-s.pos(t_-.02); s.f.location=p; s.f.rotation_quaternion=Quaternion(s.ax,.6+s.spin*t_); 
+        if s.tr: s.tr.put(p-v.normalized()*s.back,v,s.D*(t_-s.t0)/(s.t1-s.t0)); s.tr.k.outputs[0].default_value=1 if t<s.t1 else math.exp(-(t-s.t1)*.55); s.tr.f.outputs[0].default_value=s.tr.f0*(1 if t<s.t1 else math.exp(-(t-s.t1)*5))
 def trail(*a,**k): T=Trail(*a,**k); T.f0=k.get("fire",0.); return T
 def camrel(c,r,u,f):
     """metres right / up / forward of the camera, level with the horizon"""
@@ -28,7 +32,7 @@ def space(sun,lat,lon,head,alt=408,clouds=.8,rot=.13,e=5.0): r=load_iss(); bpy.c
 def ida():
     o=bpy.data.objects["IDA2"]; P=np.array([o.matrix_world@v.co for v in o.data.vertices]); xf=P[:,0].min(); ring=P[P[:,0]<xf+.35]; return (xf,*[(ring[:,i].min()+ring[:,i].max())/2 for i in(1,2)])
 def shot_dock():
-    space(V((-.50,-.62,.52)),10.5,69.,-24); xf,cy,cz=ida(); ship=crew_ship(); c=cam((0,0,0),(1,0,0),35); T1,T2,T3,T4=5.0,8.4,11.9,14.7
+    space(V((-.50,-.62,.52)),10.5,69.,-24); xf,cy,cz=ida(); ship=crew_ship(); c=cam((0,0,0),(1,0,0),35); T1,T2,T3,T4=4.0,8.4-41/24,11.9-41/24,14.7-41/24
     def st(t):
         if t<T1: k=t/T1; return L(66,43,k),V((L(-134,-112,k),L(-30,-20,k),L(10,2,k))),V((L(-44,-38,k),2,L(-14,-10,k))),L(30,33,k),L(-8,-4,k)
         if t<T2: k=(t-T1)/(T2-T1); d=L(25,12,k); x=xf-d-3.9; return d,V((x+L(-6.5,1.5,k),L(-15.5,-14,k),L(-1.5,-3.4,k))),V((x+L(.8,1.8,k),0,-6.6)),27,L(5,-2,k)
@@ -62,22 +66,40 @@ def drop(keys):
     for o,m in W: o.parent=None; o.matrix_world=m
     for o in list(iss_objects()):
         if o.name.startswith(tuple(keys)) and not o.get("fr"): bpy.data.objects.remove(o,do_unlink=True)
-def shot_strike():
-    """debris hits the starboard forward solar wing: beacons, vibration, the blankets shred"""
-    R=space(V((-.30,-.62,.60)),14.,70.,-35); wing=fragment("wing",ARR,soot=.05); home=V(wing["home"]); drop(ARR); pan=cutwing(wing,7,2); bpy.data.objects.remove(wing); hit=V((-24.5,home.y,1.8)); TH=.95
-    sw=Swarm("cells",shard("cell"),520,.24,2); r=sw.w0=sw.r; vel=r.normal(size=(520,3))*np.array([5.5,7.5,5])+np.array([-3,3,1.5]); p0=np.array(hit)+r.normal(size=(520,3))*np.array([1.6,.2,1.6]); fo=Swarm("foil",shard("foil"),160,.17,3); vf=fo.r.normal(size=(160,3))*np.array([6,9,6]); hs=Swarm("sparks",shard("hot"),150,.10,4); vs=hs.r.normal(size=(150,3))*np.array([13,17,13])
-    F=flash(hit+V((0,-1.2,0)),(1,.8,.55)); red=[]; em=mat("beacon",(.3,.01,.01),.3,0,(1,.03,.02),1.)
-    for p in((-3.2,20,3.0),(-3.0,27,3.0),(-2.8,34.5,3.0),(-6,5,-2.4),(2.4,24,3.2)): red.append(flash(p,(1,.05,.03),.2)); b=bpy.data.meshes.new("b"); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=.17); bm.to_mesh(b); bm.free(); b.materials.append(em); q=link(bpy.data.objects.new("b",b)); q.location=p
-    c=cam((0,0,0),(1,0,0),27); rr=np.random.default_rng(9); pv=[(V((ct.x*.10+(home.x-hit.x)*.1+rr.normal(0,.7),rr.normal(1.2,1.6),ct.z*.22+rr.normal(0,.6))),V(rr.normal(size=3).tolist()).normalized(),rr.uniform(.15,.75)) for _,ct,_ in pan]
+def shot_asteroid():
+    """over the asteroid's shoulder: a dark mountain sliding toward the station"""
+    import asteroid as AS; space(V((-.30,-.62,.60)),14.,70.,-35); xf,cy,cz=ida(); ship=crew_ship(); ship.matrix_world=Matrix.Translation((xf-.02,cy,cz))@Matrix.Rotation(math.pi/2,4,'Y'); R=AS.rock("rockA",6.4,3,7); D_=ADIR; r=np.random.default_rng(5); sm=[(AS.rock(f"rk{i}",r.uniform(.35,1.3),20+i,4,20),V(r.normal(0,1,3).tolist())*V((1,1,1)).length*6,r.uniform(-1,1)) for i in range(9)]; gr=Swarm("grit",shard("rock"),420,.16,6); go=gr.r.normal(size=(420,3))*np.array([13,13,9]); c=cam((0,0,0),(1,0,0),30)
     def up(t):
-        a=t-TH; vib=.5*math.exp(-max(a,0)*.7) if a>0 else 0.; bl=max(0,math.sin(t*2*math.pi*1.9))**3*(1 if t>.15 else 0); em.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value=60*bl
-        for l in red: l.energy=900*bl
-        F.energy=90000*math.exp(-a*9) if a>0 else 0
-        for i,((q,ct,_),(v,ax,w)) in enumerate(zip(pan,pv)):
-            d=max(0,a-(home+ct-hit).length*.030); e=d*d/(d+.5); fl=.10*math.sin(t*31+ct.x*.5)*vib; q.location=home+ct+v*e*2.3+V((0,fl,0)); q.rotation_quaternion=Quaternion(ax,w*e*1.5)
-        T=max(a,0); sw.set(p0+vel*T/(1+.10*T),T,np.full(520,a>0)); fo.set(np.array(hit)+vf*T/(1+.1*T),T,np.full(160,a>0)); hs.set(np.array(hit)+vs*T,T,(a>0)&(hs.p0/6.28*.9+.15>T))
-        k=t/3.5; c.location=lv((-33,8.5,11.5),(-35.5,13,8.5),k)+shake(t,.10*vib); aim(c,lv((-19.5,36.5,.2),(-21.5,37.5,.6),k)+shake(t+5,.22*vib),L(-9,-13,k))
-    return up,[c]+[p[0] for p in pan],0.
+        k=t/2.6; p=AW-D_*L(400,95,max(0,k)**1.15); R.location=p; R.rotation_quaternion=Quaternion(V((.3,.8,.5)).normalized(),.4+.42*t)
+        for o,of,w in sm: o.location=p+of*1.25-D_*6; o.rotation_quaternion=Quaternion(V((w,.5,.4)).normalized(),t*(1+w))
+        gr.set(np.array(p)+go,t); c.location=p; aim(c,AW)
+    return up,[c,R]+[o for o,_,_ in sm],0.
+ADIR=V((16,-9,-3.5)).normalized(); AW=V((-17,36,3.5)); AT=V((-1,27,0)); AV=36.
+def shot_strike():
+    """the asteroid goes through the solar wing and into the truss: glass, foil, rock and structure in one second"""
+    import asteroid as AS; space(V((-.30,-.62,.60)),14.,70.,-35); xf,cy,cz=ida(); ship=crew_ship(); ship.matrix_world=Matrix.Translation((xf-.02,cy,cz))@Matrix.Rotation(math.pi/2,4,'Y'); wing=fragment("wing",ARR,soot=.05); home=V(wing["home"]); drop(ARR); pan=cutwing(wing,8,3); bpy.data.objects.remove(wing); TH=.85; T2=TH+(AT-AW).length/AV-.10; D_=ADIR
+    SHN={ship.name}|{c.name for c in ship.children_recursive}; PV=V((0,21,0)); out=link(bpy.data.objects.new("OUT",None)); out.rotation_mode="QUATERNION"; out.location=PV; bpy.context.view_layer.update()
+    for o in list(iss_objects()):
+        if o.get("fr") or o.name in SHN or o.name.startswith("shard") or max(o.dimensions)>120: continue
+        if AS.zone(o) in("midS","farS"): w=o.matrix_world.copy(); o.parent=out; o.matrix_parent_inverse=Matrix.Identity(4); o.matrix_basis=Matrix.Translation(-PV)@w
+    rp=AS.ripped("ripO",2.1,60,3,(0,-1,0)); rp.parent=out; rp.location=(0,.3,0); ri=AS.ripped("ripI",2.1,60,4,(0,1,0)); ri.location=PV-V((0,.6,0)); gash=AS.ripped("gash",2.4,80,9,(-1,.1,.4)); gash.parent=out; gash.location=AT-PV+V((-.6,0,.2))
+    R=AS.rock("rockA",6.4,3,7); CH=[]; r=np.random.default_rng(8)
+    for i in range(16): o=AS.rock(f"ck{i}",r.uniform(.8,3.2),40+i,5,26,(1.3,.8,.7)); d=V(r.normal(0,1,3).tolist()); CH.append((o,d.normalized()*r.uniform(1.,4.5),D_*r.uniform(14,34)+d.normalized()*r.uniform(5,16),V(r.normal(size=3).tolist()).normalized(),r.uniform(-3,3)))
+    def burst(nm,kd,N,sz,c0,sp,v0,sd): w=Swarm(nm,shard(kd),N,sz,sd); q=w.r.normal(size=(N,3)); q/=np.linalg.norm(q,axis=1)[:,None]; return w,np.array(c0)+w.r.normal(size=(N,3))*sp,q*w.r.uniform(.15,1,N)[:,None]*v0+np.array(D_)*w.r.uniform(0,.55,N)[:,None]*AV*.55
+    B1=[burst("g1","cell",620,.34,AW,(4,3.5,1.2),17,2),burst("g2","foil",200,.26,AW,(3,3,1),15,3)]; B2=[burst("g3","metal",420,.50,AT,(1.6,1.6,1.6),21,4),burst("g4","rock",620,.42,AT,(2.5,2.5,2.5),24,5),burst("g5","hot",260,.13,AT,(1,1,1),34,6),burst("g6","metal",26,2.4,AT,(2,2,2),11,7)]
+    F1=flash(AW-D_*2,(1,.85,.65)); F2=flash(AT+V((-2.5,-1,1.5)),(1,.70,.38)); du=trail("dust",46,2.2,9,dens=.055,col=(.42,.38,.34),fade=1.5); du2=trail("dust2",34,1.4,7,dens=.05,col=(.85,.87,.90),fade=1.4)
+    pv=[(V((ct.x*.16+r.normal(0,.9),r.normal(-1.5,2.2),ct.z*.30+r.normal(0,1.))),V(r.normal(size=3).tolist()).normalized(),r.uniform(.2,1.0)) for _,ct,_ in pan]; c=cam((0,0,0),(1,0,0),27)
+    def up(t):
+        a=t-TH; b=t-T2; p=AW+D_*AV*a; hit=b>0; R.hide_render=hit; R.location=p; R.rotation_quaternion=Quaternion(V((.3,.8,.5)).normalized(),1.5+.42*t); T=max(b,0)
+        for o,of,v,ax,w in CH: o.hide_render=not hit; o.location=AT-D_*3+of+v*T/(1+.12*T); o.rotation_quaternion=Quaternion(ax,w*T)
+        for (q,ct,_),(v,ax,w) in zip(pan,pv):
+            w0=home+ct; al=(w0-AW).dot(D_); la=((w0-AW)-D_*al).length; d=max(0,a-al/AV-max(0,la-6)*.022); e=d*d/(d+.12 if la<7 else d+.55); near=max(0,1-la/10); q.location=w0+(v*1.7+D_*AV*.42*near+(w0-AW-D_*al).normalized()*7*near)*e; q.rotation_quaternion=Quaternion(ax,w*e*(1.6+3*near))
+        for w,q0,vv in B1: K=max(a,0); w.set(q0+vv*K/(1+.10*K),t,np.full(w.N,a>0))
+        for w,q0,vv in B2: K=T; w.set(q0+vv*K/(1+.08*K),t,np.full(w.N,b>0) if w.par.name!="g5" else (b>0)&(w.p0/6.28*1.0+.12>K))
+        F1.energy=60000*math.exp(-a*12) if a>0 else 0; F2.energy=420000*math.exp(-b*9)+(9000*max(0,math.sin(b*41)*math.sin(b*17))*math.exp(-b*.9)) if b>0 else 0
+        e=T*T/(T+.30); out.location=PV+D_*7.5*e+V((-.5,2.6,-1.2))*e; out.rotation_quaternion=Quaternion(V((.35,.25,-1)).normalized(),.30*e+.05*math.sin(b*23)*math.exp(-T*2.2)*hit)@Quaternion(V((1,0,0)),-.16*e); ri.hide_render=rp.hide_render=gash.hide_render=not hit
+        du.put(AT,-D_+V((0,.2,-.1)),-30*T); du.k.outputs[0].default_value=(1-math.exp(-T*14))*math.exp(-T*.55); du2.put(PV,V((.3,-1,-.5)),-26*T); du2.k.outputs[0].default_value=(1-math.exp(-max(0,T-.15)*9))*math.exp(-T*.45); c.location=(-33,8.5,11.5); aim(c,AT)
+    return up,[c,R,out]+[p[0] for p in pan]+[o[0] for o in CH],0.
 def shot_breakup():
     """truss folds and parts, then the modules let go one by one"""
     space(V((-.45,-.55,.62)),17.,71.,-45); G=[]; ship=crew_ship(); xf,cy,cz=ida(); ship.matrix_world=Matrix.Translation((xf-.02,cy,cz))@Matrix.Rotation(math.pi/2,4,'Y'); drop(ARR)
@@ -100,20 +122,26 @@ def shot_breakup():
     for o in iss_objects():
         if o.name.startswith("shard") or max(o.dimensions)>120 or o.name in SH: continue
         g.setdefault(grp(o),[]).append(o)
+    EG={}; import asteroid as AS
     #        break time, velocity m/s, spin axis, deg/s
-    M=dict(farS=(.10,(3,8.5,4.5),(1,.2,.3),34),farP=(.35,(7.5,-7.0,-4.5),(1,-.3,.2),-30),midS=(.45,(-4,5.6,3.2),(1,.1,-.4),24),midP=(.70,(4.5,-4.6,-3.2),(1,.2,.5),-22),inS=(1.0,(2,3.4,3.6),(.8,.3,.2),17),inP=(1.15,(-1,-3.2,3.8),(.9,-.2,.3),-15),sm=(1.05,(7.0,1.2,-1.5),(.2,1,.3),20),fgb=(1.35,(4.2,-1.2,-.4),(.1,1,-.4),-14),jem=(1.0,(-4.8,-4.2,-2.2),(.5,.4,1),22),col=(1.2,(-4.4,4.6,-2.6),(.4,.6,1),-24),n2=(1.45,(-4.6,.2,-1.),(.2,1,.2),12),n3=(1.55,(1,-3.6,-3.),(.7,.3,.5),18),core=(9,(0,0,0),(0,0,1),0))
+    M=dict(farS=(-.9,(6,7.5,-1.5),(1,.2,.3),30),farP=(.35,(7.5,-7.0,-4.5),(1,-.3,.2),-30),midS=(-.8,(5,4.6,-2.2),(1,.1,-.6),22),midP=(.70,(4.5,-4.6,-3.2),(1,.2,.5),-22),inS=(1.0,(2,3.4,3.6),(.8,.3,.2),17),inP=(1.15,(-1,-3.2,3.8),(.9,-.2,.3),-15),sm=(1.05,(7.0,1.2,-1.5),(.2,1,.3),20),fgb=(1.35,(4.2,-1.2,-.4),(.1,1,-.4),-14),jem=(1.0,(-4.8,-4.2,-2.2),(.5,.4,1),22),col=(1.2,(-4.4,4.6,-2.6),(.4,.6,1),-24),n2=(1.45,(-4.6,.2,-1.),(.2,1,.2),12),n3=(1.55,(1,-3.6,-3.),(.7,.3,.5),18),core=(9,(0,0,0),(0,0,1),0))
     for k,os_ in g.items():
         P=np.array([side(o) for o in os_]); C=V(P.mean(0).tolist()); e=link(bpy.data.objects.new("G_"+k,None)); e.rotation_mode="QUATERNION"; e.location=C; bpy.context.view_layer.update()
         for o in os_: w=o.matrix_world.copy(); o.parent=e; o.matrix_parent_inverse=Matrix.Identity(4); o.matrix_basis=Matrix.Translation(-C)@w
+        EG[k]=(e,C)
         G.append((e,C,M[k])); print("GROUP",k,len(os_))
         if k=="n2": sb=ship.matrix_world.copy(); shipG=(C,M[k])
+    for i,(p,ax,ks,R_) in enumerate((((0,20.5,0),(0,1,0),("inS","midS"),2.1),((0,-20.5,0),(0,1,0),("midP","inP"),2.1),((0,41,0),(0,1,0),("midS","farS"),1.7),((0,-41,0),(0,1,0),("farP","midP"),1.7),((24,0,-4.6),(1,0,0),("fgb","sm"),1.7),((11,0,-4.6),(1,0,0),("core","fgb"),1.6),((-7,0,-5.3),(1,0,0),("n2","core"),1.8),((-9,4,-5.3),(0,1,0),("n2","col"),1.7),((-9,-4,-5.3),(0,1,0),("jem","n2"),1.7))):
+        for j,kk in enumerate(ks):
+            if kk not in EG: continue
+            e,C=EG[kk]; q=AS.ripped(f"rp{i}{j}",R_,44,60+2*i+j,V(ax)*(1 if j==0 else -1)); q.parent=e; q.location=V(p)-C
     N=900; sw=Swarm("scrap",shard("metal"),N,.40,5); r=sw.r; joints=np.array([(0,20.5,0),(0,-20.5,0),(0,41,0),(0,-41,0),(24,0,-4.6),(11,0,-4.6),(-7,0,-5.3),(-9,4,-5.3),(-9,-4,-5.3)]); jt=np.array([.45,.70,.10,.35,1.05,1.35,1.45,1.2,1.0]); ji=r.integers(0,9,N); vv=r.normal(size=(N,3))*5.5; pp=joints[ji]+r.normal(size=(N,3))*1.1; tt=jt[ji]; hs=Swarm("spk",shard("hot"),360,.16,6); hj=hs.r.integers(0,9,360); hv=hs.r.normal(size=(360,3))*13; FL=[flash(tuple(j),(1,.72,.42)) for j in joints]
     vent=[]
     for i,(p,v,t0) in enumerate((((24,0,-4.6),(-.2,.5,.8),1.05),((-9,4,-5.3),(.2,-.7,.6),1.2),((0,20.5,0),(.4,0,-1),.45),((0,-20.5,0),(-.5,.2,-1),.7))): T=trail(f"vent{i}",24,.5,3.2,dens=.16,col=(.92,.94,.97),fade=1.3); vent.append((T,V(p),V(v),t0))
     c=cam((0,0,0),(1,0,0),27)
     def up(t):
-        for e,C,(t0,v,ax,w) in G: d=max(0,t-t0); d=d*d/(d+.35); e.location=C+V(v)*d*1.25; e.rotation_quaternion=Quaternion(V(ax).normalized(),math.radians(w)*d)
-        C,(t0,v,ax,w)=shipG; d=max(0,t-t0); d=d*d/(d+.35); ship.matrix_world=Matrix.Translation(C+V(v)*d*1.25)@Quaternion(V(ax).normalized(),math.radians(w)*d).to_matrix().to_4x4()@Matrix.Translation(-C)@sb
+        for e,C,(t0,v,ax,w) in G: d=max(0,t-t0); d=d*d/(d+.35); e.location=C+V(v)*d*1.25+V((0,0,-1.1))*d*d; e.rotation_quaternion=Quaternion(V(ax).normalized(),math.radians(w)*d)
+        C,(t0,v,ax,w)=shipG; d=max(0,t-t0); d=d*d/(d+.35); ship.matrix_world=Matrix.Translation(C+V(v)*d*1.25+V((0,0,-1.1))*d*d)@Quaternion(V(ax).normalized(),math.radians(w)*d).to_matrix().to_4x4()@Matrix.Translation(-C)@sb
         T=np.maximum(t-tt,0)[:,None]; sw.set(pp+vv*T,t,t>tt); T=np.maximum(t-jt[hj],0); hs.set(joints[hj]+hv*T[:,None],t,(T>0)&(T<.2+hs.p0*.12))
         for l,a in zip(FL,jt): l.energy=160000*math.exp(-(t-a)*8) if t>a else 0
         for T,p,v,t0 in vent: T.put(p,-v,-26*t); T.k.outputs[0].default_value=max(0,min(1,(t-t0)*5))*math.exp(-max(0,t-t0)*.7)
@@ -167,16 +195,22 @@ def shot_fanout():
     for i,(k,p) in enumerate(A.items()): m,h,f=streakmat("st"+k,34.); streak("st_"+k,p,150,210,m); H.append((h,i*.10)); m2,h2,f2=streakmat("sm"+k,0,(.60,.50,.44)); streak("sk_"+k,p,190,330,m2); f2.outputs[0].default_value=.55; H.append((h2,i*.10+.02))
     c=cam((0,0,0),(1,0,0),30); tg=geo(20.5,74.)
     def up(t):
-        for h,d in H: h.outputs[0].default_value=.10+.95*E((t+.45-d)/3.1)*1.0
+        for h,d in H: h.outputs[0].default_value=.12+.93*E((t+1.25-d)/3.3)
         k=t/2.8; c.location=lv((0,-2500,1500),(500,200,0),E(k)); aim(c,tg+V((0,0,L(300,-600,k))),L(-7,-2,k))
     return up,[c],0.
 def shot_plumes():
-    orbit_view(V((-.45,-.35,.70)),4.2,clouds=.5); A=arcs((13.2,61.5)); FF=[]
-    for k,p in A.items(): m2,h2,f2=streakmat("sm"+k,0,(.80,.77,.73)); streak("sk_"+k,p,210,520,m2); h2.outputs[0].default_value=1.02; FF.append(f2)
-    c=cam((0,0,0),(1,0,0),30); tg=geo(21.,74.)
+    """THE DIVE: India after dark from orbit, one last burning piece; the camera falls after it toward the lights of Ahmedabad"""
+    orbit_view(V((.60,.72,-.24)),.8,clouds=.05); earthshine(.05); H=[]
+    for nm,tex in(("india","earth-night.jpg"),("globe","earth-night.jpg")):
+        m=bpy.data.materials[nm]; print('NIGHT',m.name,m.users,[x.name for x in bpy.data.materials if x.name.startswith(nm)]); n=NT(m); b=n.n["Principled BSDF"]; geo_=n.add("ShaderNodeTexCoord").outputs["Object"]; sc=n.v("SCALE",geo_); sc.node.inputs["Scale"].default_value=1/RE; X=n.add("ShaderNodeSeparateXYZ",inp={0:n.v("NORMALIZE",geo_)}).outputs; u=n.m("ADD",.5,n.m("DIVIDE",n.m("ARCTAN2",X[1],X[0]),2*math.pi)); v_=n.m("ADD",.5,n.m("DIVIDE",n.m("ARCSINE",X[2]),math.pi)); im=n.img("/home/user/data/"+tex,n.add("ShaderNodeCombineXYZ",inp={0:u,1:v_}).outputs[0]).outputs[0]
+        g=n.add("ShaderNodeSeparateXYZ",inp={0:im}).outputs[0]; base=n.m("POWER",n.m("MULTIPLY",n.m("SUBTRACT",g,.012),5.,clamp=True),1.15); vo=n.add("ShaderNodeTexVoronoi",inp={"Vector":sc,"Scale":2600}); wn=n.add("ShaderNodeTexWhiteNoise",inp={"Vector":vo.outputs["Position"]}).outputs[0]; sp=n.m("MULTIPLY",ss(n,.42,.10,vo.outputs["Distance"]),n.m("POWER",wn,3.)); vo2=n.add("ShaderNodeTexVoronoi",inp={"Vector":sc,"Scale":45000}); wn2=n.add("ShaderNodeTexWhiteNoise",inp={"Vector":vo2.outputs["Position"]}).outputs[0]; sp=n.m("ADD",sp,n.m("MULTIPLY",ss(n,.40,.08,vo2.outputs["Distance"]),n.m("MULTIPLY",n.m("POWER",wn2,3.),1.5))); n.l(n.mix(wn,(1,.50,.18),(1,.80,.52)),b.inputs["Emission Color"]); n.l(n.m("ADD",.0025,n.m("MULTIPLY",base,n.m("ADD",2.2,n.m("MULTIPLY",sp,55.)))),b.inputs["Emission Strength"])
+    p=arcs((15.5,64.5),(150,1))["ahmedabad"]; m,h,f=streakmat("dive",60.,tail=.40); st=streak("dive",p,60,9,m); H.append(h); r=np.random.default_rng(4)
+    for i in range(7): o=V(r.normal(0,1,3).tolist()); m,h,f=streakmat(f"dv{i}",26.,tail=.20); streak(f"dv{i}",[q+o*L(500,25,(j/69)**.6) for j,q in enumerate(p)],22,3,m); H.append(h)
+    c=cam((0,0,0),(1,0,0),30); amd=p[-1]; up0=(amd-bpy.data.objects["EARTH"].matrix_world.translation).normalized(); d0=(V((-5000,2500,-4000))-amd); D0=d0.length; d0.normalize(); sd=d0.cross(up0).normalized()
     def up(t):
-        for f in FF: f.outputs[0].default_value=.95*math.exp(-t*.28)
-        k=t/2.6; c.location=lv((500,200,0),(-300,-2600,2600),E(k)); aim(c,tg+V((0,0,L(-600,900,k))),L(-2,3,k))
+        k=min(1.03,max(-.03,t/2.6)); w=.55*k+.45*k*k; Q=D0*(330/D0)**w; hd=.80+.22*k; q=p[min(69,int(hd*69))]
+        for i,h in enumerate(H): h.outputs[0].default_value=hd-(0 if i==0 else .008*i)
+        c.location=amd+d0.lerp(up0,E((k-.35)/.65)*.93).normalized()*Q+shake(t,Q*.004*k); aim(c,amd.lerp(q,.62*(1-k*k))+V((0,0,0)),L(-24,-20,k)); c.data.lens=L(34,27,k)
     return up,[c],0.
 def shot_deorbit():
     """the real plan: intact station, a visiting vehicle at the forward port pushing it down over empty ocean"""
@@ -202,12 +236,12 @@ def shot_nemo():
 # ===================================================== CITIES
 def city(name): import landmarks as LM; getattr(LM,"shot_"+name)(); world_soft(); return LM,bpy.context.scene.camera
 def shot_marine():
-    LM,c=city("marine_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("mods",F_MOD)],glow=5.); fly=Fly(f,W(95,175,240),W(-205,78,560),2.6,trail("t",420,5,17,fire=3.5,Lf=75),sag=10,spin=1.6)
+    LM,c=city("marine_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("mods",F_MOD)],soot=.45,glow=2.2); gz=float(LM.CITY.z(p0.x,p0.y)); nn=V((-h.y,h.x,0)); fly=Fly(f,V((p0.x,p0.y,gz+84))-h*12-nn*17,V((p0.x,p0.y,gz+10))+h*330+nn*105,2.5,trail("t",420,3.5,15,fire=3.5,Lf=60),sag=6,spin=1.0,back=12)
     def up(t): LM.CITY.drive(t+3); fly.update(t); k=t/2.6; c.location=p0+h*16*k+V((0,0,3*k)); aim(c,p0+f0*200+V((-h.y*-1,-h.x,0))*L(6,-10,E(k))+V((0,0,L(24,20,k))),L(1.5,-1.5,k))
     return up,[c,f],0.
 def shot_sealink():
-    LM,c=city("sealink"); p0=c.location.copy(); d0=(c.rotation_quaternion@V((0,0,-1))); I=V((-212,838,.3)); f,=frag_only([("mods",F_MOD)],glow=6.); TH=.95; s0=I+(I-p0).normalized()*330+V((-150,130,330)); fly=Fly(f,s0,I,TH,trail("t",380,5,16,fire=3.5,Lf=75),spin=2.2)
-    P=Plume("spray",I,H=112,R=30,S=105,col=(.96,.97,.98),dens=.09,fire=2.5,tau=.8,skirt=10,sharp=1.5); ej=Ejecta(I,240,46,.55,"foil",3,1.3); ej.w.r; m=ej.w.par.children[0].data.materials; m.clear(); m.append(mat("drop",(.85,.9,.93),.2))
+    LM,c=city("sealink"); p0=c.location.copy(); d0=(c.rotation_quaternion@V((0,0,-1))); I=V((-232,806,.3)); f,=frag_only([("mods",F_MOD)],soot=.45,glow=2.2); TH=.95; s0=I+V((-95,215,215)); fly=Fly(f,s0,I,TH,trail("t",380,5,16,fire=3.5,Lf=75),spin=2.2)
+    P=Plume("spray",I,H=92,R=25,S=95,col=(.96,.97,.98),dens=.09,fire=2.5,tau=.8,skirt=10,sharp=1.5); ej=Ejecta(I,240,46,.55,"foil",3,1.3); ej.w.r; m=ej.w.par.children[0].data.materials; m.clear(); m.append(mat("drop",(.85,.9,.93),.2))
     def up(t):
         a=t-TH; LM.CITY.drive(t); fly.update(t); f.hide_render=a>.02; P.update(a); ej.update(a); k=t/3.2; c.location=p0+V((14,22,-10))*k+(shake(t,.9*math.exp(-max(0,a-.35)*2.2)) if a>.35 else V((0,0,0))); aim(c,p0+d0*500+V((L(-150,-122,E(k*1.6)),0,L(60,8,E(k*2)))))
     return up,[c,f],0.
@@ -226,13 +260,13 @@ def night_ground(LM,ball=False):
         a=2*math.pi*k/10; o=ptlight("spill",(1,.95,.88),6.,4.2e3); o.location=(74*math.cos(a),68*math.sin(a),34)
 IMP=V((16,41,.3))
 def shot_match():
-    LM,c=city("match"); night_ground(LM); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("truss",F_TRUSS)],glow=16.); fly=Fly(f,W(-150,520,900),W(26,118,330),3.2,trail("t",300,6,15,fire=9.,Lf=110),spin=1.1); G=ptlight("glow",(1,.50,.18),8.)
+    LM,c=city("match"); night_ground(LM); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f:camrel(c,r,u,f); f,=frag_only([("truss",F_TRUSS)],glow=16.); fly=Fly(f,V((-330,1150,1030)),V((-110,385,350)),3.2,trail("t",420,6,17,fire=9.,Lf=110),spin=1.1); G=ptlight("glow",(1,.50,.18),8.)
     def up(t):
-        LM.CITY.drive(t); LM.MATCH.update(t+.95); fly.update(t); G.location=f.location-V((0,20,6)); G.data.energy=4.0e5*E((t-.4)/2.4); k=t/3.2; c.location=p0+V((.4,2.2,.1))*k; aim(c,c.location+f0*34+V((0,0,L(-.4,4.6,E((t-1.1)/1.6)))),0)
+        LM.CITY.drive(t); LM.MATCH.update(t+.02); fly.update(t); G.location=f.location-V((0,20,6)); G.data.energy=4.0e5*E((t-.4)/2.4); k=t/3.2; c.location=p0+V((.4,2.2,.1))*k; aim(c,c.location+f0*34+V((0,0,L(-.4,4.6,E((t-1.1)/1.6)))),0)
     return up,[c,f],0.
 def shot_stadium():
     """night, inside the bowl: the burning truss comes over the roof and hits the empty outfield while the match is live"""
-    LM,c=city("stadium"); night_ground(LM); I=IMP; f,=frag_only([("truss",F_TRUSS)],glow=16.); TH=1.75; fly=Fly(f,V((-150,520,470)),I+V((0,0,2)),TH,trail("t",420,6,17,fire=9.,Lf=110),sag=10,spin=1.3); P=Plume("imp",I,H=66,R=22,S=88,tau=.85,skirt=7,wind=(-.06,-.10),fire=9.,col=(.70,.62,.50),dens=.12); ej=Ejecta(I,300,34,.7,"rock",2); em=Ejecta(I+V((0,0,2)),420,30,.20,"hot",8); RN=Rain("rain",(6,20,.3),74,46,.42,1.5,5.6,"hot",v=(9,-14,-52),inner=12); FL=flash(I+V((0,0,9)),(1,.55,.25),6.); G=ptlight("glow",(1,.50,.18),8.); B0=ptlight("burn",(1,.42,.12),5.); B0.location=I+V((0,-4,7))
+    LM,c=city("stadium"); night_ground(LM); I=IMP; f,=frag_only([("truss",F_TRUSS)],glow=16.); TH=1.75; fly=Fly(f,V((-110,385,350)),I+V((0,0,2)),TH,trail("t",420,6,17,fire=9.,Lf=110),sag=10,spin=1.3); P=Plume("imp",I,H=66,R=22,S=88,tau=.85,skirt=7,wind=(-.06,-.10),fire=9.,col=(.70,.62,.50),dens=.12); ej=Ejecta(I,300,34,.7,"rock",2); em=Ejecta(I+V((0,0,2)),420,30,.20,"hot",8); RN=Rain("rain",(6,20,.3),74,46,.42,1.5,5.6,"hot",v=(9,-14,-52),inner=12); FL=flash(I+V((0,0,9)),(1,.55,.25),6.); G=ptlight("glow",(1,.50,.18),8.); B0=ptlight("burn",(1,.42,.12),5.); B0.location=I+V((0,-4,7))
     q=LM.B(); ck=mat("crater",(.055,.045,.035),.95); LM.ering("crater",[(.1,.1,-1.2),(7,6,-.9),(11,10,.9),(13,12,1.2),(18,16,.15),(22,20,-.1)],ck,60,loc=tuple(I)); cr=bpy.data.objects["crater"]
     def up(t):
         a=t-TH; LM.CITY.drive(t); LM.MATCH.update(t+3.0,(a,I,(0,-70,0))); fly.update(t); cr.hide_render=a<.03; P.update(a); ej.update(a); em.update(a); RN.update(t); FL.energy=1.6e6*math.exp(-a*3.5) if a>0 else 0; G.location=f.location-V((0,8,5)); G.data.energy=5.0e5*E(t/1.2)*(1 if a<0 else math.exp(-a*3)); B0.data.energy=(9.0e4*(1+.25*math.sin(t*31)+.2*math.sin(t*47+1))) if a>0 else 0
@@ -247,7 +281,7 @@ def shot_pitch():
         k=t/3.4; c.data.lens=30; c.location=V((-3.2,-19-8*k,1.5))+V((.05*math.sin(t*7.3),0,.06*math.sin(t*11.9)))+(shake(t,.16*math.exp(-(t-TH-.1)*3)) if t>TH+.1 else V((0,0,0))); aim(c,V((1.5,14,L(10.5,8.6,k))),1.2*math.sin(t*2.3))
     return up,[c],0.
 def shot_pune():
-    LM,c=city("pune_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; n=V((-h.y,h.x,0)); g=p0+h*150+n*47; g.z=float(LM.CITY.z(g.x,g.y))+.5; w,=frag_only([("wing",F_WING)],soot=.45,glow=4.); TH=1.2; fly=Fly(w,g-h*-140+n*70+V((0,0,250)),g+V((0,0,2.)),TH,trail("t",300,4,12,dens=.08,fire=3.0,Lf=45),spin=2.0,axis=(.5,.8,.2)); P=Plume("d",g,H=52,R=22,S=78,tau=1.1,skirt=7,fire=2.4); ej=Ejecta(g+V((0,0,1)),300,30,.8,"cell",4); print("WING",tuple(g))
+    LM,c=city("pune_low"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); h=LM.CITY.lowdir; n=V((-h.y,h.x,0)); g=p0+h*104+n*30; g.z=float(LM.CITY.z(g.x,g.y))+.5; w,=frag_only([("wing",F_WING)],soot=.35,glow=1.6); TH=1.2; fly=Fly(w,g+h*70+n*60+V((0,0,175)),g+V((0,0,2.)),TH,trail("t",300,4,12,dens=.08,fire=3.0,Lf=45),spin=2.0,axis=(.5,.8,.2)); P=Plume("d",g,H=52,R=22,S=78,tau=.8,skirt=7,fire=2.4,dens=.24,col=(.72,.61,.48)); ej=Ejecta(g+V((0,0,1)),300,30,.8,"cell",4); print("WING",tuple(g))
     LM.CITY.brake=1.2+TH+.35; RN=Rain('rain',tuple(p0+h*120),110,120,.8,.6,3.4,'metal',v=(-10,4,-50),z=lambda x,y:float(LM.CITY.z(x,y)))
     def up(t):
         RN.update(t); a=t-TH; LM.CITY.drive(t+1.2); fly.update(t); P.update(a); ej.update(a); k=t/2.6; b=E(t/TH); c.location=p0+h*20*k+V((0,0,4*k))+(shake(t,.35*math.exp(-(a-.3)*2.4)) if a>.3 else V((0,0,0))); aim(c,c.location+f0*150+n*L(8,20,b)+V((0,0,L(46,14,b))),L(-2,1,k))
@@ -260,14 +294,14 @@ def shot_crash():
         p=P_(s_); q=P_(s_+1)-p; m=V((-q.y,q.x,0)).normalized(); p=p+m*((lane-.5)*3.5+la); return V((p.x,p.y,z(p.x,p.y)))
     B_=ax.buffer(9); C.lanes=[l for l in C.lanes if not B_.intersects(shapely.LineString(l[1][:,:2]))]; C.drive(0); T0=.62; ST=66.
     pile=crash.Pile([("car2",0,46,15.5,.35,.9),("car",0,34,16.5,.62,-1.3),("car3",0,21,17.,.85,1.1),("truck",0,3,14.,.5,.12),("auto",1,56,11.5,.20,.75),("car",1,42,17.,.78,-1.2),("car2",1,28,17.5,.74,.9),("bus",1,2,14.,.55,-.1),("car3",0,-16,14,.4,.3),("car",1,-14,14,.4,.4),("car2",0,-30,14,.4,.3)],(F,d,n),ST,T0)
-    w,=frag_only([("wing",F_WING)],soot=.5,glow=9.); g=F(ST+4.5,.1,0); w.scale=(.20,.20,.20); fly=Fly(w,g+V((0,0,60))-d*22+n*10,g+V((0,0,.9)),T0-.05,None,spin=1.5); D=Plume("dl",g,H=4.5,R=2.2,S=8,tau=.5,skirt=.7,fire=0,col=(.72,.66,.58),dens=.12); FR=Plume("fr",g+V((0,0,.3)),H=3.4,R=.9,S=1.4,tau=.35,skirt=.2,fire=3.,col=(.12,.11,.11),dens=.25); ej=Ejecta(g+V((0,0,.4)),220,10,.13,"cell",4); RN=Rain("rain",tuple(F(40,.5,0)),42,90,.30,-.4,4,"metal",v=(5,3,-40),z=z); CR=people.Crowd(9,F(62,2.75,0),d,3.2,17,seed=4,z=lambda x,y:z(x,y)-.093); bg=ptlight("burn",(1,.45,.14),1.5); bg.location=g+V((0,0,2.5))
+    w,=frag_only([("wing",F_WING)],soot=.5,glow=9.); g=F(ST+4.5,.1,0); w.scale=(.20,.20,.20); fly=Fly(w,g+V((0,0,60))-d*22+n*10,g+V((0,0,.9)),T0-.05,None,spin=1.5,comp=0); D=Plume("dl",g,H=4.5,R=2.2,S=8,tau=.5,skirt=.7,fire=0,col=(.72,.66,.58),dens=.12); FR=Plume("fr",g+V((0,0,.3)),H=3.4,R=.9,S=1.4,tau=.35,skirt=.2,fire=3.,col=(.12,.11,.11),dens=.25); ej=Ejecta(g+V((0,0,.4)),220,10,.13,"cell",4); RN=Rain("rain",tuple(F(40,.5,0)),42,90,.30,-.4,4,"metal",v=(5,3,-40),z=z); CR=people.Crowd(9,F(62,2.75,0),d,3.2,17,seed=4,z=lambda x,y:z(x,y)-.093); bg=ptlight("burn",(1,.45,.14),1.5); bg.location=g+V((0,0,2.5))
     p0=F(ST+17,1.55,0)+V((0,0,2.1))
     def up(t):
         a=t-T0; C.drive(t); pile.update(t); fly.update(t); D.update(a); FR.update(a); FR.v["f"].outputs[0].default_value=2.6*(1+.2*math.sin(t*21)) if a>0 else 0; ej.update(a); RN.update(t); CR.update(t-.35); bg.data.energy=(5000*(1+.3*math.sin(t*33))) if a>0 else 0; k=t/3.2
         c.location=p0-d*1.2*k+V((.03*math.sin(t*8),0,.03*math.sin(t*13)))+(shake(t,.13*math.exp(-(a-.03)*3)) if a>.03 else V((0,0,0))); aim(c,F(ST-8,.62,0)+V((0,0,2.5)),1.0*math.sin(t*2.1)); c.data.lens=33
     return up,[c,w]+pile.moving(),0.
 def shot_zeromile():
-    LM,c=city("nagpur"); p0=c.location.copy(); f,=frag_only([("rus",F_RUS)],glow=6.); W=lambda r,u,f_:camrel(c,r,u,f_); fly=Fly(f,W(230,300,430),W(-170,215,470),2.2,trail("t",560,6,19,fire=3.5,Lf=85),spin=.9); g,=[f.copy()]; link(g); g["fr"]=1; g.name="far"; fl2=Fly(g,W(-60,560,900),W(-420,330,1200),2.2,trail("t2",620,5,19,fire=3.2,Lf=80),spin=1.5)
+    LM,c=city("nagpur"); p0=c.location.copy(); f,=frag_only([("rus",F_RUS)],soot=.45,glow=2.2); W=lambda r,u,f_:camrel(c,r,u,f_); fly=Fly(f,W(70,105,95),W(-70,40,165),2.2,trail("t",560,6,19,fire=3.5,Lf=85),spin=.9); g,=[f.copy()]; link(g); g["fr"]=1; g.name="far"; fl2=Fly(g,W(60,190,250),W(-130,95,330),2.2,trail("t2",620,5,19,fire=3.2,Lf=80),spin=1.5)
     def up(t): LM.CITY.drive(t); fly.update(t); fl2.update(t); k=t/2.2; c.location=p0+V((-.8,.5,-.25))*k; aim(c,V((L(1.2,.6,k),L(0,-.6,k),L(5.0,9.2,E(k)))),L(-1.5,1.5,k))
     return up,[c,f,g],0.
 def shot_deeksha():
@@ -275,7 +309,7 @@ def shot_deeksha():
     def up(t): LM.CITY.drive(t); P.update(t+1.0); T.k.outputs[0].default_value=.8; k=t/1.4; c.location=p0+V((9,22,2))*k; aim(c,c.location+f0*250+V((0,0,30)),0)
     return up,[c],0.
 def shot_delhi():
-    LM,c=city("delhi"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f_:camrel(c,r,u,f_); I=W(-88,0,330); I.z=.2; f,=frag_only([("lab",F_LAB)],glow=6.); TH=1.45; fly=Fly(f,I+V((-330,-120,330)),I,TH,trail("t",420,5,17,fire=3.5,Lf=70),spin=1.8); P=Plume("d",I,H=88,R=30,S=125,tau=1.25,skirt=9,fire=3.0,col=(.86,.76,.62)); ej=Ejecta(I,280,40,.9,"rock",6); FL=flash(I+V((0,0,8)),(1,.6,.3),5.); LM.CITY.crisp((1366,-62),330); print("LAWN",tuple(I))
+    LM,c=city("delhi"); p0=c.location.copy(); f0=c.rotation_quaternion@V((0,0,-1)); W=lambda r,u,f_:camrel(c,r,u,f_); I=V((1366-95,-62-32,.2)); f,=frag_only([("lab",F_LAB)],soot=.45,glow=2.2); TH=1.45; fly=Fly(f,V((1366+48,-62+30,190)),I,TH,trail("t",420,5,17,fire=3.5,Lf=70),spin=1.8); P=Plume("d",I,H=88,R=30,S=125,tau=.95,skirt=9,fire=3.0,dens=.24,col=(.74,.62,.47)); ej=Ejecta(I,280,40,.9,"rock",6); FL=flash(I+V((0,0,8)),(1,.6,.3),5.); LM.CITY.crisp((1366,-62),330); print("LAWN",tuple(I))
     def up(t):
         a=t-TH; LM.CITY.drive(t); fly.update(t); f.hide_render=a>.02; P.update(a); ej.update(a); FL.energy=1.6e6*math.exp(-a*5) if a>0 else 0; k=t/3.2; c.location=p0+V((-8,4,L(0,16,E(k))))+(shake(t,.55*math.exp(-(a-.5)*2.2)) if a>.5 else V((0,0,0))); aim(c,p0+f0*200+V((0,0,L(38,14,E(t/1.6))))+V((-10,-26,0))*E(t/1.6),L(-2,1,k))
     return up,[c,f],0.
@@ -302,21 +336,22 @@ def shot_night():
         C.drive(t); k=t/7.4; c.location=p0+h*22*k; e=math.radians(L(20,37,t/7.4)); az=math.radians(L(17,-9,t/7.4)); d=h*math.cos(e)*math.cos(az)-n_*math.cos(e)*math.sin(az)+V((0,0,math.sin(e))); S_.location=c.location+d*2600; tl=E((t-.9)/5.0); aim(c,c.location+h*200+n_*4+V((0,0,L(10,118,tl))),L(1,-1,k))
     return up,[c,S_],0.
 
+import direct
 if __name__=="__main__":
     a=[x for x in sys.argv[1:]]; O="/home/user/data/film"
     if "--out" in a: i=a.index("--out"); O=a[i+1]; del a[i:i+2]
     sh,W,SPP=a[0],int(a[1]),int(a[2]); s0,s1=SHOTS[sh]; F0,F1=round(s0*FPS),round(s1*FPS); N=F1-F0; R=range(N)
-    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{N-1}|set(dict(dock=(119,201,285),strike=range(20,36),stadium=range(40,56),sealink=range(21,32),pune=range(28,37),delhi=range(34,44),crash=range(12,40),flee=range(22,32)).get(sh,())))   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
+    if len(a)>3 and a[3]=="half": R=sorted(set(range(0,N,2))|{N-1}|set(dict(dock=(95,160,244),strike=range(16,44),stadium=range(40,56),sealink=range(21,32),pune=range(28,37),delhi=range(34,44),crash=range(12,40),flee=range(22,32)).get(sh,())))   # smooth slow shots: every 2nd frame, tools/tween.py makes the rest
     elif len(a)>3: R=[int(x) for x in a[3].split(",")] if "," in a[3] else range(int(a[3].split("-")[0]),min(N,int(a[3].split("-")[-1])+1))
     O=f"{O}/{sh}"; os.makedirs(O,exist_ok=True); R=[f for f in R if not os.path.exists(f"{O}/{f:04d}.png")]
     if not R: print("NOTHING TO DO",sh); sys.exit()
-    sc=reset(W,W*16//9,SPP); sc.render.fps=FPS; t0=time.time(); up,mov,_=globals()["shot_"+sh](); [setattr(m.cycles,"emission_sampling","NONE") for m in bpy.data.materials]; CT=sys.modules.get("city"); CT and CT.HZ and sh!="night" and CT.haze_materials(); print("BUILD",sh,round(time.time()-t0),"s, frames",N,flush=True)
+    sc=reset(W,W*16//9,SPP); sc.render.fps=FPS; t0=time.time(); up,mov,_=globals()["shot_"+sh](); up=direct.recam(sh,up,globals()); [setattr(m.cycles,"emission_sampling","NONE") for m in bpy.data.materials]; CT=sys.modules.get("city"); CT and CT.HZ and sh!="night" and CT.haze_materials(); print("BUILD",sh,round(time.time()-t0),"s, frames",N,flush=True)
     bpy.context.preferences.edit.keyframe_new_interpolation_type="LINEAR"; sc.render.use_motion_blur=True; sc.render.motion_blur_shutter=.5;
     for f in R:
         t=f/FPS
         for o in mov: o.animation_data_clear()
         for fr,dt in((0,-1/FPS),(2,1/FPS)):
-            tk=t+dt; cc=next((c for c in dict(dock=(5.0,8.4,11.9)).get(sh,()) if (t<c)!=(tk<c)),None)      # never blur across a camera cut inside a shot
+            tk=t+dt; cc=next((c for c in direct.CUTS.get(sh,()) if (t<c)!=(tk<c)),None)      # never blur across a camera cut inside a shot
             up(tk if cc is None else (cc if dt<0 else cc-1e-4))
             for o in mov: [o.keyframe_insert(p,frame=fr) for p in("location","rotation_quaternion")]
         up(t); sc.frame_set(1); t1=time.time(); render(f"{O}/tmp_{f:04d}.png"); os.replace(f"{O}/tmp_{f:04d}.png",f"{O}/{f:04d}.png"); print("FRAME",sh,f,round(time.time()-t1,1),flush=True)

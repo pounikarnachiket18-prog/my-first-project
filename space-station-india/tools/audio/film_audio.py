@@ -1,4 +1,4 @@
-"""Original score + sound design, no narration. Real recordings (licensed Epidemic Sound / vidIQ library files in $SFX, not redistributed in this repo)
+"""Sound effects only: no music, no narration. Real recordings (licensed Epidemic Sound / vidIQ library files in $SFX, not redistributed in this repo)
 layered with synthesised lows. Nothing comes from the reference reel.   usage: film_audio.py  -> audio/film_sfx.wav, audio/stems/*.wav"""
 import json,os,sys,wave,subprocess; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -106,25 +106,30 @@ def ride(x,pts):
     t=np.arange(x.shape[1])/SR; return x*np.interp(t,[p[0] for p in pts],[p[1] for p in pts]).astype(np.float32)
 def sfx():
     B=Bus(D); A=B.add; T0=lambda s,**k:s
-    # ---- orbit, heard from inside the station: ventilation hum, thrusters, contact, hooks
-    A(0,rec("iss_room",4,20.6,.8,.5,(0,2600)),.34); A(0,rec("rocket",20,14,2.,2.,(0,120)),.10)
-    for t in(5.3,6.0,6.9,7.7): A(t,rec("steam",0,.55,.005,.3,(120,3200)),.42)
-    for t in(8.6,9.3,9.9,10.35,10.7): A(t,beep(1320,.06),.16)
-    A(10.92,reverb(rec("dock",0,2.4,.002,.8),1.4,.25,1800),.95); A(10.92,boom(1.6,95,46,.8),.6); A(11.55,rec("dock",1.5,1.2,.02,.5,(80,1800)),.45); A(12.0,rec("creak",7.2,2.2,.3,.8,(0,900)),.28)
-    A(14.7,rec("creak",0,3.,.8,1.,(0,600)),.22); A(14.95,rec("riser",0,5.7,.5,.01),.50)
-    # ---- strike
-    A(20.0,rec("alarm",0,3.4,.01,.1,(300,5200)),.38); A(20.85,rec("metal_blow",0,2.6,.002,.4),1.05); A(20.85,rec("smash",0,1.6,.002,.6),.8); A(20.85,boom(3.,90,30,1.1),.9); A(21.2,rec("screech",0,2.4,.1,.4),.62); A(21.5,rec("plates",0,1.9,.01,.3,(300,7000)),.20)
-    # ---- break-up: each joint lets go
-    for t,v,q in((.10,.8,8.9),(.45,.8,4.1),(.70,.7,7.2),(1.0,.95,9.4),(1.45,.9,11.6)): A(23.4+t,rec("metal_blow",q,1.5,.004,.8),.62*v); A(23.4+t,boom(2.2,100,34,.8*v),.45)
-    A(23.4,rec("creak",7,3.,.02,.4),.80); A(24.3,rec("screech",0,2.,.05,.4),.55); A(24.45,rec("steam",0,1.9,.02,.5,(700,9000)),.42)
-    # ---- re-entry: fire all round
-    A(26.35,ride(rec("fire",6,2.95,.2,.1),[(0,.45),(2.9,1.1)]),1.0); A(26.35,ride(nz(2.95,400,5200)[None].repeat(2,0),[(0,.3),(2.9,1.)]),.30); A(26.5,rec("creak",7.2,2.4,.1,.4,(0,1400)),.45)
-    A(28.55,rec("flyby",.6,3.6,.05,1.2),.75); A(29.2,ride(rec("fire",2,2.9,.1,.5,(0,900)),[(0,.9),(2.8,.35)]),.40); A(30.4,rec("riser",3.8,1.6,.2,.01),.40)
+    # ---- riding on the hull: only what comes through the metal. No bed, no music.
+    for t,g in((.55,.7),(1.65,.8),(2.75,.9),(3.55,.7),(4.7,1.),(5.45,.8),(6.2,.9)): A(t,rec("steam",0,.5,.004,.3,(110,3000)),.62*g); A(t,boom(.5,70,44,.4)[:SR],.35*g)
+    A(.0,rec("creak",7.2,2.4,.5,.9,(0,800)),.42); A(3.1,rec("creak",0,2.2,.4,.9,(0,700)),.34); A(4.0,rec("flyby",1.2,1.2,.05,.7,(0,900)),.38)
+    for t in(6.9,7.5,8.0,8.4,8.7,8.92,9.08): A(t,beep(1320,.06),.20)
+    A(9.21,reverb(rec("dock",0,2.4,.002,.8),1.4,.25,1800),1.05); A(9.21,boom(1.6,95,46,.8),.7); A(9.80,rec("dock",1.5,1.2,.02,.5,(80,1800)),.55); A(10.25,rec("steam",0,1.2,.02,.8,(300,5000)),.30); A(10.6,rec("creak",7.2,2.2,.3,.8,(0,900)),.36)
+    A(13.0,rec("flyby",.9,2.4,.05,1.,(0,2200)),.55); A(14.3,rec("creak",0,2.2,.4,.8,(0,900)),.36); A(15.6,rec("alarm",0,1.0,.01,.1,(300,4200)),.18)
+    # ---- the asteroid: a rumble you feel first, grit ticking past, then the alarm
+    A(16.4,ride(rec("rocket",12,4.1,.6,.05,(0,260)),[(0,.15),(2.8,.8),(4.0,1.3)]),1.0); A(16.6,ride(rec("gravel",0,2.6,.2,.3,(400,8000)),[(0,.3),(2.5,1.)]),.30); A(17.0,rec("creak",7.2,2.2,.3,.4,(0,300)),.50); A(17.7,rec("alarm",0,2.35,.01,.05,(300,5200)),.42); A(18.3,rec("riser",3.95,1.75,.2,.01),.62); A(19.25,rec("flyby",1.05,.85,.1,.04,(0,1800)),.9)
+    # ---- through the wing (glass, foil), then the truss
+    h=20.05; A(h,rec("glass",0,1.3,.002,.4),.80); A(h,rec("smash",1.95,1.3,.002,.4),.75); A(h+.12,rec("glass",0,1.3,.002,.5,None,.72),.6); A(h,boom(1.2,95,40,.8),.6); A(h+.05,rec("plates",.03,.5,.002,.2),.45)
+    q=20.47; A(q,rec("blast_massive",15.45,3.,.002,.8),1.35); A(q,rec("metal_blow",0,2.6,.002,.5),1.30); A(q,rec("metal_blow",8.9,2.4,.002,.6,None,.8),.85); A(q,rec("crash1",.75,1.6,.002,.6),.75); A(q,boom(3.6,88,24,1.6),1.1); A(q+.15,rec("screech",0,2.3,.05,.5),.75); A(q+.25,rec("steam",0,2.0,.02,.6,(700,9000)),.45); A(q+.5,rec("creak",7.,2.,.05,.3),.7)
+    for t,p in((.35,-.6),(.62,.5),(.95,-.2),(1.3,.7),(1.75,-.7),(2.15,.3)): A(q+t,pan(rec("plates",(2.0,5.0,7.0,10.0,13.0)[int(t*7)%5]-.02,.7,.002,.35).mean(0),p),.50)
+    # ---- break-up: every joint lets go
+    for t,v,z in((.35,.9,8.9),(.70,.8,4.1),(1.0,.8,7.2),(1.2,.95,9.4),(1.45,.9,11.6),(1.72,1.1,8.9),(2.3,.7,4.4)): A(23.+t,rec("metal_blow",z,1.6,.004,.8),.85*v); A(23.+t,boom(2.2,100,32,.9*v),.6); A(23.+t+.06,rec("plates",7.0,.8,.002,.4),.28)
+    A(23.,rec("creak",7,3.6,.02,.6),.95); A(23.9,rec("screech",0,2.2,.05,.5),.62); A(24.0,rec("steam",0,1.9,.02,.7,(700,9000)),.45); A(24.6,rec("blast_far",.06,2.2,.002,.8),.75); A(24.9,ride(rec("rocket",30,2.,.5,.1,(0,240)),[(0,.3),(2.,1.)]),.8)
+    # ---- re-entry: fire all round, metal screaming
+    A(26.7,ride(rec("fire",6,3.15,.15,.08),[(0,1.0),(3.1,2.1)]),1.15); A(26.8,ride(nz(3.0,400,5200)[None].repeat(2,0),[(0,.3),(2.9,1.)]),.30); A(26.9,rec("creak",7.2,2.6,.1,.4,(0,1600)),.65); A(27.9,rec("screech",0,1.8,.2,.5,None,.7),.35); A(28.6,rec("flyby",.8,1.3,.05,.1),.9)
+    for i,t in enumerate((29.75,30.05,30.35,30.65,30.95)): A(t,pan(rec("jet",2.6,1.6,.15,.7,None,1.+.08*i).mean(0),(-.6,.5,-.2,.7,0)[i]),.55)
+    A(29.8,ride(rec("rocket",8,2.2,.1,.05,(0,220)),[(0,.9),(2.2,.6)]),.5)
     # ---- Mumbai: Marine Drive traffic, then the pass and the sea
-    A(32.0,rec("traffic_in",26,2.65,.03,.08),.55); A(32.0,rec("seawall",24,2.6,.05,.1),.14); A(32.0,rec("flyby",.35,3.2,.05,.7),1.05); A(33.2,rec("fire",4,1.5,.3,.2),.35); A(33.4,rec("gasp",0,1.3,.01,.4),.28)
+    A(32.0,rec("traffic_in",26,2.65,.03,.08),.55); A(32.0,rec("seawall",24,2.6,.05,.1),.14); A(31.95,rec("flyby",1.75,2.4,.02,.7),1.25); A(32.0,rec("jet",2.9,1.6,.02,.6),.6); A(32.3,rec("creak",7.2,1.4,.05,.4,(200,3000)),.35); A(33.2,rec("fire",4,1.5,.3,.2),.35); A(33.4,rec("gasp",0,1.3,.01,.4),.28)
     A(34.6,rec("seawall",16,3.2,.03,.1),.36); A(34.55,rec("flyby",1.2,1.25,.02,.12),1.0); A(35.60,rec("water_blast",0,2.2,.002,.5),1.25); A(35.60,rec("blast_real",0,1.8,.002,.5),.55); A(35.75,rec("water_blast",5.,2.0,.01,.4),.80); A(35.6,boom(3.,80,25,1.2),.8)
     # ---- Pune highway: wing comes down beside the road, brakes everywhere
-    A(37.8,rec("traffic_kol",3.4,2.6,.03,.08),.55); A(37.8,rec("flyby",.95,1.6,.02,.2),1.0); A(39.05,rec("blast_massive",.45,1.6,.002,.2),.95); A(39.05,rec("smash",1.9,1.3,.002,.3),.70); A(39.05,boom(2.4,85,28,1.),.7); A(39.45,rec("skid1",.3,1.2,.02,.3),.50); A(39.5,rec("glass",0,1.3,.002,.4),.35)
+    A(37.8,rec("traffic_kol",3.4,2.6,.03,.08),.55); A(37.8,rec("flyby",.95,1.6,.02,.2),1.0); A(39.05,rec("blast_massive",.45,1.6,.002,.2),1.25); A(39.05,rec("metal_blow",8.9,1.5,.002,.4),.85); A(39.05,rec("smash",1.9,1.3,.002,.3),.70); A(39.05,boom(2.4,85,28,1.),.7); A(39.45,rec("skid1",.3,1.2,.02,.3),.50); A(39.5,rec("glass",0,1.3,.002,.4),.35)
     # ---- pile-up at bumper height (times are the simulated contacts)
     c=40.4; A(c,rec("traffic_in",27,1.1,.02,.4),.35); A(c+.05,rec("jet",3.4,.75,.05,.12),.55); A(c+.62,rec("smash",0,1.3,.002,.5),.95); A(c+.62,boom(1.6,95,36,.9),.7); A(c+.75,rec("skid2",.4,1.6,.02,.3),.72); A(c+.95,rec("skid1",.3,2.0,.02,.4),.72)
     for t,g,q,s0,p in((1.16,1.,"crash1",.75,-.4),(1.58,.95,"crash2",.72,.1),(1.66,.7,"crash1",3.0,-.3),(2.32,.9,"crash2",2.7,-.1)): A(c+t,rec(q,s0,1.5,.002,.7),.95*g); A(c+t,boom(1.,110,48,.5*g),.55); A(c+t+.03,rec("glass",0,1.3,.002,.4),.30*g)
@@ -136,11 +141,10 @@ def sfx():
     # ---- people running at India Gate
     f=48.6; A(f,rec("panic",3.2,2.65,.04,.12),.62); A(f,rec("feet",2.1,2.65,.03,.12),.62); A(f,rec("feet",20.,2.65,.03,.12,None,1.12),.34); A(f+.1,rec("jet",2.9,.95,.1,.1),.50); A(f+.97,rec("smash",1.95,1.6,.002,.4),1.0); A(f+.97,rec("blast_real",0,1.5,.002,.4),.60); A(f+.97,boom(1.8,95,32,1.),.8); A(f+1.5,rec("gravel",2.,1.1,.02,.3),.35)
     for t,p in((.25,.5),(.7,-.6),(1.5,.7),(1.95,-.3),(2.2,.2)): A(f+t,pan(rec("plates",6.95,.6,.002,.3).mean(0),p),.40)
-    # ---- dusk from orbit: almost nothing
-    A(51.2,rec("iss_room",30,2.7,.3,.3,(0,900)),.13); A(51.9,rec("blast_far",4.45,1.9,.01,.9,(0,220)),.28)
-    # ---- the night match
-    m=53.8; A(m,rec("crowd",7,3.25,.04,.1,None,1.,1.4),.95); A(m,rec("birds",100,3.2,.1,.1,(2500,7000)),.03); A(m+.97,reverb(rec("bat",1.05,.45,.001,.2),1.2,.25,5000),1.0); A(m+1.15,ride(rec("crowd",21.6,2.1,.12,.15,None,1.,1.4),[(0,.2),(.4,1.),(1.3,1.),(2.1,.45)]),.85); A(m+1.2,rec("crowd",22.5,1.6,.2,.4),.4)
-    A(m+1.9,ride(rec("rocket",12,1.5,.5,.05,(0,700)),[(0,.1),(1.4,1.)]),.70); A(m+2.35,rec("gasp",0,1.2,.02,.3),.55)
+    # ---- the dive: air building from nothing to a roar, straight into the bowl
+    A(51.2,ride(rec("flyby",.1,1.9,.3,.2,(0,1600)),[(0,.1),(1.9,.7)]),.6); A(51.3,ride(nz(4.0,180,3800)[None].repeat(2,0),[(0,.02),(1.4,.25),(2.45,1.),(2.9,.8),(4.0,0)]),.80); A(51.4,ride(rec("jet",1.0,2.5,.3,.1),[(0,.1),(2.4,1.)]),.65); A(52.2,rec("riser",4.05,1.6,.2,.01),.40)
+    m=53.8; A(m-.25,ride(rec("crowd",7,3.5,.1,.1,None,1.,1.4),[(0,.08),(.9,.5),(1.6,1.),(3.5,1.)]),.80); A(m+.6,rec("flyby",1.6,1.4,.1,.6),.55); A(m+1.45,rec("feet",6.4,.4,.02,.1),.22); A(m+1.90,reverb(rec("bat",1.05,.45,.001,.2),1.0,.22,5000),1.5); A(m+1.98,ride(rec("crowd",21.7,1.3,.06,.12,None,1.,1.4),[(0,.35),(.3,1.1),(1.3,.7)]),1.0)
+    A(m+2.15,ride(rec("rocket",12,1.2,.4,.05,(0,700)),[(0,.1),(1.1,1.)]),.95); A(m+2.6,rec("gasp",0,1.1,.02,.3),.85)
     q=57.; A(q,ride(rec("crowd",22.6,1.9,.03,.1,None,1.,1.4),[(0,.5),(1.9,.8)]),.45); A(q,ride(rec("panic",6,1.85,.2,.05),[(0,.2),(1.8,1.)]),.50); A(q-.30,rec("flyby",.25,2.1,.05,.06),1.25); A(q,ride(rec("fire",3,1.8,.1,.04),[(0,.3),(1.8,1.2)]),.70)
     A(q+1.78,rec("blast_massive",.45,2.75,.002,.3),1.35); A(q+1.78,rec("blast_real",16.45,2.6,.002,.6),1.05); A(q+1.78,rec("metal_blow",8.9,2.7,.002,.4),.70); A(q+1.78,boom(4.,85,22,1.8),1.1); A(q+1.78,rec("cine",.72,2.7,.002,.5),.55)
     A(q+2.35,rec("panic",.1,2.1,.2,.1,None,1.,1.3),.85); A(q+2.2,rec("gravel",2.,2.2,.05,.2),.45); A(q+2.6,rec("fire",8,1.8,.4,.1),.35)
@@ -151,8 +155,8 @@ def sfx():
     for t,p in((.3,-.6),(.75,.5),(1.9,.7),(2.3,-.5),(2.7,.2),(3.0,-.7)): A(p_+t,pan(rec("plates",6.95,.6,.002,.3).mean(0),p),.42)
     x=B.x; i=int(64.78*SR); k=int(.05*SR); x[:,i-k:i]*=np.linspace(1,0,k); x[:,i:]=0      # hard cut to silence
     # ---- the real plan, Point Nemo, home
-    A(65.0,rec("iss_room",10,4.2,.8,.5,(0,1200)),.20); A(65.3,ride(rec("rocket",30,3.9,.6,.6,(0,500)),[(0,.4),(2,1.),(3.9,.6)]),.42); A(69.0,rec("seawall",4,4.6,.8,.6,(0,1800)),.20); A(69.4,reverb(rec("blast_far",4.45,2.6,.3,1.2,(0,200)),4.,.5,900),.32); A(69.2,rec("rocket",40,4.2,.9,1.2,(0,260)),.30)
-    A(73.4,rec("seawall",0,7.4,.4,.8),.34); A(73.4,rec("traffic_in",0,7.4,.5,1.,(0,2600)),.20); A(77.0,rec("logo",0,3.6,.02,.8),.50)
+    A(65.3,rec("steam",0,1.1,.05,.6,(110,2600)),.40); A(66.9,rec("creak",0,2.2,.4,.9,(0,700)),.28); A(65.3,ride(rec("rocket",30,3.9,.6,.6,(0,500)),[(0,.4),(2,1.),(3.9,.6)]),.42); A(69.4,reverb(rec("blast_far",4.45,2.6,.3,1.2,(0,200)),4.,.5,900),.32); A(69.2,rec("rocket",40,4.2,.9,1.2,(0,260)),.30)
+    A(73.4,rec("seawall",0,7.4,.4,.8),.34); A(73.6,rec("traffic_in",0,4.5,.5,1.4,(0,2600)),.16); A(77.0,rec("logo",0,3.6,.02,.8),.50)
     return x[:,:int(D*SR)]
 def wread(p):
     with wave.open(p) as w: sr,ch=w.getframerate(),w.getnchannels(); x=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768
@@ -166,8 +170,6 @@ def stem(name,fn):
 def master(x,out):
     raw=ST+"/_pre.wav"; wwrite(raw,np.tanh(x*1.1)/np.tanh(1.1)*.85); subprocess.run(["ffmpeg","-loglevel","error","-y","-i",raw,"-af","loudnorm=I=-15:TP=-1.5:LRA=13","-ar",str(SR),out],check=True); os.remove(raw)
 if __name__=="__main__":
-    N=int(D*SR); mus=stem("music",score); fx=stem("sfx",sfx)
-    lo=np.sqrt(np.maximum(lp((fx.mean(0))**2,3,1),0)); duck=1-.55*np.clip(lo/.16,0,1)      # the score steps back under every big hit
-    lv=lambda x:np.tanh(x*1.7)/np.tanh(1.7); master(mus*.50*duck+lv(fx)*.86,R+"/audio/film_sfx.wav"); print("MIXED")
+    N=int(D*SR); fx=stem("sfx",sfx); lv=lambda x:np.tanh(x*1.7)/np.tanh(1.7); master(lv(fx)*.9,R+"/audio/film_sfx.wav"); print("MIXED: effects only, no music, no voice")
     m=wread(R+"/audio/film_sfx.wav"); db=lambda x:round(float(20*np.log10(np.sqrt(np.mean(x**2))+1e-6)),1)
-    for a,b,k in((0,5,"orbit"),(10.9,11.6,"docking"),(20.8,21.6,"strike"),(26.4,29.2,"re-entry"),(32,34.5,"Mumbai"),(35.6,36.6,"sea hit"),(39,40,"Pune hit"),(41,43.4,"pile-up"),(46.9,48,"Delhi hit"),(48.6,51.1,"running"),(51.2,53.7,"dusk"),(53.8,54.7,"match before ball"),(55,56,"cheer"),(58.8,60.5,"STADIUM HIT"),(61.4,64.7,"on the turf"),(64.8,65.1,"silence"),(65.2,69,"real plan"),(73.5,80,"home")): i,j=int(a*SR),int(b*SR); print(f"{k:18s} {db(m[:,i:j]):6} dB   effects alone {db(fx[:,i:j]*.86)}   score alone {db((mus*.5*duck)[:,i:j])}")
+    for a,b,k in((0,6,"riding in"),(9.2,9.9,"docking"),(16.6,19,"asteroid nears"),(20.05,20.4,"wing"),(20.47,21.4,"ASTEROID HIT"),(23,26,"break-up"),(27,29.7,"re-entry"),(32,34.5,"Mumbai"),(35.6,36.6,"sea hit"),(39,40,"Pune hit"),(41,43.4,"pile-up"),(46.9,48,"Delhi hit"),(48.6,51.1,"running"),(51.2,53.7,"dive"),(54,55.6,"match before ball"),(55.9,57,"cheer"),(58.8,60.5,"STADIUM HIT"),(61.4,64.7,"on the turf"),(64.8,65.1,"silence"),(65.2,69,"real plan"),(73.5,80,"home")): i,j=int(a*SR),int(b*SR); print(f"{k:18s} {db(m[:,i:j]):6} dB")

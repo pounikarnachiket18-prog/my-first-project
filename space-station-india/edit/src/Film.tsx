@@ -4,10 +4,10 @@ import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, continueRend
 const FPS = 24;
 // same table as blender/film.py (seconds on the film timeline)
 const SHOTS: [string, number, number][] = [
-  ['dock', 0, 14.7], ['hero', 14.7, 19.9], ['strike', 19.9, 23.4], ['breakup', 23.4, 26.4], ['reentry', 26.4, 29.2], ['fanout', 29.2, 32.0],
-  ['marine', 32.0, 34.6], ['sealink', 34.6, 37.8], ['pune', 37.8, 40.4], ['crash', 40.4, 43.6], ['zeromile', 43.6, 45.4], ['delhi', 45.4, 48.6],
-  ['flee', 48.6, 51.2], ['plumes', 51.2, 53.8], ['match', 53.8, 57.0], ['stadium', 57.0, 61.4], ['pitch', 61.4, 64.8], ['deorbit', 64.8, 69.2],
-  ['nemo', 69.2, 73.4], ['night', 73.4, 80.8],
+  ['dock', 0, 13.0], ['hero', 13.0, 16.6], ['asteroid', 16.6, 19.2], ['strike', 19.2, 23.0], ['breakup', 23.0, 26.8], ['reentry', 26.8, 29.8],
+  ['fanout', 29.8, 32.0], ['marine', 32.0, 34.6], ['sealink', 34.6, 37.8], ['pune', 37.8, 40.4], ['crash', 40.4, 43.6], ['zeromile', 43.6, 45.4],
+  ['delhi', 45.4, 48.6], ['flee', 48.6, 51.2], ['plumes', 51.2, 53.8], ['match', 53.8, 57.0], ['stadium', 57.0, 61.4], ['pitch', 61.4, 64.8],
+  ['deorbit', 64.8, 69.2], ['nemo', 69.2, 73.4], ['night', 73.4, 80.8],
 ];
 const f = (s: number) => Math.round(s * FPS);
 const ease = Easing.bezier(0.16, 1, 0.3, 1);
@@ -34,7 +34,7 @@ const Place: React.FC<{name: string; sub: string; dur: number}> = ({name, sub, d
 };
 const PLACES: [string, string, number, number][] = [
   ['Mumbai', 'Marine Drive', 32.05, 34.55], ['Pune', 'Mumbai–Pune highway', 37.85, 40.35], ['Nagpur', 'Zero Mile', 43.65, 45.35],
-  ['New Delhi', 'India Gate', 45.45, 48.5], ['Ahmedabad', 'Narendra Modi Stadium. Night match, live.', 53.85, 56.7],
+  ['New Delhi', 'India Gate', 45.45, 48.5], ['Ahmedabad', 'Narendra Modi Stadium. Night match, live.', 53.85, 55.6],
 ];
 const Tag: React.FC<{dur: number}> = ({dur}) => {
   const t = useCurrentFrame();
@@ -59,7 +59,7 @@ export const Film: React.FC<{audio: string}> = ({audio}) => {
         </Sequence>
       ))}
       <Sequence from={f(1.2)} durationInFrames={f(4.6) - f(1.2)}><Place name="408 km up" sub="International Space Station" dur={f(4.6) - f(1.2)} /></Sequence>
-      <Sequence from={f(20.2)} durationInFrames={f(64.6) - f(20.2)}><Tag dur={f(64.6) - f(20.2)} /></Sequence>
+      <Sequence from={f(13.2)} durationInFrames={f(64.6) - f(13.2)}><Tag dur={f(64.6) - f(13.2)} /></Sequence>
       {PLACES.map(([n, s, a, b]) => (
         <Sequence key={n} from={f(a)} durationInFrames={f(b) - f(a)}><Place name={n} sub={s} dur={f(b) - f(a)} /></Sequence>
       ))}
