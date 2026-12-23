@@ -199,9 +199,12 @@ class Person:
         o, u = _mesh(s.name + '_skin', s.V, F, UV, mat('skin_' + os.path.basename(tex), (1, 1, 1), .55, img=tex, sss=.12)); s.skin(o, u)
         F, UV = [], []
         for f, t, g in zip(b['F'], b['FT'], b['FG']):
-            if g in ('helper-l-eye', 'helper-r-eye'): F.append(f); UV.append(b['T'][t])
-        if F:
-            o, u = _mesh(s.name + '_eye', s.V, F, UV, mat('eye', (1, 1, 1), .08, img=ROOT + 'eyes/materials/brown_eye.png', spec=.6)); s.skin(o, u)
+            if g in ('helper-l-eye', 'helper-r-eye'): F.append(f)
+        if F:                                                                  # iris and pupil are projected from the front: the helper eyeballs carry no eye UVs
+            for sg in (-1, 1):
+                q = s.V[list({i for f in F for i in f if (s.V[i][0] > 0) == (sg > 0)})]; c = (q.min(0) + q.max(0)) / 2; R = (q.max(0) - q.min(0))[2] / 2
+                UV += [(f, [(.5 + (s.V[i][0] - c[0]) / (2 * R), .5 + (s.V[i][2] - c[2]) / (2 * R)) for i in f]) for f in F if (s.V[f[0]][0] > 0) == (sg > 0)]
+            o, u = _mesh(s.name + '_eye', s.V, [f for f, _ in UV], [v for _, v in UV], mat('eye', (1, 1, 1), .12, img=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'eye_front.png'), spec=.35)); s.skin(o, u)
 
     def cage(s, m, regions, off, group='helper-tights', zmin=None, zmax=None, tag='g', thick=.006, flare=0, sub=1, drop=None):
         b = s.b; dom = b['dom']; F = []
@@ -237,12 +240,13 @@ class Person:
 
     def muffler(s, m, H):
         """Knitted scarf / turned-up collar: closes the coat at the throat."""
-        c, r = s._neck(H); V, F = [], []; n, q = 36, 10
+        c, r = s._neck(H); V, F = [], []; n, q = 48, 14
+        u = s.V[[i for i in s.b['G']['body'] if s.b['dom'][i].startswith('neck') and abs(s.V[i][2] - H * .872) < .010]]; ci, ri = (u.min(0) + u.max(0)) / 2, (u.max(0) - u.min(0))[:2] / 2      # inner edge hugs the neck, outer edge rests on the coat
         for k in range(n):
-            a = 2 * math.pi * k / n; f = max(0, -math.sin(a))
+            a = 2 * math.pi * k / n; f = max(0, -math.sin(a)); A = np.array([math.cos(a), math.sin(a)]); pi_, po = ci[:2] + (ri + .002) * A, c[:2] + (r + .040 + .022 * f) * A
             for j in range(q):
-                b = 2 * math.pi * j / q; e = .026 + .020 * math.cos(b) + .004 * math.sin(5 * a)
-                V.append((c[0] + (r[0] + e) * math.cos(a), c[1] + (r[1] + e) * math.sin(a), H * .848 + .034 * math.sin(b) - .034 * f + .004 * math.sin(3 * a + 1)))
+                b = 2 * math.pi * j / q; w = .5 - .5 * math.cos(b); xy = pi_ + (po - pi_) * w + .003 * math.sin(5 * a) * A
+                V.append((xy[0], xy[1], H * .866 - .034 * w ** 1.3 + .030 * math.sin(b) + .005 * math.sin(3 * b + 2 * a) - .012 * f * w + .004 * math.sin(3 * a + 1)))
         for k in range(n):
             for j in range(q): a, b = k * q + j, k * q + (j + 1) % q; a2, b2 = ((k + 1) % n) * q + j, ((k + 1) % n) * q + (j + 1) % q; F.append((a, a2, b2, b))
         o, _ = _mesh(s.name + '_muf', V, F, None, m); s.rigid(o, 'neck01')
