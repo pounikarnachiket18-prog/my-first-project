@@ -73,11 +73,11 @@ def waterfall(x, y, top, foot, w, F):
     """two veils and a broken edge, leaping from the lip then falling straight"""
     for k, (dw, dy, st, sp, kk) in enumerate(((1., 0, (9, 1.1, 1), 1.5, .92), (.80, -.28, (15, 1.5, 1), 1.9, .85), (1.22, .16, (7, .9, 1), 1.25, .7), (.55, -.5, (11, 2.2, 1), 2.4, .7))):
         u = np.linspace(-1, 1, 41); v = np.linspace(0, 1, 60); U, Vv = np.meshgrid(u, v); wx = w/2*dw*(1+.28*Vv)*U; r = np.array([[mn.noise(Vector((a*2.1, b*3, k*7.3))) for a in u] for b in v]); Y = y+dy-1.5*np.sqrt(Vv)+.22*r-.25*(1-U**2); P = np.stack([x+wx+.12*r, Y, top+(foot-top)*Vv], 2); grid(f"Fall{k}", P, watermat(f"fallwater{k}", st, F, sp, kk), np.stack([U*.5+.5, 1-Vv], 2))
-def cliff(x0, x1, y, top, at=None, seed=0):
+def cliff(x0, x1, y, top, at=None, seed=0, slope=False):
     """bedded limestone: ledges in, ledges out; a notch where the water comes over"""
     xs = np.arange(x0, x1, .22); zs = np.arange(-.5, top+.01, .16); P = np.zeros((len(zs), len(xs), 3))
     for i, z in enumerate(zs):
         pass
-        for j, x in enumerate(xs): zz = z+.9*mn.noise(Vector((x*.07, 2., seed))); bed = .55*mn.noise(Vector((x*.05, seed, zz*1.05)))+.30*(1 if mn.noise(Vector((x*.12, seed+9, zz*1.7))) > 0 else 0); n = 2.4*mn.noise(Vector((x*.13, seed, z*.05)))+.85*mn.noise(Vector((x*.55, z*.30, 4+seed)))+.35*mn.noise(Vector((x*1.7, z*1.5, 8))); P[i, j] = (x, y+n+bed+.10*(z), z)
+        for j, x in enumerate(xs): zz = z+.9*mn.noise(Vector((x*.07, 2., seed))); bed = .55*mn.noise(Vector((x*.05, seed, zz*1.05)))+.30*(1 if mn.noise(Vector((x*.12, seed+9, zz*1.7))) > 0 else 0); n = 2.4*mn.noise(Vector((x*.13, seed, z*.05)))+.85*mn.noise(Vector((x*.55, z*.30, 4+seed)))+.35*mn.noise(Vector((x*1.7, z*1.5, 8))); q = min(1, max(0, (x+3.4)/10.4)) if slope else 0; q = q*q*(3-2*q); P[i, j] = (x, y+n+bed+.10*(z), z*(1-q)+(2.3+.9*mn.noise(Vector((x*.6, 1., 5.))))*q*z/top+.5*q*(1-q)*mn.noise(Vector((x*.9, z*.5, 2.)))*4)
         if at is not None: P[i, :, 1] += 1.1*np.exp(-((xs-at)/2.4)**2)
     return grid("Cliff", P, S.tex("limestone", "rustic_stone_wall_02", .11, (1.7, 1.5, 1.2), var=.4, bumpd=.10, moss=.7), smooth=False)
