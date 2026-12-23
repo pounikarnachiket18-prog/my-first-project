@@ -354,8 +354,11 @@ if __name__=="__main__":
     for f in R:
         t=f/FPS
         for o in mov: o.animation_data_clear()
+        Q={}
         for fr,dt in((0,-1/FPS),(2,1/FPS)):
             tk=t+dt; cc=next((c for c in direct.CUTS.get(sh,()) if (t<c)!=(tk<c)),None)      # never blur across a camera cut inside a shot
             up(tk if cc is None else (cc if dt<0 else cc-1e-4))
+            for o in mov:      # q and -q are the same pose: keep one sign, or the blur spins the long way round
+                q=o.rotation_quaternion.copy(); q.negate() if o.name in Q and q.dot(Q[o.name])<0 else None; o.rotation_quaternion=q; Q[o.name]=q
             for o in mov: [o.keyframe_insert(p,frame=fr) for p in("location","rotation_quaternion")]
         up(t); sc.frame_set(1); t1=time.time(); render(f"{O}/tmp_{f:04d}.png"); os.replace(f"{O}/tmp_{f:04d}.png",f"{O}/{f:04d}.png"); print("FRAME",sh,f,round(time.time()-t1,1),flush=True)
