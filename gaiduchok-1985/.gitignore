@@ -3,3 +3,9 @@ renders/tmp/
 node_modules
 __pycache__/
 *.blend1
+renders/draft/
+renders/frames/
+audio/stems/
+audio/*.wav
+remotion/public/shots/
+remotion/public/audio/

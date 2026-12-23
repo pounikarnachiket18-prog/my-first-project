@@ -14,3 +14,13 @@ remotion/
 - **Unbuilt shots** show a plain card with the shot number, so timing can be reviewed early.
 - Blender makes every picture. Remotion only cuts and places audio. No fake camera shake or stock transitions.
 - The skeleton is separate from the existing `video/` project, which is untouched.
+
+## Render commands
+```
+blender/render_all.sh draft            # 360x640, 12 fps, whole film, for timing only
+blender/render_all.sh final            # 720x1280, 24 fps, resumes where it stopped
+python3 audio/build_audio.py narration_48k.wav   # score, effects and mix follow docs/shots.json
+```
+Copy `renders/draft` or `renders/frames` to `remotion/public/shots` and the mix to `remotion/public/audio/mix.wav`. Props: `step` 2 for the draft, 1 for the final.
+
+`audio/guide_voice.py` makes a temporary offline voice for checking timing. It must never be released: its voice model is licensed for non-commercial use only.

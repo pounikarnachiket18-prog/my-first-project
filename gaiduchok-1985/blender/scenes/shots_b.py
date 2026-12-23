@@ -53,7 +53,7 @@ def s1B():
 
 def s1C():
     w = Town(car=0, car2=0, izh=0); w.M['car'].root.location.y = -40; w.vb['car'] = w.M['car'].root.location.copy()
-    def pose(u, t): w.move(t); k = E(u * .8 + .1); S.camera(w.sc, (1.2 + 1.7 * k, 37.2, 1.55), (10.4, 36.1, 2.0), 35, 8.5 - 1.7 * k, 4)
+    def pose(u, t): w.move(t); k = E(u * .8 + .1); S.camera(w.sc, (1.2 + 1.7 * k, 36.4, 1.55), (10.4, 35.0, 2.0), 35, 8.5 - 1.7 * k, 4)
     return w.sc, pose, 'street'
 
 

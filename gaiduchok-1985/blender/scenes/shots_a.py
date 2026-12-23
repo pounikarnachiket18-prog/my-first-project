@@ -134,7 +134,8 @@ def ribbon_tex(path, W=9000, H=600):
 
 
 def ribbon():
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; c = S.collection('rib'); b = T.Batch(c, 'r'); b.quad(T.tex('old_wood_floor', 1.6, (.75, .46, .30), .55), (-3, -4, 0), (16, -4, 0), (16, 4, 0), (-3, 4, 0)); f = os.path.abspath('renders/tmp/ribbon.png'); os.makedirs(os.path.dirname(f), exist_ok=True); ribbon_tex(f)
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; c = S.collection('rib'); b = T.Batch(c, 'r'); b.quad(T.tex('old_wood_floor', 1.6, (.75, .46, .30), .55), (-3, -4, 0), (16, -4, 0), (16, 4, 0), (-3, 4, 0)); f = os.path.abspath('renders/tmp/ribbon_v1.png'); os.makedirs(os.path.dirname(f), exist_ok=True)
+    if not os.path.exists(f): q = f'{f}.{os.getpid()}.png'; ribbon_tex(q); os.replace(q, f)      # atomic: parallel shots share it
     t = T.NT('ribbon'); i = t.n('ShaderNodeTexImage'); i.image = bpy.data.images.load(f); m = t.done(i.outputs[0], .85, .2); t.bump(t.noise(260, 6, .3, .7), .16, .001); LN, W = 12., .8; V, Fc, U = [], [], []; n = 420
     # flat strip, then a loose roll at the far end and a tight curl at the near end
     pts = [(x * LN / n, .004 + .010 * max(0, math.sin(x * .11)) ** 3, x / n) for x in range(n + 1)]

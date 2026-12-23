@@ -15,10 +15,10 @@ def frame(sc, pose, D, pre, i, out, w, pct, spp):
 
 
 if __name__ == '__main__':
-    a = [x for x in sys.argv[1:] if not x.startswith('--')]; k = a[0]; w = 720
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]; k = a[0]; w = 720; dr = '--draft' in sys.argv      # --draft: 360x640, exact length, renders/draft
     if '--still' in sys.argv:
         u = float(a.pop()); D = DUR[k]; t0 = time.time(); sc, pose, pre = SH[k](); t1 = time.time(); os.makedirs('renders/tmp/still', exist_ok=True); frame(sc, pose, D, pre, round(u * D * 24), os.path.abspath(f'renders/tmp/still/{k}_{int(u*100):02d}.png'), 1080, int(a[1]), int(a[2])); print(f'STILL {k} build {t1-t0:.0f}s frame {time.time()-t1:.0f}s'); sys.exit()
-    D = DUR[k]; n = round(D * 24) + 24; pct, spp = int(a[1]), int(a[2]); f0, f1, st = (int(a[3]), int(a[4]), int(a[5])) if len(a) > 5 else (0, n, 1); d = os.path.abspath(f'renders/frames/{k}'); os.makedirs(d, exist_ok=True); todo = [i for i in range(f0, min(f1, n), st) if not os.path.exists(f'{d}/{i:04d}.png')]
+    D = DUR[k]; n = round(D * 24) + (0 if dr else 24); w = 360 if dr else w; pct, spp = int(a[1]), int(a[2]); f0, f1, st = (int(a[3]), int(a[4]), int(a[5])) if len(a) > 5 else (0, n, 1); d = os.path.abspath(f'renders/{"draft" if dr else "frames"}/{k}'); os.makedirs(d, exist_ok=True); st = 2 if dr else st; todo = [i for i in range(f0, min(f1, n), st) if not os.path.exists(f'{d}/{i:04d}.png')]
     if todo:
         sc, pose, pre = SH[k]()
         for i in todo: t0 = time.time(); frame(sc, pose, D, pre, i, f'{d}/{i:04d}.png', w, pct, spp); print(k, i, f'{time.time()-t0:.1f}s', flush=True)
