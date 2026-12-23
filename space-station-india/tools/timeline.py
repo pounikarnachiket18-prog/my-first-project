@@ -1,14 +1,14 @@
 """story order -> edit/src/timeline.json (frames at 24 fps). Part 1: this film's own story. Part 2: the reference reel's story beats."""
 import re,json,os
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S=eval(re.search(r"^SHOTS=(dict\(.*?\)\))",open(R+"/blender/film.py").read(),re.M).group(1))
-ORDER="dock hero asteroid strike breakup reentry fanout fall marine sealink pune ride crash dash zeromile delhi flee plumes match stadium turf pitch run  hook scale rewind skylab outback roof usdv deorbit nemo sea night".split()
+ORDER="dock hero asteroid strike breakup reentry fanout fall marine sealink pune ride crash dash zeromile delhi flee plumes match stadium turf pitch run  hook scale rewind skylab outback roof usdv deorbit push sea night".split()
 # speed ramps: shot -> (seconds on screen, [(screen s, shot s) ...]). The docking races past and only catches its breath at contact
 RAMP={"dock":(3.6,[(0,0),(.35,.9),(2.45,8.75),(2.95,9.75),(3.6,13.)]),"hero":(1.4,[(0,0),(1.4,3.6)])}
 # part 2 is played slower so each spoken line sits on its own scene; the Florida room waits, then the roof goes at full speed
 for _k,_T in dict(hook=6.2,scale=4.1,rewind=3.5,outback=6.3,night=9.4).items(): RAMP[_k]=(_T,[(0,0),(_T,(round(S[_k][1]*24)-round(S[_k][0]*24))/24)])
 RAMP["roof"]=(5.9,[(0,0),(3.3,.75),(5.9,(round(S["roof"][1]*24)-round(S["roof"][0]*24))/24)])
-RAMP["deorbit"]=(3.1,[(0,.6),(3.1,3.7)]); RAMP["nemo"]=(1.6,[(0,1.1),(1.6,2.9)])
-SLOW=["hook","scale","rewind","outback","roof","nemo","night"]
+RAMP["usdv"]=(2.4,[(0,0),(2.4,3.)]); RAMP["deorbit"]=(2.4,[(0,.65),(2.4,3.05)])
+SLOW=["hook","scale","rewind","outback","roof","usdv","deorbit","night"]
 def screen(k,u):
     """shot second -> screen second"""
     if k not in RAMP: return u

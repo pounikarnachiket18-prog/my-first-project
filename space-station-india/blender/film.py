@@ -3,7 +3,7 @@ import shapely,sys,os,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__
 import fx; from fx import *
 FPS=24
 #  shot: (start, end) seconds on the film timeline
-SHOTS=dict(dock=(0,13.0),hero=(13.0,16.6),asteroid=(16.6,19.2),strike=(19.2,23.0),breakup=(23.0,26.8),reentry=(26.8,29.8),fanout=(29.8,32.0),marine=(32.0,34.6),sealink=(34.6,37.8),pune=(37.8,40.4),crash=(40.4,43.6),zeromile=(43.6,45.4),delhi=(45.4,48.6),flee=(48.6,51.2),plumes=(51.2,53.8),match=(53.8,57.0),stadium=(57.0,61.4),pitch=(61.4,64.8),deorbit=(64.8,69.2),nemo=(69.2,73.4),night=(73.4,80.8),hook=(90,93),scale=(93,96.5),rewind=(96.5,99),skylab=(99,103),outback=(103,107.5),roof=(107.5,111),fall=(111,113.4),ride=(113.4,116.2),dash=(116.2,118.6),turf=(118.6,119.8),run=(119.8,121.8),usdv=(130,133),sea=(133,136.6))
+SHOTS=dict(dock=(0,13.0),hero=(13.0,16.6),asteroid=(16.6,19.2),strike=(19.2,23.0),breakup=(23.0,26.8),reentry=(26.8,29.8),fanout=(29.8,32.0),marine=(32.0,34.6),sealink=(34.6,37.8),pune=(37.8,40.4),crash=(40.4,43.6),zeromile=(43.6,45.4),delhi=(45.4,48.6),flee=(48.6,51.2),plumes=(51.2,53.8),match=(53.8,57.0),stadium=(57.0,61.4),pitch=(61.4,64.8),deorbit=(64.8,69.2),nemo=(69.2,73.4),night=(73.4,80.8),hook=(90,93),scale=(93,96.5),rewind=(96.5,99),skylab=(99,103),outback=(103,107.5),roof=(107.5,111),fall=(111,113.4),ride=(113.4,116.2),dash=(116.2,118.6),turf=(118.6,119.8),run=(119.8,121.8),usdv=(130,133),sea=(133,136.6),push=(137,140.3))
 L=lambda a,b,k:a+(b-a)*k
 E=lambda k:(lambda k:k*k*(3-2*k))(min(1,max(0,k)))
 V=Vector

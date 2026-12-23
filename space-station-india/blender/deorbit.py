@@ -101,3 +101,21 @@ def shot_sea():
         for h,d in H: h.outputs[0].default_value=.10+.98*max(0,(t+.9-d)/3.4)
         c.location=V((L(-3,3,k),L(-14,16,k),L(5.2,7.6,k)+.5*math.sin(t*1.5)))+(shake(t,.35*math.exp(-(a-.9)*2.)) if a>.9 else V((0,0,0))); aim(c,c.location+V((L(-.10,-.05,k),1,L(.10,.22,E(k*1.3)))),L(-3,2,k)+1.2*math.sin(t*1.1))
     return up,[c,f],0.
+def shot_push():
+    """one continuous push: thirty thrusters drive the whole station down at Point Nemo until the air begins to burn"""
+    sun=V((-.62,-.52,.40)); r=space(sun,-48.9,-123.4,20,alt=150,clouds=1.0,rot=float(os.environ.get("CR",.30)),e=4.2); xf,cy,cz=ida(); R,burn=deorbit_ship(); N0=nose_x(0.); r0=r.matrix_world.copy(); r.rotation_mode=R.rotation_mode="QUATERNION"; PI=V((8,0,-5)); HT=[]
+    D0=V((1,0,-.10)).normalized()                             # in the station's own frame: the way it is being pushed
+    for m in {s.material for o in bpy.data.objects if o.type=="MESH" and o.name not in("globe","india","clouds","atmo") for s in o.material_slots if s.material}:
+        n=NT(m); b=next((x for x in n.n if x.type=="BSDF_PRINCIPLED"),None)
+        if not b or m.name.startswith(("globe","india","cloud","atmo","niobium")): continue
+        h=val(n); dn=n.add("ShaderNodeVectorMath",operation="DOT_PRODUCT",inp={0:n.add("ShaderNodeNewGeometry").outputs["Normal"],1:(.80,0,-.60)}).outputs["Value"]; nz=noise(n,n.add("ShaderNodeNewGeometry").outputs["Position"],.35,5,.6); g=n.m("MULTIPLY",n.m("POWER",n.m("MULTIPLY",ss(n,.10,1.,dn),n.m("MULTIPLY",n.m("SUBTRACT",nz,.22),2.1),clamp=True),1.4),h.outputs[0])
+        if not b.inputs["Emission Strength"].links: n.l(n.mix(g,(1,.13,.015),(1,.42,.13)),b.inputs["Emission Color"]); n.l(n.m("MULTIPLY",g,2.4),b.inputs["Emission Strength"]); HT.append(h)
+    cyc=bpy.context.scene.cycles; BI=os.environ.get("PB","1"); cyc.volume_biased=BI!="0"; cyc.volume_step_rate=float(BI) or 1; cyc.volume_bounces=0
+    pl=[(Plasma("w1",20,9.,230,1.),V((26,0,-5)),1.),(Plasma("w2",12,6.,190,1.),V((2,34,0)),.8),(Plasma("w3",12,6.,190,1.),V((2,-34,0)),.8)]; hs=Swarm("emb",shard("hot"),500,.11,7); q0=hs.r.normal(size=(500,3))*np.array([14,26,8]); sp=hs.r.uniform(60,170,500); ph=hs.r.uniform(0,1.6,500); c=cam((0,0,0),(1,0,0),28)
+    def up(t):
+        k=max(-.03,t/3.3); e=E(k); an=math.radians(L(20,40,e)); T_=Matrix.Rotation(an,4,'Y'); D=V((math.cos(an),0,-math.sin(an))); s=L(0,150,max(0,k)**1.7); M=Matrix.Translation(D*s)@Matrix.Translation(PI)@T_@Matrix.Translation(-PI); r.matrix_world=M@r0; R.matrix_world=M@N0
+        burn(1.+.10*math.sin(t*71)+.06*math.sin(t*113)); w=E((k-.38)/.55); [setattr(h.outputs[0],"default_value",w) for h in HT]
+        for p,o,g in pl: p.o.hide_render=w<=.01; p.put(M@o,D,t*430); p.k.outputs[0].default_value=.62*g*w*(1+.10*math.sin(t*47+g*9))
+        tt=(t+ph)%1.6; P=np.array(M@V((10,0,-5)))+q0-np.array(D)*(sp*tt)[:,None]; hs.set(P,t*2,(tt<1.5)&(w>.15))
+        c.location=V((L(-58,-58,e),L(-62,-46,e),L(30,74,e)))+shake(t,L(.10,.9,w)); aim(c,M@V((L(-6,6,e),L(-8,0,e),-9))+V((0,0,L(-4,40,e))),L(-18,-9,e)); c.data.lens=L(24,31,e)
+    return up,[c,r,R],0.
