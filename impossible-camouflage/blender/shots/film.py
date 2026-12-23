@@ -19,6 +19,11 @@ def unhatch(s):   # clear the grating that sits between camera and cast
         if o.type=='MESH' and o.data.vertices and not o.name.startswith(('sail','jib')):
             c=sum((Vector(q) for q in o.bound_box),Vector())/8+o.location
             if (2.4<c.x<5.4 or -3.7<c.x<-1.7) and abs(c.y)<.95 and D(c.x)-.1<c.z<D(c.x)+.6 and max(o.dimensions)<3: o.hide_render=True
+def flight(sc):   # the patrol is always three planes
+    return [flyer(30,sc) for _ in range(3)]
+def orbit(gs,t,c,r,z,a0,w,gap=.62,bank=34):   # three planes circling in line, banked into the turn
+    for i,g in enumerate(gs):
+        a=a0+w*t-gap*i; g.location=(c[0]+r*math.cos(a),c[1]+r*math.sin(a),z+2.2*i+.5*math.sin(t*1.3+i*2)); g.rotation_euler=(0,R(bank+3*math.sin(t*1.7+i)),a+math.pi); spin(g,t+i*.3)
 def spin(g,t):
     for o in g.children_recursive:
         if o.name.startswith('prop'): o.rotation_euler=(0,t*41,0)
@@ -35,8 +40,10 @@ def a1():
         q=ease(t,0,2.8); aim(c,lerp((3.2,.0,D(4)+1.15),(2.5,.0,D(4)+1.45),q),V3(7.2,0,D(7)+1.10)); c.data.lens=24
     return f
 def a2():
-    day(); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(36); g=flyer(44,1.35); g.rotation_euler=(0,0,R(118))
-    def f(t): s.at(RF.BERTH,t,.25); q=ease(t,-.5,3.4); aim(c,lerp((4,-34,60),(2,-42,84),q),V3(-11,-5,0)); k=(t-.35)/1.9; g.location=lerp((-34,-35.5,26),(24,0,26),k); g.rotation_euler=(R(5*math.sin(t*2)),0,R(121.5)); spin(g,t)
+    day(); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(36); G=flight(1.12)
+    def f(t):
+        s.at(RF.BERTH,t,.25); q=ease(t,-.5,3.4); aim(c,lerp((4,-34,60),(2,-42,84),q),V3(-11,-5,0)); k=(t-.05)/2.9; d=V3(.853,.522,0); n=V3(-.522,.853,0)
+        for i,(g,(b,l)) in enumerate(zip(G,((0,2),(8,10.4),(8,-6.4)))): g.location=lerp((-34,-35.5,24),(36,7.3,24),k)-d*b+n*l+V3(0,0,.5*math.sin(t*2.2+i*2)); g.rotation_euler=(0,R(5*math.sin(t*2+i)),R(121.5)); spin(g,t+i*.3)
     return f
 def a3():
     day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True,wilt=.001); s.wake.hide_render=True; c=cams(37)
@@ -119,12 +126,12 @@ def f3():
     def f(t): s.at((2,-60),t,.3); p.at(t); k=ease(t,.5,.9)-ease(t,1.2,1.6); idle(m,t,2,hr=mixv((.30,-.28,.9),(.20,-.48,.70),k),hl=(-.28,-.30,.85),lean=(10*k,0,0)) if False else m.pose(hr=mixv((.30,-.28,.9),(.20,-.48,.70),k),hl=(-.28,-.30,.85),lean=(12*k,0,0)); br.location=m.hands['r']+V3(0,-.03,-.12); face(m,'happy' if t<1.6 else 'cheer',(-.4,-.3),blinks(t,3)); q=ease(t,0,2.6); aim(c,lerp((x-2.2,y+3.3,D(x)+1.75),(x-1.6,y+3.7,D(x)+1.5),q),V3(x+.5,y+.35,D(x)+.80)); c.data.lens=26
     return f
 def g1():
-    day(); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(36)
-    def f(t): s.at(RF.BERTH,t,.25); q=ease(t,-.4,4.2); aim(c,lerp((-6,-24,38),(8,-104,108),q),lerp((-12,-9,3),(-1,8,0),q))
+    day(); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(36); G=flight(1.25)
+    def f(t): orbit(G,t,(-4,-22),30,30,-2.6,.55); s.at(RF.BERTH,t,.25); q=ease(t,-.4,4.2); aim(c,lerp((-6,-24,38),(8,-104,108),q),lerp((-12,-9,3),(-1,8,0),q))
     return f
 def g2():
-    day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(34)
-    def f(t): s.at(RF.BERTH,t,.3); q=ease(t,-.4,3); aim(c,lerp((36,-52,5.5),(24,-58,7.5),q),V3(-11,-6,6.2))
+    day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(34); G=flight(1.25)
+    def f(t): orbit(G,t,(-36,22),21,33,-1.85,.55,.68); s.at(RF.BERTH,t,.3); q=ease(t,-.4,3); aim(c,lerp((36,-52,5.5),(24,-58,7.5),q),V3(-11,-6,6.2))
     return f
 def h1():
     a,b,d=warroom(); c=cams(32); m=image_mat('photo',os.path.join(ROOT,'renders','style','camotop.png'),.6); wh=mat('photopaper','#efe8d8',.08,.8)
@@ -132,8 +139,10 @@ def h1():
     def f(t): k=ease(t,.9,1.3); idle(a,t,1,hr=mixv((.16,-.50,.97),(.20,-.16,1.50),k),hl=(-.40,-.05,.66),head=(6-4*k,6*k,0)); a.place((-.12,.95,0),0); face(a,'stern' if t<1 else 'worry',(0,-.8 if t<1.2 else .1),blinks(t,2)); idle(b,t,3,hl=(-.33,-.05,.62),hr=(.42,-.22,.95)); b.place((1.02,.98,0),-22); face(b,'worry',(-.7,-.1),blinks(t,4)); idle(d,t,6,hr=(.40,-.25,1.0),hl=(-.40,-.25,1.0)); d.place((-1.10,1.0,0),20); say(d,t,1.4,2.4,'worry',(.7,0),6); q=ease(t,0,3.2); aim(c,lerp((0,-2.3,2.5),(0,-2.75,1.75),q),lerp((0,-.1,.9),(0,.55,1.28),q))
     return f
 def h2():
-    day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(30); g=flyer(26,1.55)
-    def f(t): s.at(RF.BERTH,t,.25); k=t/3; g.location=lerp((-21,-30,27),(13,-3,25),k); d=V3(34,27,-2); g.rotation_euler=(R(3),R(-66+8*math.sin(t*1.6)),math.atan2(d.y,d.x)+math.pi/2); spin(g,t); q=ease(t,0,3); aim(c,lerp((22,-54,9),(20,-56,10),q),lerp((-14,-4,17),(-7,-8,17),q))
+    day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True); s.wake.hide_render=True; c=cams(30); G=flight(1.3)
+    def f(t):
+        s.at(RF.BERTH,t,.25); k=t/3; d=V3(.783,.622,0)
+        for i,(g,(b,u)) in enumerate(zip(G,((0,0),(9.5,8.5),(18,-.5)))): g.location=lerp((-20,-29,25.5),(29,10,25.5),k)-d*b+V3(0,0,u+.4*math.sin(t*2+i*2)); g.rotation_euler=(R(2),R(-64+6*math.sin(t*1.6+i)),math.atan2(d.y,d.x)+math.pi/2); spin(g,t+i*.3); q=ease(t,0,3); aim(c,lerp((22,-54,9),(20,-56,10),q),lerp((-14,-4,17),(-7,-8,17),q))
     return f
 def h3():
     night(); s,c=deckship(isl=True,on=True); cp=crew(s,'captain',-6.6,-.55,84,'calm'); z=D(-6)+1.75; ln=S.lantern(S.mats(),(-6.2,.62,z-.55),s.root,.62,True); tube([(-6.2,.62,z),(-6.2,.62,z+2.2)],.02,S.mats()['rope'] if 'rope' in S.mats() else None,6,s.root); l=bpy.data.lights.new('ln','POINT'); l.color=(1,.66,.30); l.shadow_soft_size=.15; lo=link(bpy.data.objects.new('ln',l),s.root); lo.location=(-5.95,.5,z-.35); lm=next(n for n in bpy.data.materials['lamp'].node_tree.nodes if n.bl_idname=='ShaderNodeBsdfPrincipled')
