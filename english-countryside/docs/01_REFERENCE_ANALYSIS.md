@@ -35,7 +35,7 @@ hilltop tree, chequered balloon, goggles, red post box and road traffic, photo f
 
 ## Facts and flags for your review
 1. **It appears to be a true story.** The names, place and numbers match the widely reported story of a real South Gloucestershire farmer and his
-   late wife. Your brief asks for a *fictional* region and *original* characters, so the film uses fictional names (**Arthur** and **Clara**) and a
+   late wife. Your brief asks for a *fictional* region and *original* characters, so the film uses fictional names (**Henry** and **Emily**, changed from Arthur and Clara at the user's request) and a
    fictional **Wren Hill**. If you want it told as fact with the real names, say so and I will research and source-check it first.
 2. **Cause of death** is not given in the reference beyond "suddenly". We say no more than that.
 3. **The secret:** the reference says only the family knew the reason. We keep it exactly there and add no invented family scene.

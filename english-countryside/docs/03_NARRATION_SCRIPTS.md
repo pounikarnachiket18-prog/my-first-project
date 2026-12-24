@@ -1,5 +1,7 @@
 # 03 · New narration scripts
 
+**In the film:** script v4 (`audio/vo/recording_script_v4.txt`), in Hindi, with the names Henry and Emily, recorded by the user with ElevenLabs. The options below are the earlier drafts and keep the old names.
+
 Original wording; same facts and order. **Chosen 2026-12-23: Option A**; the user records it (`audio/vo/recording_script.txt` is the clean copy). Scene numbers match the plan.
 
 ## Option A · Hinglish, quiet storyteller (recommended)

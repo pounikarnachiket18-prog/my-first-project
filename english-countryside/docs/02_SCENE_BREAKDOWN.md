@@ -1,26 +1,25 @@
-# 02 · Scene-by-scene production plan
+# 02 · Scene-by-scene plan, as built
 
-Working length **1:38**, 24 fps, 9:16. Times come from `remotion/src/film.json` and will re-time to the final voice-over.
-Reference column = the story beat preserved; every composition below is new.
+Final length **1:40.0** (100 s), 9:16, 1080×1920. The scenes are animated on a 24 fps timeline (3,000 frames) and played at 30 fps, so every
+rendered frame is used. Times come from `remotion/src/film.json`. The story beats follow the reference; every composition is new.
+The user asked for the car, the flight between the trees, the grave with flowers, the new balloon and heart, and the valley opening on 2026-12-23.
 
-| # | Time | Purpose | Characters | Environment | Props | Action | Camera angle → move | Light | Animation needs | Transition out | Audio |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 0:00–0:07 | Hook: 6,000 oaks, one empty place | none | Inside the oak wood, bluebells, ferns | – | A seed drifts between trunks and out into sudden light | Knee height → glides forward following the seed; stops at the hedge gap, white-gold light beyond | Dappled morning, shafts | Leaves, bluebells, drifting seed | Bloom into white | Birds, soft air, single piano note |
-| 2 | 0:07–0:13 | Meet Arthur and Clara, 112 acres | Arthur (52), Clara (50) | Hill pasture above Larkfold village | Gate, hat | They lean on a gate; her hat lifts in the wind, he catches it | Wide from behind them over the valley → slow crane down to shoulder height | Soft morning | Hat catch, laugh, grass | Hat fills frame (match) | Theme on piano, breeze |
-| 3 | 0:13–0:17 | 33 years married | Both | Rose Cottage garden | Two mugs, small table | He sets down her mug; she straightens his collar | Profile two-shot → gentle quarter orbit | Warm mid-morning | Hands, eye contact | Slow dissolve on hands | Cup, bees, theme |
-| 4 | 0:17–0:23 | 1995: Clara dies | Arthur | Cottage kitchen, winter | Straw hat on its peg, one mug | He puts out two mugs, stops, puts one back | Static, symmetrical through the doorway → barely perceptible push | Cold window light | Small, restrained hands and shoulders | Hold, cut to white frost | Music drops out, clock, rain |
-| 5 | 0:23–0:30 | He chooses a field; friends help | Arthur, Ben, Maeve | Bare field, early spring | Spade, saplings in hessian | First sapling set, soil firmed by hand | Macro on hands in soil → tilt up to faces | First pale sun | Digging, kneeling | Spade strike cut | Spade, soil, strings enter low |
-| 6 | 0:30–0:35 | Rows on rows, thousands | Three planters | Same field | Saplings, string line | Rows appear outwards from them | High three-quarter → rising pull-back | Clearing sky | Saplings populate in planting order | Line leads to gap | Rhythm in strings |
-| 7 | 0:35–0:43 | "Did you miss one?" "No. On purpose." | Arthur, Ben | The bare middle | Last sapling in Ben's hands | Ben offers it; Arthur closes his hand over it, shakes his head | Over Ben's shoulder → reverse close-up of Arthur | Low side sun | Dialogue faces, hand contact | Arthur looks down, cut to his view | Near silence, wind |
-| 8 | 0:43–0:52 | Hedge, daffodils, bench: the secret | Arthur | Heart Garden, new | Bulbs, trowel, bench | Plants bulbs; runs a palm over the bench | Low lateral track through hedge whips → settles behind bench | Golden late day | Hands, first blooms open | Palm on wood, match to bark | Trowel, theme returns |
-| 9 | 0:52–1:00 | Knee, shoulder, sky | Arthur ageing 52→69 | One oak, one spot | – | He passes the same tree: knee-high, shoulder-high, towering | One continuous slow orbit; each trunk pass changes year | Turns through four seasons | Tree growth, hair greying | Crane up through canopy | Seasons in ambience |
-| 10 | 1:00–1:06 | From the road, only a wood | A walker and her dog | Lane, dry-stone wall | Classic British estate car | Dog looks at the wood; she walks on | Lane-level long lens → lifts, stopping short of the reveal | Clear day | Walk, passing car | Rise into sky | Footsteps, car, larks |
-| 11 | 1:06–1:12 | 2012: the pilot looks down | Imogen, balloon pilot | Sky above the farm | Cream and sage balloon | Burner off, silence, she leans over and stills | Alongside the basket → drifts over her shoulder and down | Early gold | Balloon sway, reaction | Eyeline tilt down | Burner, then quiet |
-| 12 | 1:12–1:24 | The heart, and its point | none | 6,000 oaks from above | – | Cloud shadow slides off; heart lights up. Camera follows its point to Wren Hill | Vertical top-down hold → turns with the point and rises to the horizon | Golden | Cloud shadow, canopy wind | Tower to tower match | Full theme, one swell |
-| 13 | 1:24–1:32 | Every spring he returns | Arthur (69+) | Heart Garden | Bench, Clara's hat ribbon in his buttonhole | Walks the mown path, sits, looks to the hill, memory becomes a smile | Low track → over the shoulder → close-up | Golden hour | Walk, sit, face | Soft cut on eyeline | Footsteps, theme on piano |
-| 14 | 1:32–1:38 | It was never empty; question to viewer | Arthur | Heart Garden to sky | Straw hat beside him | He rests his hand on the seat next to him | Slow symmetrical rise from the bench to the whole heart | Last gold | Petals lift | Fade on warm light | Theme resolves, birds |
+| # | Time | Shots | What happens | Camera | Light |
+|---|---|---|---|---|---|
+| 1 | 0:00–0:11 | 01w, 01r | Valley with a waterfall, windmill, viaduct and stone bridge. A green estate car comes down the lane past a red phone box; between the tall oaks to Henry, alone in the empty place | Glide over the water; then one unbroken move: car, across the road, through the wood, out into the meadow | Clear morning |
+| 2 | 0:11–0:18 | 01a, 02 | Old Henry walks the village street. Young Henry and Emily at the field gate; the wind takes her hat | Follow; then slow crane from behind them | Soft morning |
+| 3 | 0:18–0:22 | 03 | Two cups of tea; she straightens his collar | Quarter orbit | Mid-morning |
+| 4 | 0:22–0:31 | 04g, 04 | Henry lays daffodils at Emily's headstone. Then the kitchen, and one cup | Slow, low arc; then a still frame through the doorway | Grey day, cold window |
+| 5 | 0:31–0:37 | 05 | The first oak, with Ben and Maeve | Hands in soil, up to faces | Pale sun |
+| 6 | 0:37–0:41 | 06 | Rows on rows | Rising pull-back | Clearing sky |
+| 7 | 0:41–0:48 | 07 | "Did we miss this bit?" "No, it is for someone." | Two-shot, then close on Henry | Low side sun |
+| 8 | 0:48–0:56 | 08a, 08b | Daffodils planted; a palm along the bench | Low track; then close on the hand | Late gold |
+| 9 | 0:56–1:03 | 09a–d | One oak in spring, autumn, snow and full summer; Henry ages with it | One continuous orbit; a passing trunk turns each page | Four seasons |
+| 10 | 1:03–1:08 | 10 | From the lane, only a wood: a walker, her dog, the car | Side track, then up over the canopy | Clear day |
+| 11 | 1:08–1:15 | 11a, 11 | 2012: the balloon; Imogen looks down | Wide on the balloon; then round the basket and over her shoulder | Early gold |
+| 12 | 1:15–1:23 | 12 | Six thousand trees, one heart; its point finds Emily's hill | Top-down, turns with the point, tilts to the horizon. Motion blur added by `blender/heart_motion_blur.py` | Gold |
+| 13 | 1:23–1:30 | test A, B, C | Old Henry walks in, sits, looks to the hill and smiles | Low track, over the shoulder, close-up | Golden hour |
+| 14 | 1:30–1:40 | 14 | His hand on the empty seat beside her hat; the garden becomes the heart | Rise from the bench to the whole wood | Last gold |
 
-**Vehicles:** only one, in scene 10, because the road view is a story beat. The estates, glass architecture and luxury cars in the brief are left out: your
-own rule is that they must serve the story, and nothing here calls for them.
-
-**Test scene (built now):** scene 13, in three shots. It exercises the hardest things together: walk, older face, hair, garden, hill and golden light.
+**Sound:** the user's own voice recording is 1.16× quicker at its natural pitch and sits 20–30 dB above the rest. The score, air and foley are synthesised by
+`audio/build_film_audio.py` and balanced by `audio/finish_mix.py`.
