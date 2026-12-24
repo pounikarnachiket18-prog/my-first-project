@@ -92,3 +92,9 @@ Every shot's sound is in `AUDIO_TIMELINE.md`. Real silences: before the wave (4B
 
 ## 10. Quality gate for each shot
 Story clear on mute; framing intentional; faces on model; feet planted; nothing passing through anything; light matches the scene; damage and props match this sheet; sound event for each visible action. A shot that fails is re-rendered, not hidden in the edit.
+
+## 11. Prototype review: fix before the final render
+- Waterfall: left edge is scalloped where the cliff cuts into it.
+- Sign: the symbol looks like raised rods; it must look cut into the wood.
+- Captain: a thin white gap shows between beard and hair when his head turns.
+- Wave shot: a bright arc crosses the top of the sail for a few frames.
