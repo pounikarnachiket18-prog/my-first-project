@@ -11,7 +11,8 @@ def path(keys, t):
     A = [np.r_[k[1], k[2], k[3]].astype(float) for k in keys]; v = [(A[min(j+1, len(A)-1)]-A[max(j-1, 0)])/(T[min(j+1, len(A)-1)]-T[max(j-1, 0)]) for j in range(len(A))]; h = T[i+1]-T[i]
     p = (2*u**3-3*u*u+1)*A[i]+(u**3-2*u*u+u)*h*v[i]+(-2*u**3+3*u*u)*A[i+1]+(u**3-u*u)*h*v[i+1]; return Vector(p[:3]), Vector(p[3:6]), float(p[6])
 def drone():
-    night_sky((-.16, .93, .23), 1.); s = Vessel(); sea_ = Ocean(s, centre=(20, 40)); moonlight(2.3, d=(-.16, .93, .30)); fl = moonlight(.8, '#6f9fe0', (.55, -.80, .35)); fl.data.angle = R(25); c = camera((0, -50, 10), (0, 0, 8), 34); dz = OS.deckz(-1.8)
+    night_sky((-.16, .93, .23), 1.); s = Vessel(); sea_ = Ocean(s, centre=(20, 40)); ml = moonlight(2.3, d=(-.16, .93, .30)); lc = bpy.data.collections.new('nosea'); lc.objects.link(sea_.o); ml.light_linking.receiver_collection = lc; lc.collection_objects[0].light_linking.link_state = 'EXCLUDE'      # the water mirrors the sky's own moon instead
+    fl = moonlight(2.2, '#86aee6', (.55, -.80, .35)); fl.data.angle = R(25); c = camera((0, -50, 10), (0, 0, 8), 34); dz = OS.deckz(-1.8)
     cap = Captain('flat', look=(24, -16), lids=(44, -38), hl=(-.34, -.20, .72), hr=(.22, -.42, .80), pr='open', head=(16, 0, 20)); ck = Cook('worry', look=(-26, -4), lids=(52, -42), hl=(-.20, -.34, .74), pl='fist'); A = anchor(); M['anchor'].node_tree.nodes['scratch'].outputs[0].default_value = 9
     for o, loc, yaw, sc in ((cap.g, (-2.45, -2.1, dz), 16, 1.12), (ck.g, (-1.10, -1.75, dz), -22, 1.08), (A, (-1.72, -3.15, dz), 4, .92)): o.parent = s.root; o.location = loc; o.rotation_euler = (0, 0, R(yaw)); o.scale = (sc,)*3
     lantern((-2.35, -3.3, dz), 60, s.root, s=1.05); k = area((-1.0, -4.1, dz+2.2), (-1.8, -2, dz+1), .8, 90, '#ffb878'); k.parent = s.root
