@@ -122,7 +122,7 @@ def _(E, I, H, t, u):
 @shot("S20", 45.26, 47.69, "lake", "SAAHIL rises from the water", "Shore", "Wide with word", "High three-quarter from behind her", "Crane up and over her shoulder as the word surfaces", "28 mm", "Letters carry the sunset on wet faces", "Whip right on accent 47.69")
 def _(E, I, H, t, u):
     SHOWN.add("sahil")
-    if "sahil" not in E: E["sahil"] = W.text3d("sahil", "साहिल", W.emis("sahilst", "#ffcf8a", 1.6), 5.2, .55, .04); E["sahil"].rotation_euler = (R(90), 0, 0)
+    if "sahil" not in E: E["sahil"] = W.text3d("sahil", "साहिल", W.emis("sahilst", "#ffcf8a", 1.6), 5.2, .55, .04); E["sahil"].rotation_euler = (R(90), 0, R(180))
     E["sahil"].location = (0, -15, lp(-3.2, 2.45, snap(u*1.15, 3))); boat(E, t, (2.1, lp(-9.5, -6.5, u), 0), 180); sit(I, V((2.1, lp(-9.5, -6.5, u)+.75, 0))+bob(t), 180, .36, 2); I.look(V((0, 4, 2.4)), .4); alive(I, t, dict(wonder=.6, soft=.5), 1); stand(H, (0, 3.9, 1.02), 0); H.look(V((0, -14, 1.)), .3); alive(H, t, dict(smile=1), 2); H.dr = dict(wind=V((1.6, .3, .2))); return dict(cam=V((lp(.75, .35, ease(u)), lp(5.4, 8.8, ease(u)), lp(2.75, 4.2, ease(u)))), at=V((0, -10, lp(2.2, 1.6, u))), lens=26, f=8, focus=(0, -14, 2))
 # ================================================================ V. MEHFIL - everywhere is her gathering
 @shot("S21", 47.69, 49.53, "colonnade", "Now you see her", "Wherever I go", "Medium profile tracking", "Shoulder height", "Fast side-track with him; she appears in the gap between each pair of columns", "35 mm", "Bars of sun and shade", "Column wipe on 49.53")
