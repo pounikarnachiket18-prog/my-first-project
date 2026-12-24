@@ -55,25 +55,33 @@ def act(s, t, K, look=((0, (0, 0)),), blink=(), say=(), d=.28):
     if k.get('scar'): add(brush(S, [(.165, .37), (.150, .29), (.175, .215)], .009, mat('scar', '#c98f84', flat=True), .013, H))
     s.expr_now = None
 def _snap(): return {o: (o.location.copy(), o.rotation_euler.copy(), o.scale.copy()) for o in bpy.data.objects if o.rotation_mode not in ('QUATERNION', 'AXIS_ANGLE')}
-KEYED = []
+KEYED = {}      # object -> (action, slot, its nine curves); made once, then only the numbers change
+def _curves(o, f):
+    for c in ('location', 'rotation_euler', 'scale'):
+        o.keyframe_insert(c, frame=f); o.keyframe_insert(c, frame=f+1)
+    ad = o.animation_data; bag = ad.action.layers[0].strips[0].channelbag(ad.action_slot); C = {(c.data_path, c.array_index): c for c in bag.fcurves}
+    for c in C.values():
+        for k in c.keyframe_points: k.interpolation = 'LINEAR'
+    return ad.action, ad.action_slot, [C[p, i] for p in ('location', 'rotation_euler', 'scale') for i in range(3)]
 def blur_pose(shot, f, shutter=.5, fps=30):
     """Evaluate the shot either side of the frame and key the difference, so Cycles blurs real motion."""
-    for o in KEYED:
-        try: o.animation_data_clear()
-        except ReferenceError: pass
-    KEYED.clear(); bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; h = shutter/2; face = lambda: {o for o in bpy.data.objects}
-    shot((f-h)/fps); A = {o.name: v for o, v in _snap().items()}; shot((f+h)/fps); B = {o.name: v for o, v in _snap().items()}; shot(f/fps)
-    fc = {o.name for p in PERSONS for o in p.face}
-    for n, (l0, r0, s0) in A.items():
-        if n in fc or n not in B: continue
-        l1, r1, s1 = B[n]
-        if (l1-l0).length < 1e-5 and max(abs(x-y) for x, y in zip(r0, r1)) < 1e-5 and (s1-s0).length < 1e-5: continue
-        o = bpy.data.objects.get(n); r1.make_compatible(r0)
-        if o is None or o.hide_render or max(abs(x-y) for x, y in zip(r0, r1)) > .9 or (l1-l0).length > 20: continue
-        for q, l, r, s in ((f-h, l0, r0, s0), (f+h, l1, r1, s1)):
-            o.location = l; o.rotation_euler = r; o.scale = s
-            for c in ('location', 'rotation_euler', 'scale'): o.keyframe_insert(c, frame=q)
-        KEYED.append(o)
+    for o in KEYED: o.animation_data.action = None
+    junk = [m for m in bpy.data.meshes if m.users == 0]      # last frame's faces
+    if junk: bpy.data.batch_remove(junk)
+    h = shutter/2; shot((f-h)/fps); A = _snap(); shot((f+h)/fps); B = _snap(); shot(f/fps); fc = {o for p in PERSONS for o in p.face}
+    cam = bpy.context.scene.camera; cp = cam.matrix_world.translation; px = cam.data.lens/36*bpy.context.scene.render.resolution_y; n = 0
+    for o, (l0, r0, s0) in A.items():
+        if o not in B or o in fc: continue
+        l1, r1, s1 = B[o]; r1.make_compatible(r0); dl = (l1-l0).length; dr = max(abs(x-y) for x, y in zip(r0, r1)); ds = (s1-s0).length
+        if o.hide_render or dr > .9 or dl > 20: continue
+        if o.parent and o is not cam and o.type == 'MESH':      # a part whose own movement is under half a pixel is carried by its parent's blur
+            d = max(.3, (o.matrix_world.translation-cp).length)
+            if (dl*2+dr*.8+ds)*px/d < .5: continue
+        elif dl < 1e-5 and dr < 1e-5 and ds < 1e-5: continue
+        if o not in KEYED: KEYED[o] = _curves(o, f)
+        a, sl, C = KEYED[o]; ad = o.animation_data; ad.action = a; ad.action_slot = sl; n += 1
+        for c, u, v in zip(C, (*l0, *r0, *s0), (*l1, *r1, *s1)): k = c.keyframe_points; k[0].co = (f-h, u); k[1].co = (f+h, v)
+    return n
 PERSONS = []
 _i = PP.Person.__init__
 def _init(s, *a, **k): _i(s, *a, **k); PERSONS.append(s)
