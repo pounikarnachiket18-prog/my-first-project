@@ -15,7 +15,7 @@ class Spout:
         for k, (sc, al) in enumerate(((1., None), (1.22, .50), (1.55, .30))):
             m = s.mat(k, al); th = np.linspace(0, 2*math.pi, s.na+1); zz = np.linspace(0, 1, s.nz); U = [(a, z) for z in zz for a in th]; F = [(i*(s.na+1)+j, i*(s.na+1)+j+1, (i+1)*(s.na+1)+j+1, (i+1)*(s.na+1)+j) for i in range(s.nz-1) for j in range(s.na)]; o = mesh('funnel', [(0, 0, 0)]*len(U), F, m, uv=U, smooth=True); o.visible_shadow = k == 0; s.L.append((o, sc))
         s.U = np.array(U); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
-        s.sp = Droplets(900, '#dbe8e8', .22, seed=5)
+        s.sp = Droplets(2600, '#dbe8e8', .22, seed=5)
     def mat(s, k, al):
         m, t = newmat(f'funnel{k}'); uv = t.node('ShaderNodeTexCoord').outputs['UV']; sp = t.node('ShaderNodeSeparateXYZ'); t.set(sp.inputs[0], uv); v = t.node('ShaderNodeValue'); s.val.append(v); z = sp.outputs[1]
         a = t.math('ADD', t.math('ADD', sp.outputs[0], t.math('MULTIPLY', z, 9.0-1.5*k)), t.math('MULTIPLY', v.outputs[0], -(1+.35*k))); cv = t.node('ShaderNodeCombineXYZ'); t.set(cv.inputs[0], t.math('COSINE', a)); t.set(cv.inputs[1], t.math('SINE', a)); t.set(cv.inputs[2], t.math('MULTIPLY', z, 1.8+.7*k))
@@ -31,7 +31,7 @@ class Spout:
         for (o, sc), v in zip(s.L, s.val):
             q = 1-(1-z)*min(1, g) if g < 1 else z; cx, cy = s.axis(q, t); r = s.rad(q)*sc*(1+.10*np.sin(3*a+q*26-t*s.spin*3)+.06*np.sin(5*a-q*31-t*s.spin*4)); r = r*np.where(g < 1, np.clip((z+.02)/.25, 0, 1)**.7, 1); V = np.stack([cx+r*np.cos(a), cy+r*np.sin(a), q*s.H], -1); o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update(); v.outputs[0].default_value = t*s.spin
         if g >= .98:   # spray thrown out of the foot in a rising spiral
-            n = s.sp.n; r = np.random.RandomState(3); ph = r.rand(n); q = (ph+t*(.25+.2*r.rand(n))) % 1; an = r.rand(n)*6.283+t*(2.4-1.2*q)+0*ph; rr = s.r0*(1.0+2.3*q**.8+.5*r.rand(n)); cx, cy = s.axis(np.zeros(1), t); P = np.stack([cx+rr*np.cos(an), cy+rr*np.sin(an), 26*(1-(1-q)**2)*(1-.75*q)*(.3+r.rand(n))], -1); s.sp.set(P, (.5+1.9*r.rand(n)**2)*np.sin(math.pi*np.clip(q*.97+.03, 0, 1)), None)
+            n = s.sp.n; r = np.random.RandomState(3); ph = r.rand(n); q = (ph+t*(.25+.2*r.rand(n))) % 1; an = r.rand(n)*6.283+t*(2.4-1.2*q)+0*ph; rr = s.r0*(1.0+2.3*q**.8+.5*r.rand(n)); cx, cy = s.axis(np.zeros(1), t); P = np.stack([cx+rr*np.cos(an), cy+rr*np.sin(an), 26*(1-(1-q)**2)*(1-.75*q)*(.3+r.rand(n))], -1); s.sp.set(P, (.22+.95*r.rand(n)**3)*np.sin(math.pi*np.clip(q*.97+.03, 0, 1)), None)
         else: s.sp.set(np.zeros((s.sp.n, 3))-900, np.zeros(s.sp.n), None)
     def dimple(s, t):   # sea is heaped and whitened under the funnel
         def f(X, Y, Z, foam):

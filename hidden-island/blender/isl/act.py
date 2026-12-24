@@ -4,7 +4,8 @@ from lib import people as PP
 from lib.people import *
 #            size  tilt   lift  half-width curve  open  round
 FACE = dict(calm=(1, 0, 0, .045, -.008, 0, 0), stern=(1, -.022, -.004, .05, .010, 0, 0), happy=(1, .008, .012, .07, -.065, 0, 0), worry=(1.12, .026, .012, .05, .040, 0, 0), shock=(1.28, .02, .03, .032, 0, .042, 1),
-            shout=(1.05, -.016, .004, .064, 0, .050, 0), smirk=(1, -.010, .004, .055, -.022, 0, 0), strain=(.86, -.024, -.010, .056, 0, .016, 0), awe=(1.2, .008, .026, .036, 0, .022, 1))
+            shout=(1.05, -.016, .004, .064, 0, .050, 0), smirk=(1, -.010, .004, .055, -.022, 0, 0), strain=(.86, -.024, -.010, .056, 0, .016, 0), awe=(1.2, .008, .026, .036, 0, .022, 1),
+            scream=(1.30, .034, .026, .056, 0, .066, .45), terror=(1.36, .040, .034, .046, 0, .050, .7))
 def sm(t, a, d):
     """Smooth 0..1 starting at a and lasting d seconds, no velocity jump at either end."""
     u = min(1, max(0, (t-a)/d)); return u*u*u*(u*(6*u-15)+10)

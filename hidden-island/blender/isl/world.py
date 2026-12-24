@@ -1,9 +1,16 @@
 """A sea that moves every frame, and a heavy ship that answers to it. Everything is a pure function of time, so any frame can be rendered alone."""
 from lib.core import *
-from lib import ship as S, stage as ST
-from lib.stage import ease, mixv, idle, face, blinks, walk, crew
+from lib import ship as S
+BIG = 1.5                                    # the approved ship at true warship scale: 65 m hull, 38 m mainmast, crew still 1.7 m tall
+S.deckz = lambda x: S.rail(x)-.80            # planks raised so the bulwark stays chest high on a sailor at that scale
+from lib import stage as ST
+from lib.stage import ease, mixv, idle, face, blinks, walk
+def crew(ship, *a, **k):
+    """Main cast at human size on the enlarged ship (positions are in ship units; 1 unit = BIG metres)."""
+    p = ST.crew(ship, *a, **k); p.scale /= BIG; p.root.scale = [p.scale]*3; return p
 from lib.people import CAST
-for _k in CAST.values(): _k.setdefault('hairlow', .05)      # hair reaches the nape, so heads read correctly from behind; faces untouched
+for _k in CAST.values(): _k.setdefault('hairlow', .02)      # hair reaches the nape, so heads read correctly from behind; faces untouched
+CAST['captain']['side'] = .15                 # closes the pale gap between beard and hair when they turn away
 G9 = 9.81
 CALM = [(82, 34, .32), (60, 21, .20), (110, 12.5, .10), (30, 7.5, .06), (140, 4.6, .035)]            # (travel direction deg, length m, amplitude m)
 SWELL = [(70, 62, 1.15), (40, 36, .55), (100, 19, .26), (15, 11, .14), (130, 6.2, .07)]
@@ -39,15 +46,15 @@ class Sea:
         V = np.stack([X+DX, Y+DY, Z], -1).reshape(-1, 3).astype(np.float32); me = s.o.data; me.vertices.foreach_set('co', V.ravel()); me.attributes['foam'].data.foreach_set('value', foam.ravel().astype(np.float32)); me.attributes['crest'].data.foreach_set('value', np.clip(Z/(T+1e-6), -.6, 1).ravel().astype(np.float32)); me.update(); s.time.outputs[0].default_value = t*.16
 SQ = None
 class Evergreen(ST.Ship):
-    """The approved ship, unchanged, floating on Sea: mean height and slope of the water under a 40 m hull set heave, pitch and roll."""
+    """The approved ship, unchanged, floating on Sea: mean height and slope of the water under the hull set heave, pitch and roll."""
     def __init__(s, sea, pos=(0, 0), yaw=90, **k):
-        super().__init__(pos, yaw, **k); bpy.data.objects.remove(s.wake); s.sea = sea; sea.hull = s._water; s.p = (pos[0], pos[1]); s.speed = 1.; s.dmg = None; s.heel = 0; s.kick = lambda t: (0, 0, 0)
+        super().__init__(pos, yaw, **k); bpy.data.objects.remove(s.wake); s.root.scale = [BIG]*3; s.sea = sea; sea.hull = s._water; s.p = (pos[0], pos[1]); s.speed = 1.; s.wk = .62; s.dmg = None; s.heel = 0; s.kick = lambda t: (0, 0, 0)
         s.mod = [m for o in bpy.data.objects for m in o.modifiers if m.name == 'wind']; s.base = [m.strength for m in s.mod]; s.wake_f = S.wake_fn(); s.local = None
     def _water(s, X, Y, Z, foam):
-        M = s.root.matrix_world.inverted(); near = (np.abs(X-s.p[0]) < 110) & (np.abs(Y-s.p[1]) < 110); x = X[near]; y = Y[near]; z = Z[near]; A = np.array(M); lx = A[0, 0]*x+A[0, 1]*y+A[0, 2]*z+A[0, 3]; ly = A[1, 0]*x+A[1, 1]*y+A[1, 2]*z+A[1, 3]; lz = A[2, 0]*x+A[2, 1]*y+A[2, 2]*z+A[2, 3]
-        w = np.interp(lx, np.linspace(S.L0, S.L1, 60), [S.half(v) for v in np.linspace(S.L0, S.L1, 60)], 0, 0); ins = np.clip((w*.93-np.abs(ly))/.5, 0, 1); lim = np.where(ins > 0, 1.2-2.6*ins, 99); z = z-np.maximum(0, lz-lim); f = s.wake_f(lx, ly)*min(1.25, s.speed); Z = Z.copy(); foam = foam.copy(); Z[near] = z; foam[near] = np.maximum(foam[near], f); return Z, foam
+        M = s.root.matrix_world.inverted(); near = (np.abs(X-s.p[0]) < 160) & (np.abs(Y-s.p[1]) < 160); x = X[near]; y = Y[near]; z = Z[near]; A = np.array(M); lx = A[0, 0]*x+A[0, 1]*y+A[0, 2]*z+A[0, 3]; ly = A[1, 0]*x+A[1, 1]*y+A[1, 2]*z+A[1, 3]; lz = A[2, 0]*x+A[2, 1]*y+A[2, 2]*z+A[2, 3]
+        w = np.interp(lx, np.linspace(S.L0, S.L1, 60), [S.half(v) for v in np.linspace(S.L0, S.L1, 60)], 0, 0); ins = np.clip((w*.93-np.abs(ly))/.5, 0, 1); lim = np.where(ins > 0, 1.2-2.6*ins, 99); z = z-BIG*np.maximum(0, lz-lim); f = s.wake_f(lx, ly)*min(1.25, s.speed)*s.wk; Z = Z.copy(); foam = foam.copy(); Z[near] = z; foam[near] = np.maximum(foam[near], f); return Z, foam
     def sail(s, t, x, y, yaw, wind=1., gust=1.):
-        s.p = (x, y); c, si = math.cos(R(yaw)), math.sin(R(yaw)); lx = np.linspace(-19, 19, 9); ly = np.array([-4., 0, 4.]); LX, LY = np.meshgrid(lx, ly); PX = x+LX*c-LY*si; PY = y+LX*si+LY*c
+        s.p = (x, y); c, si = math.cos(R(yaw)), math.sin(R(yaw)); lx = np.linspace(-19, 19, 9)*BIG; ly = np.array([-4., 0, 4.])*BIG; LX, LY = np.meshgrid(lx, ly); PX = x+LX*c-LY*si; PY = y+LX*si+LY*c
         H = s.sea.h(PX, PY, t-.10); Hr = s.sea.h(PX, PY, t-.42); heave = H.mean()*.92; pitch = -math.degrees(math.atan((H*LX).sum()/(LX**2).sum()))*.88; roll = math.degrees(math.atan((Hr*LY).sum()/(LY**2).sum()))*1.15
         kr, kp, kh = s.kick(t); s.att = (roll+s.heel+kr+1.0*math.sin(t*.83+.6), pitch+kp, heave+kh); s.root.location = (x, y, s.att[2]); s.root.rotation_euler = (R(s.att[0]), R(s.att[1]), R(yaw)); s.wind.location = (t*3.2*gust, t*.7*gust, t*.5*gust); s.K['wheel'].rotation_euler = (R(18*math.sin(t*.8)), 0, 0)
         for m, b in zip(s.mod, s.base): m.strength = b*wind
