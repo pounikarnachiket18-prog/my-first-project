@@ -1,0 +1,3 @@
+#!/bin/bash
+# Delivery encode: Remotion picture + the mix taken straight from film.wav (exact sync), BT.709 colour. Run from the project folder.
+ffmpeg -v error -y -i remotion/out/film.mp4 -i remotion/public/audio/film.wav -map 0:v -map 1:a -vf "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+bicubic,format=yuv420p" -c:v libx264 -preset medium -crf 20 -maxrate 14M -bufsize 28M -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 256k -t 81.2 -movflags +faststart remotion/out/indian_courtroom_final.mp4
