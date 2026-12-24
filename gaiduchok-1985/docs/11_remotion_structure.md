@@ -20,6 +20,7 @@ remotion/
 blender/render_all.sh draft            # 360x640, 24 fps, whole film, for checking
 blender/render_all.sh final            # 720x1280, 24 fps, resumes where it stopped
 python3 audio/build_audio.py narration_48k.wav   # score, effects and mix follow docs/shots.json
+sh remotion/export_final.sh              # assemble and write the final upload file
 ```
 Copy `renders/draft` or `renders/frames` to `remotion/public/shots` and the mix to `remotion/public/audio/mix.wav`. Props: `step` 2 for the draft, 1 for the final.
 
