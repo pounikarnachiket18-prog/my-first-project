@@ -2,3 +2,4 @@ __pycache__/
 edit/node_modules
 edit/public/frames
 edit/public/mix.wav
+output/*_final_*.mp4

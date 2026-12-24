@@ -12,7 +12,7 @@ A 90-second vertical film (1080 × 1920, 30 fps). Every picture is modelled and 
 
 ## Rebuild
 1. `shots.py SHOT --step 2` renders the even frames of a shot. `shots.py SHOT --meta` writes camera and light data for the odd ones.
-2. `water.py PLATES FRAMES` adds the sea: absorption, haze, beams, shafts, snow, grade. It builds each odd frame from its two rendered neighbours.
+2. `water.py PLATES FRAMES` adds the sea: absorption, haze, beams, shafts, snow, grade. Odd frames that were not rendered are built from their two rendered neighbours. Fast shots have their odd frames rendered too (`shots.py SHOT --frames 1,3,5`).
 3. `voice.py`, `sound.py`, `mix.py` make the soundtrack.
 4. Link the frames to `edit/public/frames`, then run `npm run render` in `edit/`.
 
