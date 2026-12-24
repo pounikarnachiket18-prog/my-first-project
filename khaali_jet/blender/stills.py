@@ -6,15 +6,17 @@ z = lambda x, y: float(height(x, y))
 class Crowd:
     def __init__(s):
         s.o = {}
-        for p in (0, 1):
+        for p in (0, 1, 2):
             with bpy.data.libraries.load(OUT + f"crowd{p}.blend") as (a, b): b.objects = a.objects
             for o in b.objects: s.o[o.name.split(".")[0]] = o
         s.n = 0
-    def keys(s, poses, kids=None): return [k for k in s.o if k.split("_")[1] in poses and (kids is None or (k[0] == "C") == kids) and not k.startswith("P1")]
-    def put(s, items, C):
+    def stage(s, x, y, h):
+        import wedding; return h + .02 if abs(x) < 3.4 and abs(y - wedding.Y0) < 2.6 else 0.
+    def keys(s, poses, kids=None): return [k for k in s.o if k.split("_")[1] in poses and (kids is None or (k[0] == "C") == kids) and k.split("_")[0][1:].isdigit() and not k.startswith("P1")]
+    def put(s, items, C, lift=None):
         """items: (key, x, y, heading, scale); heading 0 looks towards -Y."""
         by = {}; [by.setdefault(i[0], []).append(i[1:]) for i in items]; s.n += 1
-        for k, v in by.items(): a = np.array(v, float); scatter(f"CR{s.n}_{k}", s.o[k], np.stack([a[:, 0], a[:, 1], height(a[:, 0], a[:, 1]) - .02], 1), a[:, 2], a[:, 3], C)
+        for k, v in by.items(): a = np.array(v, float); scatter(f"CR{s.n}_{k}", s.o[k], np.stack([a[:, 0], a[:, 1], height(a[:, 0], a[:, 1]) - .02 + (0 if lift is None else np.array([s.stage(q[0], q[1], lift) for q in a]))], 1), a[:, 2], a[:, 3], C)
 def audience(cr, C, cam, n=1500, seed=3):
     g = np.random.default_rng(seed); P = []; it = []; K = cr.keys("film film1 shade point clap pockets cheer".split()); t = 0; cell = {}
     while len(P) < n and t < 90000:
@@ -41,7 +43,7 @@ def main():
     out, keys = sys.argv[1:3]; W, H, N = [int(v) for v in sys.argv[3:6]] if len(sys.argv) > 5 else (450, 800, 16); t0 = time.time(); reset(); C = world.build(); cr = Crowd(); F = coll("FOLK"); T = coll("TRAILS"); planes = {}
     for nm, off, c, tint in show.TRIO:
         if nm == "YELLOW" or "a" in keys: planes[nm] = yellow.build(nm)[1]; bpy.data.objects[nm + "_blades"].hide_render = True
-    EX = dict(b=1.45, d=1.0, a=.75, c=.7, e=.65); y = planes["YELLOW"]; setup_render(W, H, N, .8, cpu=4); sky(0, 1, 33, 203, 5.0, hdr="kloofendal_48d_partly_cloudy_puresky_8k.hdr"); bpy.context.scene.cycles.transparent_max_bounces = 90; g = np.random.default_rng(7); print("built", time.time() - t0, flush=True)
+    EX = dict(w=.85, v=.85, b=1.45, d=1.0, a=.75, c=.7, e=.65); y = planes["YELLOW"]; setup_render(W, H, N, .8, cpu=4); sky(0, 1, 33, 203, 5.0, hdr="kloofendal_48d_partly_cloudy_puresky_8k.hdr"); bpy.context.scene.cycles.transparent_max_bounces = 90; g = np.random.default_rng(7); print("built", time.time() - t0, flush=True)
     for k in keys:
         t1 = time.time(); bpy.context.scene.view_settings.exposure = EX[k]
         if k == "a":
@@ -54,6 +56,11 @@ def main():
             for i in range(16): sd = 1 if i % 2 else -1; yy = cy - 5 - i * 2.6; it.append((D[i % len(D)], float(street(yy)) + sd * g.uniform(3.4, 4.2), yy, g.uniform(0, 6), 1))
             cr.put(it, F); x = float(street(cy)); px = float(street(cy - 27)); fly(y, (px + .3, cy - 27, z(px, cy - 27) + 8.6), 90, 2, -8) if False else fly(y, (px + .2, cy - 27, z(px, cy - 27) + 8.8), 2, 2, -8); cam((x + .4, cy, z(x, cy) + .95), (px, cy - 27, z(px, cy - 27) + 4.6), 48, 5., 3.2)
         if k == "c": fly(y, (13.4, 2871, z(20, 2878) + 14.8), 4, 3, -40); cam((6.5, 2838, z(6, 2838) + 9.5), (18.5, 2878, z(20, 2878) + 14.2), 42, 36, 2.)
+        if k in "wv":                                   # varmala interrupted
+            import wedding; wedding.build(F, Kit) if not bpy.data.objects.get("WEDSET") else None; Y = wedding.Y0; it = wedding.party(cr, g); cr.put(it, F, .62); wedding.petals(F, Kit, g)
+            fly(y, (.6, Y + 1.5, z(0, Y) + 9.3), 3, 2, -9) if k == "w" else fly(y, (.4, Y + 13, z(0, Y) + 9.0), 2, 2, 8)
+            if k == "w": cam((.15, Y - 3.35, z(0, Y) + 1.05), (.05, Y + .4, z(0, Y) + 3.35), 66, 3.4, 3.2)
+            else: cam((.25, Y - 3.1, z(0, Y) + 1.75), (-.02, Y + .3, z(0, Y) + 2.42), 45, 3.05, 4.)
         if k == "d":
             it = []; ks = cr.keys("duck cover run1 run2".split(), True); 
             for i in range(24): it.append((ks[int(g.integers(len(ks)))], 25 + g.uniform(-6, 5), 4000 + g.uniform(-9, 11), g.uniform(0, 6.3), g.uniform(.9, 1.08)))

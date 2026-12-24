@@ -1,4 +1,4 @@
-# Bina Pilot Ka Plane - air show story (about 90 s, 9:16)
+# Bina Pilot Ka Plane - air show story (about 95-100 s, 9:16)
 
 Fictional story inspired by a true event: on 2 February 1970 an empty F-106 recovered from a spin after its
 pilot ejected and came down in a snowy field near Big Sandy, Montana.
@@ -28,6 +28,8 @@ Pehla gaon! Chhaton ke bilkul upar se nikla. Khidkiyan kaanp uthi, kapde hawa me
 Bazaar mein bhagdad mach gayi. Koi thele ke neeche chhupa, koi dukaan mein bhaaga!
 
 Saamne mandir ka shikhar tha… takkar pakki thi! Par aakhri pal mein, hawa ke jhonke ne plane ko mod diya.
+
+Aage ek shaadi chal rahi thi. Dulha-dulhan varmala pehna hi rahe the… ki plane unke sar ke upar se nikla! Pandit ji ke mantra ruk gaye… aur saare mehmaan hairaan!
 
 Phir doosra gaon. School ke bachche maidan mein the. Teacher chillayi… "Neeche jhuko!"
 

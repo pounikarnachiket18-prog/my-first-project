@@ -16,13 +16,26 @@ def board(name, path, C_=None):
     k = M("SIGN_" + name, rough=.55, Coat_Weight=.15); k.base(k.tex(path, vec=k.coord("UV"), ext='EXTEND').outputs[0]); return k.m
 def quad(name, mat, P, C):
     me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in P], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(name="UVMap"); [setattr(uv.data[i], "uv", c) for i, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(mat); o = bpy.data.objects.new(name, me); C.objects.link(o); return o
+def _bloom():
+    """Unit blossom: four rings of cupped petals, tight in the middle and open at the rim."""
+    V = []; F = []
+    for k, (n, tilt, L, w) in enumerate(((4, 1.25, .50, .34), (6, .95, .72, .40), (8, .55, .92, .42), (9, .12, 1.0, .40))):
+        for i in range(n):
+            a = 2 * math.pi * (i + .5 * k + .13 * (i % 2)) / n; u = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-math.sin(a), math.cos(a), 0)); q = lambda r, s, h: tuple(u * (r * math.cos(tilt)) + t * s + Vector((0, 0, r * math.sin(tilt) + h))); b = len(V); V += [q(.06, 0, 0), q(L * .62, -w * .5, .07), q(L * .70, 0, -.02), q(L * .62, w * .5, .07), q(L, -w * .22, .02), q(L, w * .22, .02)]; F += [(b, b + 2, b + 1), (b, b + 3, b + 2), (b + 1, b + 2, b + 4), (b + 2, b + 5, b + 4), (b + 2, b + 3, b + 5)]
+    return np.array(V), F
+BLOOM = _bloom()
+def flower(B, p, r, g, out=None):
+    d = Vector(out if out is not None else g.normal(0, 1, 3)).normalized() + Vector(g.normal(0, .35, 3)); m = np.array(d.to_track_quat('Z', 'Y').to_matrix()); a = g.uniform(0, 6.3); c, s = math.cos(a), math.sin(a); V = BLOOM[0] * np.array([1, 1, g.uniform(.7, 1.05)]); V = np.stack([V[:, 0] * c - V[:, 1] * s, V[:, 0] * s + V[:, 1] * c, V[:, 2]], 1); B.add([tuple(v) for v in (V * r) @ m.T + np.array(p)], BLOOM[1])
+_g = np.random.default_rng(77)
+def leafy(B, p, r, g):
+    for _ in range(3): d = Vector(g.normal(0, 1, 3)).normalized(); t = d.cross(Vector((.3, .2, 1))).normalized(); p = Vector(p); B.add([p, p + d * r * 1.0 + t * r * .45, p + d * r * 2.1, p + d * r * 1.0 - t * r * .45], [(0, 1, 2), (0, 2, 3)])
 def garland(K, a, b, sag=.35, n=26, r=.045, drop=0):
     a, b = Vector(a), Vector(b)
-    for i in range(n + 1): t = i / n; p = a.lerp(b, t) - Vector((0, 0, 4 * sag * t * (1 - t))); K["marigold" if i % 5 else "leaf"].ball(p, r * (1 if i % 5 else .8), 7, 5)
+    for i in range(n + 1): t = i / n; p = a.lerp(b, t) - Vector((0, 0, 4 * sag * t * (1 - t))); flower(K["marigold"], p, r * 1.35, _g) if i % 5 else leafy(K["leaf"], p, r * .8, _g)
     if drop:
         for i in range(0, n + 1, 5):
             p = a.lerp(b, i / n) - Vector((0, 0, 4 * sag * (i / n) * (1 - i / n)))
-            for q in range(drop): K["marigold2" if q % 2 else "marigold"].ball(p - Vector((0, 0, .07 * (q + 1))), r * .9, 7, 5)
+            for q in range(drop): flower(K["marigold2" if q % 2 else "marigold"], p - Vector((0, 0, r * 1.5 * (q + 1))), r * 1.2, _g)
 def cloth_line(K, a, b, g, n=7):
     a, b = Vector(a), Vector(b); K["rope"].path([a.lerp(b, t) - Vector((0, 0, .5 * t * (1 - t))) for t in np.linspace(0, 1, 9)], .008, 4); d = (b - a).normalized(); s = Vector((-d.y, d.x, 0))
     for i in range(n):
