@@ -14,7 +14,7 @@ class Cast:
     """Instanced people whose shared meshes are rewritten each frame from baked motion clips."""
     def __init__(s): s.base = {}; s.clip = {}; s.live = []; s.n = 0
     def load(s):
-        for p in (0, 1, 2):
+        for p in (0, 1, 2, 3):
             with bpy.data.libraries.load(OUT + f"anim{p}.blend") as (a, b): b.objects = a.objects
             for o in b.objects: s.base[o.name.split(".")[0][2:]] = o
             f = np.load(OUT + f"anim{p}.npz"); s.clip.update({k: f[k] for k in f.files})
@@ -75,6 +75,47 @@ def s_show(w, C, g):
             smoke.tube("tr_" + nm, lambda q, f=f: f(q) - show.frame(f, q)[1] * 4.6 - np.array([0, 0, .3]), tt, 6.5, cc, T, mats[cc], .04, .30, 3.0)
         lk = path([(0, .5, 0, z(0, 0) + 6.5), (1.2, .5, 0, z(0, 0) + 9), (3.6, .5, 0, z(0, 0) + 15)])(t); aim((c0[0], c0[1] + .25 * t, z(*c0) + 1.50 + .05 * t), lk, 56 - 3 * t, 5.5, 4., .7, t)
     return at
+def _trio(w, t, P, life=5., t_on=-99., r1=2.2, drift=(1.2, .3, .25)):
+    """P[name](t) -> (position, forward, up). Places the three planes and grows their smoke along the flown path."""
+    T = bpy.data.collections["TRAILS"]; clear(T)
+    for nm, off, cc, tint in show.TRIO:
+        f = P[nm]; p, fw, up = f(t); show.orient(w.pl[nm], p, fw, up)
+        def noz(q, f=f): a, b, c = f(q); return a - b * 4.6 - c * .3
+        smoke.tube("tr_" + nm, noz, t, life, cc, T, smoke.mat(cc) if "smoke_" + cc not in bpy.data.materials else bpy.data.materials["smoke_" + cc], .035, .26, r1, drift, t_on=t_on)
+def unit(v): return v / (np.linalg.norm(v) + 1e-9)
+def s_form(w, C, g):
+    """Air to air, wingtip to wingtip: line abreast tightens to a vic, then the whole formation rolls as one."""
+    base = lambda t: np.array([0., -900 + 48. * t, 165 + 5 * math.sin(.7 * t)]); PATH = {}
+    for nm, sd in (("YELLOW", 0), ("Y2", -1), ("Y3", 1)):
+        def f(t, sd=sd, nm=nm):
+            k = ss(.1, 1.5, t); r = 2 * math.pi * ss(1.65, 3.55, t); off = np.array([sd * (13.0 - 2.6 * k), -abs(sd) * (1.5 + 5.6 * k) , .35 * math.sin(2.1 * t + sd * 1.7) + abs(sd) * -.6]); c, s_ = math.cos(r), math.sin(r); q = lambda v: np.array([v[0] * c + v[2] * s_, v[1], -v[0] * s_ + v[2] * c])
+            return base(t) + q(off), unit(np.array([.012 * math.sin(3 * t + sd), 1., .02 * math.cos(1.9 * t + sd * 2)])), q(unit(np.array([.05 * math.sin(2.3 * t + 2 * sd) - sd * .10 * math.sin(math.pi * min(1, max(0, t / 1.5))), 0, 1.])))
+        PATH[nm] = f
+    def at(t):
+        _trio(w, t, PATH, 4.2, r1=2.0); b = base(t); a = -1.12 + .20 * t; R = 44 - .7 * t; aim(b + np.array([R * math.sin(a), R * math.cos(a) - 3, 7.5 - 2.6 * t]), b + np.array([0, -3.5, .2]), 56, None, 4, 1., t, .05 * math.sin(1.3 * t))
+    return at
+def s_cross(w, C, g):
+    """Low pass straight over the crowd in a vic, then the break: left, right and straight up, three colours fanning out."""
+    show.ground_props(C); z0 = z(0, 0); it = []; cell = set()
+    for _ in range(40000):
+        y = -16 - 26 * g.random(); x = g.normal(0, 13); q = (round(x / .64), round(y / .64))
+        if q in cell or math.hypot(x - 1, y + 45) < 2.: continue
+        cell.add(q); it.append((q[0] * .64 + g.uniform(-.1, .1), q[1] * .64 + g.uniform(-.1, .1), math.pi - x * .006 + g.normal(0, .2), g.uniform(.95, 1.06)))
+        if len(it) > 760: break
+    spread(w.cr, C, [("M1", "cheer", 1.1), ("M2", "cheer", 1.), ("M4", "cheer", 1.2), ("M5", "cheer", .95), ("F2", "clap", 2.), ("F4", "clap", 1.8), ("M3", "clap", 1.9), ("GM1", "clap", 1.7), ("C2", "cheer", 1.4), ("M2", "wave", .7)], it, g, 2); PATH = {}
+    for nm, sd in (("YELLOW", 0), ("Y2", -1), ("Y3", 1)):
+        def raw(t, sd=sd):
+            tb = 1.15; u = max(0., t - tb); y = 104 - 50 * min(t, tb); R = 34.; 
+            if sd == 0: a = 50 * u / R; a = min(a, 1.45); ex = max(0, 50 * u - R * 1.45); return np.array([0, y - R * math.sin(a) - ex * math.cos(1.45), z0 + 26 + R * (1 - math.cos(a)) + ex * math.sin(1.45)])
+            a = 50 * u / 46.; a = min(a, 1.5); return np.array([sd * (10.5 + 46 * (1 - math.cos(a)) * .92), y + 7.0 - 46 * math.sin(a), z0 + 26 - .5 + 22 * (1 - math.cos(a)) + 3 * u])
+        def f(t, sd=sd, raw=raw):
+            p = raw(t); fw = unit(raw(t + .05) - raw(t - .05)); k = ss(.85, 1.35, t)
+            if sd == 0: b = 2 * math.pi * ss(1.9, 3.3, t); up = np.array([0, 1., 1.]) if t > 1.2 else np.array([0, 0, 1.]); up = unit(np.cross(np.array([-1., 0, 0]), fw) * -1); up = up if up[2] > -.2 or t > 1.2 else -up; sdv = np.cross(fw, up); return p, fw, up * math.cos(b) + sdv * math.sin(b)
+            return p, fw, unit(np.array([sd * math.sin(1.25 * k), 0, math.cos(1.25 * k)]))
+        PATH[nm] = f
+    def at(t):
+        _trio(w, t, PATH, 5.5, r1=2.6); k = ss(.9, 2.2, t); aim((1.0, -45.0, z0 + 1.62), (0, 50 - 30 * k, z0 + 15 + 32 * k), 54 + 18 * k, None, 4, .5 + 1.1 * ss(.9, 1.3, t) * (1 - ss(1.8, 2.8, t)), t)
+    return at
 def s_spin(w, C, g):
     """Long lens from the ground: the middle plane snaps into a flat spin, spiral smoke unwinding above it."""
     sm = smoke.mat("white"); f = lambda t: show.spin_path(t) * np.array([.62, .62, 1.]) + np.array([0, 0, 26.])
@@ -97,10 +138,10 @@ def s_chute(w, C, g):
         for j in range(rows):
             for q in range(6): b = j * 7 + q; F.append((b, b + 7, b + 8, b + 1))
         B.add(V, F); L.append(B.done()); a = 2 * math.pi * i / n; e = math.pi / 2 * .07; s_ = 1 if math.cos(a) > 0 else -1; K["rope"].path([(R * math.cos(e) * math.cos(a), R * math.cos(e) * math.sin(a), H + 2.3 * math.sin(e)), (s_ * .30, .02, 2.25)], .006, 4)
-    for s_ in (1, -1): K["dark"].path([(s_ * .30, .02, 2.25), (s_ * .21, -.02, 1.95), (s_ * .15, -.03, 1.50)], .016, 5); K["trimR"].path([(s_ * .13, -.13, 1.52), (s_ * .13, -.155, 1.2), (s_ * .15, -.09, .98)], .022, 5)
-    K["trimR"].box((0, .19, 1.25), (.36, .13, .46)); o = K.finish(); root = empty("CH_root", C)
+    for s_ in (1, -1): K["dark"].path([(s_ * .30, .02, 2.25), (s_ * .21, -.02, 1.95), (s_ * .15, -.03, 1.50)], .016, 5)
+    o = K.finish(); root = empty("CH_root", C)
     for q in L + [x for x in C.objects if x.name.startswith("CHUTE")]: q.parent = root
-    k = w.cr.base["P1"]; me = k.data.copy(); pil = bpy.data.objects.new("PILOT", me); C.objects.link(pil); pil.parent = root; A_ = w.cr.clip["P1_chute"]; pf = path([(-.5, -6, 1514, 199), (1.2, -9, 1540, 190), (2.4, -8, 1578, 186), (4, -5, 1636, 185)])
+    k = w.cr.base["P1"]; me = k.data.copy(); pil = bpy.data.objects.new("PILOT", me); C.objects.link(pil); pil.parent = root; A_ = w.cr.clip["P1_chute"]; pf = path([(-.5, 8, 1528, 191), (1.2, 9, 1553, 181), (2.4, 12, 1588, 177), (4, 17, 1648, 177)])
     def at(t):
         u = (t * .45) % 1 * len(A_); i = int(u); f = u - i; me.vertices.foreach_set("co", A_[i] * (1 - f) + A_[(i + 1) % len(A_)] * f); me.update()
         root.location = p0 + np.array([.5 * math.sin(1.3 * t), 0, -2.6 * t]); root.rotation_euler = (.10 * math.sin(1.5 * t + .6), .11 * math.sin(1.25 * t), math.pi + .22 * math.sin(.5 * t)); p = pf(t); v = pf(t + .02) - pf(t - .02); b = 1.15 * (1 - ss(.0, 1.7, t)); show.orient(w.pl["YELLOW"], p, v, (math.sin(b), 0, math.cos(b)))
@@ -208,7 +249,7 @@ def s_land(w, C, g):
         if m.any(): P = np.stack([1.2 + s2[m] * (.95 + a[m] * vs[m] * (1.2 + 1.6 * abs(r2[m, 0]))), ypos(tc[m]) + a[m] * vs[m] * (9 + 4 * r2[m, 1]), zz + h[m]], 1); scatter("CLODS2", cl, P, r2[m, 0] * 3, szc[m], C)
         c = (-2.2, end + 7.2, z(-2, end + 7.2) + .55); aim(c, (x * .8, y - .5, zz + 1.7 + .3 * hop), 30 + 22 * ss(.8, 3., t), math.dist(c[:2], (x, y)) - 1, 2.8, .3 + 1.4 * sp / V * ss(.4, .6, t), t)
     return at
-SHOTS = dict(show=(s_show, 3.4, .75), spin=(s_spin, 2.4, .70), chute=(s_chute, 2.6, .75), roof=(s_roof, 2.6, .85), bazaar=(s_bazaar, 2.8, 1.45), temple=(s_temple, 2.5, .72), wedA=(s_wedA, 1.6, .90), wedB=(s_wedB, 2.2, .85), wedC=(s_wedC, 1.7, .95), school=(s_school, 2.3, 1.0), land=(s_land, 4.2, .68))
+SHOTS = dict(form=(s_form, 3.8, .75), show=(s_show, 3.0, .75), cross=(s_cross, 3.4, .75), spin=(s_spin, 2.4, .70), chute=(s_chute, 2.6, .75), roof=(s_roof, 2.6, .85), bazaar=(s_bazaar, 2.8, 1.45), temple=(s_temple, 2.5, .72), wedA=(s_wedA, 1.6, .90), wedB=(s_wedB, 2.2, .85), wedC=(s_wedC, 1.7, .95), school=(s_school, 2.3, 1.0), land=(s_land, 4.2, .68))
 def main():
     out, which = sys.argv[1:3]; Wd, H, N, step = [int(v) for v in sys.argv[3:7]]; t0 = time.time(); os.makedirs(out, exist_ok=True); jobs = {}
     if ":" in which:
@@ -219,14 +260,17 @@ def main():
     if not todo: return
     reset(); world.build(); w = W(); w.cr = Cast(); w.cr.load(); w.pl = {}
     for nm, off, c, tint in show.TRIO: w.pl[nm] = yellow.build(nm)[1]; bpy.data.objects[nm + "_blades"].hide_render = True
+    sm = w.cr.base["P1"].data.copy(); sm.vertices.foreach_set("co", w.cr.clip["P1_seat"][0]); sm.update(); w.seat = {}; SC = coll("SEATED")
+    for nm in w.pl: o = bpy.data.objects.new("SEAT_" + nm, sm); SC.objects.link(o); o.parent = w.pl[nm]; o.rotation_euler = (0, 0, math.pi / 2); o.location = (-.22, 0, -.02 - float(w.cr.clip["P1_seatz"][0])); w.seat[nm] = o
     coll("TRAILS"); setup_render(Wd, H, N, .8, cpu=4); sky(0, 1, 33, 203, 5.0, hdr="kloofendal_48d_partly_cloudy_puresky_8k.hdr"); sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 60; sc.render.image_settings.compression = 10; cy = sc.cycles
     if N <= 6: cy.max_bounces = 3; cy.diffuse_bounces = 1; cy.glossy_bounces = 1; cy.texture_limit_render = "2048"      # preview quality
     print("built", round(time.time() - t0, 1), flush=True)
     for a, fr in todo.items():
         for nm in ("Y2", "Y3"):
-            for o in list(bpy.data.collections[nm].all_objects): o.hide_render = a != "show" or o.name.endswith("_blades")
-        clear(bpy.data.collections["TRAILS"]); w.cr.live = []; C = coll("SHOT_" + a); sc.view_settings.exposure = SHOTS[a][2]; at = SHOTS[a][0](w, C, np.random.default_rng(7))
+            for o in list(bpy.data.collections[nm].all_objects): o.hide_render = a not in ("show", "form", "cross") or o.name.endswith("_blades")
+            q = w.seat[nm]; q.hide_render = a not in ("show", "form", "cross")
+        w.seat["YELLOW"].hide_render = a not in ("show", "form", "cross", "spin"); clear(bpy.data.collections["TRAILS"]); w.cr.live = []; C = coll("SHOT_" + a); sc.view_settings.exposure = SHOTS[a][2]; at = SHOTS[a][0](w, C, np.random.default_rng(7))
         for f in fr:
-            t1 = time.time(); t = f / FPS; w.cr.update(t); at(t); t2 = time.time(); p = f"{out}/{a}_{f:04d}.png"; still(out + "/_raw.png"); im = grade(Image.open(out + "/_raw.png"), f); im.save(p + ".tmp", "PNG", compress_level=2); os.replace(p + ".tmp", p); print(a, f, round(t2 - t1, 1), round(time.time() - t2, 1), flush=True)
+            t1 = time.time(); t = f / FPS; w.cr.update(t); u_ = t * .5 % 1 * 6; i_ = int(u_); A_ = w.cr.clip['P1_seat']; sm.vertices.foreach_set('co', A_[i_] * (1 - u_ + i_) + A_[(i_ + 1) % 6] * (u_ - i_)); sm.update(); at(t); t2 = time.time(); p = f"{out}/{a}_{f:04d}.png"; still(out + "/_raw.png"); im = grade(Image.open(out + "/_raw.png"), f); im.save(p + ".tmp", "PNG", compress_level=2); os.replace(p + ".tmp", p); print(a, f, round(t2 - t1, 1), round(time.time() - t2, 1), flush=True)
         clear(C); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name == "CH_root"]; bpy.data.collections.remove(C)
 if __name__ == "__main__": main()

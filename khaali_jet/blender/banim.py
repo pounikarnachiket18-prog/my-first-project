@@ -30,8 +30,12 @@ def chute(p):
 def awe(p=0):                                        # leaning back, open hands thrown up in front of the chest
     D = {}; stand(D, -3); D.update(spine(-8, 3)); look(D, 24); arms(D, 'l', 56, 26, 128, 8, 150, 20); arms(D, 'r', 64, 30, 136, 12, 156, 24); return D
 PA = awe
+def seat(p):                                         # hands on stick and throttle, eyes on the leader
+    D = spine(-4); look(D, 3 + 2 * S_(p)); a = 2.5 * S_(p)
+    for s, g in (("l", 1), ("r", -1)): D[f"thigh_{s}"] = fwd(80, 8, g); D[f"calf_{s}"] = fwd(28, 0, g); arms(D, s, 28 + a * g, 10, 70 + a, -14, 74, -10)
+    return D
 def two(a, b): return lambda p: mix(pose(a), awe() if b == 'awe' else pose(b), p)
-CL = dict(run=(run, 12, 1), panic=(panic, 12, 1), cheer=(cheer, 10, 1), clap=(clap, 8, 1), wave=(idle, 8, 1), chute=(chute, 8, 1), ducks=(lambda p: mix(pose("point"), pose("duck"), p), 9, 0), gasp=(two("pockets", "awe"), 9, 0), gaspm=(two("clap", "mouth"), 9, 0), gaspc=(two("clap", "awe"), 9, 0), pray=(two("namaste", "awe"), 9, 0) if "namaste" in POSES else None)
+CL = dict(run=(run, 12, 1), panic=(panic, 12, 1), cheer=(cheer, 10, 1), clap=(clap, 8, 1), wave=(idle, 8, 1), chute=(chute, 8, 1), seat=(seat, 6, 1), ducks=(lambda p: mix(pose("point"), pose("duck"), p), 9, 0), gasp=(two("pockets", "awe"), 9, 0), gaspm=(two("clap", "mouth"), 9, 0), gaspc=(two("clap", "awe"), 9, 0), pray=(two("namaste", "awe"), 9, 0) if "namaste" in POSES else None)
 def clips(use, out, extra=None):
     """use: name -> clip names. extra(name, clip, rig, D) may add temporary meshes (garlands) and returns them."""
     t0 = time.time(); C = coll("TMPA"); keep = []; arr = {}

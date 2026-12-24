@@ -56,7 +56,7 @@ def bake(nm, pose, C, dg_):
         k = M("phone_body", (.02, .02, .022), .25); e = M("phone_screen", (.02, .02, .03), .1); e.set("Emission Color", (.30, .45, .75, 1)); e.set("Emission Strength", .8)
         for m_, dy, sc in ((k.m, 0, 1), (e.m, -.0047, .92)): B = Batch("ph", m_, C); B.box(c + y * dy, (sz[0] * sc, sz[1] if sc == 1 else .0006, sz[2] * sc), R); obs.append(B.done())
     with bpy.context.temp_override(active_object=obs[0], selected_editable_objects=obs, selected_objects=obs, object=obs[0]): bpy.ops.object.join()
-    o = obs[0]; co = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", co); zm = np.percentile(co[2::3], .02); o.data.transform(Matrix.Translation((0, 0, -zm))); o.name = f"{nm}_{pose}"; C.objects.unlink(o); cl = bpy.data.collections.new(f"B_{nm}_{pose}"); cl.objects.link(o); cl.use_fake_user = True; return cl
+    o = obs[0]; co = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", co); zm = np.percentile(co[2::3], .02); globals()['ZM'] = float(zm); o.data.transform(Matrix.Translation((0, 0, -zm))); o.name = f"{nm}_{pose}"; C.objects.unlink(o); cl = bpy.data.collections.new(f"B_{nm}_{pose}"); cl.objects.link(o); cl.use_fake_user = True; return cl
 if __name__ == "__main__":
     t0 = time.time(); reset()
     with bpy.data.libraries.load(OUT + f"cast{PART}.blend") as (a, b): b.collections = [n for n in a.collections if n in USE]
