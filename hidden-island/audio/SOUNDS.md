@@ -14,3 +14,23 @@ Not stored in this repository. Each new version of a video needs its own downloa
 | creak | Wooden groans, old pirate ship | 7cf08963 |
 | panic | Army losing in battle, screams of panic 02 | 4ecdb9f3 |
 | wheel | Wood squeak, turn, scrapes | 1d5833ab |
+
+## Scene after the storm (`dawn.py`)
+Epidemic Sound, one fresh download per delivered version.
+
+| cue | title | id |
+|---|---|---|
+| chirp | Birds, Tropical, Cockatiel, Chirps | d2f04b81 |
+| macaw | Birds, Tropical, Macaw Blue-Browed, Bird, Chirp | 836c8323 |
+| jungle | tropical bird ambience | 2dde0eda |
+| flock | Birds, Tropical, Parrot, Charon, Flock | c23cee99 |
+| falls | Waterfall, Big, Roaring Current, Loud | 69ee83c9 |
+| wings | Wings, Bird, Fly Past | 5f9a3d25 |
+| lap | water lapping on hull | f4a6e0f5 |
+| bell | ship bell, long | 34c6ced1 |
+| creak | galleon creaks | a7483cc6 |
+| gulls | gulls | 644693ed |
+| gasp | gasps | 2c6b5030 |
+| wind | light wind | 574ec821 |
+
+Added to the storm: panic2, "Crowds, Natural Disaster, Horror, Panic 02", edbd617f.
