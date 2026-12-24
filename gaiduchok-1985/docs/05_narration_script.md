@@ -1,5 +1,7 @@
 # 05 Narration script (Hindi)
 
+> **Final film:** uses the channel owner's own voice recording of a revised Option A, with a new opening and a follow-and-subscribe line, fitted to 80 s. The options and times below are the earlier planning versions. The opening line that the story "shook the whole world" is the owner's wording; the research does not support it as a fact.
+
 Three options, all with a short channel-name sign-off. B runs about 70 s and C about 65 s as written, so choosing either means a shorter film or longer visual pauses. **A is the recommended one** and is the one the shot plan is timed to. Times are estimates at about 2.4 spoken words per second plus the marked pauses; nothing has been recorded or measured yet. The final cut is re-timed to your actual recording.
 
 Voice: male or female, 40+, low and close to the microphone, never "horror". Speak as if telling one person at night. No shouting, no trailer voice.

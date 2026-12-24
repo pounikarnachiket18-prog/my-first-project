@@ -1,13 +1,13 @@
 # 09 Sound design plan
 
-Status: effects mix built by `audio/build_audio.py`, timed to the camera cuts. The voice in it is a temporary computer voice and must be replaced.
+Status: effects mix built by `audio/build_audio.py`, timed to the camera cuts. The voice is the channel owner's own recording, fitted to 80 s. Effects were lowered at the owner's request.
 
 ## Stems (48 kHz, 24-bit WAV, all start at 0)
 `01_narration`, `03_environment`, `04_foley`, `05_vehicles`, `06_transitions`
 
 ## No music
 The film has no score. Tension comes from sound effects and silence:
-- a whoosh on each fast camera cut, a deep hit or slam on the key ones, and a rising "suck" of air before some of them
+- soft effects under the slow dissolves, kept well below the voice
 - a heartbeat, a loud clock and wind, by scene
 - total silence when the children are pulled apart, and in the empty room (6D)
 

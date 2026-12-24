@@ -1,5 +1,7 @@
 # 12 Render and export plan
 
+> **As rendered:** 2,319 frames at 720x1280, 14 samples, denoised, upscaled to 1080x1920. 14 samples was chosen after comparing 12, 18 and 32: no visible difference when zoomed in. The tables below are the original plan.
+
 ## Machine
 Four CPU cores, no graphics card, Cycles only. No paid AI video credits are available, and the plan does not need any.
 
