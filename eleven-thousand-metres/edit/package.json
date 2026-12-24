@@ -1,0 +1,6 @@
+{
+  "name": "eleven-thousand-metres",
+  "private": true,
+  "scripts": { "studio": "remotion studio src/index.ts", "render": "remotion render src/index.ts Film ../output/film.mp4" },
+  "dependencies": { "@remotion/cli": "4.0.469", "react": "19.0.0", "react-dom": "19.0.0", "remotion": "4.0.469" }
+}
