@@ -127,15 +127,11 @@ class Lightning:
             for o in seg: o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
             s.o.append(seg)
         s.glow = [(n, n.inputs[1].default_value) for mt in bpy.data.materials if mt.node_tree for n in mt.node_tree.nodes if n.name == 'glow' and mt.name.startswith(('cloud', 'funnel'))]; s.w = [(n, n.inputs[1].default_value) for n in bpy.context.scene.world.node_tree.nodes if n.bl_idname == 'ShaderNodeBackground']
-    def level(s, t):
-        k = 0
-        for a in s.t:
-            u = t-a
-            if 0 <= u < .75: k = max(k, math.exp(-u*7)*(1 if u < .07 or u > .13 else .35)+(.55*math.exp(-(u-.2)*9) if u > .2 else 0))
-        return k
+    def level(s, t):   # one flash that blooms in two frames and fades; no strobing
+        return max([min(1, (t-a)/.05)*math.exp(-max(0, t-a-.07)*4.5) for a in s.t if 0 <= t-a < 1.4] or [0])
     def at(s, t):
         k = s.level(t); s.l.data.energy = s.pw*k
         for a, seg in zip(s.t, s.o):
-            for o in seg: o.hide_render = not 0 <= t-a < .20
+            for o in seg: o.hide_render = not 0 <= t-a < .24
         for n, b in s.glow: n.inputs[1].default_value = b*(1+1.7*k)
         for n, b in s.w: n.inputs[1].default_value = b*(1+.8*k)

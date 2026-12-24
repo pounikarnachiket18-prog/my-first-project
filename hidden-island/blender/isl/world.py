@@ -58,8 +58,8 @@ class DeckCam:
     """Operator standing on the moving deck: follows position fully but absorbs part of the roll, so the horizon still swings."""
     def __init__(s, ship, lens=30, keep=.55): s.c = camera((0, 0, 10), (0, 1, 10), lens); s.sh = ship; s.keep = keep; s.c.data.clip_start = .05
     def at(s, loc, tgt, lens=None, shake=0, t=0, roll=0):
-        a, b = s.sh.w(loc), s.sh.w(tgt); n = lambda f, q: math.sin(t*f+q)*.6+math.sin(t*f*2.3+q*2)*.4; a = a+Vector((n(9, 1), n(8, 4), n(11, 2)))*.030*shake; aim(s.c, a, b); q = s.c.rotation_euler.to_quaternion(); f = q@Vector((0, 0, -1)); up = (s.sh.root.matrix_world.to_quaternion()@Vector((0, 0, 1))).lerp(Vector((0, 0, 1)), 1-s.keep)
-        r = f.cross(up).normalized(); u = r.cross(f); M = Matrix((r, u, -f)).transposed().to_quaternion()@__import__('mathutils').Quaternion((0, 0, 1), R(roll+.5*shake*n(7, 3))); s.c.rotation_euler = M.to_euler()
+        a, b = s.sh.w(loc), s.sh.w(tgt); n = lambda f, q: math.sin(t*f+q)*.6+math.sin(t*f*2.3+q*2)*.4; a = a+Vector((n(4.1, 1), n(3.6, 4), n(4.7, 2)))*.030*shake; aim(s.c, a, b); q = s.c.rotation_euler.to_quaternion(); f = q@Vector((0, 0, -1)); up = (s.sh.root.matrix_world.to_quaternion()@Vector((0, 0, 1))).lerp(Vector((0, 0, 1)), 1-s.keep)
+        r = f.cross(up).normalized(); u = r.cross(f); M = Matrix((r, u, -f)).transposed().to_quaternion()@__import__('mathutils').Quaternion((0, 0, 1), R(roll+.5*shake*n(3.1, 3))); s.c.rotation_euler = M.to_euler()
         if lens: s.c.data.lens = lens
 def fly(c, loc, tgt, lens=None, roll=0):
     aim(c, loc, tgt)
@@ -73,11 +73,14 @@ def wet(k=1.):
         if not m: continue
         b = next(x for x in m.node_tree.nodes if x.bl_idname == 'ShaderNodeBsdfPrincipled'); b.inputs['Roughness'].default_value = .55-.33*k; t = NT(m.node_tree); l = b.inputs['Base Color'].links
         if l and l[0].from_node.name != 'wet': h = t.node('ShaderNodeHueSaturation'); h.name = 'wet'; s = l[0].from_socket; t.l.new(s, h.inputs['Color']); t.l.new(h.outputs[0], b.inputs['Base Color']); h.inputs['Value'].default_value = 1-.42*k; h.inputs['Saturation'].default_value = 1+.1*k
+from isl.act import *
+BLUR = not os.environ.get('NOBLUR')
 def run(shot, out, frames, w=648, h=1152, spp=5, threads=4, dn=True):
     import time; sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = dn; c.use_light_tree = False; c.auto_scrambling_distance = True
     c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 48; c.seed = 7; c.caustics_reflective = c.caustics_refractive = False; sc.world.cycles.sampling_method = 'MANUAL'; sc.world.cycles.sample_map_resolution = 256; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; os.makedirs(out, exist_ok=True)
+    r.use_motion_blur = BLUR; r.motion_blur_shutter = .5; r.fps = 30
     for f in frames:
         p = f'{out}/{f:04d}.png'
         if os.path.exists(p): continue
         if os.path.exists('/tmp/STOP_ISL'): break
-        t0 = time.time(); sc.frame_set(f); shot(f/30); bpy.context.view_layer.update(); t1 = time.time(); r.filepath = p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png', p); print('FRAME', f, round(time.time()-t0, 1), 'setup', round(t1-t0, 1), flush=True)
+        t0 = time.time(); blur_pose(shot, f) if BLUR else shot(f/30); sc.frame_set(f); bpy.context.view_layer.update(); t1 = time.time(); r.filepath = p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png', p); print('FRAME', f, round(time.time()-t0, 1), 'setup', round(t1-t0, 1), flush=True)

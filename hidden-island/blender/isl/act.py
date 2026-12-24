@@ -1,0 +1,79 @@
+"""Continuous acting: faces that blend instead of swapping, gestures with weight, and true motion blur."""
+import math, bpy
+from lib import people as PP
+from lib.people import *
+#            size  tilt   lift  half-width curve  open  round
+FACE = dict(calm=(1, 0, 0, .045, -.008, 0, 0), stern=(1, -.022, -.004, .05, .010, 0, 0), happy=(1, .008, .012, .07, -.065, 0, 0), worry=(1.12, .026, .012, .05, .040, 0, 0), shock=(1.28, .02, .03, .032, 0, .042, 1),
+            shout=(1.05, -.016, .004, .064, 0, .050, 0), smirk=(1, -.010, .004, .055, -.022, 0, 0), strain=(.86, -.024, -.010, .056, 0, .016, 0), awe=(1.2, .008, .026, .036, 0, .022, 1))
+def sm(t, a, d):
+    """Smooth 0..1 starting at a and lasting d seconds, no velocity jump at either end."""
+    u = min(1, max(0, (t-a)/d)); return u*u*u*(u*(6*u-15)+10)
+def swing(t, a, d, wind=.10, over=.07):
+    """A gesture with weight: small wind-up, travel, slight overshoot, settle."""
+    u = (t-a)/d
+    if u <= 0: return 0.
+    return sm(t, a, d)-wind*math.sin(math.pi*min(1, u/.45))**2*(u < .45)+(over*math.exp(-(u-.8)*3.2)*math.sin((u-.8)*5.2)*sm(u, .8, .35) if u > .8 else 0)
+def keys(t, K, d=.28):
+    """Blend tuples through [(time, value), ...]; every change takes d seconds."""
+    v = tuple(K[0][1])
+    for a, w in K[1:]:
+        k = sm(t, a, d); v = tuple(p+(q-p)*k for p, q in zip(v, w))
+    return v
+def talk(t, spans, rate=3.6):
+    """Jaw opening 0..1 while a line is spoken; becomes real lip timing once the voice is recorded."""
+    k = max([sm(t, a, .10)*(1-sm(t, b-.14, .14)) for a, b in spans] or [0]); return k*(.50+.34*math.sin(t*2*math.pi*rate)+.16*math.sin(t*2*math.pi*rate*.57+1))
+def lids(t, at):
+    """Eyelid closure 0..1: 3 frames down, 1 shut, 4 up."""
+    return max([sm(t, a, .09)*(1-sm(t, a+.12, .15)) for a in at] or [0])
+def act(s, t, K, look=((0, (0, 0)),), blink=(), say=(), d=.28):
+    """K = [(time, expression), ...]. Same features and sizes as Person.expr, but every value is continuous."""
+    size, tilt, lift, mw, mc, mo, rd = keys(t, [(a, FACE[e]) for a, e in K], d); lx, lz = keys(t, list(look), .16); lid = lids(t, blink); jaw = talk(t, say)
+    if jaw: mo = mo*.45+.046*jaw; mw = max(mw, .050)+.010*jaw
+    for o in s.face: bpy.data.objects.remove(o)
+    s.face = []; H = s.head; S = s.hs; add = s.face.append; k = s.k; ik = mat('inkface', INK, flat=True); wh = mat('eyew', '#ffffff', flat=True); dx = k.get('eyex', .105); ez = k.get('eyez', .285); my = k.get('mouthz', .095); rx = .025*size; rz = .037*size; op = 1-lid
+    for sx in (-1, 1):
+        if lid > .78: add(brush(S, [(sx*dx-.035, ez), (sx*dx, ez-.018), (sx*dx+.035, ez)], .012, ik, .010, H))
+        else:
+            zz = ez-.012*lid
+            if k.get('bigeye'): add(patch(S, ell(sx*dx, zz, .046*size, .056*size*op), wh, .008, H))
+            add(patch(S, ell(sx*dx+lx*.018, zz+lz*.015*op, rx, rz*op), ik, .011, H))
+            if lid < .5: add(patch(S, ell(sx*dx+lx*.018+.009, zz+(lz*.015+.013)*op, .0085, .0105*op, 12), wh, .016, H))
+        if k.get('glasses'): c = [(x, S.y(x, z)-.028, z) for x, z in ell(sx*dx, ez, .066, .064, 28)]; add(tube(c+[c[0]], .0065, mat('wire', '#241a16', .1, .4), 6, H))
+        bw = k.get('brow', 1); bz = ez+.075+lift-.008*lid; add(brush(S, [(sx*(dx-.045), bz+tilt), (sx*dx, bz+.022), (sx*(dx+.05), bz-tilt*.8)], [.018*bw, .026*bw, .010*bw], mat('brow_'+k.get('browcol', INK), k.get('browcol', INK), flat=True), .012, H))
+    if k.get('glasses'): add(tube([(-dx+.066, S.y(.04, ez)-.03, ez), (0, S.y(0, ez)-.036, ez+.012), (dx-.066, S.y(.04, ez)-.03, ez)], .0065, mat('wire', '#241a16', .1, .4), 6, H))
+    o = .064 if k.get('beard') == 'full' else .011
+    if mo < .007: add(brush(S, [(-mw, my-mc*.5), (0, my+mc*.5), (mw, my-mc*.5)], .013+mo*.6, ik, o, H))
+    else:
+        f = .25+.75*rd; add(patch(S, [(x, my+.018*(1-rd)+(z-my)*f if z > my else z) for x, z in ell(0, my, mw, mo, 28)], ik, o, H, centre=(0, my-.004)))
+        if rd < .5 and mo > .020:
+            add(patch(S, ell(0, my-mo*.62, mw*.55, mo*.30, 20), mat('tongue', '#e8607a', flat=True), o+.005, H)); h = .014*min(1, (mo-.016)/.02); add(patch(S, [(-mw*.7, my+.010), (mw*.7, my+.010), (mw*.6, my+.010-h), (-mw*.6, my+.010-h)], wh, o+.005, H))
+    for sx in (-1, 1):
+        if k.get('freckles'):
+            for a, b in ((-.02, .0), (.012, .012), (.03, -.012)): add(patch(S, ell(sx*(dx+.055)+a, ez-.085+b, .006, .006, 10), mat('freck', '#d98a63', flat=True), .009, H))
+        elif k.get('blush', True): add(patch(S, ell(sx*(dx+.07), ez-.095, .036, .021), mat('blush', '#f3bdb0', flat=True), .006, H))
+    if k.get('scar'): add(brush(S, [(.165, .37), (.150, .29), (.175, .215)], .009, mat('scar', '#c98f84', flat=True), .013, H))
+    s.expr_now = None
+def _snap(): return {o: (o.location.copy(), o.rotation_euler.copy(), o.scale.copy()) for o in bpy.data.objects if o.rotation_mode not in ('QUATERNION', 'AXIS_ANGLE')}
+KEYED = []
+def blur_pose(shot, f, shutter=.5, fps=30):
+    """Evaluate the shot either side of the frame and key the difference, so Cycles blurs real motion."""
+    for o in KEYED:
+        try: o.animation_data_clear()
+        except ReferenceError: pass
+    KEYED.clear(); bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'; h = shutter/2; face = lambda: {o for o in bpy.data.objects}
+    shot((f-h)/fps); A = {o.name: v for o, v in _snap().items()}; shot((f+h)/fps); B = {o.name: v for o, v in _snap().items()}; shot(f/fps)
+    fc = {o.name for p in PERSONS for o in p.face}
+    for n, (l0, r0, s0) in A.items():
+        if n in fc or n not in B: continue
+        l1, r1, s1 = B[n]
+        if (l1-l0).length < 1e-5 and max(abs(x-y) for x, y in zip(r0, r1)) < 1e-5 and (s1-s0).length < 1e-5: continue
+        o = bpy.data.objects.get(n); r1.make_compatible(r0)
+        if o is None or o.hide_render or max(abs(x-y) for x, y in zip(r0, r1)) > .9 or (l1-l0).length > 20: continue
+        for q, l, r, s in ((f-h, l0, r0, s0), (f+h, l1, r1, s1)):
+            o.location = l; o.rotation_euler = r; o.scale = s
+            for c in ('location', 'rotation_euler', 'scale'): o.keyframe_insert(c, frame=q)
+        KEYED.append(o)
+PERSONS = []
+_i = PP.Person.__init__
+def _init(s, *a, **k): _i(s, *a, **k); PERSONS.append(s)
+PP.Person.__init__ = _init
