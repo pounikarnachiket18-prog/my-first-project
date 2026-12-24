@@ -176,7 +176,7 @@ def i3():
     for i in range(34):
         x=rs.uniform(7.6,10.6); y=rs.uniform(-3,2.9); z=D(x)+rs.uniform(.05,.35)*(x-6.6); k=rs.choice([6,7,8,14]); q=rs.uniform(.5,.85); tt=1.0+.35*(y+3)/2+.2*rs.random(); a.add(k,(x,y,z),q,-1,(0,0,i),tt); g.add(k,(x,y,z),q,tt+.12,(0,0,i))
     for y in (-2.4,-.9,1.6): a.add(0,(10.2,y,D(10)),.46,-1,(0,0,y),1.2+(y+3)*.17); g.add(3,(10.2,y,D(10)),.46,1.35+(y+3)*.17,(0,0,y))
-    def f(t): s.at((2,-60),t,.4); a.at(t); g.at(t); walk(m,t,(6.4,-2.5),180,.95,.46,carry=((-.16,-.30,.98),(.20,-.28,1.02))); br.location=(.02,-.34,.72); face(m,'happy',(0,0),blinks(t,1)); idle(j,t,3,hr=(.3,-.3,1.0+.2*math.sin(t*6))); j.place((7.2,1.5,D(7.2)),-110); face(j,'happy',(0,0),blinks(t,4)); q=ease(t,0,3.4); aim(c,lerp((2.6,.6,D(3)+1.6),(3.1,-.1,D(3)+1.4),q),V3(8,-.05,D(8)+.95)); c.data.lens=25
+    def f(t): s.at((2,-60),t,.4); a.at(t); g.at(t); walk(m,t,(6.4,-2.5),180,.95,.46,carry=((-.16,-.30,.98),(.20,-.28,1.02))); m.head.rotation_euler.z+=R(12+36*ease(t,.8,1.6)); br.location=(.02,-.34,.72); face(m,'happy',(0,0),blinks(t,1)); idle(j,t,3,hr=(.3,-.3,1.0+.2*math.sin(t*6))); j.place((7.2,1.5,D(7.2)),-110); face(j,'happy',(0,0),blinks(t,4)); q=ease(t,0,3.4); aim(c,lerp((2.6,.6,D(3)+1.6),(3.1,-.1,D(3)+1.4),q),V3(8,-.05,D(8)+.95)); c.data.lens=25
     return f
 def j1():
     m=PacMap(); c=cams(34)
