@@ -91,7 +91,7 @@ def person(name, male, skintex, tint, age, weight, height, suit, suitk, top, cap
     elif cap and cap[0] == "topi":     # the flat Himachali cap: grey wool body, bright woven front band
         n = 48; V = []; F = []; rows = [(-.004, 1.09), (.0, 1.11), (.055, 1.12), (.058, 1.10), (.082, 1.06), (.090, .98), (.092, .5), (.092, .02)]; rx = xm; ry = (y1 - y0) / 2
         for h, s_ in rows:
-            for i in range(n): a = 2 * math.pi * i / n; x = rx * s_ * math.cos(a); y = ym + ry * s_ * math.sin(a); V.append((x, y, float(line(y)) + .004 + h))
+            for i in range(n): a = 2 * math.pi * i / n; x = rx * s_ * math.cos(a); y = ym + ry * s_ * math.sin(a); l_ = float(line(y)); V.append((x, y, l_ + .004 + h * (zt + .016 - l_) / .092))
         for r in range(len(rows) - 1): F += [(r * n + i, r * n + (i + 1) % n, (r + 1) * n + (i + 1) % n, (r + 1) * n + i) for i in range(n)]
         me = bpy.data.meshes.new("topi"); me.from_pydata(V, [], F); k = M(name + "_band", cap[1], .8, Sheen_Weight=.4); P = k.coord(); s_ = k.node("SeparateXYZ", {0: P}).outputs; w = k.math('FRACT', k.math('MULTIPLY', k.math('ADD', k.math('ABSOLUTE', k.math('SUBTRACT', k.math('FRACT', k.math('MULTIPLY', s_[0], 38.)), .5)), k.math('MULTIPLY', s_[2], 36.)), 1.)); k.base(k.mix(k.math('LESS_THAN', w, .28), (*cap[1], 1), (.85, .62, .12, 1))); k.bump(k.noise(300, 2, P), .5, .002)
         o = add(name + "_cap", me, [m_wool(name + "_capw", (.30, .28, .26)), k.m], C, b, rig); o.vertex_groups["head"].add(range(len(V)), 1., 'REPLACE'); objs.append(o)

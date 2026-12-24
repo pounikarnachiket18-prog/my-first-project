@@ -63,10 +63,10 @@ def veil(I, name, mat):
     def w(v): t = min(1, max(0, (zt - .14 - v.z) / .14)); return {"head": 1 - t, "spine_03": t}
     return put(I, name, V, F, [mat], w)
 def garland(I, name, C, pts, r=.034):
-    ms = [M("gar_red", (.50, .012, .02), .7, Sheen_Weight=.3).m, M("gar_mar", (.95, .42, .01), .8).m, M("gar_wht", (.88, .86, .78), .7).m]; Bs = [Batch(name + str(i), m, C) for i, m in enumerate(ms)]; g = np.random.default_rng(2); P_ = [Vector(p) for p in pts]; L = 0; nx = 0
+    ms = [M("gar_red", (.50, .012, .02), .7, Sheen_Weight=.3).m, M("gar_mar", (.95, .42, .01), .8).m, M("gar_wht", (.88, .86, .78), .7).m]; Bs = [Batch(name + str(i), m, C) for i, m in enumerate(ms)]; g = np.random.default_rng(2); P_ = [Vector(p) for p in pts]; L = 0; nx = 1e-4; st = (sum((b - a).length for a, b in zip(P_, P_[1:])) - 2e-3) / 63; ix = 0
     for a, b in zip(P_, P_[1:]):
         d = (b - a).length; 
-        while nx < L + d: p = a.lerp(b, (nx - L) / d); k = int(nx / .034) % 8; B = Bs[0 if k < 5 else 2 if k == 6 else 1]; [detail.flower(B, p + Vector(g.normal(0, .009, 3)), r * g.uniform(.95, 1.25), g) for _ in range(4)]; nx += .030
+        while nx < L + d and ix < 64: p = a.lerp(b, (nx - L) / d); k = ix % 8; ix += 1; B = Bs[0 if k < 5 else 2 if k == 6 else 1]; [detail.flower(B, p + Vector(g.normal(0, .009, 3)), r * g.uniform(.95, 1.25), g) for _ in range(4)]; nx += st
         L += d
     return [b.done() for b in Bs]
 # ------------------------------------------------------------------ poses
@@ -83,13 +83,18 @@ def couple(GR, BD, S_M, cream, mar):
     person(GR, 1, "young_caucasian_male2", (.66, .47, .35), .46, .5, .58, S_M, (.2, 2.4, (1, .92, .78)), ("coat", cream, None), None, "short01", "shoes03")
     person(BD, 0, "young_caucasian_female2", (.74, .55, .43), .40, .46, .47, "female_casualsuit01", (.3, .3, (1, .3, .3)), ("coat", mar, None), None, "braid01", "shoes02")
     I = info(GR); hz = I["R"]["thigh_l"].translation.z; gz = I["zt"]; br = m_brocade("grm_br", cream, sc=15., band=((hz + .28 - .75, hz + .28 - .69),)); bpy.data.objects[GR + "_top"].data.materials[0] = br; skirt(I, GR + "_sk", hz + .02, hz - .48, (.205, .155), (.265, .215), br, 7, .010); turban(I, GR + "_saf", (.50, .012, .05), (.90, .58, .18)); [beads(I, GR + f"_p{i}", M("w_pearl", (.92, .88, .80), .2).m, .012 - .01 * i, .098 + .012 * i, .098 + .010 * i, .11 + .07 * i, .0085, n=74 + 14 * i, yo=.012) for i in range(3)]
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get(); hits = [BVHTree.FromObject(bpy.data.objects[GR + q], dg) for q in ("_top", "_sk")]
+    def drape(v):                                       # lay the stole on the chest and coat instead of in the air
+        ys = [h[0].y for h in (b.ray_cast(Vector((v[0], -1.2, v[2])), Vector((0, 1, 0))) for b in hits) if h[0] is not None]; return (v[0], min(ys) - .020 + .004 * math.sin(v[0] * 90), v[2]) if ys else v
     st = m_brocade("grm_stole", (.42, .012, .03), sc=22.); nk = I["R"]["neck_01"].translation
     for s in (1, -1):
         V = []; 
         for j in range(25):
             u = j / 24
             for q in range(5): e = (q / 4 - .5) * .125; V.append((s * (.118 + e + .02 * u), (nk.y + .105 - .27 * min(1, u * 4)) - .055 * math.sin(min(1, u * 1.5) * math.pi) * (u > .2) + .006 * math.sin(e * 90), nk.z + .02 + .030 * math.sin(min(1, u * 4) * math.pi) - max(0, u - .22) * 1.05))
-        put(I, GR + f"_st{s}", V, [(j * 5 + q, j * 5 + q + 1, j * 5 + q + 6, j * 5 + q + 5) for j in range(24) for q in range(4)], [st], "spine_03")
+        V = [drape(v) if i >= 6 * 5 else v for i, v in enumerate(V)]
+        put(I, GR + f"_st{s}", V, [(j * 5 + q, j * 5 + q + 1, j * 5 + q + 6, j * 5 + q + 5) for j in range(24) for q in range(4)], [st], lambda v, a=nk.z - .30, b_=hz + .02: (lambda t: {"spine_03": max(0, 1 - 2 * t), "spine_01": 1 - abs(2 * t - 1), "pelvis": max(0, 2 * t - 1)})(min(1, max(0, (a - v.z) / (a - b_)))))
     I = info(BD); hz = I["R"]["thigh_l"].translation.z; b1 = m_brocade("brd_top", mar, sc=24.); bpy.data.objects[BD + "_top"].data.materials[0] = b1; skirt(I, BD + "_leh", hz + .11, .012, (.185, .145), (.60, .56), m_brocade("brd_leh", mar, sc=12., band=((.03, .16), (.20, .23), (.46, .48))), 26, .026, pw=.85); veil(I, BD + "_veil", m_brocade("brd_veil", (.36, .012, .02), sc=17., rough=.6)); go = GOLD(); red = M("w_bang", (.55, .01, .02), .2, Coat_Weight=.6).m
     beads(I, BD + "_n1", go, .035, .072, .070, .03, .0085, n=64); beads(I, BD + "_n2", go, .010, .092, .088, .13, .0095, n=80); beads(I, BD + "_n3", M("w_emer", (.01, .22, .09), .1, Coat_Weight=1.).m, .020, .084, .080, .075, .008, n=40); bangles(I, BD + "_bg", [go, red, red])
     yc = (I["y0"] + I["y1"]) / 2; T_ = Batch(BD + "_tik", go, I["C"]); HH = I["zt"] - I["zc"]; T_.ball((0, I["y0"] - .010, I["zt"] - .30 * HH), .013, 10, 8, (1, .5, 1.2)); [T_.ball((0, I["y0"] - .006 + i * .010, I["zt"] - .30 * HH + .017 + i * .0135), .0042, 5, 4) for i in range(6)]; conv(I, T_.done(), "head")
@@ -111,13 +116,17 @@ if __name__ == "__main__":
     I = info("GF1"); hz = I["R"]["thigh_l"].translation.z; skirt(I, "GF1_leh", hz + .05, .015, (.20, .16), (.47, .43), m_brocade("gf1_leh", (.012, .16, .17), sc=13., band=((.03, .13),)), 24, .022, pw=.9); beads(I, "GF1_n", go, .02, .085, .080, .09, .008, n=60, yo=0)
     print("dressed", round(time.time() - t0, 1), flush=True); bpy.context.view_layer.update(); C = coll("TMPB"); out = []
     USE = dict(GRM="frozen", BRD="frozen flinch", GRS="varmala", BRS="varmala", PND="namaste shock point", GM1="clap film shock duck", GF1="clap mouth shock")
+    def held(nm, p, r, D):
+        if p not in ("varmala", "frozen", "varm", "give"): return []
+        Pm, _ = r.solve(D); h = {s: Pm[f"hand_{s}"].translation + D[f"hand_{s}"].normalized() * .085 for s in "lr"}; a, b = h["l"], h["r"]; pts = [a.lerp(b, t) + Vector((0, -.16 * math.sin(math.pi * t), -.62 * (1 - (2 * t - 1) ** 2) ** .62)) for t in np.linspace(0, 1, 40)] + [b.lerp(a, t) + Vector((0, .05 * math.sin(math.pi * t), -.10 * math.sin(math.pi * t))) for t in np.linspace(0, 1, 14)]; return garland(I, f"gl_{nm}{p}", bpy.data.collections[nm], pts)
     for nm, ps in USE.items():
         for p in ps.split():
             tmp = []
             if p in ("varmala", "frozen"):                       # each holds an open garland between the hands
-                r = Rig(nm); D = {}; bake.POSES[p](D, r); Pm, _ = r.solve(D); h = {s: Pm[f"hand_{s}"].translation + D[f"hand_{s}"].normalized() * .085 for s in "lr"}; a, b = h["l"], h["r"]; pts = [a.lerp(b, t) + Vector((0, -.16 * math.sin(math.pi * t), -.62 * (1 - (2 * t - 1) ** 2) ** .62)) for t in np.linspace(0, 1, 40)] + [b.lerp(a, t) + Vector((0, .05 * math.sin(math.pi * t), -.10 * math.sin(math.pi * t))) for t in np.linspace(0, 1, 14)]; tmp = garland(I, f"gl_{nm}{p}", bpy.data.collections[nm], pts)
+                r = Rig(nm); D = {}; bake.POSES[p](D, r); tmp = held(nm, p, r, D)
             out.append(bake.bake(nm, p, C, None)); [bpy.data.objects.remove(o) for o in tmp]
     bpy.ops.file.pack_all(); bpy.data.libraries.write(OUT + "crowd2.blend", set(out), fake_user=True, compress=False); print("baked", len(out), round(time.time() - t0, 1), flush=True)
+    import banim; banim.clips(dict(GRM="varm", BRD="varm", GRS="give", BRS="give", PND="pray", GM1="clap gaspc", GF1="clap gaspm"), "anim2", held)
     if len(_a) > 3:
         for nm in USE: bpy.data.collections[nm].hide_render = True
         V = coll("SHOW")
