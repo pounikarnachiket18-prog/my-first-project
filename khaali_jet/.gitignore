@@ -7,3 +7,4 @@ node_modules/
 __pycache__/
 *.blend1
 remotion/public/film.mp4
+assets/dem.npy

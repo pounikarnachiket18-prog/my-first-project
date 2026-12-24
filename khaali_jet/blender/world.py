@@ -15,35 +15,58 @@ def fbm(x, y, sc, octv, seed, ridged=False):
         n = vnoise(x, y, seed + o); n = (1 - abs(2 * n - 1)) ** 1.6 if ridged else n; s = s + a * n; t += a; a *= .5; x = x * 2.03 + 7; y = y * 2.03 + 3
     return s / t
 def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
-FLAT = [(0, 0, 330, 520), (0, 2740, 90, 330), (0, 4000, 95, 210), (0, 5350, 150, 700)]
+FLAT = [(0, 0, 190, 420), (0, 2740, 90, 330), (0, 4000, 95, 210), (0, 5350, 150, 700)]
 def street(y): return 7.5 * np.sin((np.asarray(y, float) - 2500) / 62.) * sm(2500, 2560, y)      # winding bazaar lane
+DEM = np.load(A + "dem.npy")
+def dem(x, y):
+    u = np.clip((np.asarray(x, float) + 8400) / 12, 0, DEM.shape[1] - 1.001); v = np.clip((np.asarray(y, float) + 8400) / 12, 0, DEM.shape[0] - 1.001); i = u.astype(int); j = v.astype(int); a = u - i; b = v - j
+    return (DEM[j, i] * (1 - a) + DEM[j, i + 1] * a) * (1 - b) + (DEM[j + 1, i] * (1 - a) + DEM[j + 1, i + 1] * a) * b
 def height(x, y):
-    x = np.asarray(x, float); y = np.asarray(y, float); mid = 60 * np.sin(y / 1100.); d = abs(x - mid)
-    roll = (fbm(x, y, 420, 4, 1) - .5) * 46 + (fbm(x, y, 60, 3, 9) - .5) * 3.
+    """Real Kullu valley relief, a levelled strip where the story happens, terraced lower slopes and fine ridge detail."""
+    x = np.asarray(x, float); y = np.asarray(y, float); d = abs(x); w = sm(110, 520, d) + .0
+    K = np.maximum(dem(x, y), -8) * w; hi = np.clip(K / 260, 0, 1.6)
+    K = K * (1 + .60 * sm(180, 1500, K) + .5 * sm(8500, 15000, y)); K = K + hi * ((fbm(x, y, 330, 6, 31, True) - .45) * 70 + (fbm(x, y, 70, 4, 37, True) - .45) * 13)
+    ter = sm(6, 16, K) * (1 - sm(110, 190, K)); st = 3.2; q = K / st; fl = np.floor(q); K = K * (1 - ter) + ter * st * (fl + sm(.70, 1., q - fl))
     f = 0
     for cx, cy, rx, ry in FLAT: f = np.maximum(f, 1 - sm(.8, 1.7, np.hypot((x - cx) / rx, (y - cy) / ry)))
-    z = roll * (1 - f) + (fbm(x, y, 26, 2, 21) - .5) * .5 * f
-    m = sm(260, 2300, d) ** 1.25; z = z + m * (300 + 1500 * fbm(x, y, 1900, 8, 31, True)) * .95
-    e = sm(7200, 13000, y); z = z + e * (500 + 2600 * fbm(x, y, 2600, 8, 51, True)); b = sm(-2600, -7000, -(-y)) if False else sm(2400, 7000, -y); return z + b * (400 + 1500 * fbm(x, y, 2100, 7, 61, True))
+    roll = ((fbm(x, y, 420, 4, 1) - .5) * 12 + (fbm(x, y, 60, 3, 9) - .5) * 1.8) * (1 - hi.clip(0, 1))
+    return K * (1 - .0 * f) + roll * (1 - f) + (fbm(x, y, 26, 2, 21) - .5) * .5 * f
+def forest(x, y, z):
+    """0..1 conifer cover: slopes between the terraces and the tree line, broken by gullies and avalanche paths."""
+    m = fbm(x, y, 620, 5, 71) + .35 * (fbm(x, y, 120, 3, 77, True) - .5); return sm(10, 55, z) * (1 - sm(900, 1350, z + 260 * (fbm(x, y, 500, 3, 79) - .5))) * sm(.40, .50, m)
+def scatter(name, src, pts, rot, scl, C):
+    """Instances src (one object, feet at its origin) on tiny quads: thousands of copies cost one object."""
+    pts = np.asarray(pts, float); a = np.asarray(rot, float); s_ = np.asarray(scl, float); n = len(pts)
+    if not n: return
+    c, d = np.cos(a), np.sin(a); q = np.array([(-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5)]); V = np.zeros((n, 4, 3))
+    for i, (u, v) in enumerate(q): V[:, i, 0] = pts[:, 0] + s_ * (u * c - v * d); V[:, i, 1] = pts[:, 1] + s_ * (u * d + v * c); V[:, i, 2] = pts[:, 2]
+    me = bpy.data.meshes.new(name); me.from_pydata(V.reshape(-1, 3).tolist(), [], np.arange(4 * n).reshape(-1, 4).tolist()); o = bpy.data.objects.new(name, me); C.objects.link(o); o.instance_type = 'FACES'; o.use_instance_faces_scale = True; o.show_instancer_for_render = False
+    k = bpy.data.objects.new(name + "_src", src.data); k.parent = o; k.rotation_mode = 'QUATERNION'; C.objects.link(k); return o
 def ground_mat():
     k = M("snow_ground", (.8, .84, .9), .75, 0., Specular_IOR_Level=.3); P = k.pos(); g = k.node("NewGeometry"); nz = k.node("SeparateXYZ", {0: g.outputs["Normal"]}).outputs[2]; xyz = k.node("SeparateXYZ", {0: P}).outputs
     far = k.tex(TX + "snow_field_aerial_diff.jpg", vec=k.scale(P, .012)).outputs[0]; near = k.tex(TX + "snow_02_diff.jpg", vec=k.scale(P, .22)).outputs[0]
-    cd = k.node("CameraData").outputs["View Distance"]; nf = mapr(k, cd, 40, 260); snow = k.mix(nf, k.mix(.65, near, (.84, .88, .94, 1)), k.mix(.72, far, (.84, .88, .95, 1)))
+    cd = k.node("CameraData").outputs["View Distance"]; nf = mapr(k, cd, 40, 260); snow = k.mix(nf, k.mix(.42, near, (.86, .89, .94, 1)), k.mix(.72, far, (.84, .88, .95, 1)))
     rk = k.tex(TX + "rock_face_03_diff.jpg", vec=k.scale(P, .010), proj='BOX').outputs[0]; rk = k.mix(1., rk, (.62, .60, .62, 1), 'MULTIPLY')
     n = k.math('MULTIPLY', k.math('SUBTRACT', k.noise(.012, 8, P, .62), .5), .55); slope = mapr(k, k.math('ADD', nz, n), .80, .66)
-    c = k.mix(slope, snow, rk)
+    # wind-packed snow is not white paint: broad grey-blue drifts, sun crust, and rock dust below the cliffs
+    snow = k.mix(mapr(k, k.noise(.006, 6, P, .6), .42, .68, 0, .55), snow, (.60, .66, .76, 1)); rk = k.mix(mapr(k, k.noise(.03, 6, P, .65), .4, .7), rk, k.mix(1., rk, (.42, .38, .36, 1), 'MULTIPLY')); rk = k.mix(.55, rk, k.mix(1., rk, (.80, .88, 1.05, 1), 'MULTIPLY')); slope = mapr(k, k.math('ADD', k.math('ADD', nz, n), mapr(k, xyz[2], 300, 1900, 0, .16)), .74, .60); c = k.mix(slope, snow, rk)
+    fo = k.node("Attribute", attribute_name="forest").outputs[2]; vo = k.node("TexVoronoi", {"Vector": P, "Scale": .16}); dv = vo.outputs[0]; tr = k.mix(mapr(k, dv, .15, .75), (.042, .056, .040, 1), (.012, .018, .014, 1)); tr = k.mix(k.math('MULTIPLY', mapr(k, k.noise(.11, 4, P), .50, .68), .50), tr, (.52, .57, .62, 1)); thin = k.math('GREATER_THAN', k.math('ADD', fo, k.math('MULTIPLY', k.math('SUBTRACT', k.noise(.09, 3, P), .5), 1.1)), .55); c = k.mix(k.math('MULTIPLY', thin, mapr(k, cd, 300, 900, .35, 1.)), c, tr)
+    # stubble and frozen soil showing through the thin snow of the terraces and paths
+    low = mapr(k, xyz[2], 150, 60); st = mapr(k, k.noise(.21, 7, P, .68), .53, .66); c = k.mix(k.math('MULTIPLY', k.math('MULTIPLY', st, low), .55), c, k.mix(k.noise(2.2, 4, P), (.16, .115, .062, 1), (.36, .27, .15, 1)))
     # trodden, muddy lane through the bazaar and the school yard paths
     lane = k.math('MULTIPLY', mapr(k, k.math('ADD', k.math('ABSOLUTE', k.math('SUBTRACT', xyz[0], k.math('MULTIPLY', k.math('SINE', k.math('DIVIDE', k.math('SUBTRACT', xyz[1], 2500.), 62.)), mapr(k, xyz[1], 2500, 2560, 0, 7.5)))), k.math('MULTIPLY', k.noise(.5, 4, P), 3.)), 5.6, 3.6), k.math('MULTIPLY', mapr(k, xyz[1], 2480, 2520), mapr(k, xyz[1], 3010, 2970)))
-    dirt = k.mix(k.noise(1.6, 6, P, .65), (.15, .115, .085, 1), (.52, .50, .49, 1)); c = k.mix(k.math('MULTIPLY', lane, .9), c, dirt); k.base(c)
-    h = k.math('ADD', k.math('MULTIPLY', k.noise(.35, 5, P, .6), 1.), k.math('MULTIPLY', k.tex(TX + "snow_02_diff.jpg", True, k.scale(P, .22)).outputs[0], .25)); k.bump(h, .5, .35); k.haze(9500, .93, (.50, .64, .86)); return k.m
+    dirt = k.mix(mapr(k, k.noise(1.3, 7, P, .68), .40, .58), (.105, .078, .056, 1), (.60, .58, .57, 1)); c = k.mix(k.math('MULTIPLY', lane, .85), c, dirt); k.base(c)
+    h = k.math('ADD', k.math('MULTIPLY', k.noise(.35, 5, P, .6), 1.), k.math('MULTIPLY', k.tex(TX + "snow_02_diff.jpg", True, k.scale(P, .22)).outputs[0], .25)); tr_ = k.node('TexVoronoi', {'Vector': k.node('VectorMath', {0: P, 1: k.scale(k.node('TexNoise', {'Vector': P, 'Scale': 1.1}).outputs[1], .35)}, operation='ADD').outputs[0], 'Scale': 2.1}, feature='SMOOTH_F1').outputs[0]; foot = k.math('MULTIPLY', mapr(k, tr_, .12, .42), mapr(k, k.noise(.07, 4, P), .40, .56)); h = k.math('ADD', h, k.math('MULTIPLY', foot, .42)); k.bump(h, .75, .35); k.haze(24000, .88, (.55, .66, .82)); return k.m
 def grid(name, x0, x1, y0, y1, step, mat, C, hole=None, lift=0.):
     xs = np.arange(x0, x1 + .1, step); ys = np.arange(y0, y1 + .1, step); X, Y = np.meshgrid(xs, ys); Z = height(X, Y) + lift; nx, ny = len(xs), len(ys)
     i = np.arange((ny - 1) * nx).reshape(ny - 1, nx)[:, :-1].ravel(); cx = X.ravel()[i] + step / 2; cy = Y.ravel()[i] + step / 2
     if hole: i = i[~((cx > hole[0]) & (cx < hole[1]) & (cy > hole[2]) & (cy < hole[3]))]
     me = bpy.data.meshes.new(name); me.vertices.add(nx * ny); me.vertices.foreach_set("co", np.stack([X, Y, Z], -1).ravel()); q = np.stack([i, i + 1, i + nx + 1, i + nx], 1)
     me.loops.add(q.size); me.loops.foreach_set("vertex_index", q.ravel()); me.polygons.add(len(q)); me.polygons.foreach_set("loop_start", np.arange(0, q.size, 4)); me.update(calc_edges=True); me.polygons.foreach_set("use_smooth", [True] * len(q)); me.materials.append(mat); o = bpy.data.objects.new(name, me); C.objects.link(o); return o
+def attr(o):
+    n = len(o.data.vertices); co = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3); a = o.data.attributes.new('forest', 'FLOAT', 'POINT'); a.data.foreach_set('value', forest(co[:, 0], co[:, 1], co[:, 2]).astype(np.float32)); return o
 def terrain(C):
-    g = ground_mat(); grid("land_near", -480, 480, -720, 6480, 6, g, C); return grid("land_far", -7200, 7200, -9600, 15600, 40, g, C, (-440, 440, -680, 6440), -.6)
+    g = ground_mat(); attr(grid("land_near", -480, 480, -720, 6480, 6, g, C)); attr(grid("land_mid", -2400, 2400, -2400, 9600, 16, g, C, (-464, 464, -704, 6464), -.25)); return attr(grid("land_far", -8320, 8320, -8320, 20160, 48, g, C, (-2352, 2352, -2352, 9552), -1.5))
 
 # ---------------------------------------------------------------- materials
 MATS = {}
@@ -56,10 +79,12 @@ def mt(n):
     def slate(): k = M(n, rough=.7); d = pbr(k, "roof_slates_02", .45); k.base(snowcap(k, k.mix(1., d, (.75, .78, .85, 1), 'MULTIPLY'), .62, .90, .7, .8)); return k.m
     def tex(t, sc, tint=(1, 1, 1)): k = M(n, rough=.85); d = pbr(k, t, sc); k.base(snowcap(k, k.mix(1., d, (*tint, 1), 'MULTIPLY'), .75, .95)); return k.m
     T = dict(wood=lambda: wood("weathered_brown_planks", (1.05, .80, .62)), dark=lambda: wood("dark_wooden_planks", (.95, .72, .58)), stone=lambda: tex("stacked_stone_wall", .5), snow=snowmat, slate=slate, white=lambda: tex("painted_plaster_wall", .4, (.95, .93, .88)), blue=lambda: tex("painted_plaster_wall", .4, (.28, .52, .74)), green=lambda: tex("painted_plaster_wall", .4, (.30, .56, .42)), pink=lambda: tex("painted_plaster_wall", .4, (.86, .46, .40)), yellow=lambda: tex("painted_plaster_wall", .4, (.92, .70, .30)),
-             trimR=lambda: plain((.45, .035, .02)), trimB=lambda: plain((.03, .16, .36)), trimG=lambda: plain((.03, .24, .14)), trimY=lambda: plain((.75, .42, .04)), glass=lambda: M(n, (.03, .045, .06), .08).m, gold=lambda: M(n, (.95, .62, .18), .25, 1.).m, orange=lambda: M(n, (.92, .27, .015), .45, Subsurface_Weight=.0).m, apple=lambda: M(n, (.55, .02, .015), .3).m, leaf=lambda: M(n, (.05, .22, .03), .5).m, rope=lambda: M(n, (.05, .04, .035), .8).m, lamp=lambda: lampm(n), stone2=lambda: tex("stone_wall_04", .35, (.80, .76, .72)), hay=lambda: plain((.62, .43, .14), .9))
+             trimR=lambda: plain((.45, .035, .02)), trimB=lambda: plain((.03, .16, .36)), trimG=lambda: plain((.03, .24, .14)), trimY=lambda: plain((.75, .42, .04)), glass=lambda: M(n, (.03, .045, .06), .08).m, gold=lambda: M(n, (.95, .62, .18), .25, 1.).m, orange=lambda: M(n, (.92, .27, .015), .45, Subsurface_Weight=.0).m, apple=lambda: M(n, (.55, .02, .015), .3).m, leaf=lambda: M(n, (.05, .22, .03), .5).m, marigold=lambda: M(n, (.95, .42, .01), .8, Sheen_Weight=.3).m, marigold2=lambda: M(n, (.98, .20, .005), .8, Sheen_Weight=.3).m, saffron=lambda: M(n, (.95, .26, .02), .8).m, chilli=lambda: M(n, (.42, .012, .008), .35).m, maize=lambda: M(n, (.80, .45, .05), .5).m, ice=lambda: M(n, (.75, .88, .97), .06, Transmission_Weight=.75, IOR=1.31).m, metal=lambda: plain((.42, .43, .45), .38), clay=lambda: plain((.42, .15, .07), .8), sack=lambda: plain((.42, .31, .18), .95), cutwood=lambda: plain((.62, .42, .24), .8), bark=lambda: plain((.11, .085, .07), .95), dstone=lambda: plain((.20, .19, .185), .9), flame=lambda: flamem(n),
+             rope=lambda: M(n, (.05, .04, .035), .8).m, lamp=lambda: lampm(n), stone2=lambda: tex("stone_wall_04", .35, (.80, .76, .72)), hay=lambda: plain((.62, .43, .14), .9))
     for i, c in enumerate(((.62, .03, .03), (.85, .42, .02), (.03, .20, .45), (.05, .33, .15), (.80, .75, .66), (.42, .05, .28))): T[f"cloth{i}"] = (lambda c=c: cloth(n, c))
     MATS[n] = T[n](); return MATS[n]
 def lampm(n): k = M(n, (1, .7, .3), .4); k.set("Emission Color", (1, .55, .16, 1)); k.set("Emission Strength", 2.5); return k.m
+def flamem(n): k = M(n, (1, .5, .1), .5); k.set('Emission Color', (1, .42, .06, 1)); k.set('Emission Strength', 14.); return k.m
 def cloth(n, c): k = M(n, c, .85, Sheen_Weight=.2); s = k.node("SeparateXYZ", {0: k.coord()}); st = k.math('GREATER_THAN', k.math('FRACT', k.math('MULTIPLY', k.math('ADD', s.outputs[0], s.outputs[1]), 1.6)), .82); k.base(k.mix(st, (*c, 1), (.85, .75, .5, 1))); return k.m
 class Kit:
     """One batch per material; finish() joins everything into a single multi-material object."""
@@ -128,6 +153,7 @@ def house(name, C, w=7, l=8, wall="white", trim="trimB", floors=2, shop=False, s
         roof(K, W + 1.0, Ln + 1.0, top + .18 + h2, 1.9 + .25 * (seed % 3), 1.0)
     else: roof(K, w, l, top, 1.9, 1.1)
     if seed % 2 == 0: K["stone"].box((w * .22, l * .25, top + (3.9 if floors > 1 else 1.6)), (.7, .7, 1.7)); K["snow"].box((w * .22, l * .25, top + (4.8 if floors > 1 else 2.5)), (.8, .8, .16))
+    import detail; detail.house(K, w, l, floors, shop, seed, trim)
     return K.finish()
 def temple(C):
     """Small stone hill temple with a tall curved shikhara, gilt finial, saffron flag and a bell gate."""
@@ -144,7 +170,7 @@ def temple(C):
     K["dark"].tube((.9, 2.6, 16.6), (.9, 2.6, 21.6), .05); K["cloth1"].add([(.9, 2.6, 21.5), (.9, 2.6, 20.2), (1.7, 3.0, 20.95), (2.9, 3.3, 20.8)], [(0, 1, 2), (0, 2, 3)])
     for sx in (1, -1):
         for y in (-5.6, -2.6): K["dark"].box((sx * 2.6, y, 3.2), (.42, .42, 3.6)); K["trimR"].box((sx * 2.6, y, 4.7), (.62, .62, .3)); K["trimY"].box((sx * 2.6, y, 1.9), (.56, .56, .3))
-    K["dark"].box((0, -4.1, 5.0), (6.6, 4.4, .3)); T = Kit("_tr", C); roof(T, 5.6, 4.6, 5.1, 1.5, .7); q = T.finish(); q.data.transform(Matrix.Translation((0, -4.3, 0))); o = K.finish()
+    import detail; detail.temple(K); K["dark"].box((0, -4.1, 5.0), (6.6, 4.4, .3)); T = Kit("_tr", C); roof(T, 5.6, 4.6, 5.1, 1.5, .7); q = T.finish(); q.data.transform(Matrix.Translation((0, -4.3, 0))); o = K.finish()
     with bpy.context.temp_override(active_object=o, selected_editable_objects=[o, q], selected_objects=[o, q], object=o): bpy.ops.object.join()
     return o
 def temple_bell(C):
@@ -158,7 +184,7 @@ def school(C):
         if i % 3 == 1: K["trimB"].box((-4.05, y, 1.95), (.12, 1.2, 2.3))
         else: window(K, (-4.0, y, 2.7), 'x-', 1.5, 1.3, "trimB")
         K["dark"].box((-6.2, y - 2, 2.2), (.2, .2, 3.4))
-    K["stone"].box((-5.2, 0, .3), (2.6, 34, .9)); roof(K, 11, 32.5, 4.2, 2.5, 1.0); return K.finish()
+    K["stone"].box((-5.2, 0, .3), (2.6, 34, .9)); roof(K, 11, 32.5, 4.2, 2.5, 1.0); import detail; detail.school(K, C); return K.finish()
 def cart(C, name="CART", fruit="orange", seed=0):
     g = np.random.default_rng(seed); K = Kit(name, C); K["wood"].box((0, 0, .85), (1.15, 2.1, .08))
     for s in (1, -1): K["wood"].box((s * .57, 0, .97), (.05, 2.1, .2)); K["wood"].box((0, s * 1.05, .97), (1.15, .05, .2)); K["dark"].path([(s * .45, -1.0, .85), (s * .45, -1.7, .95)], .03)
@@ -187,22 +213,21 @@ def holder(objs, name, C):
     c = bpy.data.collections.new(name); [c.objects.link(o) for o in objs]; return c
 def inst(c, loc, rot=0., sc=1., C=None, tilt=(0, 0)):
     e = bpy.data.objects.new("i_" + c.name, None); e.instance_type = 'COLLECTION'; e.instance_collection = c; e.location = loc; e.rotation_euler = (tilt[0], tilt[1], rot); e.scale = (sc,) * 3; C.objects.link(e); return e
-def firs(C, src, n=5200):
-    g = np.random.default_rng(12); k = 0
-    while k < n:
-        y = g.uniform(-900, 6900); x = g.choice((-1, 1)) * (70 + abs(g.normal(0, 330))); d = abs(x - 60 * math.sin(y / 1100))
-        if d < 45 or any(np.hypot((x - a) / (r * 1.0), (y - b) / (q * 1.0)) < (1.05 if b != 0 else 1.1) for a, b, r, q in FLAT) or d > 1100: continue
-        if fbm(x, y, 150, 3, 71) < .44: continue
-        z = float(height(x, y)); inst(src[int(g.integers(len(src)))], (x, y, z - .3), g.uniform(0, 6.3), g.uniform(.65, 1.35), C); k += 1
+def firs(C, src, n=15000):
+    g = np.random.default_rng(12); m = 160000; x = g.uniform(-1500, 1500, m); y = g.uniform(-900, 7600, m); near = np.exp(-abs(x) / 700); z = height(x, y); f = forest(x, y, z); lone = (fbm(x, y, 90, 2, 91) > .66) * .05 * (abs(x) > 60)
+    ok = g.random(m) < np.maximum(f, lone) * (.25 + .75 * near)
+    for a, b, r, q in FLAT: ok &= np.hypot((x - a) / r, (y - b) / q) > 1.02
+    i = np.flatnonzero(ok)[:n]; w = g.integers(0, len(src), len(i)); print("trees", len(i))
+    for j, c in enumerate(src): o = c.objects[0]; q = i[w == j]; scatter(f"FIR{j}", o, np.stack([x[q], y[q], z[q] - .35], 1), g.uniform(0, 6.28, len(q)), g.uniform(.65, 1.45, len(q)), C)
 def hidden(objs): 
     for o in objs:
         for c in list(o.users_collection): c.objects.unlink(o)
     return objs
 def village(C):
     """Returns nothing; fills the bazaar village (y 2500-3000) and the school village (y 3850-4150)."""
-    T = coll("TMP", C); hs = []; sh = []
+    import detail; T = coll("TMP", C); hs = []; sh = []
     W = [("white", "trimB"), ("blue", "trimR"), ("pink", "trimG"), ("yellow", "trimB"), ("green", "trimR"), ("white", "trimR")]
-    for i, (a, b) in enumerate(W): hs.append(holder(hidden([house(f"H{i}", T, 6.5 + .5 * (i % 3), 7.5 + .7 * (i % 2), a, b, 2 if i != 4 else 1, False, i)]), f"HC{i}", C)); sh.append(holder(hidden([house(f"S{i}", T, 6.0, 6.8 + .5 * (i % 2), a, b, 2, True, i)]), f"SC{i}", C))
+    for i, (a, b) in enumerate(W): hs.append(holder(hidden([house(f"H{i}", T, 6.5 + .5 * (i % 3), 7.5 + .7 * (i % 2), a, b, 2 if i != 4 else 1, False, i)]), f"HC{i}", C)); sh.append(holder(hidden([house(f"S{i}", T, 6.0, 6.8 + .5 * (i % 2), a, b, 2, True, i), detail.shop_sign(T, 6.0, 6.8 + .5 * (i % 2), i)]), f"SC{i}", C))
     g = np.random.default_rng(3); z = lambda x, y: float(height(x, y))
     for sd in (1, -1):                               # bazaar street
         y = 2515
@@ -218,6 +243,8 @@ def village(C):
             if cy < 3000 and 8 < x < 40 and 2855 < y < 2905: continue
             P.append((x, y)); inst(hs[int(g.integers(6))], (x, y, z(x, y) - .35), (0 if x > 0 else math.pi) + g.uniform(-.35, .35), g.uniform(.9, 1.08), C)
     tm = temple(T); hidden([tm]); C.objects.link(tm); tm.location = (22, 2878, z(22, 2878) - .1); tm.rotation_euler.z = -math.pi / 2; s = school(T); hidden([s]); C.objects.link(s); s.location = (40, 4000, z(40, 4000) - .2)
+    for q in detail.school_boards(C): q.location = s.location
+    detail.field_props(C, Kit, z, street)
     cs = [holder(hidden([cart(T, f"CT{i}", f, i)]), f"CC{i}", C) for i, f in enumerate(("orange", "apple", "leaf", "orange"))]
     for i in range(26): sd = 1 if i % 2 else -1; x = sd * g.uniform(3.2, 4.0); y = 2525 + i * 18 + g.uniform(-4, 4); x += float(street(y)); inst(cs[i % 4], (x, y, z(x, y) - .02), g.uniform(-.3, .3) + (math.pi if i % 3 else 0), 1, C)
     bunting(C, z)
@@ -236,8 +263,8 @@ def build(trees=True):
         firs(C, src)
     return C
 if __name__ == "__main__":
-    import time; t0 = time.time(); out, which = sys.argv[-2:]; reset(); build(which != "n"); print("built", time.time() - t0); setup_render(450, 800, 16, .75); sky(0, 1, 40, 198, 5.2, hdr="kloofendal_48d_partly_cloudy_puresky_1k.hdr")
+    import time; t0 = time.time(); out, which = sys.argv[1:3]; reset(); build(which != "n"); print("built", time.time() - t0); setup_render(450, 800, 16, .75); sky(0, 1, 33, 203, 5.0, hdr="kloofendal_48d_partly_cloudy_puresky_1k.hdr")
     z = lambda x, y: float(height(x, y))
-    V = dict(a=((0, 2540, z(0, 2540) + 2.0), (0, 2640, z(0, 2640) + 6), 60), b=((-70, 2420, z(-70, 2420) + 45), (0, 2700, 0), 50), c=((-6, 2852, z(-6, 2852) + 2.2), (20, 2879, 11), 62), d=((8, 3960, z(8, 3960) + 2.5), (40, 4004, 5), 55), e=((-30, 4700, z(-30, 4700) + 30), (0, 5400, 40), 55))
+    V = dict(a=((0, 2540, z(0, 2540) + 2.0), (0, 2640, z(0, 2640) + 6), 60), b=((-70, 2420, z(-70, 2420) + 45), (0, 2700, 0), 50), c=((-6, 2852, z(-6, 2852) + 2.2), (20, 2879, 11), 62), d=((18, 3978, z(18, 3978) + 1.7), (36, 4002, z(36, 4002) + 2.2), 62), e=((-7, 4838, z(-7, 4838) + 1.6), (6, 4930, z(5, 4905) + 5), 60), g=((0, -60, z(0, -60) + 3), (0, 900, 150), 62), h=((-90, 1500, 150), (20, 3200, 60), 52))
     for n in which if which != "all" else V:
         if n in V: t = time.time(); look_cam(*V[n]); still(f"{out}/w_{n}.png"); print(n, time.time() - t)
