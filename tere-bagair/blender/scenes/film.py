@@ -1,12 +1,12 @@
 """Shot renderer: film.py S01,S05 [--at .1,.6] | [--fps 6] [--res 360] [--spp 12] [--mb] -> tmp/stills or tmp/frames/<res>_<fps>/SNN_ffff.jpg"""
 import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
 from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an
-a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
+a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--pad", type=int, default=0); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
 want = [s for s in SH.S if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
 def outs(s):
     d = s["b"]-s["a"]
     if a.at: return [(f"{T}/stills/{s['id']}_{int(float(q)*100):02d}.jpg", float(q)*d) for q in a.at.split(",")]
-    f0, f1 = math.ceil(s["a"]*a.fps-1e-6), math.ceil(s["b"]*a.fps-1e-6); return [(f"{T}/frames/{a.res}_{a.fps:g}/{s['id']}_{f:04d}.jpg", f/a.fps-s["a"]) for f in range(f0, f1)]
+    f0, f1 = math.ceil(s["a"]*a.fps-1e-6), math.ceil(s["b"]*a.fps-1e-6); return [(f"{T}/frames/{a.res}_{a.fps:g}/{s['id']}_{f:04d}.jpg", f/a.fps-s["a"]) for f in range(max(0, f0-a.pad), min(f1+a.pad, int(120*a.fps)))]      # pad: spare frames past each cut for the transitions
 def load(name):
     bpy.ops.wm.read_factory_settings(use_empty=True); E = sets.SETS[name](); act.an.USED.clear(); act.an.LAST.clear(); sc = bpy.context.scene
     for n in ("ISHAAN", "MEHER"):
