@@ -148,8 +148,14 @@ def h2():
         for i,(g,(b,u)) in enumerate(zip(G,((0,0),(9.5,8.5),(18,-.5)))): g.location=lerp((-20,-29,25.5),(29,10,25.5),k)-d*b+V3(0,0,u+.4*math.sin(t*2+i*2)); g.rotation_euler=(R(2),R(-64+6*math.sin(t*1.6+i)),math.atan2(d.y,d.x)+math.pi/2); spin(g,t+i*.3); q=ease(t,0,3); aim(c,lerp((22,-54,9),(20,-56,10),q),lerp((-14,-4,17),(-7,-8,17),q))
     return f
 def h3():
-    night(); s,c=deckship(isl=True,on=True); cp=crew(s,'captain',-6.6,-.55,84,'calm'); z=D(-6)+1.75; ln=S.lantern(S.mats(),(-6.2,.62,z-.55),s.root,.62,True); tube([(-6.2,.62,z),(-6.2,.62,z+2.2)],.02,S.mats()['rope'] if 'rope' in S.mats() else None,6,s.root); l=bpy.data.lights.new('ln','POINT'); l.color=(1,.66,.30); l.shadow_soft_size=.15; lo=link(bpy.data.objects.new('ln',l),s.root); lo.location=(-5.95,.5,z-.35); lm=next(n for n in bpy.data.materials['lamp'].node_tree.nodes if n.bl_idname=='ShaderNodeBsdfPrincipled')
-    def f(t): s.at((2,-60),t,.4); on=1-ease(t,1.15,1.4); fl=on*(1+.08*math.sin(t*23)+.05*math.sin(t*37)); l.energy=95*fl; lm.inputs['Emission Strength'].default_value=2.4*fl; k=ease(t,.6,1.1)-ease(t,1.5,1.9); idle(cp,t,1,hl=(-.33,-.08,.62),hr=mixv((.34,-.10,.66),(.50,-.42,1.12),k),head=(0,0,-10*k)); face(cp,'calm' if t<1.5 else 'smirk',(.6*k,.1),blinks(t,2)); q=ease(t,0,2.6); aim(c,lerp((-3.0,-.3,D(-6)+1.3),(-3.35,-.2,D(-6)+1.32),q),V3(-6.5,-.05,D(-6)+1.2)); c.data.lens=29
+    night(); s,c=deckship(isl=True,on=True); cp=crew(s,'captain',-6.6,-.55,84,'calm'); z=D(-6)+1.75; ln=S.lantern(S.mats(),(-6.2,.62,z-.55),s.root,.62,True); tube([(-6.2,.62,z),(-6.2,.62,z+2.2)],.02,S.mats()['rope'] if 'rope' in S.mats() else None,6,s.root); l=bpy.data.lights.new('ln','POINT'); l.color=(1,.66,.30); l.shadow_soft_size=.15; lo=link(bpy.data.objects.new('ln',l),s.root); lo.location=(-5.95,.5,z-.35); lm=next(n for n in bpy.data.materials['lamp'].node_tree.nodes if n.bl_idname=='ShaderNodeBsdfPrincipled'); mo=area((-2.6,-3.2,D(-6)+4.6),(-6.4,-.2,D(-6)+1),1.6,0,'#7fa8f0'); mo.parent=s.root
+    def paper(d):   # self-lit faces follow the lantern, so they do not glow in the dark
+        for m in bpy.data.materials:
+            nt=m.node_tree
+            if nt and any(q.bl_idname=='ShaderNodeMixShader' for q in nt.nodes):
+                for q in nt.nodes:
+                    if q.bl_idname=='ShaderNodeEmission' and q.name!='Col' and any(k in m.name for k in ('paper','eyew','brow_','blush','scar')): q.inputs[1].default_value=d
+    def f(t): s.at((2,-60),t,.4); on=1-ease(t,1.15,1.4); mo.data.energy=30+130*(1-on); fl=on*(1+.08*math.sin(t*23)+.05*math.sin(t*37)); l.energy=95*fl; lm.inputs['Emission Strength'].default_value=2.4*fl; k=ease(t,.6,1.1)-ease(t,1.5,1.9); idle(cp,t,1,hl=(-.33,-.08,.62),hr=mixv((.34,-.10,.66),(.50,-.42,1.12),k),head=(0,0,-10*k)); face(cp,'calm' if t<1.5 else 'smirk',(.6*k,.1),blinks(t,2)); paper(.22+.78*on); q=ease(t,0,2.6); aim(c,lerp((-3.0,-.3,D(-6)+1.3),(-3.35,-.2,D(-6)+1.32),q),V3(-6.5,-.05,D(-6)+1.2)); c.data.lens=29
     return f
 def h4():
     night(); island(); s=Ship((0,-70),-80,disguise=True); c=cams(36)
