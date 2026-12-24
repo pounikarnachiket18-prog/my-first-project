@@ -78,6 +78,6 @@ const FilmWithSound: React.FC = () => (
 export const Root: React.FC = () => (
   <>
     <Composition id="TestScene" component={TestScene} durationInFrames={total(testShots)} fps={fps} width={width} height={height} />
-    <Composition id="Film" component={FilmWithSound} durationInFrames={Math.round(scenes.reduce((a, s) => a + s.seconds, 0) * fps)} fps={fps} width={width} height={height} />
+    <Composition id="Film" component={FilmWithSound} durationInFrames={Math.round(scenes.reduce((a, s) => a + s.seconds, 0) * fps)} fps={film.film.playFps /* every 24 fps frame, played a little quicker; the audio stems are already at this pace */} width={width} height={height} />
   </>
 );

@@ -11,6 +11,7 @@
     "audio": [ { "file": "audio/music.wav", "volume": 1 }, { "file": "audio/ambience.wav", "volume": 1 }, { "file": "audio/foley.wav", "volume": 1 } ]
   },
   "film": {
+    "playFps": 28,
     "narration": { "file": "audio/vo/narration_v4_elevenlabs.mp3", "cues": [
       {"scene": 1, "src": [0, 3.75], "delay": 1.6},
       {"scene": 1, "src": [3.9, 7.0], "delay": 7.2},
