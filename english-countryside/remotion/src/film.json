@@ -11,7 +11,8 @@
     "audio": [ { "file": "audio/music.wav", "volume": 1 }, { "file": "audio/ambience.wav", "volume": 1 }, { "file": "audio/foley.wav", "volume": 1 } ]
   },
   "film": {
-    "playFps": 28,
+    "playFps": 30,
+    "tailFrames": 0,
     "narration": { "file": "audio/vo/narration_v4_elevenlabs.mp3", "cues": [
       {"scene": 1, "src": [0, 3.75], "delay": 1.6},
       {"scene": 1, "src": [3.9, 7.0], "delay": 7.2},
@@ -48,7 +49,7 @@
       { "n": 11, "name": "The pilot looks down", "seconds": 8.5, "fadeOut": 0, "shots": [{"id": "11a", "dir": "film/11a", "prefix": "11a_", "frames": 88, "first": 1, "fade": 0}, {"id": "11", "dir": "film/11", "prefix": "11_", "frames": 116, "first": 41, "fade": 0}]},
       { "n": 12, "name": "The heart", "seconds": 10.5, "fadeOut": 0, "shots": [{"id": "12", "dir": "film/12", "prefix": "12_", "frames": 252, "first": 1, "fade": 0}]},
       { "n": 13, "name": "Every spring", "seconds": 8.6667, "fadeOut": 8, "shots": [{"id": "A", "dir": "test/A", "prefix": "A_", "frames": 76, "fade": 0}, {"id": "B", "dir": "test/B", "prefix": "B_", "frames": 62, "fade": 0}, {"id": "C", "dir": "test/C", "prefix": "C_", "frames": 78, "fade": 8}]},
-      { "n": 14, "name": "Never empty", "seconds": 9.0, "fadeOut": 24, "shots": [{"id": "14", "dir": "film/14", "prefix": "14_", "frames": 216, "first": 1, "fade": 0}]}
+      { "n": 14, "name": "Never empty", "seconds": 12.375, "fadeOut": 24, "shots": [{"id": "14", "dir": "film/14", "prefix": "14_", "frames": 297, "first": 1, "fade": 0}]}
     ]
   }
 }

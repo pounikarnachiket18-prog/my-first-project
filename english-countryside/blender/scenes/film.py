@@ -8,7 +8,7 @@ Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
 FRAMES = {"01w": 84, "01r": 250, "04g": 132, "11a": 88, "01": 168, "01a": 84, "01b": 84, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 124, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 160, "11": 172, "14": 216, "12": 252}
-EXT = {"01a": 22, "01b": 60, "02": 12, "03": 29, "04": 48, "07": 29}; X = 0      # frames added after the original end so a scene can hold its line of the voice-over; earlier frames stay identical
+EXT = {"01a": 22, "01b": 60, "02": 12, "03": 29, "04": 48, "07": 29, "14": 81}; X = 0      # frames added after the original end so a scene can hold its line of the voice-over; earlier frames stay identical
 
 
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
@@ -602,7 +602,7 @@ def s14(n):
         for f in range(1, n+1+X, 4): t = max(0, (f-1)/24-t0); o.location = p0+Vector((.35*t+.22*(math.sin(w[0]*t+q[0])-math.sin(q[0])), .10*t+.22*(math.sin(w[1]*t+q[1])-math.sin(q[1])), sp*t*t*.35/(1+.12*t))); o.rotation_euler = (w[0]*t+q[0], w[1]*t+q[1], w[2]*t); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
     cam = S.camera((0, 2, 1), (0, 0, 1), 40, 4, 2)
     for f in range(1, n+1+X):
-        t = (f-1)/24; u = ease((t-2.2)/7.0); z = 1.62*math.exp(u*math.log(168/1.62)); el = math.radians(17+53*ss(0, .75, u)); tg = Vector((-.06, 0, .80)).lerp(Vector((0, 8, 0)), ss(.35, 1, u)); d = (z-tg.z)/math.sin(el)
+        t = (f-1)/24; u = ease((t-2.2)/9.9); z = 1.62*math.exp(u*math.log(168/1.62)); el = math.radians(17+53*ss(0, .75, u)); tg = Vector((-.06, 0, .80)).lerp(Vector((0, 8, 0)), ss(.35, 1, u)); d = (z-tg.z)/math.sin(el)
         if cm: q = cm.node_tree.nodes["climb"].inputs[0]; q.default_value = ss(18, 125, z); q.keyframe_insert("default_value", frame=f)
         S.keycam(cam, f, tg+Vector((0, d*math.cos(el), d*math.sin(el))), tg, focus=max(.5, d-.05), lens=40-14*ss(.1, .9, u))
     S.country(); goldlight(-62, 27); return {}

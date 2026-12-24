@@ -147,7 +147,7 @@ i0 = int(AT[10]*SR); m = min(len(x), N-i0); e = np.exp(-((u-.42)/.24)**2); fol[i
 for a, dd in ((.04, 1.7),): put(fol, noise(dd, 90, 1300)*np.minimum(1, tt(dd)/.08)*np.minimum(1, (dd-tt(dd))/.35), AT[11]+.5, .1, .075)                 # burner
 [put(fol, filt(np.sign(np.sin(2*np.pi*(140+30*c_)*c_))*rng.uniform(.4, 1, len(c_)), 250, 1500)*bell(.4, 2), AT[11]+88/24+1.6, -.2, .010) for c_ in (tt(.4),)]          # wicker
 put(fol, noise(3.0, 150, 900)*bell(3.0, 1.5), pic(12, .52), 0, .035)
-walk(AT[13], pic(13, .30), .66, .35, .09); cloth(pic(14, .10), .7, .014); wood(pic(14, .24), .030, 210); put(fol, noise(3.2, 500, 3200)*bell(3.2, 1.6), pic(14, .42), 0, .022)
+walk(AT[13], pic(13, .30), .66, .35, .09); cloth(AT[14]+.90, .7, .014); wood(AT[14]+2.16, .030, 210); put(fol, noise(3.2, 500, 3200)*bell(3.2, 1.6), pic(14, .42), 0, .022)
 fol = reverb(fol, .5, .12)
 
 edge = np.minimum(1, T/.35)*np.minimum(1, (D-T)/1.6); hush = env([(0, 1), (at(4, 0)-.3, 1), (at(4, .06), .8), (at(4, .95), .8), (at(5, .1), 1), (AT[12]-.25, 1), (AT[12]+.02, .22), (AT[12]+.36, .22), (AT[12]+.50, 1), (D, 1)])

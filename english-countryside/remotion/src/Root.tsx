@@ -48,8 +48,10 @@ const TestScene: React.FC = () => {
 // Full film: scenes switch from slate to picture as soon as film.json gives them a "shots" list.
 type Scene = { n: number; name: string; seconds: number; fadeOut: number; shots?: Shot[] };
 const scenes = film.film.scenes as Scene[];
+const filmFrames = Math.round(scenes.reduce((a, s) => a + s.seconds, 0) * fps);
 const Film: React.FC = () => {
   let t = 0;
+  const end = interpolate(useCurrentFrame(), [filmFrames - 21, filmFrames - 3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <Grade>
       {scenes.map((s) => {
@@ -65,6 +67,7 @@ const Film: React.FC = () => {
           </Sequence>
         );
       })}
+      <AbsoluteFill style={{ backgroundColor: "black", opacity: end }} />
     </Grade>
   );
 };
@@ -78,6 +81,6 @@ const FilmWithSound: React.FC = () => (
 export const Root: React.FC = () => (
   <>
     <Composition id="TestScene" component={TestScene} durationInFrames={total(testShots)} fps={fps} width={width} height={height} />
-    <Composition id="Film" component={FilmWithSound} durationInFrames={Math.round(scenes.reduce((a, s) => a + s.seconds, 0) * fps)} fps={film.film.playFps /* every 24 fps frame, played a little quicker; the audio stems are already at this pace */} width={width} height={height} />
+    <Composition id="Film" component={FilmWithSound} durationInFrames={filmFrames} fps={film.film.playFps /* every 24 fps frame, played a little quicker; the audio stems are already at this pace */} width={width} height={height} />
   </>
 );
