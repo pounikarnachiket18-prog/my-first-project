@@ -22,7 +22,12 @@ def read_exr(p):
     with OpenEXR.File(p, separate_channels=True) as f:
         for q in f.parts:
             for n, c in q.channels.items(): o[n] = np.asarray(c.pixels, np.float32)
-    g = lambda e: next(v for k, v in o.items() if k.endswith(e)); return np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B')], -1), next(v for k, v in o.items() if 'Depth' in k)
+    g = lambda e: next(v for k, v in o.items() if k.endswith(e)); a, z = np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B')], -1), next(v for k, v in o.items() if 'Depth' in k)
+    q = p.replace('/plates/', '/livery/')
+    if q != p and os.path.exists(q):        # capsule livery: a re-rendered patch, feathered into the finished plate
+        b = json.load(open(q[:-4]+'.json'))['box']; H, W = z.shape; x0, y0, x1, y1 = [int(math.ceil(b[0]*W))+1, int(math.ceil((1-b[3])*H))+1, int(b[2]*W)-1, int((1-b[1])*H)-1]; B, zb = read_exr(q); k = np.zeros((H+2, W+2), np.uint8)
+        k[(0 if y0 <= 3 else y0+1):(H+2 if y1 >= H-3 else y1+1), (0 if x0 <= 3 else x0+1):(W+2 if x1 >= W-3 else x1+1)] = 1; d = cv2.distanceTransform(cv2.copyMakeBorder(k, 20, 20, 20, 20, cv2.BORDER_REPLICATE), cv2.DIST_L2, 5)[21:-21, 21:-21]; w = np.clip(d/8., 0, 1).astype(np.float32); a = a*(1-w[..., None])+B*w[..., None]; z = np.where(w > .5, zb, z)
+    return a, z
 _c = {}
 def shaft_tex(n=512, seed=4):
     if 'tex' not in _c:

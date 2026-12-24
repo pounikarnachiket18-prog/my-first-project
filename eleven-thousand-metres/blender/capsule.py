@@ -48,6 +48,24 @@ def thruster(b, m, c, d, r=.27):
         P = np.array([[np.array(c)+u*q+v*.075*k*(.7+.8*math.sin(math.pi*min(1, q/r)))+d*.045*k*(1.3-q/r) for k in w] for q in s[:, 0]]); b.grid(P, m['bronze'])
     for i in range(3): a = TAU*i/3+.4; u = np.array([0, math.cos(a), math.sin(a)]) if ax == 'x' else np.array([math.cos(a), math.sin(a), 0]); b.tube([np.array(c)+d*.12+u*.05, np.array(c)+d*.12+u*r*.96], .013, m['steel'], 6)
 
+TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures"); BUILT = []
+def logo_mat(name, file, paint=(.86, .86, .84)):
+    k, t, out = mat(name); e = t.n('TexImage', {0: t.n('UVMap').outputs[0]}); e.image = bpy.data.images.load(os.path.join(TEX, file)); e.extension = 'CLIP'
+    t.set(out.inputs[0], t.n('MixShader', {0: e.outputs['Alpha'], 1: t.n('BsdfTransparent'), 2: t.pr(Base_Color=paint, Roughness=.42, Coat_Weight=.2)})); return k
+def decal(name, body, m, c, w, h, side, n=(40, 18)):
+    """Logo painted on the hull: a grid dropped onto the surface along one axis. side: 'L' (-y), 'R' (+y), 'S' (stern, -x)."""
+    ax = 0 if side == 'S' else 1; sg = 1 if side == 'R' else -1; V = []; F = []; U = []; nu, nv = n
+    for j in range(nv+1):
+        for i in range(nu+1):
+            u, v = i/nu, j/nv; a = (u-.5)*w*(1 if side == 'L' else -1); p = [c[0]+a, 0., c[2]+(v-.5)*h] if ax else [0., c[1]+a, c[2]+(v-.5)*h]; p[ax] = 4.*sg; d = [0., 0., 0.]; d[ax] = -sg
+            ok, q, nr, _ = body.ray_cast(Vector(p), Vector(d)); q = list(q); q[ax] += .009*sg; V.append(q); U.append((u, v))
+    for j in range(nv):
+        for i in range(nu): k = j*(nu+1)+i; F.append((k, k+1, k+nu+2, k+nu+1))
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); uv = me.uv_layers.new(name="UVMap")
+    for l in me.loops: uv.data[l.index].uv = U[l.vertex_index]
+    for p in me.polygons: p.use_smooth = True
+    me.materials.append(m); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False; return o
+
 class Capsule:
     def __init__(s, lights=True, pilots=True, hatch=False):
         m = s.m = mats(); b = MB(); a0 = math.asin(WIN/R0)
@@ -112,8 +130,14 @@ class Capsule:
         H.lathe([(.20, .10), (.225, .12), (.20, .14), (.18, .12), (.20, .10)], (0, 0, 0), 'z', m['yel'], 32); H.tube([(-.2, 0, .12), (.2, 0, .12)], .014, m['yel'], 8); H.tube([(0, -.2, .12), (0, .2, .12)], .014, m['yel'], 8); H.tube([(0, 0, .08), (0, 0, .15)], .035, m['bolt'], 10); ring_bolts(H, (0, 0, .03), .43, 12, .018, m['bolt'], 2)
         s.hatch = H.obj("CapsuleHatch", angle=38); s.hatch.location = (-.30, 0, 1.79); s.root = empty("CapsuleRoot"); T = []
         for y, rx in ((-1.385, math.pi/2), (1.385, -math.pi/2)):
-            f = bpy.data.curves.new("name", 'FONT'); f.body = "HADAL-1"; f.size = .26; f.extrude = .004; f.align_x = 'CENTER'; o = bpy.data.objects.new("name", f); bpy.context.scene.collection.objects.link(o); f.materials.append(m['white']); o.location = (-.10, y, .02); o.rotation_euler = (math.pi/2, 0, 0 if y < 0 else math.pi); T.append(o)
-        f = bpy.data.curves.new("name", 'FONT'); f.body = "HADAL-1"; f.size = .23; f.extrude = .012; f.align_x = 'CENTER'; o = bpy.data.objects.new("sternname", f); bpy.context.scene.collection.objects.link(o); f.materials.append(m['white']); o.location = (-2.196, 0, .87); o.rotation_euler = (math.pi/2-.24, 0, -math.pi/2); T.append(o)
+            f = bpy.data.curves.new("name", 'FONT'); f.body = "HADAL-1"; f.size = .125; f.space_character = 1.25; f.extrude = .004; f.align_x = 'CENTER'; o = bpy.data.objects.new("name", f); bpy.context.scene.collection.objects.link(o); f.materials.append(m['white']); o.location = (-.01, y, .125); o.rotation_euler = (math.pi/2, 0, 0 if y < 0 else math.pi); T.append(o)
+        # channel livery: painted logo on both sides and the stern, nameplate over the light bar
+        bpy.context.view_layer.update(); lg = logo_mat("LiveryStacked", "justknowit_stacked.png"); ln = logo_mat("LiveryLine", "justknowit_line.png")
+        s.brand = dict(L=decal("LiveryL", s.body, lg, (-.01, 0, .60), 1.36, .577, 'L'), R=decal("LiveryR", s.body, lg, (-.01, 0, .60), 1.36, .577, 'R'), S=decal("LiveryS", s.body, lg, (0, 0, 1.03), 1.10, .462, 'S'))
+        p = MB(); p.box((1.03, 0, 1.79), (.035, 1.36, .27), m['black']); [p.tube([(1.04, y, 1.32), (1.02, y, 1.70)], .022, m['steel'], 8) for y in (-.52, .52)]; [p.tube([(1.049, -.66, z), (1.049, .66, z)], .008, m['steel'], 6) for z in (1.672, 1.908)]
+        o = p.obj("LiveryPlate", angle=38); o.visible_shadow = False; me = bpy.data.meshes.new("LiveryF"); me.from_pydata([(1.0525, -.60, 1.7045), (1.0525, .60, 1.7045), (1.0525, .60, 1.8755), (1.0525, -.60, 1.8755)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(name="UVMap")
+        for l, q in zip(uv.data, ((0, 0), (1, 0), (1, 1), (0, 1))): l.uv = q
+        me.materials.append(ln); q = bpy.data.objects.new("LiveryF", me); bpy.context.scene.collection.objects.link(q); q.visible_shadow = False; s.brand["F"] = o; T += [q]+list(s.brand.values()); BUILT.append(s)
         s.parts = [s.body, s.glass, s.cabin, s.hatch]+T+s.crew; parent(s.parts, s.root); s.L = []; s.power = 0
         if lights:
             for i, p in enumerate(LAMPS):
@@ -138,5 +162,5 @@ if __name__ == "__main__":
     import sys, time
     reset(); cp = Capsule(); cp.lamp_power(.02); world((.55, .62, .70), (.10, .11, .12), .9); light('AREA', 900, (1, .95, .9), 4, (5, -6, 6), (0, 0, 0)); light('AREA', 500, (.6, .8, 1), 3, (-5, 5, 3), (0, 0, 0))
     c = camera(38); cycles(720, 1280, 100, 24); s = bpy.context.scene; s.render.image_settings.media_type = 'IMAGE'; s.render.image_settings.file_format = 'PNG'
-    for i, (a, b) in enumerate([((8.5, -5.5, 1.8), (-.2, 0, .1)), ((-7, -7, 4.0), (-.4, 0, .1))]):
+    for i, (a, b) in enumerate([((8.5, -5.5, 1.8), (-.2, 0, .1)), ((-7, -7, 4.0), (-.4, 0, .1)), ((9.5, .8, .6), (0, 0, .2)), ((-9.5, 1.0, 1.2), (0, 0, .2)), ((0, 9.5, 1.2), (-.4, 0, .2))]):
         look(c, a, b); s.render.filepath = f"{sys.argv[1]}/cap{i}.png"; t = time.time(); bpy.ops.render.render(write_still=True); print("T", time.time()-t)

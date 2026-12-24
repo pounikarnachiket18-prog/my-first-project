@@ -194,14 +194,32 @@ def s08a():
     def f(t): ck.screens(t+4.2, 10935, .92, blip=float(ss(.35, .60, t)), ang=38, rng=.58+.03*t, size=.9+.10*t); ck.pose((0, 0, 0)); q = e01(t/2.2); p = lerp(np.array([.13, .13, .10]), np.array([.24, .05, .02]), q)+hand(t, .002); look(c, p, lerp(S+[0, .0, .01], S, q), focus=float(np.linalg.norm(p-S))); [setattr(o, 'rotation_euler', (0, .12, -.3 if i else .3)) for i, o in enumerate(ck.crew)]; return dict(air=1, grade=dict(exposure=1.05, contrast=1.14, vig=.45, bloom=.16))
     return f
 from titan_shots import f1, f2, f3, f4, k1, s08g
+def livery_box(sc):
+    """Screen area (0-1, y up) holding every part of the livery that faces the camera, or None."""
+    import capsule; from bpy_extras.object_utils import world_to_camera_view as w2c
+    if not capsule.BUILT: return None
+    bpy.context.view_layer.update(); s = capsule.BUILT[-1]; c = sc.camera; L = s.root.matrix_world.inverted()@c.matrix_world.translation; P = []
+    see = dict(L=L.y < -1.2, R=L.y > 1.2, S=L.x < -1.5, F=True)
+    for k, o in s.brand.items():
+        if see[k]:
+            v = [q.co for q in o.data.vertices]; v = list(v)[::7]+[v[0], v[-1]] if k != 'F' else [Vector((1.03, y, z)) for y in (-.7, .7) for z in (1.30, 1.94)]
+            if k in 'LR': v += [Vector((x, -1.40 if k == 'L' else 1.40, z)) for x in (-.75, .65) for z in (-.04, .25)]      # the older, larger name sat here
+            q = [w2c(sc, c, o.matrix_world@x) for x in v]; q = [x for x in q if x.z > .02]
+            if q: b = (min(x.x for x in q), min(x.y for x in q), max(x.x for x in q), max(x.y for x in q)); P += [b] if b[2] > 0 and b[0] < 1 and b[3] > 0 and b[1] < 1 else []
+    if not P: return None
+    g = 80 if c.data.dof.use_dof else 16; b = [min(p[0] for p in P)-g/720, min(p[1] for p in P)-g/1280, max(p[2] for p in P)+g/720, max(p[3] for p in P)+g/1280]; return [float(min(1, max(0, x))) for x in b]
 def main():
-    A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--step", type=int, default=1); A.add_argument("--off", type=int, default=0); A.add_argument("--spp", type=int); A.add_argument("--pct", type=int, default=100); A.add_argument("--frames"); A.add_argument("--threads", type=int, default=0); A.add_argument("--meta", action="store_true", help="write only camera and light data for the odd in-between frames"); A.add_argument("--out", default=os.path.join(WORK, "plates")); a = A.parse_args()
+    A = argparse.ArgumentParser(); A.add_argument("shot"); A.add_argument("--step", type=int, default=1); A.add_argument("--off", type=int, default=0); A.add_argument("--spp", type=int); A.add_argument("--pct", type=int, default=100); A.add_argument("--frames"); A.add_argument("--threads", type=int, default=0); A.add_argument("--livery", action="store_true", help="render only the area around the capsule livery, as patches for finished plates"); A.add_argument("--meta", action="store_true", help="write only camera and light data for the odd in-between frames"); A.add_argument("--out", default=os.path.join(WORK, "plates")); a = A.parse_args()
     s, e, d = TL[a.shot]; n = e-s+d; a.off, a.step = (1, 2) if a.meta else (a.off, a.step); fr = [int(x) for x in a.frames.split(",")] if a.frames else list(range(a.off, n, a.step)); out = os.path.join(a.out, a.shot); os.makedirs(out, exist_ok=True); fr = [f for f in fr if not os.path.exists(f"{out}/{f:04d}.json")]
     if not fr: print("SKIP", a.shot); return
     t0 = time.time(); reset(); import organic; organic._EYE.clear(); fn = globals()[a.shot](); [(setattr(o, 'visible_glossy', False), setattr(o, 'visible_transmission', False)) for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'AREA' and a.shot[:3] not in ('s01', 's02')]; print("BUILD", a.shot, round(time.time()-t0, 1), flush=True); cycles(720, 1280, a.pct, a.spp or SPP.get(a.shot, 4), 1, 6, a.threads); sc = bpy.context.scene
     for f in fr:
         t1 = time.time(); t = f/30.; sc.cycles.seed = f; m = fn(t); m.update(t=t, f=s+f, cam=cam_info(sc.camera)); p = f"{out}/{f:04d}"
         if a.meta: m["tween"] = 1; json.dump(m, open(p+".json", "w"), default=float); continue
+        if a.livery:
+            bx = livery_box(sc)
+            if bx is None: json.dump(dict(box=None), open(p+".json", "w")); continue
+            r = sc.render; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = bx; m = dict(box=bx)
         sc.render.filepath = p+".exr"; t2 = time.time(); bpy.ops.render.render(write_still=True); json.dump(m, open(p+".json", "w"), default=float); print("FRAME", a.shot, f, "pose %.1f render %.1f" % (t2-t1, time.time()-t2), flush=True)
     print("DONE", a.shot, flush=True)
 if __name__ == "__main__": main()
