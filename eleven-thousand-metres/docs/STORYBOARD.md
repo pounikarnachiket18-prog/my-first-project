@@ -4,7 +4,7 @@ Times are minutes:seconds. "Dissolve" is a soft change of 8 to 14 frames. Everyt
 
 | Shot | Time | Picture | Camera | Light | Into next |
 |---|---|---|---|---|---|
-| s01a | 0:00–0:05 | Expedition ship on open ocean. Title | Slow aerial push-in | Low warm sun | Cut |
+| s01a | 0:00–0:05 | Expedition ship on open ocean, Just KnowIt on its hull | Slow aerial push-in | Low warm sun | Cut |
 | s01b | 0:05–0:09 | Crew prepare the capsule | Deck level, drifting | Warm side light | Cut |
 | s02a | 0:09–0:11.5 | Crew member closes the hatch | Close, from above | Sun on metal | Cut |
 | s02b | 0:11.5–0:14.5 | Cockpit: sonar, pressure, panels | Over the pilots | Screens and daylight | Cut |

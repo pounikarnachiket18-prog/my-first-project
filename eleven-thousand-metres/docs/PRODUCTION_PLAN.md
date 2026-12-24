@@ -6,11 +6,11 @@
 
 | Stage | Method |
 |---|---|
-| Capsule | One model used in every scene: orange shell, spherical window, six headlights, sonar, manipulators, lifting frame |
+| Capsule | One model used in every scene: orange shell, spherical window, six headlights, sonar, manipulators, lifting frame. Just KnowIt logo on both sides, the stern and the nameplate |
 | Creatures | One purpose-built mesh per species, re-posed every frame |
 | People | MakeHuman bodies with their own skeleton and arm reach |
 | Light | Sun and sky at the surface; below that, measured colour loss with distance. Red goes first |
 | Water | Haze, beams, shafts and marine snow are computed from each frame's true depth |
-| Rendering | Cycles at 720 × 1280, denoised, enlarged to 1080 × 1920. Water, snow, grain and titles are made at full size |
+| Rendering | Cycles at 720 × 1280, denoised, enlarged to 1080 × 1920. Water, snow and grain are made at full size |
 | Motion | Every second frame is rendered, plus every frame with fast action. The remaining calm frames are built from their two rendered neighbours |
 | Sound | Narration first. Music and effects drop under it. True silence before the last sound |

@@ -27,6 +27,7 @@ def sky(path, strength=1., rot=0.):
     t = NT(w.node_tree); bg = [n for n in w.node_tree.nodes if n.type == 'BACKGROUND'][0]; e = t.n('TexEnvironment'); e.image = bpy.data.images.load(path); t.set(e.inputs[0], t.n('Mapping', {'Vector': t.n('TexCoord').outputs['Generated'], 'Rotation': (0, 0, rot)}).outputs[0]); t.set(bg.inputs[0], e.outputs[0]); bg.inputs[1].default_value = strength
 
 # ------------------------------------------------------------------ research vessel, bow +X, waterline z=0, 92 m
+BUILT = []
 DECK = 4.6
 class Ship:
     def __init__(s, detail=True):
@@ -80,7 +81,13 @@ class Ship:
         for sd in (-1, 1): rail([(-44, sd*7.9, DECK), (-26, sd*8.4, DECK), (-1, sd*8.5, DECK)])
         for i, a in enumerate((-1, 1)):
             c = bpy.data.curves.new("nm", 'FONT'); c.body = "R/V  PACIFIC MERIDIAN"; c.size = 1.5; c.extrude = .01; o = bpy.data.objects.new("nm", c); bpy.context.scene.collection.objects.link(o); c.materials.append(wh); o.location = (14 if a < 0 else 33, a*8.92 if a > 0 else -8.92, 2.1); o.rotation_euler = (math.pi/2, 0, 0 if a < 0 else math.pi); s.nm = getattr(s, 'nm', [])+[o]
-        s.o = b.obj("ship", angle=35); s.root = empty("ship"); parent([s.o]+s.nm, s.root); s.hook = (AX-2.6, 0, DECK+8.6)
+        s.o = b.obj("ship", angle=35); s.root = empty("ship")
+        # channel livery: white along both sides of the hull, brand red on the white wall that faces the working deck
+        from capsule import decal, logo_mat; bpy.context.view_layer.update(); lw, lr = logo_mat("ShipLiveryW", "justknowit_line.png"), logo_mat("ShipLiveryR", "justknowit_line.png", (.52, .002, .006))
+        s.brand = dict(L=decal("ShipL", s.o, lw, (-16., 0, 3.05), 19.0, 2.90, 'L', far=30., lift=.03), R=decal("ShipR", s.o, lw, (-16., 0, 3.05), 19.0, 2.90, 'R', far=30., lift=.03))
+        me = bpy.data.meshes.new("ShipA"); me.from_pydata([(.97, 4.9, DECK+3.75), (.97, -4.9, DECK+3.75), (.97, -4.9, DECK+5.248), (.97, 4.9, DECK+5.248)], [], [(0, 1, 2, 3)]); uv = me.uv_layers.new(name="UVMap")
+        for l, q in zip(uv.data, ((0, 0), (1, 0), (1, 1), (0, 1))): l.uv = q
+        me.materials.append(lr); o = bpy.data.objects.new("ShipA", me); bpy.context.scene.collection.objects.link(o); o.visible_shadow = False; s.brand['S'] = o; BUILT.append(s); parent([s.o]+s.nm+list(s.brand.values()), s.root); s.hook = (AX-2.6, 0, DECK+8.6)
 def worker(b, p, yaw, jacket, hat, arm=(0, 0), h=1.78, vest=None, lean=0.):
     """Deck crew figure: boots, waterproofs, life vest, hard hat. arm = lift angle of (right, left)."""
     M = {k: simple(k, *v) for k, v in dict(Boot=((.015, .015, .016), .5), Trouser=((.018, .025, .045), .8), Glove=((.35, .33, .28), .8), Face=((.42, .25, .17), .55), Hair=((.02, .015, .01), .7), Strap=((.03, .03, .03), .6), Reflect=((.75, .77, .74), .3)).items()}; o = MB(); k = h/1.78

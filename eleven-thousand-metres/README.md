@@ -6,14 +6,14 @@ A 90-second vertical film (1080 × 1920, 30 fps). Every picture is modelled and 
 |---|---|
 | `blender/` | All models, animation, shots and the underwater compositor |
 | `audio/` | Narration (`voice.py`), score and effects (`sound.py`), final mix (`mix.py`) |
-| `edit/` | Remotion project: cuts, dissolves, depth gauge, labels, titles |
+| `edit/` | Remotion project: cuts, dissolves, sound. The picture carries no captions or titles |
 | `docs/` | Production plan, storyboard, species and depth notes, credits |
 | `output/` | Finished film |
 
 ## Rebuild
 1. `shots.py SHOT --step 2` renders the even frames of a shot. `shots.py SHOT --meta` writes camera and light data for the odd ones.
 2. `water.py PLATES FRAMES` adds the sea: absorption, haze, beams, shafts, snow, grade. Odd frames that were not rendered are built from their two rendered neighbours. Fast shots have their odd frames rendered too (`shots.py SHOT --frames 1,3,5`).
-   - Capsule livery: `shots.py SHOT --livery --out .../livery` renders only the area around the Just KnowIt markings. `water.py` sets those patches into plates found in a `plates/` folder beside `livery/`.
+   - Capsule livery: `shots.py SHOT --livery --out .../livery` renders only the area around the Just KnowIt markings on the capsule and ship. `water.py` sets those patches into plates found in a `plates/` folder beside `livery/`.
 3. `voice.py`, `sound.py`, `mix.py` make the soundtrack.
 4. Link the frames to `edit/public/frames`, then run `npm run render` in `edit/`.
 

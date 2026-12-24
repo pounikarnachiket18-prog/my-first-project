@@ -52,13 +52,13 @@ TEX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "textures"); BUIL
 def logo_mat(name, file, paint=(.86, .86, .84)):
     k, t, out = mat(name); e = t.n('TexImage', {0: t.n('UVMap').outputs[0]}); e.image = bpy.data.images.load(os.path.join(TEX, file)); e.extension = 'CLIP'
     t.set(out.inputs[0], t.n('MixShader', {0: e.outputs['Alpha'], 1: t.n('BsdfTransparent'), 2: t.pr(Base_Color=paint, Roughness=.42, Coat_Weight=.2)})); return k
-def decal(name, body, m, c, w, h, side, n=(40, 18)):
+def decal(name, body, m, c, w, h, side, n=(40, 18), far=4., lift=.009):
     """Logo painted on the hull: a grid dropped onto the surface along one axis. side: 'L' (-y), 'R' (+y), 'S' (stern, -x)."""
     ax = 0 if side == 'S' else 1; sg = 1 if side == 'R' else -1; V = []; F = []; U = []; nu, nv = n
     for j in range(nv+1):
         for i in range(nu+1):
-            u, v = i/nu, j/nv; a = (u-.5)*w*(1 if side == 'L' else -1); p = [c[0]+a, 0., c[2]+(v-.5)*h] if ax else [0., c[1]+a, c[2]+(v-.5)*h]; p[ax] = 4.*sg; d = [0., 0., 0.]; d[ax] = -sg
-            ok, q, nr, _ = body.ray_cast(Vector(p), Vector(d)); q = list(q); q[ax] += .009*sg; V.append(q); U.append((u, v))
+            u, v = i/nu, j/nv; a = (u-.5)*w*(1 if side == 'L' else -1); p = [c[0]+a, 0., c[2]+(v-.5)*h] if ax else [0., c[1]+a, c[2]+(v-.5)*h]; p[ax] = far*sg; d = [0., 0., 0.]; d[ax] = -sg
+            ok, q, nr, _ = body.ray_cast(Vector(p), Vector(d)); q = list(q); q[ax] += lift*sg; V.append(q); U.append((u, v))
     for j in range(nv):
         for i in range(nu): k = j*(nu+1)+i; F.append((k, k+1, k+nu+2, k+nu+1))
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); uv = me.uv_layers.new(name="UVMap")
