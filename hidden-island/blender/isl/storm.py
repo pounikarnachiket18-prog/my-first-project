@@ -42,10 +42,10 @@ class Droplets:
     """Cheap water: hundreds of little faceted beads in one mesh, stretched along their motion."""
     def __init__(s, n, col='#e8f4f5', emit=.35, seed=0, parent=None):
         s.n = n; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1); s.v = np.array([v.co[:] for v in bm.verts]); f = np.array([[v.index for v in q.verts] for q in bm.faces]); bm.free(); k = len(s.v); F = (f[None]+np.arange(n)[:, None, None]*k).reshape(-1, 3); m = mat(f'bead{col}{emit}', col, .08, .25, emit=emit); s.o = mesh('beads', np.zeros((n*k, 3)), F, m, smooth=True, parent=parent); s.o.visible_shadow = False
-    def set(s, P, r, vel=None, stretch=.05):
+    def set(s, P, r, vel=None, stretch=.05, cap=2.2):
         V = s.v[None]*np.asarray(r)[:, None, None]
         if vel is not None:
-            sp = np.linalg.norm(vel, axis=1)+1e-6; d = vel/sp[:, None]; al = np.einsum('nki,ni->nk', V, d); V = V+al[..., None]*d[:, None]*np.minimum(2.2, sp*stretch)[:, None, None]
+            sp = np.linalg.norm(vel, axis=1)+1e-6; d = vel/sp[:, None]; al = np.einsum('nki,ni->nk', V, d); V = V+al[..., None]*d[:, None]*np.minimum(cap, sp*stretch)[:, None, None]
         s.o.data.vertices.foreach_set('co', (V+np.asarray(P)[:, None]).astype(np.float32).ravel()); s.o.data.update()
 class Burst:
     """A wave breaking against timber: a rising, curling sheet of water that tears into beads and falls with gravity."""
@@ -55,9 +55,9 @@ class Burst:
         def a(t):
             uv = t.node('ShaderNodeTexCoord').outputs['UV']; sp = t.node('ShaderNodeSeparateXYZ'); t.set(sp.inputs[0], uv); v = t.node('ShaderNodeValue'); v.name = 'tear'; n_ = t.noise(t.mapping(uv, (13, 5, 1)), 2.6, 7, .6, .68); return t.math('MULTIPLY', t.step(t.math('SUBTRACT', t.math('SUBTRACT', t.math('ADD', n_, .36), t.math('MULTIPLY', sp.outputs[1], .42)), v.outputs[0]), .40, .50), .92)
         def c(t): uv = t.node('ShaderNodeTexCoord').outputs['UV']; return t.ramp(t.noise(t.mapping(uv, (12, 3.5, 1)), 2.4, 6, .5, .65), [(.36, hx('#7fb4b6')), (.46, hx('#c3dfde')), (.56, hx('#f3faf9'))])
-        nm = f'sheet{seed}_{t0}'; m = alpha_mat(nm, c, a, .5); s.tear = m.node_tree.nodes['tear']; s.o = mesh('sheet', np.zeros((nu*nv, 3)), F, m, uv=U, smooth=True, parent=ship.root); s.o.visible_shadow = False; s.a = np.array(p0, float); s.b = np.array(p1, float); s.up = up; s.inn = inn; s.O = [s.o]; s.fz = [Fizz(np.array(p0)*(1-k)+np.array(p1)*k, ship.root, seed*10+i) for i, k in enumerate((.18, .38, .58, .8))]; x_ = np.linspace(0, 1, nu); s.ed = .92+.16*np.sin(x_*17+seed)+.10*np.sin(x_*41+seed*2)
-    def at(s, t):
-        u = t-s.t0; q = np.clip(u-s.dl, 0, 9)[:, None]; P = s.P+s.V*q+np.array([0, 0, -4.905])*q*q; on = (u > s.dl) & (P[:, 2] > S.deckz(0)-3); s.d.set(np.where(on[:, None], P, -900), np.where(on, s.r_*np.clip(1.25-u*.32, 0, 1), 0), s.V+np.array([0, 0, -9.81])*q, .09)
+        nm = f'sheet{seed}_{t0}'; m = alpha_mat(nm, c, a, .5); s.tear = m.node_tree.nodes['tear']; s.o = mesh('sheet', np.zeros((nu*nv, 3)), F, m, uv=U, smooth=True, parent=ship.root); s.o.visible_shadow = False; s.a = np.array(p0, float); s.b = np.array(p1, float); s.up = up; s.inn = inn; s.O = [s.o]; s.fz = [Fizz(np.array(p0)*(1-k)+np.array(p1)*k, ship.root, seed*10+i) for i, k in enumerate((.12, .26, .40, .54, .68, .82))]; x_ = np.linspace(0, 1, nu); s.ed = .92+.16*np.sin(x_*17+seed)+.10*np.sin(x_*41+seed*2)
+    def at(s, t, cam=None):
+        u = t-s.t0; q = np.clip(u-s.dl, 0, 9)[:, None]; P = s.P+s.V*q+np.array([0, 0, -4.905])*q*q; near = .55 if cam is None else .55*np.clip((np.linalg.norm(P-np.array(s.sh.root.matrix_world.inverted()@cam.location), axis=1)-.8)/7, 0, 1); on = (u > s.dl) & (P[:, 2] > S.deckz(0)-3); s.d.set(np.where(on[:, None], P, -900), np.where(on, s.r_*near*np.clip(1.25-u*.32, 0, 1), 0), s.V+np.array([0, 0, -9.81])*q, .42, 5.)
         s.o.hide_render = not 0 < u < 1.75
         for i, z in enumerate(s.fz): z.at(u-.05*i, s.up, -s.side*s.inn)
         if s.o.hide_render: return
@@ -65,24 +65,24 @@ class Burst:
 class Fizz:
     """Soft cloud of atomised water that swells and thins inside the burst."""
     def __init__(s, p, parent, seed):
-        m, t = newmat(f'fizz{len(MATS)}'); lw = t.node('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; q = t.node('ShaderNodeTexCoord').outputs['Object']; n = t.noise(q, 2.6, 6, .5, .62); n.node.inputs['Vector'].links[0].from_socket; v = t.node('ShaderNodeValue'); s.v = v.outputs[0]; f = t.math('POWER', t.math('SUBTRACT', 1, lw.outputs['Facing']), 1.5); a = t.math('MULTIPLY', t.math('MULTIPLY', f, t.step(n, .36, .62)), t.math('MULTIPLY', s.v, t.node('ShaderNodeLightPath').outputs['Is Camera Ray'])); e = t.node('ShaderNodeEmission'); e.inputs[0].default_value = hx('#dcebea'); e.inputs[1].default_value = .95; tr = t.node('ShaderNodeBsdfTransparent'); mx = t.node('ShaderNodeMixShader'); t.set(mx.inputs[0], a); t.l.new(tr.outputs[0], mx.inputs[1]); t.l.new(e.outputs[0], mx.inputs[2]); o = t.node('ShaderNodeOutputMaterial'); t.l.new(mx.outputs[0], o.inputs[0])
+        m, t = newmat(f'fizz{len(MATS)}'); lw = t.node('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; q = t.node('ShaderNodeTexCoord').outputs['Object']; n = t.noise(q, 2.6, 6, .5, .62); n.node.inputs['Vector'].links[0].from_socket; v = t.node('ShaderNodeValue'); s.v = v.outputs[0]; f = t.math('POWER', t.math('SUBTRACT', 1, lw.outputs['Facing']), 2.6); a = t.math('MULTIPLY', t.math('MULTIPLY', f, t.step(n, .36, .62)), t.math('MULTIPLY', s.v, t.node('ShaderNodeLightPath').outputs['Is Camera Ray'])); e = t.node('ShaderNodeEmission'); e.inputs[0].default_value = hx('#e6f1f0'); e.inputs[1].default_value = 1.15; tr = t.node('ShaderNodeBsdfTransparent'); mx = t.node('ShaderNodeMixShader'); t.set(mx.inputs[0], a); t.l.new(tr.outputs[0], mx.inputs[1]); t.l.new(e.outputs[0], mx.inputs[2]); o = t.node('ShaderNodeOutputMaterial'); t.l.new(mx.outputs[0], o.inputs[0])
         s.o = sphere(1, (0, 0, 0), m, 24, parent=parent); s.p = np.array(p, float); s.s = seed; s.o.visible_shadow = s.o.visible_diffuse = s.o.visible_glossy = False
     def at(s, u, up, vy):
         s.o.hide_render = not 0 < u < 1.9
         if s.o.hide_render: return
-        s.o.location = s.p+np.array([math.sin(s.s)*.5*u, vy*.45*u, up*.55*u-2.6*u*u]); r = .6+2.5*(1-math.exp(-2.6*u)); s.o.scale = (r*1.1, r*.9, r); s.o.rotation_euler = (s.s, u*.5, s.s*2); s.v.default_value = .95*min(1, u*9)*max(0, 1-u/1.9)**1.2
+        s.o.location = s.p+np.array([math.sin(s.s)*.5*u, vy*.45*u, up*.42*u-2.9*u*u]); r = .5+1.25*(1-math.exp(-2.6*u)); s.o.scale = (r*1.1, r*.9, r); s.o.rotation_euler = (s.s, u*.5, s.s*2); s.v.default_value = .62*min(1, u*9)*max(0, 1-u/1.5)**1.5
 class DeckWash:
     """Knee-deep water sluicing across the planks and out through the lee scuppers."""
     def __init__(s, ship, x0=-8, x1=13, t0=0, side=1, dur=3.2):
         s.sh = ship; s.t0 = t0; s.side = side; s.dur = dur; nx, ny = 60, 26; s.n = (nx, ny); s.x = np.linspace(x0, x1, nx); w = np.array([S.half(v)*.88 for v in s.x]); s.Y = np.outer(w, np.linspace(-1, 1, ny)); s.X = np.repeat(s.x[:, None], ny, 1); s.Z = np.array([S.deckz(v) for v in s.x])[:, None]+np.zeros((nx, ny))
         def a(t):
-            p = t.node('ShaderNodeTexCoord').outputs['Object']; v = t.node('ShaderNodeCombineXYZ'); v.name = 'flow'; ad = t.node('ShaderNodeVectorMath', operation='ADD'); t.set(ad.inputs[0], p); t.set(ad.inputs[1], v.outputs[0]); n_ = t.noise(t.mapping(ad.outputs[0], (1, .55, 1)), .8, 5, 1.1, .6); at = t.node('ShaderNodeAttribute', attribute_name='wet').outputs['Fac']; s.nn = n_; return t.math('MULTIPLY', t.step(t.math('ADD', n_, t.math('SUBTRACT', at, 1)), .32, .46), .86)
-        def c(t): return t.ramp(s.nn, [(.36, hx('#dff0ee')), (.47, hx('#7fb5b6')), (.58, hx('#3e7c84'))])
+            p = t.node('ShaderNodeTexCoord').outputs['Object']; v = t.node('ShaderNodeCombineXYZ'); v.name = 'flow'; ad = t.node('ShaderNodeVectorMath', operation='ADD'); t.set(ad.inputs[0], p); t.set(ad.inputs[1], v.outputs[0]); n_ = t.noise(t.mapping(ad.outputs[0], (1, .55, 1)), .8, 5, 1.1, .6); at = t.node('ShaderNodeAttribute', attribute_name='wet').outputs['Fac']; s.nn = n_; return t.math('MULTIPLY', t.step(t.math('ADD', n_, t.math('SUBTRACT', at, 1)), .44, .60), .60)
+        def c(t): return t.ramp(s.nn, [(.44, hx('#eef7f5')), (.53, hx('#b4d2d1')), (.66, hx('#6d9ea2'))])
         m = alpha_mat(f'wash{t0}', c, a, .12); s.fl = m.node_tree.nodes['flow']; F = [(i*ny+j, i*ny+ny+j, i*ny+ny+j+1, i*ny+j+1) for i in range(nx-1) for j in range(ny-1)]; s.o = mesh('wash', np.zeros((nx*ny, 3)), F, m, smooth=True, parent=ship.root); s.o.data.attributes.new('wet', 'FLOAT', 'POINT'); s.o.visible_shadow = False
     def at(s, t):
         u = (t-s.t0)/s.dur; s.o.hide_render = not 0 < u < 1
         if s.o.hide_render: return
-        f = -s.side*(s.Y/5.0); front = ease(u, 0, .38)*2.6-1.2; tail = ease(u, .45, 1)*2.5-1.35; k = np.clip((front-f)/.35, 0, 1)*np.clip((f-tail)/.5, 0, 1); dep = k*(.10+.16*np.exp(-((front-f)/.3)**2)+.05*np.sin(s.X*2.1+t*5)*np.cos(s.Y*1.7-t*7)); s.o.data.vertices.foreach_set('co', np.stack([s.X, s.Y, s.Z+.02+np.maximum(0, dep)], -1).astype(np.float32).ravel()); s.o.data.attributes['wet'].data.foreach_set('value', k.astype(np.float32).ravel()); s.o.data.update(); s.fl.inputs[1].default_value = s.side*t*3.6; s.fl.inputs[0].default_value = t*.5
+        f = -s.side*(s.Y/5.0); front = ease(u, 0, .38)*2.6-1.2; tail = ease(u, .32, .92)*2.5-1.35; k = np.clip((front-f)/.35, 0, 1)*np.clip((f-tail)/.5, 0, 1); dep = k*(.035+.13*np.exp(-((front-f)/.3)**2)+.05*np.sin(s.X*2.1+t*5)*np.cos(s.Y*1.7-t*7)); s.o.data.vertices.foreach_set('co', np.stack([s.X, s.Y, s.Z+.02+np.maximum(0, dep)], -1).astype(np.float32).ravel()); s.o.data.attributes['wet'].data.foreach_set('value', k.astype(np.float32).ravel()); s.o.data.update(); s.fl.inputs[1].default_value = s.side*t*3.6; s.fl.inputs[0].default_value = t*.5
 class Rain:
     """Wind-driven streaks in a box carried in front of the lens; k scales the drops for wide shots."""
     def __init__(s, n=700, k=1., wind=(7, -3), box_=(9, 14, 9), op=.42, seed=0):

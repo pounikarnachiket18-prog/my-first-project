@@ -75,7 +75,7 @@ def wet(k=1.):
         if l and l[0].from_node.name != 'wet': h = t.node('ShaderNodeHueSaturation'); h.name = 'wet'; s = l[0].from_socket; t.l.new(s, h.inputs['Color']); t.l.new(h.outputs[0], b.inputs['Base Color']); h.inputs['Value'].default_value = 1-.42*k; h.inputs['Saturation'].default_value = 1+.1*k
 def run(shot, out, frames, w=648, h=1152, spp=5, threads=4, dn=True):
     import time; sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = dn; c.use_light_tree = False; c.auto_scrambling_distance = True
-    c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 10; c.seed = 7; c.caustics_reflective = c.caustics_refractive = False; sc.world.cycles.sampling_method = 'MANUAL'; sc.world.cycles.sample_map_resolution = 256; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; os.makedirs(out, exist_ok=True)
+    c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 48; c.seed = 7; c.caustics_reflective = c.caustics_refractive = False; sc.world.cycles.sampling_method = 'MANUAL'; sc.world.cycles.sample_map_resolution = 256; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; os.makedirs(out, exist_ok=True)
     for f in frames:
         p = f'{out}/{f:04d}.png'
         if os.path.exists(p): continue
