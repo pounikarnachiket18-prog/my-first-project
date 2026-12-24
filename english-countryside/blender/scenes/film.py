@@ -564,8 +564,8 @@ def s12(n):
     cam = S.camera((0, 0, 150), (0, 1, 0), 23)
     for f in range(1, n+1+X):
         t = (f-1)/24; a = an.ease((t-4.3)/6.1); d = .5*an.ss(0, 5, t)
-        pitchcam(cam, f, (0, 5-1.5*d-112*a, 158-9*t*.35*(1-a)-46*a), 79.5*a)
-    B = PR.balloon(); B["flame"].hide_render = True; B["light"].hide_render = True      # we look down past the balloon: it drifts off the heart like a lid being lifted
+        pitchcam(cam, f, (0, 5-1.5*d-112*a, 158-9*t*.35*(1-a)-46*a), 79.5*a, 180*(1-an.ease((t-2.0)/5.2)))      # first the heart the right way up, then we turn and lift to where its point is aimed
+    B = PR.balloon(); B["flame"].hide_render = True; B["light"].hide_render = True; [setattr(c, "visible_shadow", False) for c in B["root"].children]      # no stray dark disc on the wood; we look down past the balloon: it drifts off the heart like a lid being lifted
     for f in range(1, n+1+X): t = (f-1)/24; k = an.ss(-.6, 5.4, t); keyob(B["root"], f, Matrix.Translation((3-86*k, 7+34*k, 104-6*k))@Matrix.Rotation(.25*t, 4, 'Z')@Matrix.Rotation(.02*math.sin(t), 4, 'X'))
     sk = S.sky("golden"); az, el = -62, 32; S.aim_sun(sk, az, el); sk['sun'].data.color = (1, .80, .52); sk['sun'].data.energy = 5.6
     # a cloud's shadow slides away: soft-edged sheet between sun and wood, never seen by the camera
