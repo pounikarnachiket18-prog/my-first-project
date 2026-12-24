@@ -20,7 +20,7 @@ class Sea:
     def h(s, x, y, t):
         x = np.asarray(x, float); y = np.asarray(y, float); return sum(A*np.cos(k*(dx*x+dy*y)-w*t+p) for dx, dy, k, A, w, p in s.W)
     def material(s, pal):
-        P = dict(calm=('#1c5a8c', '#24809f', '#2f9fae', '#63c3bb', '#9adfce', .16), storm=('#0f2631', '#173a47', '#1f515b', '#33777a', '#6aa9a3', .13), grey=('#33555f', '#426b74', '#537f86', '#739d9f', '#a3c2bf', .15))[pal]
+        P = dict(calm=('#1c5a8c', '#24809f', '#2f9fae', '#63c3bb', '#9adfce', .16), storm=('#0f2631', '#173a47', '#1f515b', '#33777a', '#6aa9a3', .13), bay=('#1d5f74', '#24808a', '#3a9f9c', '#6cc3b4', '#a4dccb', .15), grey=('#33555f', '#426b74', '#537f86', '#739d9f', '#a3c2bf', .15))[pal]
         m, t = newmat('sea_'+pal); p = t.node('ShaderNodeNewGeometry').outputs['Position']; s.time = t.node('ShaderNodeValue'); f = t.mapping(p, (1, 1, 0))
         def wv(vec, sc, det, dist, rough=.5): nd = t.noise(vec, sc, det, dist, rough).node; nd.noise_dimensions = '4D'; t.set(nd.inputs['W'], s.time.outputs[0]); return nd.outputs[0]
         a = wv(f, .055, 4, .5, .55); b = wv(t.mapping(p, (1, .55, 0)), .32, 5, .9, .6); cr = t.node('ShaderNodeAttribute', attribute_name='crest').outputs['Fac']

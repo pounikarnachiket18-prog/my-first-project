@@ -28,19 +28,19 @@ def ots():   # over the captain's shoulder: the funnel fills the sky ahead of th
     return f
 def island_sky(): sky('#7ba6b8', '#dfe8df', .48, .95, '#f6f6ee', 7); sun(40, 30, 5.4, '#ffedc8', 1.); set_haze(720, '#cfe0dc', .95)
 def reveal():
-    island_sky(); sea = Sea(SWELL, (0, 120), 'grey', foam=.4); h = Hidden(); sea.extra.append(h.foamfn); s = Evergreen(sea, (-8, 92), 86); c = camera((0, 0, 10), (0, 1, 10), 30); fg = FogBank([(-60, 205, 16, 260, 46, .75), (90, 190, 14, 240, 40, .7), (0, 160, 7, 300, 24, .7), (-10, 250, 20, 260, 44, .5), (-120, 300, 60, 260, 60, .5), (130, 330, 72, 260, 60, .5)])
-    def f(t): s.sail(t, -8, 78+3*t, 87, .7, .6); sea.at(t, (0, 140)); h.at(t); q = ease(t, -1, 5); fg.at(t, 1-.45*q, 26*q); fly(c, lerp((-34, -6, 26), (-22, 14, 40), q), (0, 262, 50), 26)
+    island_sky(); sea = Sea(SWELL, (0, 120), 'bay', foam=.4); h = Hidden(); sea.extra.append(h.foamfn); s = Evergreen(sea, (-8, 92), 86); c = camera((0, 0, 10), (0, 1, 10), 30); fg = FogBank([(-60, 205, 16, 260, 46, .75), (90, 190, 14, 240, 40, .7), (0, 160, 7, 300, 24, .7), (-10, 250, 20, 260, 44, .5), (-120, 300, 60, 260, 60, .5), (130, 330, 72, 260, 60, .5)])
+    def f(t): s.sail(t, 4, 112+3*t, 88, .7, .6); sea.at(t, (0, 140)); h.at(t); q = ease(t, -1, 5); fg.at(t, 1-.45*q, 26*q); fly(c, lerp((-30, 4, 9), (-20, 18, 23), q), (0, 262, 47), 37)
     return f
 def falls():
-    island_sky(); sea = Sea(CALM, (0, 330), 'grey', foam=0); h = Hidden(); sea.extra.append(h.foamfn); c = camera((0, 0, 10), (0, 1, 10), 34)
+    island_sky(); sea = Sea(CALM, (0, 330), 'bay', foam=0); h = Hidden(); sea.extra.append(h.foamfn); c = camera((0, 0, 10), (0, 1, 10), 34)
     def f(t): sea.at(t, (0, 340)); h.at(t, ease(t, 1.5, 2.1)*(1-ease(t, 2.4, 3.0))); q = ease(t, 0, 4); fly(c, lerp((-16, 262, 9), (-10, 292, 12), q), (0, h.yf, lerp((0, 0, 34), (0, 0, 22), q).z), 30)
     return f
 def beach():
-    island_sky(); sea = Sea(CALM, (-30, 260), 'grey', foam=0); h = Hidden(); sea.extra.append(h.foamfn); c = camera((0, 0, 10), (0, 1, 10), 30)
+    island_sky(); sea = Sea(CALM, (-30, 260), 'bay', foam=0); h = Hidden(); sea.extra.append(h.foamfn); c = camera((0, 0, 10), (0, 1, 10), 30)
     def f(t): sea.at(t, (-35, 262)); h.at(t); fly(c, (-46+1.0*t, 268, 4.2), (-86, 299, 6.5), 27)
     return f
 def sign():
-    island_sky(); sea = Sea(CALM, (-30, 260), 'grey', foam=0); h = Hidden(); sea.extra.append(h.foamfn); c = camera((0, 0, 10), (0, 1, 10), 40)
+    island_sky(); sea = Sea(CALM, (-30, 260), 'bay', foam=0); h = Hidden(); sea.extra.append(h.foamfn); c = camera((0, 0, 10), (0, 1, 10), 40)
     def f(t): sea.at(t, (-35, 262)); h.at(t); bpy.context.view_layer.update(); m = h.sg.matrix_world; fly(c, m@V3(.9-.2*t, -3.6, 1.35), m@V3(0, 0, .98), 34)
     return f
 def calm():

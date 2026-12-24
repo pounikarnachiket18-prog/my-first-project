@@ -812,9 +812,9 @@ Light: Lush natural greens through atmosphere; sun returns from the right.
 ### 7C · 02:26.0 to 02:33.5 · 7.5 s
 
 - **Shot size:** Extreme wide reveal
-- **Camera angle:** Aerial, from behind the ship
-- **Camera height:** 26 m, rising to 48 m
-- **Lens:** 26 mm
+- **Camera angle:** From behind the ship, low then rising
+- **Camera height:** 9 m, rising to 24 m
+- **Lens:** 37 mm
 - **Camera move:** Slow forward crane; the fog opens as we rise
 - **Subject and position:** Ship lower right; cliffs and falls grow out of the fog, centre
 - **Action:** None readable
