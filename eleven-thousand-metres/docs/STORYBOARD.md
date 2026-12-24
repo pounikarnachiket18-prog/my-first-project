@@ -36,6 +36,6 @@ Times are minutes:seconds. "Dissolve" is a soft change of 8 to 14 frames. Everyt
 | s07c | 1:12.5–1:15 | Touchdown; sediment lifts | Low | Headlights | Cut |
 | s08a | 1:15–1:17 | Sonar sweep marks something large as UNIDENTIFIED | Over the pilots | Screens | Cut |
 | s08g | 1:17–1:27 | A hunter charges and stops. Something far larger looks over it. The hunter flees. The capsule turns to face it. The lamps die | One take, pulling back | Light from above, then none | Cut to black |
-| end | 1:27–1:30 | Black. One low sound. **WHAT IS DOWN THERE?** | – | – | – |
+| end | 1:27–1:30 | Black. One low sound. No text | – | – | – |
 
 **Story rule for the ending.** Only a head is ever seen, never a body. Nothing is explained.
