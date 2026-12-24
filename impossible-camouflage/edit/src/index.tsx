@@ -1,10 +1,11 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Composition, OffthreadVideo, continueRender, delayRender, interpolate, registerRoot, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Composition, continueRender, delayRender, interpolate, registerRoot, useCurrentFrame, useVideoConfig} from 'remotion';
 import data from './captions.json';
+import {devanagari, latin} from './fonts';
 
 const wait = delayRender('fonts');
-Promise.all([['devanagari', 'U+0900-097F, U+200C-200D, U+20B9, U+25CC'], ['latin', 'U+0000-00FF, U+2000-206F']].map(([s, r]) =>
-  new FontFace('Baloo', `url(${staticFile(`fonts/baloo-2-${s}-800-normal.woff2`)})`, {weight: '800', unicodeRange: r}).load().then((f) => document.fonts.add(f)),
+Promise.all([[devanagari, 'U+0900-097F, U+200C-200D, U+20B9, U+25CC'], [latin, 'U+0000-00FF, U+2000-206F']].map(([s, r]) =>
+  new FontFace('Baloo', `url(${s})`, {weight: '800', unicodeRange: r}).load().then((f) => document.fonts.add(f)),
 )).then(() => continueRender(wait));
 
 // The words that carry the story are picked out in signal yellow.
@@ -28,5 +29,6 @@ const Fiction: React.FC = () => {
   const {fps} = useVideoConfig(); const t = useCurrentFrame() / fps; const o = interpolate(t, [0.2, 0.5, 4.6, 5.1], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return <div style={{position: 'absolute', top: 250, width: '100%', textAlign: 'center', fontFamily: 'Baloo', fontWeight: 800, fontSize: 36, color: '#fff', opacity: o * 0.92, textShadow: '0 2px 10px rgba(0,0,0,.75), 0 0 3px rgba(0,0,0,.8)'}}>एक काल्पनिक कहानी · A fictional story</div>;
 };
-const Film: React.FC = () => <AbsoluteFill style={{background: '#000'}}><OffthreadVideo src={staticFile('picture.mp4')} muted /><Audio src={staticFile('master.wav')} /><Fiction /><Caption /></AbsoluteFill>;
-registerRoot(() => <Composition id="Film" component={Film} width={1080} height={1920} fps={30} durationInFrames={data.frames} />);
+// Transparent layer only: ffmpeg lays it over the picture (see finish.sh).
+const Layer: React.FC = () => <AbsoluteFill><Fiction /><Caption /></AbsoluteFill>;
+registerRoot(() => <Composition id="Captions" component={Layer} width={1080} height={1920} fps={30} durationInFrames={data.frames} />);
