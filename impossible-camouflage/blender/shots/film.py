@@ -80,7 +80,7 @@ def c2():
     return f
 def c3():
     m=PacMap(); c=cams(34)
-    def f(t): p=m.at(.10+.10*ease(t,0,1.),t); q=ease(t,.7,3.2); aim(c,lerp((-4.3,-3.9,4.4),(4.5,-2.7,4.6),q),lerp((-4.4,-.9,0),(4.95,1.0,0),q)); m.end.scale=[1+.5*max(0,math.sin((t-2.2)*6))*(t>2.2)]*3
+    def f(t): p=m.at(.10+.10*ease(t,0,1.),t); q=ease(t,.7,3.2); aim(c,lerp((-4.3,-3.9,4.4),(4.5,-.75,4.3),q),lerp((-4.4,-.9,0),(4.65,1.15,0),q)); m.end.scale=[1+.5*max(0,math.sin((t-2.2)*6))*(t>2.2)]*3
     return f
 def d1():
     day(); s,c=deckship(); e=crew(s,'sailor_eli',16.4,1.35,84,'calm'); sp=P.spyglass(e,'r',(-.05,-1,.02))
@@ -171,7 +171,7 @@ def i3():
     return f
 def j1():
     m=PacMap(); c=cams(34)
-    def f(t): p=m.at(.16+.84*ease(t,.1,2.9),t); q=ease(t,0,3); aim(c,lerp((-3.2,-5.2,5.6),(4.0,-4.0,5.0),q),lerp((-3.4,-.7,0),(4.4,.9,0),q))
+    def f(t): p=m.at(.16+.84*ease(t,.1,2.9),t); q=ease(t,0,3); aim(c,lerp((-3.2,-3.4,5.6),(4.4,-1.0,4.3),q),lerp((-3.4,-.5,0),(4.6,1.1,0),q))
     return f
 def j2():
     day(48); RF.sea(); s=Ship((0,-60),84); c=cams(32); cr=[crew(s,*a) for a in (('captain',14.6,-.3,40,'happy'),('sailor_ben',12.6,-1.7,20,'cheer'),('sailor_mack',9.5,-2.4,10,'cheer'),('sailor_joe',5.5,-2.7,10,'cheer'))]

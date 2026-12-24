@@ -54,7 +54,7 @@ def pacific_tex():
     for q in L: q = [Pp(*a) for a in q]; d.polygon([(x+10, y+14) for x, y in q], fill='#2d6468'); d.polygon(q, fill='#dcae4a'); d.line(q+[q[0]], fill='#8a5f22', width=9, joint='curve')
     for lo, la, r in [(204.5, 19.6, 15), (202, 21.3, 11), (200.4, 22, 9), (144.8, 13.5, 11), (145.7, 15.6, 9), (134.5, 7.4, 10), (151.8, 7.4, 10), (158.2, 6.9, 10), (166.6, 19.3, 9), (171, 7.4, 10), (182.6, 28.2, 9), (159, -8, 12), (178, -17.5, 14), (173, 1.5, 9)]: x, y = Pp(lo, la); d.ellipse([x-r, y-r*.8, x+r, y+r*.8], fill='#dcae4a', outline='#8a5f22', width=5)
     t = lambda lo, la, s, z, c='#fbe7b2': d.text(Pp(lo, la), s, font=fnt(z), fill=c, anchor='mm', stroke_width=5, stroke_fill='#2b4a4c')
-    t(178, 41, 'PACIFIC OCEAN', 96); t(238.6, 50, 'AMERICA', 42); t(134.5, 24, 'PHILIPPINE SEA', 40); t(137.4, 39.4, 'JAPAN', 44)
+    t(178, 41, 'PACIFIC OCEAN', 96); t(222.5, 46.5, 'AMERICA', 74); t(134.5, 24, 'PHILIPPINE SEA', 40); t(137.4, 39.4, 'JAPAN', 44)
     d.rectangle([22, 22, W-22, H-22], outline='#8a3b22', width=22); im.save(p); return p
 def pac(lon, lat): return ((lon-115)*2600/130, (62-lat)*1500/82)
 ROUTE = [(129, 9), (138, 4.5), (150, 3), (163, 6), (174, 13), (187, 21), (201, 29), (216, 35), (228, 37.5), (236.6, 37.6)]
