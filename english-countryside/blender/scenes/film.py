@@ -459,6 +459,7 @@ def litter(name, tex, tint, r=34):
     if tex: c = M.mix(nt, im, tint, 1., 'MULTIPLY')
     else: c = M.mix(nt, tint, (.42, .40, .30), M.ramp(nt, n.outputs[0], [(.52, (0,)*3), (.66, (.8,)*3)])); n2 = M.noise(nt, 5, 5, g.outputs[0]); nt.links.new(M.bump(nt, n2.outputs[0], .5, .03), b.inputs['Normal'])
     nt.links.new(c, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9; return PR.mesh(name, [(r*math.cos(a), r*math.sin(a), .010) for a in np.linspace(0, 6.283, 80, endpoint=False)], [tuple(range(80))], m, smooth=False)
+GSUN = 108
 def grow(k, n):
     G0 = 48*k; who = (cast.ARTHUR, cast.ARTHUR, MID, cast.ARTHUR_OLD)[k]; A = ch.build(who); P = an.Pose(A["rig"]); W = an.Walk(P, step=.47, T=.64); v = W.step/W.T; rng = np.random.default_rng(90+k); S.terrain(); ss, ease = an.ss, an.ease
     phi = lambda g: math.radians(-58+116*(g-1)/191)
@@ -471,9 +472,9 @@ def grow(k, n):
         P.key(f)
     smile(A, n, .5, ((1, .6), (n, 1)), .15)
     # the same oak, and its neighbours in their rows
-    kind, sc, sat = (("whip", .74, "#7fa83a"), ("saplingA", 1.62, None), ("oakW", 1.0, None), ("oak", 1.18, None))[k]
+    kind, sc, sat = (("whip", .74, "#7fa83a"), ("saplingA", 1.62, None), ("oakW", 1.0, None), ("woodoak", 1.0, None))[k]
     V.SPEC["saplingA"] = {**V.SPEC["sapling"], "leaf": ("oak", 3, .062, .06), "col": ("#b5651f", "#e0a83c")}; V.SPEC["oakW"] = {**V.SPEC["oak"], "n": (13, 5, 4), "start": (.30, .25, .2), "ang": (50, 44, 42), "ratio": (.40, .50, .50), "gnarl": (.03, .11, .16, .2), "trop": (.03, .10, .08, .0), "taper": (.75, .75, .8, .85), "H": (3.9, .058), "leaf": ("oak", 2, .085, .10), "col": ("#6e4a26", "#a5794a")}
-    mk = {0: lambda i: V.tree("whip", 70+i, 110), 1: lambda i: V.tree("saplingA", 80+i, 700), 2: lambda i: V.tree("oakW", 40+i, 260), 3: lambda i: V.tree("oak", 10+i, 26000)}[k]
+    mk = {0: lambda i: V.tree("whip", 70+i, 110), 1: lambda i: V.tree("saplingA", 80+i, 700), 2: lambda i: V.tree("oakW", 40+i, 260), 3: lambda i: V.tree("woodoak", 30+i, 12000)}[k]
     S.obj("TheOak", mk(0), (0, 0, 0), .6, sc); g = np.arange(-36, 37, (2.6, 2.9, 4.2, 7.2)[k]); GX, GY = np.meshgrid(g, g); T = np.stack([GX.ravel(), GY.ravel()], 1)+rng.normal(size=(GX.size, 2))*.18; d = np.hypot(*T.T); keep = d > (1.3, 1.6, 3.2, 6.4)[k]
     c0 = np.array([[4.3*math.sin(phi(G0+q)), -4.3*math.cos(phi(G0+q))] for q in (1, 24, 48)]); keep &= np.min([np.hypot(*(T-c).T) for c in c0], 0) > (1.1, 1.5, 3.0, 5.0)[k]; T = T[keep]; pth = np.abs((T-np.array(mid[:2]))@np.array(look[:2])) > .5; T = T[pth]
     old, V.STATIC = V.STATIC, k >= 1; V.scatter("Oaks", [mk(1+i) for i in range(4)], Z(T), (sc*.85, sc*1.12), 5, amp=.03 if k == 0 else 0, tilt=.03); V.STATIC = old
@@ -490,10 +491,10 @@ def grow(k, n):
         x = min((.11*(e-gf) for e in (48.5, 96.5, 144.5)), key=abs); Cm = Matrix.Translation(c)@(tg-c).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); keyob(wipe, f, Cm@Matrix.Translation((x, 0, -1.02))@Matrix.Rotation(-math.pi/2, 4, 'X')); wipe.hide_render = abs(x) > 1.0; wipe.keyframe_insert("hide_render", frame=f)
     if k in (1, 2):     # the whole valley follows the season
         nt = bpy.data.materials["ground"].node_tree; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); old = b.inputs['Base Color'].links[0].from_socket; nt.links.new(M.mix(nt, old, ((.36, .25, .09), (.80, .84, .90))[k-1], (.45, .80)[k-1]), b.inputs['Base Color'])
-    k == 2 or S.country(); sk = S.sky(("morning", "golden", "mist", "morning")[k]); S.aim_sun(sk, math.degrees(-ph)*0+(-75, -80, -70, 96)[k], (34, 22, 20, 25)[k])
+    k == 2 or S.country(); sk = S.sky(("morning", "golden", "mist", "morning")[k]); S.aim_sun(sk, math.degrees(-ph)*0+(-75, -80, -70, GSUN)[k], (34, 22, 20, 38)[k])
     if k == 1: sk['sun'].data.energy = 6
-    if k == 3: sk['sun'].data.energy = 5.2; sk['sun'].data.color = (1, .86, .66); sk['bg'].inputs[1].default_value = 2.1
-    S.haze(1000, ((.80, .83, .84), (.86, .76, .62), (.80, .84, .90), (.78, .84, .84))[k], .72); return dict(exposure=(0, 0, -.3, .35)[k])
+    if k == 3: sk['sun'].data.energy = 7; sk['sun'].data.color = (1, .90, .74); sk['bg'].inputs[1].default_value = 2.6
+    S.haze(1000, ((.80, .83, .84), (.86, .76, .62), (.80, .84, .90), (.78, .84, .84))[k], .72); return dict(exposure=(0, 0, -.3, .32)[k])
 def s09a(n): return grow(0, n)
 def s09b(n): return grow(1, n)
 def s09c(n): return grow(2, n)
