@@ -179,8 +179,8 @@ def drywall(p0, p1, h=.95, seed=0):
     while x < L: w = r.uniform(.07, .13); c = p0+d*(x+w/2); box(V_, F_, (c.x, c.y, c.z+z+.10), (w*.9, .34, r.uniform(.2, .28)), Matrix.Rotation(an+r.gauss(0, .05), 3, 'Z')@Matrix.Rotation(r.gauss(0, .1), 3, 'Y')); x += w
     me = bpy.data.meshes.new("drywall"); me.from_pydata(V_, [], F_); me.materials.append(tex("drystone", "white_sandstone_bricks_03", .07, (1.05, .86, .60), var=.3, moss=.45, bumpd=.012)); o = obj("DryWall", me); b = o.modifiers.new("b", 'BEVEL'); b.width = .014; b.segments = 1; return o
 # ---- the Heart Garden
-def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flower_far=True, carpet=False, view=None, bare=None):
-    """bare=(x,y,r): worked soil, nothing grows; view=(x,y,heading_deg,halfangle): dense detail only inside the camera wedge"""
+def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flower_far=True, carpet=False, view=None, bare=None, even=False):
+    """even: planting evened out for a climb above the near flowers (no gaps, no ring where near meets far); bare=(x,y,r): worked soil, nothing grows; view=(x,y,heading_deg,halfangle): dense detail only inside the camera wedge"""
     if os.environ.get("LITE"): terrain(); return
     rng = np.random.default_rng(seed); H = heart(); terrain(); c = np.array(cam_xy, float)
     def ok(P, m=.0):   # path + bench clearing kept mown
@@ -194,8 +194,10 @@ def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flow
     def depth(P): return dist_poly(P, H)/27.        # 0 at the hedge, about 1 in the heart of it
     drift = lambda P: np.array([mnoise.noise(Vector((x*.16, y*.16, 3.1))) for x, y in P])
     # daffodils: hi-res near, lo-res to the hedge
-    P = ins(pts(int(17000*detail), .3, near_r, .62)); P = P[ok(P) & (drift(P) > -.42)]; V.scatter("DaffNear", [V.daffodil(i) for i in range(9)], np.column_stack([P, np.zeros(len(P))]), (.82, 1.18), 1, amp=.13, yaw=None)
-    Q = rng.uniform(H.min(0), H.max(0), (int(150000*detail), 2)); Q = ins(Q); Q = Q[(np.hypot(*(Q-c).T) > near_r*.93) & ok(Q)]
+    P = ins(pts(int(17000*detail), .3, near_r, .62)); P = P[ok(P) & (drift(P) > -.42)]
+    if even: rE = np.random.default_rng(140); D = 150000*detail/np.prod(np.ptp(H, axis=0)); near_d = lambda r: int(17000*detail)/.62/6.283*r**(1/.62-2)/near_r**(1/.62); r = np.hypot(*(P-c).T); w = np.clip((r-near_r*.45)/(near_r*.45), 0, 1); P = P[rE.random(len(P)) < 1-w*(1-np.minimum(1, D/near_d(r)))]; print("density", D, near_d(near_r))
+    V.scatter("DaffNear", [V.daffodil(i) for i in range(9)], np.column_stack([P, np.zeros(len(P))]), (.82, 1.18), 1, amp=.13, yaw=None)
+    Q = rng.uniform(H.min(0), H.max(0), (int(150000*detail), 2)); Q = ins(Q); Q = Q[(np.hypot(*(Q-c).T) > near_r*(1 if even else .93)) & ok(Q)]
     if carpet:      # planted in bands: violet along the hedge, white narcissi, then lemon deepening to gold
         dq = depth(Q)+.035*rng.normal(size=len(Q)); vi, wh = Q[dq < .10], Q[(dq >= .10) & (dq < .25)]; Q = Q[dq >= .25]; V.scatter("Violets", [V.bluebell(i) for i in range(5)], np.column_stack([vi, np.zeros(len(vi))]), (1.1, 1.6), 22, amp=.08); V.scatter("Narcissi", [V.daffodil(i, False) for i in (2, 5, 8)], np.column_stack([wh, np.zeros(len(wh))]), (.95, 1.35), 23, amp=.10)
     V.scatter("DaffFar", [V.daffodil(i, False) for i in range(9)], np.column_stack([Q, np.zeros(len(Q))]), (.95, 1.35), 2, amp=.10)
@@ -208,6 +210,11 @@ def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flow
             g = M.N(nt, 'ShaderNodeNewGeometry'); n1 = M.noise(nt, 9, 2, g.outputs[0]); n2 = M.noise(nt, .22, 4, g.outputs[0]); c2 = M.mix(nt, M.srgb("#7c8f22"), (1.0, .60, .0), M.ramp(nt, n1.outputs[0], [(.40, (.25,)*3), (.52, (1,)*3)])); c2 = M.mix(nt, c2, (1.0, .74, .10), M.ramp(nt, n2.outputs[0], [(.52, (0,)*3), (.72, (.35,)*3)])); n3 = M.noise(nt, .85, 5, g.outputs[0]); c2 = M.mix(nt, c2, M.srgb("#8f8a1c"), M.ramp(nt, n3.outputs[0], [(.46, (0,)*3), (.64, (.7,)*3)])); at_ = M.N(nt, 'ShaderNodeAttribute'); at_.attribute_name = "band"; c3 = M.ramp(nt, at_.outputs['Fac'], [(.0, M.srgb("#7d5fae")), (.09, M.srgb("#a588cc")), (.13, M.srgb("#f3e9dc")), (.22, M.srgb("#fbf3dc")), (.30, M.srgb("#ffe27a")), (.50, M.srgb("#ffc020")), (.85, M.srgb("#f58a12"))]); c2 = M.mix(nt, c3, M.srgb("#5f7a2a"), M.ramp(nt, n1.outputs[0], [(.36, (.55,)*3), (.50, (0,)*3)])); c2 = M.mix(nt, c2, M.srgb("#6f7f2a"), M.ramp(nt, n3.outputs[0], [(.52, (0,)*3), (.72, (.35,)*3)])); nt.links.new(c2, b.inputs['Base Color']); b.inputs['Roughness'].default_value = .9
         hh = H*.975; me = bpy.data.meshes.new("carpet"); st = .5 if carpet is True else carpet; h_ = st/2; zc = .25 if carpet is True else .14; q = np.arange(-50, 50, st); XX, YY = np.meshgrid(q, q); CP = np.stack([XX.ravel(), YY.ravel()], 1); CP = CP[inside(CP, hh) & ok(CP)]
         me.from_pydata([(x+a, y+b_, zc) for x, y in CP for a, b_ in ((-h_, -h_), (h_, -h_), (h_, h_), (-h_, h_))], [], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(len(CP))]); bd = depth(CP)+.03*rng.normal(size=len(CP)); at = me.attributes.new("band", 'FLOAT', 'POINT'); at.data.foreach_set("value", np.repeat(np.clip(bd, 0, 1), 4)); me.materials.append(m); obj("Carpet", me)
+    if even:      # own generator, so everything already planted stays where it is
+        r2 = np.random.default_rng(141); E = r2.uniform(-near_r, near_r, (int(D*4*near_r**2), 2))+c; r = np.hypot(*(E-c).T); E = E[(r < near_r) & (r > 1.7)]; E = E[inside(E, H*.985)]; E = E[ok(E, .05)]; r = np.hypot(*(E-c).T)
+        have = near_d(r)*(drift(E) > -.42); E = E[r2.random(len(E)) < 1-have/D]; de = depth(E)+.035*r2.normal(size=len(E)); wh = E[(de >= .08) & (de < .25)]; E = E[de >= .25]; print("evened", len(E), len(wh))
+        V.scatter("DaffEven", [V.daffodil(i) for i in range(9)], np.column_stack([E, np.zeros(len(E))]), (.9, 1.25), 31, amp=.12); V.scatter("NarcEven", [V.daffodil(i) for i in (2, 5, 8)], np.column_stack([wh, np.zeros(len(wh))]), (.9, 1.25), 32, amp=.12)
+        R0, R1 = near_r*1.25, near_r*2.1; G = r2.uniform(-R1, R1, (int(48*4*R1**2), 2))+c; r = np.hypot(*(G-c).T); G = G[(r > R0) & (r2.random(len(G)) < (R1-r)/(R1-R0))]; G = G[inside(G, H*.985)]; G = G[ok(G, .15)]; V.scatter("GrassFade", [V.grass(i, .19) for i in range(6)], np.column_stack([G, np.zeros(len(G))]), (.7, 1.2), 33, amp=.12)
     # hedge
     k = np.linspace(0, len(H), 460, endpoint=False).astype(int); E = np.vstack([H[k % len(H)]*1.0+rng.normal(size=(460, 2))*.12, H[k % len(H)]*1.018+rng.normal(size=(460, 2))*.12]); E = E[~((np.abs(E[:,0]) < 1.0) & (E[:,1] < 0))]; V.scatter("Hedge", [V.shrub(i, "hedge", .8, 1500) for i in range(5)], np.column_stack([E, np.zeros(len(E))]), (1.0, 1.25), 6, amp=.02, tilt=.05)
     # 6,000 oaks on a hand-planted jittered grid

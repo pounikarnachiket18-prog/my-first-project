@@ -34,7 +34,7 @@ def s01(n):
     rng = np.random.default_rng(4); path = lambda y: 1.6*np.sin(np.asarray(y)*.10); YH = 27.0
     m, nt, b = M.new("forestfloor"); g = M.N(nt, 'ShaderNodeNewGeometry'); nt.links.new(M.mix(nt, M.image(nt, "forest_leaves_02_col.jpg", M.scaled(nt, g.outputs[0], .4)), M.srgb("#4d6a2a"), .45), b.inputs['Base Color']); b.inputs['Roughness'].default_value = 1
     bpy.ops.mesh.primitive_plane_add(size=300); bpy.context.object.data.materials.append(m)
-    q = np.arange(-72, 73, 4.6); X, Y = np.meshgrid(q, q+60); T = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.8; off = np.abs(T[:,0]-path(T[:,1])); clear = np.hypot((T[:,0]-1)/15, (T[:,1]-YH-15)/14.5) < 1   # the empty place, wood on every side
+    q = np.arange(-72, 73, 4.6); GX, GY = np.meshgrid(q, q+60); T = np.stack([GX.ravel(), GY.ravel()], 1)+rng.normal(size=(GX.size, 2))*.8; off = np.abs(T[:,0]-path(T[:,1])); clear = np.hypot((T[:,0]-1)/15, (T[:,1]-YH-15)/14.5) < 1   # the empty place, wood on every side
     T = T[(off > 2.1) & (T[:,1] > 2.2) & ~clear & (np.abs(T[:,1]-YH) > 1.6)]; near = T[:,1] < YH+4
     V.scatter("Oaks", [V.tree("woodoak", 30+i, 8000) for i in range(6)], Z(T[near]), (.95, 1.3), 1, amp=.004, tilt=.04); V.scatter("OaksB", [V.tree("woodoak", 40+i, 5000) for i in range(4)], Z(T[~near]), (1.0, 1.35), 11, amp=0, tilt=.04)
     P = rng.uniform((-14, 0), (14, YH-.5), (40000, 2)); P = P[np.abs(P[:,0]-path(P[:,1])) > .55+.35*rng.random(len(P))]; V.scatter("Bells", [V.bluebell(i) for i in range(8)], Z(P), (.9, 1.3), 2)
@@ -389,7 +389,7 @@ def s06(n):
             for sd, sg in (("L", 1), ("R", -1)): an.hand(P, sd, Vector((sg*.12, -.44, .14-.03*pr)), (sg*.9, .35, .1), (-.42*sg, -.72, -.42), 14, thumb=8, twist=-15)
             an.head_look(P, pitch=16, yaw=10*math.sin(t*.9+ph)); P.key(f)
     PR.crate((-.35, -.9, .03), .3, seed=1); PR.crate((1.9, .8, .03), -.3, seed=2); PR.crate((1.05, -1.75, .03), .5, seed=5)
-    g = np.arange(-30, 31, 1.75); gy = np.arange(-6, 58, 1.9); X, Y = np.meshgrid(g, gy); P = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.07; dd = np.hypot(P[:,0]-.9, P[:,1]-.6); near = np.array([min(np.hypot(p[0]-W.translation.x, p[1]-W.translation.y) for _, W, _ in pl) for p in P]); keep = near > 1.05
+    g = np.arange(-30, 31, 1.75); gy = np.arange(-6, 58, 1.9); GX, GY = np.meshgrid(g, gy); P = np.stack([GX.ravel(), GY.ravel()], 1)+rng.normal(size=(GX.size, 2))*.07; dd = np.hypot(P[:,0]-.9, P[:,1]-.6); near = np.array([min(np.hypot(p[0]-W.translation.x, p[1]-W.translation.y) for _, W, _ in pl) for p in P]); keep = near > 1.05
     keep &= ~(np.hypot(P[:,0]-22, (P[:,1]-46)*1.0) < 11)      # the start of the empty place, just touching the frame edge
     P = P[keep]; dd = dd[keep]; t0 = .15+4.1*np.clip((dd/62), 0, 1)**.62+rng.random(len(P))*.10; rows("Rows", P, t0)
     field_edge(rng, (-34, -9, 34, 62)); S.country(); S.tower((6, S.HILL[1]-14, float(S.height(6, S.HILL[1]-14))-1), 2.0)
@@ -474,7 +474,7 @@ def grow(k, n):
     kind, sc, sat = (("whip", .74, "#7fa83a"), ("saplingA", 1.62, None), ("oakW", 1.0, None), ("oak", 1.18, None))[k]
     V.SPEC["saplingA"] = {**V.SPEC["sapling"], "leaf": ("oak", 3, .062, .06), "col": ("#b5651f", "#e0a83c")}; V.SPEC["oakW"] = {**V.SPEC["oak"], "n": (13, 5, 4), "start": (.30, .25, .2), "ang": (50, 44, 42), "ratio": (.40, .50, .50), "gnarl": (.03, .11, .16, .2), "trop": (.03, .10, .08, .0), "taper": (.75, .75, .8, .85), "H": (3.9, .058), "leaf": ("oak", 2, .085, .10), "col": ("#6e4a26", "#a5794a")}
     mk = {0: lambda i: V.tree("whip", 70+i, 110), 1: lambda i: V.tree("saplingA", 80+i, 700), 2: lambda i: V.tree("oakW", 40+i, 260), 3: lambda i: V.tree("oak", 10+i, 26000)}[k]
-    S.obj("TheOak", mk(0), (0, 0, 0), .6, sc); g = np.arange(-36, 37, (2.6, 2.9, 4.2, 7.2)[k]); X, Y = np.meshgrid(g, g); T = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.18; d = np.hypot(*T.T); keep = d > (1.3, 1.6, 3.2, 6.4)[k]
+    S.obj("TheOak", mk(0), (0, 0, 0), .6, sc); g = np.arange(-36, 37, (2.6, 2.9, 4.2, 7.2)[k]); GX, GY = np.meshgrid(g, g); T = np.stack([GX.ravel(), GY.ravel()], 1)+rng.normal(size=(GX.size, 2))*.18; d = np.hypot(*T.T); keep = d > (1.3, 1.6, 3.2, 6.4)[k]
     c0 = np.array([[4.3*math.sin(phi(G0+q)), -4.3*math.cos(phi(G0+q))] for q in (1, 24, 48)]); keep &= np.min([np.hypot(*(T-c).T) for c in c0], 0) > (1.1, 1.5, 3.0, 5.0)[k]; T = T[keep]; pth = np.abs((T-np.array(mid[:2]))@np.array(look[:2])) > .5; T = T[pth]
     old, V.STATIC = V.STATIC, k >= 1; V.scatter("Oaks", [mk(1+i) for i in range(4)], Z(T), (sc*.85, sc*1.12), 5, amp=.03 if k == 0 else 0, tilt=.03); V.STATIC = old
     Q = rng.uniform(-17, 17, (30000, 2)); Q = Q[np.hypot(*Q.T) < 17]; pq = np.abs((Q-np.array(mid[:2]))@np.array(look[:2])) > .34
@@ -516,7 +516,7 @@ def s10(n):
     Q = rng.uniform((-9, .72), (24, 3.4), (22000, 2)); Q = Q[(np.abs(Q[:,1]-1.75) > .24)]; V.scatter("Verge", [V.grass(i, .20) for i in range(6)], Z(Q), (.6, 1.25), 3); Q = rng.uniform((-9, .95), (18, 1.5), (420, 2)); V.scatter("VergeBells", [V.bluebell(i) for i in range(5)], Z(Q), (.8, 1.2), 4); Q = rng.uniform((-9, .8), (18, 1.55), (500, 2)); V.scatter("VergeDaisy", [V.daisy(i, H=.16) for i in range(4)], Z(Q), (.8, 1.3), 5); Q = rng.uniform((-3, -7), (14, -3.55), (9000, 2)); V.scatter("Near", [V.grass(i, .20) for i in range(6)], Z(Q), (.6, 1.2), 6)
     PR.fingerpost((.30, 1.22, 0))
     if not os.environ.get("LITE"):
-        X, Y = np.meshgrid(np.arange(-46, 95, 5.6), np.arange(7.5, 78, 5.6)); T = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.8; near = T[:,1] < 20; old, V.STATIC = V.STATIC, True; V.scatter("WoodNear", [V.tree("oak", 10+i, 20000) for i in range(4)], Z(T[near]), (.95, 1.25), 7, amp=0, tilt=.03); V.scatter("WoodFar", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], Z(T[~near]), (.95, 1.25), 8, amp=0, tilt=.03); V.STATIC = old
+        GX, GY = np.meshgrid(np.arange(-46, 95, 5.6), np.arange(7.5, 78, 5.6)); T = np.stack([GX.ravel(), GY.ravel()], 1)+rng.normal(size=(GX.size, 2))*.8; near = T[:,1] < 20; old, V.STATIC = V.STATIC, True; V.scatter("WoodNear", [V.tree("oak", 10+i, 20000) for i in range(4)], Z(T[near]), (.95, 1.25), 7, amp=0, tilt=.03); V.scatter("WoodFar", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], Z(T[~near]), (.95, 1.25), 8, amp=0, tilt=.03); V.STATIC = old
         U = np.stack([rng.uniform(-40, 80, 170), rng.uniform(3.6, 7.5, 170)], 1); V.scatter("Scrub", [V.shrub(i, "hedge", .8, 1500) for i in range(5)], Z(U), (.7, 1.3), 9, amp=.02)
     S.country(); S.tower((60, S.HILL[1]-14, float(S.height(60, S.HILL[1]-14))-1), 2.0)
     cam = S.camera((0, -8, 1), (0, 0, 1), 74, 3.2, 8)
@@ -540,7 +540,7 @@ def s11(n):
     for f in range(1, n+1+X):
         t = (f-1)/24; o = R0+Vector((.30*t, .22*t, 0)); u = ease((t-2.6)/3.2); a = math.radians(142-164*u); rr = 3.7-2.05*u; c = o+Vector((rr*math.sin(a)+.25*u, .05-rr*math.cos(a)*(.85+.15*u)+.25*(1-u), 1.80+.77*u+.25*math.sin(math.pi*u))); tg = (o+Vector((0, .25, 1.72))).lerp(o+Vector((-.25, 3.2, -1.5)), u); S.keycam(cam, f, c, tg, focus=(o+Vector((.05, .3, 1.75))-c).length+6*ss(4.4, 5.8, t))
     if not os.environ.get("LITE"):      # the wood from the air, its secret still below the frame edge
-        V.STATIC = True; rng = np.random.default_rng(4); X, Y = np.meshgrid(np.arange(-190, 190, 6.0), np.arange(-70, 330, 6.0)); T = np.stack([X.ravel(), Y.ravel()], 1)+rng.normal(size=(X.size, 2))*.6; q = (T[:,0]/170)**2+((T[:,1]-150)/150)**2 < 1+.12*np.sin(np.arctan2(T[:,0], T[:,1]-150)*5); T = T[q & ~S.inside(T-np.array([0, 60]), S.heart()*1.075)]; V.scatter("Oaks", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], Z(T, 0)+np.column_stack([np.zeros((len(T), 2)), S.height(T[:,0], T[:,1])]), (.85, 1.15), 8, amp=0, tilt=.03)
+        V.STATIC = True; rng = np.random.default_rng(4); GX, GY = np.meshgrid(np.arange(-190, 190, 6.0), np.arange(-70, 330, 6.0)); T = np.stack([GX.ravel(), GY.ravel()], 1)+rng.normal(size=(GX.size, 2))*.6; q = (T[:,0]/170)**2+((T[:,1]-150)/150)**2 < 1+.12*np.sin(np.arctan2(T[:,0], T[:,1]-150)*5); T = T[q & ~S.inside(T-np.array([0, 60]), S.heart()*1.075)]; V.scatter("Oaks", [V.tree("oak", 20+i, 2600, lsize=2.5) for i in range(5)], Z(T, 0)+np.column_stack([np.zeros((len(T), 2)), S.height(T[:,0], T[:,1])]), (.85, 1.15), 8, amp=0, tilt=.03)
         S.country()
     S.tower((14, S.HILL[1]-14, float(S.height(14, S.HILL[1]-14))-1), 2.0); sk = S.sky("golden"); S.aim_sun(sk, 78, 20); sk['sun'].data.energy = 6.5; S.haze(2600, (.86, .77, .66), .62); return {}
 
@@ -592,7 +592,7 @@ def s14(n):
         an.hand(P, "L", lap.lerp(tgt, k)+up, (1., .7, -.2), Vector((-.55, -.85, -.42)).lerp(D@Vector((-.72, .66, -.10)), k), 18-8*k, thumb=12, normal=Vector((-.2, .1, -1)), twist=20*k)
         an.head_look(P, yaw=20*k-9*ss(2.6, 4.2, t), pitch=2+13*k-14*ss(2.6, 4.2, t), roll=3*k, eyes=(6*k, 5*k)); P.key(f)
     tuck_hem(A); smile(A, n, .8, ((1, .35), (40, .5), (72, 1)), .28); expr(A, n, eyebrows_left_inner_up=[(1, .4), (60, .5)], eyebrows_right_inner_up=[(1, .4), (60, .5)]); an.blink(A["body"].data.shape_keys.key_blocks, 22, .1); an.blink(A["body"].data.shape_keys.key_blocks, 66, .1)
-    S.heart_garden((0, 0), detail=1.15, near_r=13, carpet=.25)
+    S.heart_garden((0, 0), detail=1.15, near_r=13, carpet=.25, even=True)
     cm = bpy.data.materials.get("carpet")      # the far-view flower colour fades in as the camera climbs
     if cm: nt = cm.node_tree; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); tr = M.N(nt, 'ShaderNodeBsdfTransparent'); mx = M.N(nt, 'ShaderNodeMixShader'); nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(b.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0]); mx.name = "climb"
     rng = np.random.default_rng(14); pm = M.simple("petal", (1., .80, .22), .5)
