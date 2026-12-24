@@ -1,0 +1,94 @@
+# The Island Nobody Was Supposed to Find, Part 1: pre-production
+
+A fictional story. 9:16, 1080 x 1920, 30 fps, 4:00. The other parts of the package are `STORYBOARD.md` (62 shots, every requested field), `AUDIO_TIMELINE.md` and `../audio/vo_script.txt`.
+
+## 1. Reusable assets from the first film
+Copied unchanged from `impossible-camouflage/` (branch `claude/jolly-rubin-cpfjjw`), which is not modified.
+
+| Asset | Where | Use here |
+|---|---|---|
+| USS Evergreen, full rig | `lib/ship.py` | Same model; now floats on real waves |
+| Captain, first officer, sailors | `lib/people.py` | Same faces, clothes and colours |
+| Poses, walk cycle, blinks, talking | `lib/people.py`, `lib/stage.py` | Reused, with new storm poses |
+| Painterly materials, ink outline, haze | `lib/core.py` | Reused, so the look matches |
+| Palm, bush and rock kit | `lib/refisland.py` | Plants the new island |
+| Just KnowIt crate | `lib/setpieces.py` | Lashed on deck; breaks loose in 4H |
+| Edit, caption and mix scripts | `edit/`, `audio/` | Pattern for the final assembly |
+
+**Casting.** Captain: `captain`. First officer: `senior`. Young sailor: `sailor_ben`. Helmsman: `sailor_mack`. Rope team: `sailor_joe`, `sailor_sam`. The sailor who falls: `sailor_eli`. The first film had no character called the engineer, so `sailor_gus` (brown beard, blue knit cap) takes that part.
+
+**One small change:** hair now reaches the nape, because this film often sees heads from behind. Faces are untouched.
+
+## 2. New assets
+Built and tested: moving ocean, buoyant ship, waterspout, rotating cloud wall, rain, lightning, breaking wave, deck wash, wet wood, fog, seabirds, cliffs, waterfall and cave, huts, tower, jetty, wrecked boat, carved sign.
+Still to build: storm damage, longboat with oars, telescope matte, chart table props, title card, score and sound effects.
+
+## 3. Screenplay
+All lines are in the storyboard and in `vo_script.txt`. Scene spine:
+
+1. **Peaceful voyage (0:00).** Beauty and routine. The sails miss one breath.
+2. **Something is wrong (0:15).** The wind turns round. Ben sees it first.
+3. **The tornado (0:35).** The funnel touches the sea. The captain commits.
+4. **Fighting the storm (1:00).** Impact, a fall, a rescue, a turn. The crew win by working together.
+5. **Forced off course (1:30).** One wave undoes the turn. The compass gives up.
+6. **Silence (1:55).** Fog. The captain asks where they are, and nobody answers.
+7. **The island (2:20).** Wonder first, then the empty place on the chart.
+8. **First warning (2:50).** Huts, a wreck, a dark arch behind the water.
+9. **Cliffhanger (3:25).** The sign, the boat, one breath of light.
+
+## 4. Character performance
+| Character | Under pressure | Hands | Eyes | Change across the episode |
+|---|---|---|---|---|
+| Captain | Gets quieter and stiller; shouts only when it helps | One hand always finds the ship | Looks at the crew before the danger | Certain, then for one shot not, then wary |
+| First officer | Reaches for paper and instruments | Chart, log, binnacle | Down, then to the captain | From routine to doubt |
+| Ben | Moves before he thinks | Telescope, pointing | Always first to see | Fear turns to curiosity |
+| Gus | Checks damage by touch | On the timber | Small details | Practical, then the first to be truly scared |
+| Mack | Plants his feet | On the wheel | On the bow | Loses to the sea once |
+| Joe and Eli | Joe holds, Eli slips | The rope between them | On each other | Stand together after 4E |
+
+Rules: eyes move first, then the head, then the body. Nobody stands frozen. No gesture repeats within three shots. On a rolling deck, bodies lean against the roll.
+
+## 5. Camera plan
+- Before the storm: smooth, slow moves with a level horizon.
+- Storm: the camera stands on the deck and absorbs about half of the roll. Shake only on impacts.
+- After: locked or very slow. The first big move is the island reveal.
+- Screen direction: the ship sails left to right until 4I. From there she travels right to left, so the lost course is felt before it is explained.
+- Two dissolves at most. Everything else is a motivated cut.
+
+## 6. Environment plan
+- **Ocean:** 0.3 m swell, rising to 1 m, then about 3 m waves on a 90 m wavelength, then flat fog water.
+- **Storm:** funnel about 170 m tall under a cloud wall 800 m across. The ship is 43 m long.
+- **Island:** horseshoe cliffs up to about 100 m around a still bay, with an 84 m waterfall at its head and a cave arch behind the water. Settlement on the left-hand beach.
+
+## 7. Lighting plan
+| Scenes | Key | Colour | Contrast |
+|---|---|---|---|
+| 1 | Warm sun, 43° | Turquoise and gold | Medium |
+| 2 | Sun closing down | Blue to slate | Falling |
+| 3 to 4 | Lightning and the pale horizon gap | Slate and teal; lanterns are the only warmth | High |
+| 5 | Lamp inside, grey outside | Amber against slate | High |
+| 6 | Shadowless fog | Pearl grey | Very low |
+| 7 | Sun breaking through haze | Green and gold | Rising |
+| 8 | Bright beach, shaded cliffs | Natural greens | Medium |
+| 9 | Late sun, then dusk blue | Gold to blue, one amber light | Rising |
+
+## 8. Audio plan
+Every shot's sound is in `AUDIO_TIMELINE.md`. Real silences: before the wave (4B), after the tear (4I), the fog (6A to 6D), and from four seconds into 9G. Distant thunder arrives late. The waterfall is heard in 7A before it is seen. Score and effects will be original.
+
+## 9. Continuity sheet
+| Item | Starts | Then |
+|---|---|---|
+| Damage 1: port rail amidships | Breaks in 4D | Visible in every later deck shot |
+| Damage 2: red crate | Lashed until 4H | Lies on its side by the fore hatch |
+| Damage 3: fore topsail | Tears in 4I | Hangs torn to the end, including the reveal |
+| Compass | Fails in 5D | Still turning in 6D |
+| Chart | Falls in 5E | Wet and creased in 6D, 7E and 7F |
+| Telescope | Ben, 2C | Captain from 2E; Ben 6F to 7A; captain from 7B; lent to Gus in 9C |
+| Eli's glasses | Straight until 4D | Slightly crooked afterwards |
+| Wetness | Dry until 3B | Soaked to 6C, damp in 7, dry by 9 |
+| Ship heading | Left to right | Right to left from 4I; into the bay from 7C |
+| Time of day | Morning, scene 1 | Midday storm; afternoon island; dusk at 9G |
+| Landing party | Captain, Senior, Ben, and Joe at the oars | Mack, Gus, Sam and Eli stay aboard |
+
+## 10. Quality gate for each shot
+Story clear on mute; framing intentional; faces on model; feet planted; nothing passing through anything; light matches the scene; damage and props match this sheet; sound event for each visible action. A shot that fails is re-rendered, not hidden in the edit.
