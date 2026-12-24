@@ -107,10 +107,13 @@ def e3():
 def f1():
     sky('#3f86cc','#bfe0ea',.55,1.05,seed=3); sun(52,-28,6.4,'#fff0c4',.8); set_haze(60,'#b9d8a8'); jungle(); W=[(cast(n),x,y,b) for n,x,y,b in (('sailor_mack',-1.9,.15,8),('sailor_ben',-.55,-.55,0),('sailor_gus',.75,.2,2),('sailor_sam',2.1,-.45,8))]; B=[]
     for p,x,y,b in W: o=P.branch_in_hands(p,'r',.62 if b else .7); B.append(o)
+    kit=sorted(RF.kit().objects,key=lambda q:q.name)
+    for i,(p,x,y,b) in enumerate(W):
+        o=inst(kit[2],(.36,-.42,.80),(R(-62),0,(0,1.3,2.6,.7)[i]),(.29,.27,.3,.28)[i],p.root)
     c=cams(30)
     def f(t):
-        for i,((p,x,y,b),o) in enumerate(zip(W,B)): walk(p,t,(x-2.2,y),90,1.15,.48,carry=((-.16,-.30,.98),(.20,-.28,1.02)),phase=i*.27,ground=lambda q:0); face(p,['happy','cheer','stern','happy'][i],(0,0),blinks(t,i)); o.location=(.05,-.36,.80)
-        aim(c,V3(1.9+1.15*t,-2.9,1.30),V3(-1.55+1.15*t,.05,1.02)); c.data.lens=25
+        for i,((p,x,y,b),o) in enumerate(zip(W,B)): walk(p,t,(x-2.2,y),90,1.15,.48,carry=((-.16,-.30,.98),(.20,-.28,1.02)),phase=i*.27,ground=lambda q:0); face(p,['happy','cheer','stern','happy'][i],(0,0),blinks(t,i)); o.location=(.05,-.34,.60)
+        aim(c,V3(2.7+1.15*t,-3.3,1.0),V3(-.75+1.15*t,.05,1.22)); c.data.lens=28
     return f
 def f2():
     day(22); island(); s=Ship((RF.BERTH[0],RF.BERTH[1]),RF.BERTH[2],disguise=True,on=False); g=RF.growable(s.leaves); s.wake.hide_render=True; c=cams(36); cr=[crew(s,n,x,y,a,'happy') for n,x,y,a in (('sailor_mack',-15,-1.5,20),('sailor_ben',-4,-2.4,0),('sailor_joe',4.5,-2.5,30),('sailor_eli',11.5,-1.8,-20))]
