@@ -1,0 +1,9 @@
+assets/gen/
+assets/hdri/
+assets/models/
+assets/tex/
+render/
+node_modules/
+__pycache__/
+*.blend1
+remotion/public/film.mp4
