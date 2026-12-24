@@ -42,7 +42,7 @@ class Head:
         for p, q in zip(*s.cur): m = (p+q)/2; o = np.maximum(o, ((V[:, 1] > m[1]+.012) & (np.abs(V[:, 0]-m[0]) < .02) & (np.abs(V[:, 2]-m[2]) < (p-q)[2]*.5+.014) & (V[:, 1] < -.10))*1.)
         return o
     def eyes(s, sk):
-        k = s.k; E = s.EYE; up, dn = k.get('lids', (28, -34)); tilt = k.get('lidtilt', 0); s.eye = []; s.lid = []
+        k = s.k; E = s.EYE; up, dn = k.get('lids', (28, -34)); tilt = k.get('lidtilt', 0); s.eye = []; s.lid = []; s.tilt = tilt
         for x in (-1, 1):
             o = sphere(1, (x*s.ex, s.ey, s.ez), eyemat('eye_'+k.get('iris', '#5b3a1c'), k.get('iris', '#5b3a1c')), 48, parent=s.g); o.scale = (E,)*3; o.rotation_euler = [R(q) for q in (k.get('look', (0, 0))[1], 0, k.get('look', (0, 0))[0])]; s.eye.append(o)
             for lo, hi, th in ((up, 125, .0075), (-125, dn, .0065)):  # lids: thick skin shells rolling over the ball
@@ -195,3 +195,50 @@ class Cook:
         if spot:
             for x, z, r in ((.115, .660, .034), (.150, .610, .014), (.088, .612, .009)): dx = t.math('SUBTRACT', sp.outputs[0], x); dz = t.math('SUBTRACT', sp.outputs[2], z); d = t.math('ADD', t.math('SQRT', t.math('ADD', t.math('MULTIPLY', dx, dx), t.math('MULTIPLY', dz, dz))), t.math('MULTIPLY', t.math('SUBTRACT', nz, .5), r*.9)); c = t.mix(t.math('LESS_THAN', d, r), c, hx('#0b0a0c'))
         t.set(b.inputs['Base Color'], c); return m
+
+# ------------------------------------------------------------------ acting
+def rotto(a, b): return Vector(a).rotation_difference(Vector(b)).to_matrix().to_4x4()
+class Actor:
+    """Makes a sculpted character move: two-bone arms with skinned sleeves, gaze, blinks, a second face."""
+    def __init__(s, c, mood2=None, **hk):
+        bpy.context.view_layer.update(); s.c = c; s.arms = c.arms; g = c.g; s.g = g; own = [o for o in g.children if o.type == 'MESH' and o.name.split('.')[0] in ('coat', 'shirt', 'forearm', 'tube')]; s.sk = []; s.hands = sorted([o for o in g.children if o.name.startswith('hand')], key=lambda o: o.matrix_local.translation.x); s.rest = [o.matrix_local.copy() for o in s.hands]
+        for o in own:
+            V = np.zeros(len(o.data.vertices)*3, np.float32); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3); wt = []
+            for a, e, w, x in s.arms:
+                a, e, w = (np.array(q) for q in (a, e, w))
+                def seg(p, q, ext=0): d = q-p; L = np.linalg.norm(d); d = d/L; k = (V-p)@d; return k/L, np.linalg.norm(V-p-np.clip(k, 0, L+ext)[:, None]*d, axis=1), k
+                ku, du, _ = seg(a, e); kf, df, lf = seg(e, w, .06); st = lambda q: np.clip(q, 0, 1)**2*(3-2*np.clip(q, 0, 1)); near = st((.125-np.minimum(du, df))/.030); side = st((np.abs(V[:, 0])-.17)/.05)*(np.sign(V[:, 0]) == x) if o.name.split('.')[0] in ('coat', 'shirt') else (np.sign(V[:, 0]) == x)*1.
+                W = near*side*np.maximum(st((ku-.02)/.45), st((lf+.02)/.05)); wt.append((W.astype(np.float32), st((lf+.03)/.06).astype(np.float32)))
+            if max(q[0].max() for q in wt) > .05: s.sk.append((o, V, wt))
+        s.H = c.H; s.A = [o for o in s.H.g.children if not o.name.startswith('cap') and not o.name.startswith('toque')]; s.H2 = None
+        if mood2:
+            k = dict(s.H.k); k.update(mood=mood2, **hk); s.H2 = Head(s.H.g, **k); s.B = list(s.H2.g.children); s.shock(False)
+        s.last = None
+    def shock(s, on):
+        for o in s.A: o.hide_render = on
+        for o in (s.B if s.H2 else ()):
+            o.hide_render = not on
+            for q in o.children: q.hide_render = not on
+        for o in s.A:
+            for q in o.children: q.hide_render = on
+    def reach(s, hl=None, hr=None, wl=(0, 0, 0), wr=(0, 0, 0)):
+        """Hand targets in character space; w* add wrist rotation in degrees."""
+        if (hl, hr, wl, wr) == s.last: return
+        s.last = (hl, hr, wl, wr); TT = []
+        for i, ((a, e, w, x), h, wr_) in enumerate(zip(s.arms, (hl, hr), (wl, wr))):
+            l1 = (e-a).length; l2 = (w-e).length; _, e2, w2 = ik(a, h or w, l1, l2, (x*.9, .55, -.35)); U = Matrix.Translation(a)@rotto(e-a, e2-a)@Matrix.Translation(-a); F = Matrix.Translation(e2)@rotto(w-e, w2-e2)@Matrix.Translation(-e); TT.append((np.array(U, np.float32), np.array(F, np.float32)))
+            r = s.rest[i]; s.hands[i].matrix_local = F@Matrix.Translation(r.translation)@Matrix.Rotation(R(wr_[2]), 4, 'Z')@Matrix.Rotation(R(wr_[0]), 4, 'X')@Matrix.Rotation(R(wr_[1]), 4, 'Y')@Matrix.Translation(-r.translation)@r
+        for o, V, wt in s.sk:
+            P = V.copy()
+            for (W, k), (U, F) in zip(wt, TT):
+                A = V@U[:3, :3].T+U[:3, 3]; B = V@F[:3, :3].T+F[:3, 3]; P += W[:, None]*((A*(1-k[:, None])+B*k[:, None])-V)
+            o.data.vertices.foreach_set('co', P.ravel()); o.data.update()
+    def look(s, x, z, blink=0., wide=0.):
+        for H in [q for q in (s.H, s.H2) if q]:
+            for o in H.eye: o.rotation_euler = (R(z), 0, R(x))
+            up, dn = H.k.get('lids', (28, -34))
+            for i, l in enumerate(H.lid): u = i % 2 == 0; l.rotation_euler = (R((blink*(up+4)-wide*10+min(0, -z)*-.35) if u else -blink*(-dn-8)*.55), l.rotation_euler[1], 0)
+def blinkat(t, times): return max([max(0, 1-abs(t-q)/.085) for q in times]+[0])**.7
+def knife(parent):
+    g = empty('knife', parent=parent); c = Clay((-.03, -.03, -.02), (.03, .03, .26), .0028); c.d = np.maximum(c.f_box((0, 0, .12), (.0035, .016, .11), .002), -(-(c.P[..., 1]*.9+(c.P[..., 2]-.236)*.5))); c.bake(metal('steel', '#c9ced6', .14, .25), 'blade', g, 2); lathe([(.0, -.085), (.012, -.083), (.015, -.05), (.0125, -.01), (.014, .012), (.0, .014)], wood_handle(), 20, g); lathe([(.0, .010), (.020, .010), (.020, .017), (.0, .017)], metal('brass', '#b9852f', .3, .6), 24, g, sc=(.7, 1.2)); return g
+def wood_handle(): return pbr('w_handle', 'rough_wood', .3, '#6a3a22', uv=False, rough=.6)

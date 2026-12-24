@@ -5,8 +5,9 @@ from mathutils import Vector, Matrix
 from skimage.measure import marching_cubes
 R = math.radians
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); TEX = ROOT+'/textures/'
-_p = os.path.join(os.path.dirname(ROOT), 'impossible-camouflage', 'blender', 'lib', 'core.py')
-_s = importlib.util.spec_from_file_location('ic_core', _p); C = importlib.util.module_from_spec(_s); _s.loader.exec_module(C)
+_p = os.path.join(os.path.dirname(ROOT), 'impossible-camouflage', 'blender', 'lib')      # earlier film's helpers and ship, reused read-only
+_s = importlib.util.spec_from_file_location('iclib', _p+'/__init__.py', submodule_search_locations=[_p]); _k = importlib.util.module_from_spec(_s); sys.modules['iclib'] = _k; _s.loader.exec_module(_k)
+import iclib.core as C  # noqa: E402
 NT, hx, mesh, tube, lathe, sphere, box, empty, link, area, camera, aim, text = C.NT, C.hx, C.mesh, C.tube, C.lathe, C.sphere, C.box, C.empty, C.link, C.area, C.camera, C.aim, C.text
 M = {}
 def reset(): C.reset(); M.clear()
