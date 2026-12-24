@@ -1,7 +1,7 @@
 """All shots of The Impossible Camouflage, each an independent scene.
 usage: film.py <shot> <outdir> <f0> <f1|-1> <step> [w h spp threads]   |   film.py list"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SHOTS=[('a1',2.8),('a2',3.0),('a3',2.2),('b1',4.0),('b2',3.0),('b3',3.0),('c1',3.6),('c2',2.4),('c3',3.4),('d1',2.6),('d2',4.4),('e1',3.4),('e2',2.2),('e3',2.4),('f1',3.2),('f2',5.0),('f3',2.4),('g1',4.0),('g2',2.6),('h1',3.0),('h2',3.0),('h3',2.4),('h4',4.0),('i1',2.6),('i2',2.6),('i3',3.2),('j1',3.2),('j2',2.8),('j3',4.0),('j4',3.6)]
+SHOTS=[('a1',2.8),('a2',3.0),('a3',2.2),('b1',4.0),('b2',3.0),('b3',3.0),('c1',3.6),('c2',2.4),('c3',3.4),('d1',2.6),('d2',4.4),('e1',3.4),('e2',2.2),('e3',2.4),('f1',3.2),('f2',5.0),('f3',2.4),('g1',4.0),('g2',2.6),('h1',3.0),('h2',3.0),('h3',2.4),('h4',4.0),('i1',2.6),('i2',2.6),('i3',3.2),('j1',3.2),('j2',2.8),('j3',4.0),('j4',4.2),('a4',2.7),('c4',3.0),('e0',2.0),('k1',6.0)]
 if sys.argv[1]=='list': [print(n,round(d*30)) for n,d in SHOTS]; sys.exit()
 from lib.core import *; from lib import refisland as RF, ship as S, props as P, nature as N; from lib.stage import *; from lib.setpieces import *; from lib.people import cast
 D=S.deckz; V3=lambda *a: Vector(a)
@@ -93,7 +93,8 @@ def d2():
     return f
 def two(): day(); s,c=deckship(); logo_crate(s.root,(8.7,-1.75,D(8.7)),.85,-100); return s,c
 def e1():
-    s,c=two(); cp=crew(s,'captain',7.2,-.1,-90,'stern'); sn=crew(s,'senior',8.5,1.0,-80,'calm'); P.spyglass(cp,'l',(-.2,-.5,.8))
+    global HERO
+    s,c=two(); cp=HERO=crew(s,'captain',7.2,-.1,-90,'stern'); sn=crew(s,'senior',8.5,1.0,-80,'calm'); P.spyglass(cp,'l',(-.2,-.5,.8))
     def f(t): s.at((2,-60),t,.5); k=ease(t,.7,1.05)-ease(t,2.7,3.2); idle(cp,t,1,hl=(-.30,-.24,.86),hr=mixv((.36,-.06,.64),(.80,-.10,1.36),k),head=(0,0,8*k)); say(cp,t,1.0,2.6,'stern',(.2,.1),2); idle(sn,t,5); face(sn,'calm' if t<2 else 'shock',(-.5,0),blinks(t,3)); q=ease(t,0,3.6); aim(c,lerp((3.9,.45,D(4)+1.0),(4.7,.15,D(4)+1.22),q),V3(7.2,-.05,D(7)+1.2)); c.data.lens=30
     return f
 def e2():
@@ -196,6 +197,26 @@ def j3():
 def j4():
     dusk(); set_haze(1500,'#f3bd92'); america(); RF.sea(); s=Ship((0,60),88); unhatch(s); c=cams(); c.parent=s.root; cp=crew(s,'captain',7.2,.40,-90,'happy'); pt,pl=potted_palm(s.root,(6.75,-.62,D(7)),.40); logo_crate(s.root,(8.5,-1.25,D(8.5)),.95,-96); l=area((3,1.5,8),(7,0,6),2,140,'#ffd9b0'); l.parent=s.root
     def f(t): s.at((0,60+2*t),t,.5); k=ease(t,.7,1.2); idle(cp,t,1,hr=mixv((.36,-.06,.64),(.52,-.14,1.02),k),hl=(-.34,-.06,.62),head=(0,7*k,14*k)); face(cp,'happy' if t<2.2 else 'cheer',(.7*k,-.1),blinks(t,2)); pl.rotation_euler=(R(3*math.sin(t*1.7)),R(2*math.sin(t*1.3)),.6); q=ease(t,.3,3.6); aim(c,lerp((4.35,.0,D(5)+1.25),(2.4,-.15,D(4)+1.65),q),V3(7.2,-.1,D(7)+1.18)); c.data.lens=28
+    return f
+def a4():   # "just one problem": the captain finds a dead branch in his island
+    day(); s,c=deckship(isl=True); unhatch(s); cp=crew(s,'captain',5.0,0,90,'calm'); br=P.branch_in_hands(cp,'r',.62,1); p=Pops(s.root); w=Pops(s.root,1); rs=random.Random(12)
+    for i in range(40): (w if i%5==0 else p).add(rs.choice([6,7,8,14]),(rs.uniform(1.2,3.3),rs.uniform(-3,3),D(3)+rs.uniform(0,.9)),rs.uniform(.55,.95),-1)
+    def f(t): s.at((2,-60),t,.4); p.at(t); w.at(t); k=ease(t,.2,.8); idle(cp,t,1,hr=mixv((.34,-.10,.70),(.44,-.38,1.12),k),hl=(-.34,-.06,.62),head=(3*k,0,16*k)); br.location=cp.hands['r']+V3(0,-.03,-.12); br.rotation_euler=(R(18+4*math.sin(t*5)),R(8),.4+.5*math.sin(t*1.6)); face(cp,'calm' if t<.9 else 'worry',(.7*k,-.1),blinks(t,2)); q=ease(t,-.2,2.8); aim(c,lerp((8.1,.3,D(5)+1.2),(7.3,.12,D(5)+1.3),q),V3(5,.10,D(5)+1.20)); c.data.lens=29
+    return f
+def c4():   # three planes hunting over the open Pacific
+    day(-30); RF.far_islets(); RF.islet([(60,150,40,26,9,20)],[(66,152,10,9)],7,2.,dens=.9); RF.sea(); G=flight(1.3); c=cams(32); d=V3(.5,-.866,0); n=V3(.866,.5,0)
+    def f(t):
+        o=V3(0,60,42)+d*(17*t)
+        for i,(g,(b,l,u)) in enumerate(zip(G,((0,0,0),(8,-9.5,1.2),(9,9.5,-.8)))): g.location=o-d*b+n*l+V3(0,0,u+.45*math.sin(t*2.1+i*2)); g.rotation_euler=(R(1),R(6*math.sin(t*1.7+i)),math.atan2(d.y,d.x)+math.pi/2); spin(g,t+i*.3)
+        q=ease(t,-.3,3.3); aim(c,o+lerp((26,-30,15),(-2,-36,19),q),o+V3(0,2,-3))
+    return f
+def e0():   # runs straight into e1: the captain looks at the jungle, then at his ship
+    g=e1(); cp=HERO
+    def f(t): g(t-2.0); k=ease(t,.75,1.25); cp.head.rotation_euler.z+=R(-34*(1-k)+20*k*(1-ease(t,1.6,2.0))); face(cp,'stern',(-.7*(1-k)+.6*k*(1-ease(t,1.6,2.)),.1),blinks(t,2))
+    return f
+def k1():   # sign-off: the potted palm on the Just Know It crate, home at sunset
+    dusk(); set_haze(1500,'#f3bd92'); america(); RF.sea(); s=Ship((0,60),88); unhatch(s); c=cams(); c.parent=s.root; logo_crate(s.root,(7.1,.0,D(7.1)),1.05,-90); pt,pl=potted_palm(s.root,(7.15,.0,D(7.1)+1.05),.36); cp=crew(s,'captain',7.6,1.12,-84,'happy'); bn=crew(s,'sailor_ben',7.9,-1.15,-98,'happy'); l=area((2.6,1.5,8),(7,0,6),2,150,'#ffd9b0'); l.parent=s.root
+    def f(t): s.at((0,68.4+2*t),t,.5); k=ease(t,3.0,3.5); idle(cp,t,1,hr=(.34,-.06,.62),hl=mixv((-.34,-.06,.62),(-.50,-.14,1.30+.07*math.sin(t*8)),k)); face(cp,'happy',(0,0),blinks(t,2)); idle(bn,t,4,hr=mixv((.34,-.05,.62),(.42,-.1,1.38+.08*math.sin(t*9)),k),hl=(-.33,-.05,.62)); face(bn,'happy' if t<3 else 'cheer',(0,0),blinks(t,5)); pl.rotation_euler=(R(3*math.sin(t*1.7)),R(2*math.sin(t*1.3)),.6); q=ease(t,-.5,5); aim(c,lerp((2.5,.25,D(4)+1.5),(3.35,.0,D(4)+1.35),q),V3(7.1,.0,D(7)+.98)); c.data.lens=27
     return f
 what,out=sys.argv[1:3]; A0,A1,st=[int(x) for x in sys.argv[3:6]]; w,h,spp,th=[int(x) for x in (sys.argv[6:10] or (576,1024,5,2))]
 n=round(dict(SHOTS)[what]*30); A1=n if A1<0 else min(A1,n)
