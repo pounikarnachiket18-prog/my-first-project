@@ -45,11 +45,11 @@ def clean_depth(z):
         d = cv2.GaussianBlur(ok, (0, 0), sg); n = cv2.GaussianBlur(iv, (0, 0), sg); q = hole & (d > .004); zt[q] = (d/np.maximum(n, 1e-6))[q]; hole &= ~q
     iv = 1/np.maximum(zt, 1e-3); md = cv2.medianBlur(zt, 5); no = cv2.GaussianBlur((np.abs(zt-md) > .12*md).astype(np.float32), (0, 0), 3.); k = np.clip((no-.05)/.10, 0, 1); iv = iv*(1-k)+cv2.GaussianBlur(iv, (0, 0), 4.)*k; return 1/np.maximum(iv, 1e-6), zs
 def comp(rgb, z, cam, meta, seed=0):
-    zn = zone(meta['zone']); c = np.array(zn['c'], np.float32)*meta.get('fog', 1.); t = meta['t']; W, H = OUT; beams = meta.get('beams', []); C = np.array(cam['loc']); g = meta.get('grade', {})
+    zn = zone(meta['zone']); c = np.array(zn['c'], np.float32)*meta.get('fog', 1.); t = meta['t']; W, H = OUT; beams = meta.get('beams', []); C = np.array(cam['loc']); g = dict(meta.get('grade', {})); tcap = g.pop('tcap', 1e9)
     rgb = np.maximum(cv2.resize(rgb, OUT, interpolation=cv2.INTER_CUBIC), 0); zt, z0 = clean_depth(z); zt = cv2.resize(zt, OUT, interpolation=cv2.INTER_LINEAR); z = cv2.resize(z0, OUT, interpolation=cv2.INTER_LINEAR); D = rays(cam, W//4, H//4).astype(np.float32); ln = np.linalg.norm(D, axis=-1); up = D[..., 2]/ln
     if c.any():
         Lf = cv2.resize(ln, OUT); zi = np.maximum(z-meta.get('near', 0.), 0); T = np.exp(-(zi*Lf)[..., None]*c); u = np.clip(up, -1, 1)[..., None]; am = np.where(u > 0, np.array(zn['mid'])*(1-np.maximum(u, 0)**.8)+np.array(zn["up"])*np.maximum(u, 0)**.8, np.array(zn['mid'])*(1-np.maximum(-u, 0)**.7)+np.array(zn['dn'])*np.maximum(-u, 0)**.7)*meta.get('amb', 1.)
-        Tc = np.exp(-(np.maximum(zt-meta.get('near', 0.), 0)*Lf)[..., None]*c); x = rgb*Tc+cv2.resize(am.astype(np.float32), OUT)*cv2.GaussianBlur((1-T**.9).astype(np.float32), (0, 0), 1.6)
+        Tc = np.exp(-(np.maximum(np.minimum(zt, tcap)-meta.get('near', 0.), 0)*Lf)[..., None]*c); x = rgb*Tc+cv2.resize(am.astype(np.float32), OUT)*cv2.GaussianBlur((1-T**.9).astype(np.float32), (0, 0), 1.6)
     else: x = rgb
     zq = cv2.resize(z0, (W//4, H//4), interpolation=cv2.INTER_AREA); acc = np.zeros(D.shape, np.float32); jit = np.random.default_rng(seed).random(zq.shape).astype(np.float32)
     bs = float(zn['beam'])*meta.get('beam', 1.)
@@ -104,12 +104,15 @@ def finish(x, seed=0, exposure=1., contrast=1.10, sat=1.05, vig=.30, grain=.013,
 def tween(exr):
     """In-between plate for an odd frame, from the two rendered neighbours (dense optical flow, checked both ways)."""
     b, n = os.path.split(exr); f = int(n[:-4]); (a0, z0), (a1, z1) = read_exr(f"{b}/{f-1:04d}.exr"), read_exr(f"{b}/{f+1:04d}.exr"); g = lambda x: (255*np.clip(x.mean(-1)/(np.percentile(x.mean(-1), 99)+1e-6), 0, 1)**.45).astype(np.uint8); u, v = g(a0), g(a1); d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(0); F, G = d.calc(u, v, None), d.calc(v, u, None); H, W = u.shape; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); w = lambda im, m, q=cv2.INTER_LINEAR: cv2.remap(im, xx+m[..., 0], yy+m[..., 1], q, borderMode=cv2.BORDER_REPLICATE)
-    F2, G2 = w(F, -.5*F), w(G, -.5*G); A, B = w(a0, -.5*F2), w(a1, -.5*G2); eA = np.abs(F2+w(G, .5*F2)).sum(-1); eB = np.abs(G2+w(F, .5*G2)).sum(-1); kA, kB = np.exp(-eA/2)+1e-3, np.exp(-eB/2)+1e-3; k = cv2.GaussianBlur((kA/(kA+kB)).astype(np.float32), (0, 0), 1.); ZA, ZB = w(z0, -.5*F2, cv2.INTER_NEAREST), w(z1, -.5*G2, cv2.INTER_NEAREST); near = np.abs(ZA-ZB) < .1*np.minimum(ZA, ZB); return A*k[..., None]+B*(1-k[..., None]), np.where(near, (ZA+ZB)/2, np.where(k > .5, ZA, ZB)).astype(np.float32)
+    F2, G2 = w(F, -.5*F), w(G, -.5*G); A, B = np.maximum(w(a0, -.5*F2, cv2.INTER_LANCZOS4), 0), np.maximum(w(a1, -.5*G2, cv2.INTER_LANCZOS4), 0); eA = np.abs(F2+w(G, .5*F2)).sum(-1); eB = np.abs(G2+w(F, .5*G2)).sum(-1); kA, kB = np.exp(-eA/2)+1e-3, np.exp(-eB/2)+1e-3; k = cv2.GaussianBlur(np.clip((kA/(kA+kB)-.5)*5+.9, 0, 1).astype(np.float32), (0, 0), 1.);      # one side wherever both agree: averaging two frames would soften every other frame
+    ZA, ZB = w(z0, -.5*F2, cv2.INTER_NEAREST), w(z1, -.5*G2, cv2.INTER_NEAREST); near = np.abs(ZA-ZB) < .1*np.minimum(ZA, ZB); M = A*k[..., None]+B*(1-k[..., None]); M = np.maximum(M+.06*(M-cv2.GaussianBlur(M, (0, 0), .9)), 0); M = np.maximum(M+cv2.resize(cv2.GaussianBlur(cv2.resize(.5*(A+B)-M, (W//8, H//8), interpolation=cv2.INTER_AREA), (0, 0), 2.), (W, H)), 0); return M, np.where(near, (ZA+ZB)/2, np.where(k > .5, ZA, ZB)).astype(np.float32)
 def run(exr, meta, out):
     rgb, z = tween(exr) if meta.get('tween') and not os.path.exists(exr) else read_exr(exr)
     if meta.get('air'):
         x = np.maximum(cv2.resize(rgb, OUT, interpolation=cv2.INTER_CUBIC), 0)
         if meta.get('haze'): hc, hd = meta['haze']; zz = cv2.resize(np.minimum(z, 9000), OUT); k = 1-np.exp(-zz*hd*(1+(zz/900.)**2)); k = cv2.GaussianBlur(np.where(cv2.resize(z, OUT) > 5000, 0, k).astype(np.float32), (0, 0), 1.6)[..., None]; x = x*(1-k)+np.array(hc)*k
+        if meta.get('haze'):        # soften the one-pixel seam where far sea meets sky; nearer objects keep their edges
+            zn = cv2.resize(z, OUT, interpolation=cv2.INTER_NEAREST); sky, sea = (zn > 5000).astype(np.float32), ((zn > 400) & (zn <= 5000)).astype(np.float32); B = lambda q, s: cv2.GaussianBlur(q, (0, 0), s); w = np.clip(B(sky, 3.)*B(sea, 3.)*7, 0, 1)*(sky+sea); g = (sky+sea)*(1-np.clip(B(sky, 1.6)*B(sea, 1.6)*7, 0, 1)); G = B(x*g[..., None], 6.)/(B(g, 6.)[..., None]+1e-4); x = x*(1-w[..., None])+G*w[..., None]
         im = finish(x, meta['f'], **meta.get('grade', {}))
     else: im = comp(rgb, z, meta['cam'], meta, meta['f'])
     cv2.imwrite(out+".tmp.jpg", im[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 96]); os.replace(out+".tmp.jpg", out)

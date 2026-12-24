@@ -4,8 +4,8 @@ Times are minutes:seconds. "Dissolve" is a soft change of 8 to 14 frames. Everyt
 
 | Shot | Time | Picture | Camera | Light | Into next |
 |---|---|---|---|---|---|
-| s01a | 0:00–0:05 | Expedition ship on open ocean | Slow aerial push-in | Low warm sun | Cut |
-| s01b | 0:05–0:09 | Crew prepare the capsule. Title | Deck level, drifting | Warm side light | Cut |
+| s01a | 0:00–0:05 | Expedition ship on open ocean. Title | Slow aerial push-in | Low warm sun | Cut |
+| s01b | 0:05–0:09 | Crew prepare the capsule | Deck level, drifting | Warm side light | Cut |
 | s02a | 0:09–0:11.5 | Crew member closes the hatch | Close, from above | Sun on metal | Cut |
 | s02b | 0:11.5–0:14.5 | Cockpit: sonar, pressure, panels | Over the pilots | Screens and daylight | Cut |
 | s02c | 0:14.5–0:16.3 | Capsule hangs from the crane | Low, looking up | Hull shadow | Cut |
@@ -34,7 +34,7 @@ Times are minutes:seconds. "Dissolve" is a soft change of 8 to 14 frames. Everyt
 | s07a | 1:06–1:10 | Tiny capsule between the walls | Very wide | Beam on rock | Dissolve |
 | s07b | 1:10–1:12.5 | Snailfish and amphipods | Close | Boom lamp | Dissolve |
 | s07c | 1:12.5–1:15 | Touchdown; sediment lifts | Low | Headlights | Cut |
-| s08a | 1:15–1:17 | Sonar: something large | Over the pilots | Screens | Cut |
+| s08a | 1:15–1:17 | Sonar sweep marks something large as UNIDENTIFIED | Over the pilots | Screens | Cut |
 | s08g | 1:17–1:27 | A hunter charges and stops. Something far larger looks over it. The hunter flees. The capsule turns to face it. The lamps die | One take, pulling back | Light from above, then none | Cut to black |
 | end | 1:27–1:30 | Black. One low sound. **WHAT IS DOWN THERE?** | – | – | – |
 

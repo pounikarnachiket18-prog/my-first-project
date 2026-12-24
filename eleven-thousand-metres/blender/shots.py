@@ -117,7 +117,7 @@ def macro(name, build, size, zone, path, capat, capyaw, cam0, cam1, at0, at1, le
         p = lerp(np.array(cam0, float), np.array(cam1, float), ek)+hand(t, size*.012); q = lerp(np.array(at0, float), np.array(at1, float), ek); look(c, p, q, focus=float(np.linalg.norm(p-(np.array(P[0]) if a else q)))-size*.12); v = p-q; sd = np.cross([0, 0, 1.], v); aim(fl, tuple(q+v*.9-sd*.55+np.array([0, 0, R0*.6])), tuple(q)); fl.data.energy = ke*fill*lamp(t); return dict(zone=zone, beams=cap.beams()+[b for _, b, _ in B], focus=float(np.linalg.norm(p-q)), coc=1.6*size/.1*.35+2.2, snow=snow, snowbox=((size*9, 420, size*.006), (size*34, 1100, size*.011), (12., 1600, .006)), fall=size*.10, drift=(size*.10, size*.05), beamfar=14., grade=dict(dict(exposure=1.2, contrast=1.12, vig=.42), **grade))
     return fr
 def s04b():
-    return macro('s04b', lambda: DP.comb_jelly(.10), .10, 'twi2', lambda t: ((.004*math.sin(t), 0, .004*t), (.55-.03*t, -.25, .80), (.8, .1, -.4)), (-2.4, 4.2, .7), -1.05, (.05, -.31, -.02), (-.03, -.235, .015), (-.01, 0, .0), (0, 0, .01), 42, 2.0, key=((-.42, .16, .30), (0, 0, 0), .55), rim=((.35, .32, -.10), (0, 0, 0), .45), lampw=420, amb=.05, grade=dict(exposure=1.25))
+    return macro('s04b', lambda: DP.comb_jelly(.10), .10, 'twi2', lambda t: ((.004*math.sin(t), 0, .004*t), (.55-.03*t, -.25, .80), (.8, .1, -.4)), (-9., 4.2, .7), -1.05, (.05, -.31, -.02), (-.03, -.235, .015), (-.01, 0, .0), (0, 0, .01), 42, 2.0, key=((-.42, .16, .30), (0, 0, 0), .55), rim=((.35, .32, -.10), (0, 0, 0), .45), lampw=420, amb=.05, grade=dict(exposure=1.25, tcap=.5))
 def s04c():
     def ex(cap, a): h = DP.hatchetfish(46, flock(46, (.50, .95, .06), (-.24, -.03, .02), (.40, .28, .30), 4, .05, .06)); return lambda t: h.pose(t)
     return macro('s04c', lambda: DP.atolla(.15), .15, 'twi2', lambda t: ((-.01, 0, .02*t), (.30, -.62, .72), (0, 0, 1)), (3.0, 4.6, .3), -2.2, (.10, -.60, .10), (.02, -.47, .13), (.02, .02, -.035), (0, .0, -.02), 34, 2.4, key=((.30, -.35, .50), (0, 0, 0), .9), rim=((-.50, .40, .12), (0, 0, 0), 1.1), lampw=420, amb=.03, extra=ex, grade=dict(exposure=1.15))
@@ -126,7 +126,7 @@ def s04d():
     def f(t): cap.pose((0, 0, -.25*t), .06*t, 0, .02*math.sin(t)); k = t/3.4; q.pose(t, (4.9-.2*t, 5.2-3.1*t, 1.25-.45*t+.2*math.sin(t)), (-.10, -1, -.05), (.1, 0, 1)); p = np.array([-3.4+.25*t, -5.4+.15*t, 1.9-.30*t])+hand(t, .025); look(c, p, (3.0, .2, .45-.25*t)); return dict(zone='twi2', beams=cap.beams(), focus=8., snow=1.3, beam=4., grade=dict(exposure=1.55, contrast=1.12, vig=.42))
     return f
 def s05a():
-    return macro('s05a', lambda: DP.octo('vampire', .13), .30, ('twi2', 'mid', .7), lambda t: ((.03*math.sin(t*.7), 0, .015*t-.01), (.42, -.16, .85), (.78, -.36, -.42)), (-3.4, 4.6, .9), -.95, (.36, -1.02, -.06), (.24, -.76, .03), (-.08, .03, -.05), (-.08, .02, -.03), 34, 2.6, key=((.55, -.55, .60), (0, 0, 0), 2.6), rim=((-.75, .55, .35), (0, 0, 0), 4.2), lampw=800, amb=.012, grade=dict(exposure=1.2))
+    return macro('s05a', lambda: DP.octo('vampire', .13), .30, ('twi2', 'mid', .7), lambda t: ((.03*math.sin(t*.7), 0, .015*t-.01), (.42, -.16, .85), (.78, -.36, -.42)), (-3.4, 4.6, .9), -.95, (.36, -1.02, -.06), (.24, -.76, .03), (-.08, .03, -.05), (-.08, .02, -.03), 34, 2.6, key=((.55, -.55, .60), (0, 0, 0), 4.2), rim=((-.75, .55, .35), (0, 0, 0), 4.2), lampw=800, amb=.012, grade=dict(exposure=1.2))
 def s05b():
     P = lambda t: np.array([-.30+.215*t, .10-.05*t, .012*math.sin(t*2)])
     return macro('s05b', lambda: DP.dragonfish(.40), .12, 'mid', lambda t: (P(t), (.93, -.36, .03), (0, 0, 1)), (3.6, 4.4, .8), -2.3, (-.02, -.62, -.03), (.06, -.55, -.01), (-.24, .06, -.02), (-.04, .03, -.03), 36, 2.4, key=((.40, -.30, .32), (0, 0, 0), .60), rim=((-.35, .40, .30), (0, 0, 0), 1.6), lampw=800, amb=.008, grade=dict(exposure=1.25))
@@ -140,7 +140,7 @@ def s05d():
     g = [None]
     def bld(): g[0] = DP.gulper(.80); return g[0]
     def path(t): g[0].gape = .30+.70*float(ss(.25, .95, t)); return ((-.34+.16*t, .30-.16*t, .04-.02*t), (.90, -.42, -.04), (0, .05, 1))
-    return macro('s05d', bld, .28, 'mid', path, (-3.6, 4.2, 1.0), -.85, (.22, -1.05, -.08), (.26, -.92, -.04), (-.26, .16, -.03), (-.16, .06, -.05), 32, 2.8, key=((.60, -.60, .55), (0, 0, 0), 2.7, 50), rim=((-.70, .55, .30), (-.1, .1, 0), 4.6, 60), lampw=900, amb=.007, kg=2.4, fill=1.1, grade=dict(exposure=1.3))
+    return macro('s05d', bld, .28, 'mid', path, (-3.6, 4.2, 1.0), -.85, (.22, -1.05, -.08), (.26, -.92, -.04), (-.26, .16, -.03), (-.16, .06, -.05), 32, 2.8, key=((.60, -.60, .55), (0, 0, 0), 2.7, 50), rim=((-.70, .55, .30), (-.1, .1, 0), 4.6, 60), lampw=900, amb=.007, kg=2.4, fill=1.1, grade=dict(exposure=1.7))
 def s05e():
     lk = lambda t: float(ss(.45, 1.4, t))
     return macro('s05e', lambda: DP.anglerfish(.18), .18, 'mid', lambda t: ((.055+.018*t, -.03-.012*t, .004*math.sin(t*1.5)), (.60, -.80, .02), (0, 0, 1)), (3.4, 5.0, 1.0), -2.15, (.24, -.56, .035), (.175, -.42, .012), (.055, -.03, .055), (.045, -.02, .015), 36, 2.2, key=((.10, -.62, .55), (0, 0, 0), 1.05), rim=((-.45, .40, .28), (0, 0, 0), 2.6), lampw=700, amb=.004, lamp=lk, grade=dict(exposure=1.25))
@@ -191,7 +191,7 @@ def s07c():
 # ================================================================== the unknown
 def s08a():
     ck = Cockpit(crew=True, full=False); world((.0008, .003, .006), (0, 0, 0), 1.); c = camera(38, near=.01, dof=1.8); fl = light('AREA', 1.6, (.55, .80, 1.), .5, (-.5, .3, .9), (.5, 0, -.4)); S = ck.scr["Sonar"][1]
-    def f(t): ck.screens(t+4.2, 10935, .92, blip=float(ss(.45, .75, t)), ang=38, rng=.58+.03*t, size=.9+.10*t); ck.pose((0, 0, 0)); q = e01(t/2.2); p = lerp(np.array([.13, .13, .10]), np.array([.24, .05, .02]), q)+hand(t, .002); look(c, p, lerp(S+[0, .0, .01], S, q), focus=float(np.linalg.norm(p-S))); [setattr(o, 'rotation_euler', (0, .12, -.3 if i else .3)) for i, o in enumerate(ck.crew)]; return dict(air=1, grade=dict(exposure=1.05, contrast=1.14, vig=.45, bloom=.16))
+    def f(t): ck.screens(t+4.2, 10935, .92, blip=float(ss(.35, .60, t)), ang=38, rng=.58+.03*t, size=.9+.10*t); ck.pose((0, 0, 0)); q = e01(t/2.2); p = lerp(np.array([.13, .13, .10]), np.array([.24, .05, .02]), q)+hand(t, .002); look(c, p, lerp(S+[0, .0, .01], S, q), focus=float(np.linalg.norm(p-S))); [setattr(o, 'rotation_euler', (0, .12, -.3 if i else .3)) for i, o in enumerate(ck.crew)]; return dict(air=1, grade=dict(exposure=1.05, contrast=1.14, vig=.45, bloom=.16))
     return f
 from titan_shots import f1, f2, f3, f4, k1, s08g
 def main():

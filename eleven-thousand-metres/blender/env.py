@@ -128,8 +128,8 @@ def cliff(length, height, x0, side=1, seed=0, amp=9., m=None, nu=260, nv=330, z0
 # ------------------------------------------------------------------ cockpit
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 class Screen:
-    def __init__(s, name, w, h, gain=2.4): s.w, s.h = w, h; s.im = bpy.data.images.new(name, w, h, float_buffer=True); s.im.colorspace_settings.name = 'Non-Color'; m, t, out = mat(name); e = t.n('TexImage', {0: t.attr("suv").outputs['Vector']}); e.image = s.im; f = t.n('LayerWeight', {0: .3}).outputs['Facing']; s.v = t.n('Value'); s.v.outputs[0].default_value = gain; t.set(out.inputs[0], t.n('AddShader', {0: t.pr(Base_Color=(.004, .005, .006), Roughness=.12), 1: t.n('Emission', {0: e.outputs[0], 1: s.v.outputs[0]})})); s.m = m
-    def draw(s, a): q = np.ones((s.h, s.w, 4), np.float32); q[..., :3] = (np.asarray(a, np.float32)/255.)[::-1]**2.0; s.im.pixels.foreach_set(q.ravel()); s.im.update()
+    def __init__(s, name, w, h, gain=2.4): s.w, s.h = w, h; s.im = bpy.data.images.new(name, w, h, float_buffer=True); s.im.colorspace_settings.name = 'Non-Color'; m, t, out = mat(name); e = t.n('TexImage', {0: t.attr("suv").outputs['Vector']}); e.image = s.im; s.node = e; f = t.n('LayerWeight', {0: .3}).outputs['Facing']; s.v = t.n('Value'); s.v.outputs[0].default_value = gain; t.set(out.inputs[0], t.n('AddShader', {0: t.pr(Base_Color=(.004, .005, .006), Roughness=.12), 1: t.n('Emission', {0: e.outputs[0], 1: s.v.outputs[0]})})); s.m = m
+    def draw(s, a): q = np.ones((s.h, s.w, 4), np.float32); q[..., :3] = (np.asarray(a, np.float32)/255.)[::-1]**2.0; old = s.im; s.im = bpy.data.images.new(old.name, s.w, s.h, float_buffer=True); s.im.colorspace_settings.name = 'Non-Color'; s.im.pixels.foreach_set(q.ravel()); s.im.update(); s.node.image = s.im; bpy.data.images.remove(old)      # a fresh image each frame: the renderer keeps old ones cached
 def put(a, txt, x, y, sc, col, th=1, center=False): 
     if center: x -= cv2.getTextSize(txt, FONT, sc, th)[0][0]//2
     h, w = a.shape[:2]; q = np.zeros((h, w), np.uint8); cv2.putText(q, txt, (int(x), int(y)), FONT, sc, 255, th, cv2.LINE_AA); q = q[..., None]/255.; a[:] = a*(1-q)+np.array(col, float)*q

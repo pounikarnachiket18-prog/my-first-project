@@ -12,5 +12,5 @@
 | Light | Sun and sky at the surface; below that, measured colour loss with distance. Red goes first |
 | Water | Haze, beams, shafts and marine snow are computed from each frame's true depth |
 | Rendering | Cycles at 720 × 1280, denoised, enlarged to 1080 × 1920. Water, snow, grain and titles are made at full size |
-| Motion | Half the frames are rendered. The other half are built from their two neighbours; tests against real renders gave 40 to 45 dB |
+| Motion | Every second frame is rendered, plus every frame with fast action. The remaining calm frames are built from their two rendered neighbours |
 | Sound | Narration first. Music and effects drop under it. True silence before the last sound |

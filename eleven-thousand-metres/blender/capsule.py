@@ -79,6 +79,18 @@ class Capsule:
         # thrusters
         for y in (-1.62, 1.62): thruster(b, m, (-1.45, y, -.25), (1, 0, 0), .30); b.tube([(-1.45, y*.8, -.25), (-1.45, y*.62, -.1)], .055, m['steel'], 10)
         for y in (-1.58, 1.58): thruster(b, m, (.05, y, -.25), (0, 0, 1), .22); b.tube([(.05, y*.86, -.25), (.05, y*.70, -.2)], .05, m['steel'], 10)
+        # stern: recessed main propulsor with guard, louvres, grab rails, clearance lights
+        b.lathe([(.60, -2.17), (.62, -2.27), (.59, -2.34), (.52, -2.35), (.47, -2.31), (.455, -2.20)], (0, 0, .10), 'x', m['ti'], 64); b.lathe([(.625, -2.20), (.65, -2.225), (.63, -2.25)], (0, 0, .10), 'x', m['yel'], 64); b.lathe([(0, -2.262), (.30, -2.262), (.47, -2.255)], (0, 0, .10), 'x', m['black'], 48)
+        ring_bolts(b, (-2.375, 0, .10), .555, 20, .017, m['bolt']); sc = lambda y, z: -2.25+.62*(1-(1-min(.98, max(abs(y)/1.36, abs(z)/1.5))**(1/.42))**(1/2.6))
+        for i in range(5):
+            q0 = TAU*i/5+.2; r = np.linspace(.07, .43, 8); tw = np.linspace(.95, .35, 8); P = np.array([[(-2.315+.035*k*math.sin(w), q*math.cos(q0+.42*k*math.cos(w)*(.6+.5*math.sin(math.pi*min(1, q/.46)))), .10+q*math.sin(q0+.42*k*math.cos(w)*(.6+.5*math.sin(math.pi*min(1, q/.46))))) for k in np.linspace(-1, 1, 5)] for q, w in zip(r, tw)]); b.grid(P, m['bronze'])
+        b.ell((-2.33, 0, .10), (.11, .095, .095), m['steel'], 20, 12)
+        for r in (.20, .36): b.lathe([(r-.010, -2.395), (r, -2.405), (r+.010, -2.395), (r, -2.385), (r-.010, -2.395)], (0, 0, .10), 'x', m['steel'], 48)
+        for i in range(6): q = TAU*i/6; u = np.array([0, math.cos(q), math.sin(q)]); b.tube([np.array([-2.395, 0, .10])+u*.10, np.array([-2.395, 0, .10])+u*.40, np.array([-2.345, 0, .10])+u*.53], .011, m['steel'], 6)
+        for z in (-.70, -.78, -.86, -.94): b.box((sc(.40, z)+.005, 0, z), (.05, .72, .028), m['black'])
+        for g in (-1, 1):
+            z = np.linspace(-.45, .75, 7); b.tube([(sc(.86, 0)+.02, g*.86, -.50)]+[(sc(.86, k)-.085, g*.86, k) for k in z]+[(sc(.86, 0)+.02, g*.86, .80)], .022, m['steel'], 10)
+            b.lathe([(.075, .02), (.085, -.02), (.06, -.04)], (sc(.86, 1.0)+.0, g*.80, 1.0), 'x', m['dark'], 20); b.ell((sc(.86, 1.0)-.035, g*.80, 1.0), (.03, .055, .055), emis("SternLamp%d" % (g+1), (1., .035, .015), 9.), 14, 8)
         # hatch tower, bail, sonar mast, arms
         b.lathe([(.46, 1.30), (.46, 1.66), (.52, 1.68), (.52, 1.76), (.40, 1.77), (.37, 1.70), (.37, 1.2)], (-.30, 0, 0), 'z', m['ti'], 48); ring_bolts(b, (-.30, 0, 1.725), .455, 16, .020, m['bolt'], 2)
         u_ = np.linspace(0, math.pi, 30); b.tube([(-1.15, 0, 1.40)]+[(-.345-.805*np.sign(math.cos(q))*abs(math.cos(q))**.62, 0, 1.72+.54*math.sin(q)**.62) for q in u_]+[(.46, 0, 1.36)], .058, m['steel'], 14); b.lathe([(.05, -.06), (.13, -.05), (.15, 0), (.13, .05), (.05, .06)], (-.30, 0, 2.34), 'y', m['steel'], 24)
@@ -101,6 +113,7 @@ class Capsule:
         s.hatch = H.obj("CapsuleHatch", angle=38); s.hatch.location = (-.30, 0, 1.79); s.root = empty("CapsuleRoot"); T = []
         for y, rx in ((-1.385, math.pi/2), (1.385, -math.pi/2)):
             f = bpy.data.curves.new("name", 'FONT'); f.body = "HADAL-1"; f.size = .26; f.extrude = .004; f.align_x = 'CENTER'; o = bpy.data.objects.new("name", f); bpy.context.scene.collection.objects.link(o); f.materials.append(m['white']); o.location = (-.10, y, .02); o.rotation_euler = (math.pi/2, 0, 0 if y < 0 else math.pi); T.append(o)
+        f = bpy.data.curves.new("name", 'FONT'); f.body = "HADAL-1"; f.size = .23; f.extrude = .012; f.align_x = 'CENTER'; o = bpy.data.objects.new("sternname", f); bpy.context.scene.collection.objects.link(o); f.materials.append(m['white']); o.location = (-2.196, 0, .87); o.rotation_euler = (math.pi/2-.24, 0, -math.pi/2); T.append(o)
         s.parts = [s.body, s.glass, s.cabin, s.hatch]+T+s.crew; parent(s.parts, s.root); s.L = []; s.power = 0
         if lights:
             for i, p in enumerate(LAMPS):

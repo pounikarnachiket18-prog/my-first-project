@@ -1,6 +1,8 @@
 """Twilight to hadal animals, modelled on documented species."""
 from organic import *
 from shallow import School, SPEC, flock
+from titans import hide, iris, eyeball
+wet = lambda name, scale, crease=.8, rough=.36, coat=.45, spots=.5, scars=.35: hide(name, ((.42, .38, .37), (.92, .90, .88), (1.45, 1.36, 1.28)), scale, crease, rough, coat, spots, scars)      # same hide, tinted by the painted colour
 
 # ------------------------------------------------------------------ gelatinous
 def comb_jelly(L=.09):
@@ -62,15 +64,20 @@ def giant_squid(M=1.9):
 def octo(kind, S):
     """Webbed cirrate forms. kind 'vampire' (Vampyroteuthis) or 'dumbo' (Grimpoteuthis). Mantle points +X, arms trail to -X."""
     va = kind == 'vampire'; m = skin("Oct_"+kind, .5 if va else .42, bump=(28, .34, .022), var=.42, speck=52., sheen=.25, coat=.18, sss=.0 if va else .12, scale=S, sssc=(1, .45, .35)); c0, c1 = ((.17, .018, .016), (.34, .045, .030)) if va else ((.74, .40, .26), (.86, .62, .46)); b = MB()
-    if va: T, B, W, q = rings([(.0, .02), (-.03, .16), (-.18, .27), (-.42, .31), (-.62, .27), (-.80, .27), (-.95, .29)], [(.0, -.02), (-.03, -.16), (-.18, -.27), (-.42, -.31), (-.62, -.28), (-.80, -.27), (-.95, -.29)], [.02, .16, .27, .31, .28, .29, .29], 70)
-    else: T, B, W, q = rings([(.0, .02), (-.03, .20), (-.16, .33), (-.40, .40), (-.62, .37), (-.80, .36), (-.95, .38)], [(.0, -.02), (-.03, -.20), (-.16, -.32), (-.40, -.36), (-.62, -.33), (-.80, -.34), (-.95, -.38)], [.02, .20, .33, .39, .36, .37, .38], 70)
-    loft(b, m, T*S, B*S, W*S, 48, 1., lambda u, v, P: mixc(np.ones(P.shape[:2]+(3,))*c0, c1, .3+.7*fbm(P/S*5, 4))); r0 = .29 if va else .38
+    if va: HC = ((.085, .008, .009), (.26, .026, .020), (.46, .105, .070)); m = hide('VampHide', HC, S*1.15, .75, .40, .35, .55, .25); c0, c1 = (.70, .66, .66), (1.05, 1., 1.)
+    else: m = hide('DumboHide', ((.74, .66, .62), (.95, .92, .90), (1.18, 1.12, 1.08)), S*1.3, .30, .40, .30, .12, 0.)
+    if va: T, B, W, q = rings([(.0, .02), (-.03, .16), (-.18, .27), (-.42, .31), (-.62, .27), (-.80, .265), (-.97, .268)], [(.0, -.02), (-.03, -.16), (-.18, -.27), (-.42, -.31), (-.62, -.28), (-.80, -.265), (-.97, -.268)], [.02, .16, .27, .31, .28, .272, .268], 70)
+    else: T, B, W, q = rings([(.0, .02), (-.03, .20), (-.16, .33), (-.40, .40), (-.62, .37), (-.80, .36), (-.97, .37)], [(.0, -.02), (-.03, -.20), (-.16, -.32), (-.40, -.36), (-.62, -.33), (-.80, -.34), (-.95, -.38)], [.02, .20, .33, .39, .36, .37, .38], 70)
+    loft(b, m, T*S, B*S, W*S, 48, 1., lambda u, v, P: mixc(np.ones(P.shape[:2]+(3,))*c0, c1, .3+.7*fbm(P/S*5, 4))); r0 = .250 if va else .345
     if va: 
-        for s in (-1, 1): eye(b, np.array((-.70, s*.235, .06))*S, (.1, s, .12), .092*S, (.20, .46, .66), .52, (.30, .04, .03), .75)
+        em = iris('VampIris', (.055, .17, .27), (.012, .04, .085), 0., .56)
+        for s in (-1, 1):       # large, sunken blue eye under a fleshy lid
+            d = nrm((.10, s, .16)); e = np.array((-.66, s*.195, .05))*S; eyeball(b, em, e, d, (1, 0, 0), .128*S); u = nrm(np.cross((1., 0, 0), d)); w = np.cross(d, u); an = np.linspace(0, TAU, 40); pr = np.linspace(0, TAU, 14); P = np.array([[e+d*(.075+.030*math.sin(q)-.012*math.cos(q))*S+(math.cos(a)*u+math.sin(a)*w)*(.112+.034*math.cos(q))*S*(1+.03*math.sin(5*a+1)) for q in pr] for a in an]); b.grid(P, m, cv=True, col=np.ones(P.shape)*np.array(c1)*.85)
         ph = emis("VampLight", (.2, .65, 1.), 7.)
         for s in (-1, 1): b.ell(np.array((-.17, s*.20, .20))*S, .018*S, ph, 8, 6)
     else:
-        for s in (-1, 1): eye(b, np.array((-.74, s*.325, .06))*S, (.15, s, .1), .072*S, (.16, .11, .06), .70, (.10, .05, .03), .6)
+        em = iris('DumboIris', (.10, .055, .025), (.03, .015, .01), 0., .62)
+        for s in (-1, 1): d = nrm((.12, s, .12)); e = np.array((-.72, s*.300, .05))*S; eyeball(b, em, e, d, (1, 0, 0), .100*S); u = nrm(np.cross((1., 0, 0), d)); w = np.cross(d, u); an = np.linspace(0, TAU, 40); pr = np.linspace(0, TAU, 14); P = np.array([[e+d*(.055+.030*math.sin(q)-.012*math.cos(q))*S+(math.cos(a)*u+math.sin(a)*w)*(.090+.032*math.cos(q))*S*(1+.03*math.sin(5*a+1)) for q in pr] for a in an]); b.grid(P, m, cv=True, col=np.ones(P.shape)*np.array(c1)*.85)
     nf = b.n; fl = (.40, .20) if va else (.60, .27)       # lateral 'ear' fins
     for s in (-1, 1): x = -.22 if va else -.42; foil(b, m, np.array([(x+.10, s*(.24 if va else .34), .12), (x+.17, s*(.24+fl[0]*.55), .15), (x+.05, s*(.24+fl[0]), .16)])*S, np.array([(x-.12, s*(.24 if va else .34), .12), (x-.16, s*(.24+fl[0]*.55), .15), (x-.09, s*(.24+fl[0]), .16)])*S, .10, col=np.array(c1))
     def body(V, t):
@@ -80,7 +87,7 @@ def octo(kind, S):
         """Skirt surface: a angle, s 0..1 outward. Arms are ridges, web is scalloped between them."""
         k = np.cos(4*a)**2; op = (.62+.10*math.sin(TAU*.33*t)) if va else (.78+.16*math.sin(TAU*.40*t)); ln = L*(1-(1-k**.6)*(.26 if va else .30)*s**1.5); rr = r0+(op*np.sin(s*1.75)*ln*(1+.07*k)); xx = -.93-ln*s*(1.02 if va else .80)+.20*s*s*(1.3-op)+.10*(op-.6)*s; w = .035*np.sin(3*a+s*4-t*1.8)*s
         cu = (0. if va else .10*np.sin(s*5.5-2*t+a*2)*s**3); return np.stack([(xx+cu), (rr+w)*np.cos(a), (rr+w)*np.sin(a)], -1)*S
-    A = np.linspace(0, TAU, NA, endpoint=False); SS = np.linspace(0, 1, NS); web = finlike = skin("Web_"+kind, .55, bump=(16, .34, .03), var=.45, scale=S, coat=.15, speck=46., sheen=.25); kk = np.cos(4*A)**2
+    A = np.linspace(0, TAU, NA, endpoint=False); SS = np.linspace(0, 1, NS); web = finlike = m; kk = np.cos(4*A)**2
     cw = np.array([[mixc(np.array(c0)*(1.1 if va else 1.0), np.array(c1), np.array(.8*kk[j]**3+.1)) for j in range(NA)] for s in SS]); sh = Sheet(web, lambda t: np.array([cape(A, s, t) for s in SS]), kind+"_web", cv=True, col=cw)
     arm = lambda i, s, t: cape(np.full(len(s), TAU*i/8), s, t)*np.array([1, .972, .972])
     am = Limbs(m, 8, arm, lambda i, s: S*(.046 if va else .056)*(1-.86*s)*ss(-.10, .16, s), 40, 9, kind+"_arms", col=lambda i, s: np.ones((len(s), 3))*np.array(c1)*(.9 if va else 1.))
@@ -94,7 +101,7 @@ def octo(kind, S):
 # ------------------------------------------------------------------ fishes
 def anglerfish(L=.17):
     """Melanocetus johnsonii female: round scaleless body, upturned gape, long glassy depressible teeth, lit esca."""
-    b = MB(); m = skin("AnglerSkin", .50, bump=(46, .45, .012), var=.35, coat=.20, scale=1., wart=22.); T = [(-.44, .02), (-.30, .12), (-.10, .23), (.0, .315), (-.02, .345), (-.09, .37), (-.22, .385), (-.40, .345), (-.60, .26), (-.78, .14), (-.92, .085), (-1., .075)]; B = [(-.44, -.10), (-.26, -.22), (-.02, -.20), (.085, -.135), (.095, -.165), (.03, -.25), (-.12, -.36), (-.34, -.42), (-.58, -.32), (-.78, -.15), (-.92, -.075), (-1., -.065)]; W = [.05, .19, .25, .262, .285, .315, .345, .335, .23, .085, .035, .018]
+    b = MB(); m = wet("AnglerSkin", L*.75, 1., .42, .5); T = [(-.44, .02), (-.30, .12), (-.10, .23), (.0, .315), (-.02, .345), (-.09, .37), (-.22, .385), (-.40, .345), (-.60, .26), (-.78, .14), (-.92, .085), (-1., .075)]; B = [(-.44, -.10), (-.26, -.22), (-.02, -.20), (.085, -.135), (.095, -.165), (.03, -.25), (-.12, -.36), (-.34, -.42), (-.58, -.32), (-.78, -.15), (-.92, -.075), (-1., -.065)]; W = [.05, .19, .25, .262, .285, .315, .345, .335, .23, .085, .035, .018]
     T, B, W, q = rings(T, B, W, 130); lipu = 3.6/11
     def col(u, v, P): c = mixc(np.ones(P.shape[:2]+(3,))*np.array((.050, .026, .018)), (.12, .068, .045), fbm(P/L*5, 4)); c = mixc(c, (.20, .035, .028), ss(3.1/11, 1.6/11, u)*.8); return c
     P = loft(b, m, T*L, B*L, W*L, 72, .95, col, gape=(.40*L, .075*L)); i = int(round(3.05/11*129)); R = P[i]; cen = R.mean(0); g = gel("AnglerTooth", (.82, .86, .82), .55, .95, .03, .9, .08); r = np.random.default_rng(5)
@@ -126,7 +133,7 @@ def dragonfish(L=.38):
 
 def gulper(L=.75):
     """Eurypharynx pelecanoides: enormous loose jaws, tiny forward eyes, whip tail with a light organ."""
-    b = MB(); m = skin("GulperSkin", .40, bump=(40, .3, .008), var=.3, coat=.3, scale=1.)
+    b = MB(); m = wet("GulperSkin", L*.22, 1., .34, .6)
     T = [(-.21, .006), (-.12, .012), (-.02, .018), (.0, .024), (-.03, .034), (-.10, .038), (-.20, .037), (-.26, .034), (-.34, .029), (-.50, .020), (-.75, .009), (-1., .0025), (-1.25, .001)]; B = [(-.21, -.020), (-.13, -.095), (-.035, -.128), (-.012, -.130), (-.03, -.142), (-.09, -.150), (-.17, -.128), (-.24, -.070), (-.33, -.033), (-.50, -.021), (-.75, -.009), (-1., -.0025), (-1.25, -.001)]; W = [.012, .042, .050, .053, .060, .068, .062, .040, .024, .014, .006, .002, .001]
     def col(u, v, P): c = mixc(np.ones(P.shape[:2]+(3,))*np.array((.024, .018, .018)), (.075, .052, .046), fbm(P/L*9, 4)); c = mixc(c, (.11, .040, .035), ss(3/12, 1.4/12, u)*.8); pl = .5+.5*np.sin(P[..., 0]/L*330+P[..., 2]/L*60); return mixc(c, (.085, .060, .055), pl*ss(.3, -.4, v)*ss(3.4/12, 4/12, u)*ss(8/12, 6.8/12, u)*.7)
     T, B, W, q = rings(T, B, W, 190); loft(b, m, T*L, B*L, W*L, 44, .9, col, gape=(.26*L, .15*L))
@@ -165,7 +172,7 @@ def snailfish(L=.24):
 # ------------------------------------------------------------------ crustaceans, holothurians
 def giant_isopod(L=.32):
     """Bathynomus: overlapping pale-lilac plates, faceted triangular eyes, seven leg pairs, spined tail fan. Walks on z=0."""
-    b = MB(); m = skin("IsopodShell", .36, bump=(80, .22, .003), var=.22, coat=.25, scale=1.); ey = skin("IsopodEye", .2, bump=(300, .5, .001), var=.05, coat=.8, scale=1.); base = np.array((.40, .33, .35)); hw = lambda x: .5*(.36+.12*np.sin(np.clip(x, 0, 1)*2.4+.25)); n = 13; xs = [0, .115, .185, .255, .33, .405, .48, .55, .605, .645, .685, .725, .765, .98]
+    b = MB(); m = wet("IsopodShell", L*.55, .45, .42, .30, .7, .8); ey = skin("IsopodEye", .2, bump=(300, .5, .001), var=.05, coat=.8, scale=1.); base = np.array((.40, .33, .35)); hw = lambda x: .5*(.36+.12*np.sin(np.clip(x, 0, 1)*2.4+.25)); n = 13; xs = [0, .115, .185, .255, .33, .405, .48, .55, .605, .645, .685, .725, .765, .98]
     for i in range(n):
         x0, x1 = xs[i], xs[i+1]; a = np.linspace(-1, 1, 41); q = np.linspace(0, 1, 9); P = []; C = []
         for r in q:
