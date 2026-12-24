@@ -1,0 +1,70 @@
+"""Shot renderer: film.py S01,S05 [--at .1,.6] | [--fps 6] [--res 360] [--spp 12] [--mb] -> tmp/stills or tmp/frames/<res>_<fps>/SNN_ffff.jpg"""
+import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
+from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an
+a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
+want = [s for s in SH.S if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
+def outs(s):
+    d = s["b"]-s["a"]
+    if a.at: return [(f"{T}/stills/{s['id']}_{int(float(q)*100):02d}.jpg", float(q)*d) for q in a.at.split(",")]
+    f0, f1 = math.ceil(s["a"]*a.fps-1e-6), math.ceil(s["b"]*a.fps-1e-6); return [(f"{T}/frames/{a.res}_{a.fps:g}/{s['id']}_{f:04d}.jpg", f/a.fps-s["a"]) for f in range(f0, f1)]
+def load(name):
+    bpy.ops.wm.read_factory_settings(use_empty=True); E = sets.SETS[name](); act.an.USED.clear(); act.an.LAST.clear(); sc = bpy.context.scene
+    for n in ("ISHAAN", "MEHER"):
+        with bpy.data.libraries.load(f"{stage.B}/chr_{n}.blend") as (x, y): y.collections = [c for c in x.collections if c.startswith("CHR_")]
+        [sc.collection.children.link(c) for c in y.collections]
+    c = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", c); sc.collection.objects.link(co); sc.camera = co; c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 24; c.clip_start = .008; c.clip_end = 900; l = [W.area(n, (0, 0, -99), (0, 0, 0), .6, 1) for n in ("key", "rim")]; [(setattr(q, "visible_camera", False), setattr(q.data, "shape", "DISK")) for q in l]; [setattr(q, "visible_glossy", i == 0) for i, q in enumerate(l)]; r = sc.render; r.engine = 'CYCLES'; q = sc.cycles; q.samples = a.spp; q.use_denoising = True; q.max_bounces = 5; q.diffuse_bounces = 2; q.glossy_bounces = 2; q.volume_bounces = 0; q.transparent_max_bounces = 10; q.caustics_reflective = q.caustics_refractive = False; q.volume_step_rate = 4; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = EXPO.get(name, 0); r.use_persistent_data = True; r.resolution_x = a.res; r.resolution_y = a.res*16//9; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 93; r.use_motion_blur = a.mb; r.motion_blur_shutter = .5; r.motion_blur_position = 'START'
+    if a.fast:      # animatic: a third of the hair at 1.7x width, no subdivision, light denoiser
+        q.denoising_prefilter = 'NONE'; q.denoising_quality = 'FAST'; q.max_bounces = 4
+        for o in sc.objects:
+            if o.type == 'CURVES' and o.data.curves and len(o.data.curves) > 3000:
+                n = len(o.data.curves); o.data.remove_curves(indices=[i for i in range(n) if i % 3])
+                for at in o.data.attributes:
+                    if at.name == "radius": v = np.empty(len(at.data), np.float32); at.data.foreach_get("value", v); at.data.foreach_set("value", v*1.7)
+            if o.name.split("_")[0] in ("Ishaan", "Meher"): [setattr(m, "render_levels", 0) for m in o.modifiers if m.type == 'SUBSURF']
+    return E, act.Actor("Ishaan"), act.Actor("Meher"), l
+KEY = dict(haveli0=(20, "#dfe6ff", 10, "#c9d6ff"), lane=(13, "#ffdcb8", 16, "#8fb0ff"), lake=(16, "#ffdcc0", 0, "#ffffff"), haveli=(16, "#ffe6cc", 0, "#ffffff"), garden=(16, "#ffe6cc", 0, "#ffffff"), forest=(30, "#fff0dc", 0, "#ffffff"), colonnade=(24, "#ffe8d0", 0, "#ffffff"), roof=(13, "#ffdab4", 14, "#a9c0ff"))
+EXPO = dict(haveli0=.75, lane=.55, colonnade=.45, forest=.75, roof=.3)
+def rig(fr, st, A, ls):
+    """key and rim follow the face nearest the lens, fade with distance so wide shots keep the natural light"""
+    c = Vector(fr["cam"]); H = [a.w("head")+Vector((0, 0, .06)) for a in A if a.rig.location.z > -40]; k, r = ls
+    if not H: k.data.energy = r.data.energy = 0; return
+    h = min(H, key=lambda q: (q-c).length); v = c-h; v.z = 0; v = v.normalized() if v.length > .05 else Vector((0, -1, 0)); s = Vector((-v.y, v.x, 0)); D = (c-h).length; w = 1 if D < 3 else max(.25, 1.6-D*.2); e, col, e2, col2 = KEY[st]
+    if "light" in fr: k.location, to, p, col = Vector(fr["light"][0]), Vector(fr["light"][1]), fr["light"][2], fr["light"][3]
+    else: d = 1.5; k.location = h+(v*.75+s*.8).normalized()*d+Vector((0, 0, .55)); to = h; p = e*w
+    k.data.energy = p; k.data.color = W.srgb(col); k.rotation_euler = (to-k.location).to_track_quat('-Z', 'Y').to_euler(); r.location = h-v*1.5-s*.9+Vector((0, 0, 1.0)); r.rotation_euler = (h-r.location).to_track_quat('-Z', 'Y').to_euler(); r.data.energy = e2*w; r.data.color = W.srgb(col2)
+def camkey(fr, f):
+    co = bpy.context.scene.camera; c = co.data; p, q = Vector(fr["cam"]), Vector(fr["at"]); d = (q-p).normalized()
+    if fr.get("up"): u = Vector(fr["up"]); u = (u-d*u.dot(d)).normalized(); x = d.cross(u); R = Matrix((x, u, -d)).transposed().to_quaternion()
+    else: R = d.to_track_quat('-Z', 'Y')
+    co.rotation_mode = 'QUATERNION'; co.location = p; R = R@Matrix.Rotation(math.radians(fr.get("roll", 0)), 3, 'Z').to_quaternion(); co.rotation_quaternion = R; c.lens = fr["lens"]; c.dof.use_dof = True; c.dof.focus_distance = max(.03, (Vector(fr.get("focus", q))-p).length); c.dof.aperture_fstop = fr.get("f", 8)
+    [co.keyframe_insert(k, frame=f) for k in ("location", "rotation_quaternion")]
+def pose(E, I, H, s, t, f):
+    SH.SHOWN.clear(); d = s["b"]-s["a"]; I.rig.location = H.rig.location = (0, 0, -50); fr = s["f"](E, I, H, t, min(1, max(0, t/d)))
+    for A in (I, H):
+        if A.rig.location.z > -40: A.apply(f)
+        [A.rig.keyframe_insert(k, frame=f) for k in ("location", "rotation_euler")]
+    return fr
+done = 0; FIXED = {}; SUN0 = {}
+for name in dict.fromkeys(s["set"] for s in want):
+    todo = [(s, o, t) for s in want if s["set"] == name for o, t in outs(s) if not os.path.exists(o) or a.at]
+    if not todo: continue
+    E, I, H, l = load(name); last = None; FIXED[name] = set(E)
+    for s, o, t in todo:
+        t0 = time.time(); sc = bpy.context.scene
+        if last != s["id"]:      # set pieces made by one shot stay out of the others
+            for A in (I, H): A.rig.animation_data_clear()
+            sc.camera.animation_data_clear(); act.an.LAST.clear(); last = s["id"]
+        if a.mb: fr2 = pose(E, I, H, s, t+1/30, 2); camkey(fr2, 2)
+        fr = pose(E, I, H, s, t, 1); camkey(fr, 1); rig(fr, name, (I, H), l)
+        for k, q in E.items():
+            if isinstance(q, bpy.types.Object) and k not in FIXED[name]: q.hide_render = k not in SH.SHOWN or q.scale[0] == 0
+        su = next((q for q in sc.objects if q.type == 'LIGHT' and q.data.type == 'SUN'), None)
+        if su:
+            z = SUN0.setdefault(name, (tuple(su.rotation_euler), su.data.energy)); su.rotation_euler, su.data.energy = z; su.visible_glossy = name != "lake"
+            if "sun" in fr: su.rotation_euler = (math.radians(fr["sun"][0]), 0, math.radians(fr["sun"][1])); su.data.energy = fr["sun"][2]
+        sc.frame_set(1)
+        for A in (I, H):
+            v = A.rig.location.z > -40; [q.__setattr__("hide_render", not v) for q in A.rig.children_recursive if q.type != 'ARMATURE']
+            if v: drape.update(A, t+s["a"], **{k: q for k, q in A.dr.items()})
+        os.makedirs(os.path.dirname(o), exist_ok=True); sc.render.filepath = o; bpy.ops.render.render(write_still=True); done += 1; print("FRAME", s["id"], os.path.basename(o), round(time.time()-t0, 1), flush=True)
+print("DONE", done, flush=True)

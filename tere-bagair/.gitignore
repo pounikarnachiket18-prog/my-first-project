@@ -1,0 +1,8 @@
+assets/
+tmp/
+node_modules/
+__pycache__/
+*.blend
+*.blend1
+out/
+remotion/public/
