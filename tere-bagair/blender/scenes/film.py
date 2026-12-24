@@ -1,6 +1,6 @@
 """Shot renderer: film.py S01,S05 [--at .1,.6] | [--fps 6] [--res 360] [--spp 12] [--mb] -> tmp/stills or tmp/frames/<res>_<fps>/SNN_ffff.jpg"""
 import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
-from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an
+from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people
 a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--pad", type=int, default=0); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
 want = [s for s in SH.S if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
 def outs(s):
@@ -21,7 +21,7 @@ def load(name):
                 for at in o.data.attributes:
                     if at.name == "radius": v = np.empty(len(at.data), np.float32); at.data.foreach_get("value", v); at.data.foreach_set("value", v*1.7)
             if o.name.split("_")[0] in ("Ishaan", "Meher"): [setattr(m, "render_levels", 0) for m in o.modifiers if m.type == 'SUBSURF']
-    return E, act.Actor("Ishaan"), act.Actor("Meher"), l
+    E["people"] = people.People(name, E); return E, act.Actor("Ishaan"), act.Actor("Meher"), l
 KEY = dict(haveli0=(20, "#dfe6ff", 10, "#c9d6ff"), lane=(13, "#ffdcb8", 16, "#8fb0ff"), lake=(16, "#ffdcc0", 0, "#ffffff"), haveli=(16, "#ffe6cc", 0, "#ffffff"), garden=(16, "#ffe6cc", 0, "#ffffff"), forest=(30, "#fff0dc", 0, "#ffffff"), colonnade=(24, "#ffe8d0", 0, "#ffffff"), roof=(13, "#ffdab4", 14, "#a9c0ff"))
 EXPO = dict(haveli0=.75, lane=.55, colonnade=.45, forest=.75, roof=.3)
 def rig(fr, st, A, ls):
@@ -44,6 +44,12 @@ def pose(E, I, H, s, t, f):
         if A.rig.location.z > -40: A.apply(f)
         [A.rig.keyframe_insert(k, frame=f) for k in ("location", "rotation_euler")]
     return fr
+# where the moon hangs: azimuth from +Y, elevation, apparent width in degrees. Lane shots without an entry get it at the end of the street they look down
+MOON = dict(S25=(-38, 21, 11), S39=(-14, 23, 15), S40=(10, 44, 13), S41=(-17, 9, 10), S42=(5, 15, 15), S43=(0, 45, 11), S44=(33, 4, 9), S45=(7, 6, 12), S08=(4, 36, 17), S16=(3, 15, 14), S14=(-9, 15, 12))
+def luna(E, s, fr, t):
+    if "luna" not in E: return
+    v = Vector(fr["at"])-Vector(fr["cam"]); az, el, deg = MOON.get(s["id"], (0 if v.y > 0 else 176, 23, 15)); W.aim_moon(E["luna"], fr["cam"], az, el, deg); n = sc.world.node_tree.nodes.get("twinkle")
+    if n: n.outputs[0].default_value = t*1.6
 done = 0; FIXED = {}; SUN0 = {}
 for name in dict.fromkeys(s["set"] for s in want):
     todo = [(s, o, t) for s in want if s["set"] == name for o, t in outs(s) if not os.path.exists(o) or a.at]
@@ -54,8 +60,14 @@ for name in dict.fromkeys(s["set"] for s in want):
         if last != s["id"]:      # set pieces made by one shot stay out of the others
             for A in (I, H): A.rig.animation_data_clear()
             sc.camera.animation_data_clear(); act.an.LAST.clear(); last = s["id"]
+            tr = []; d = s["b"]-s["a"]
+            for q in [i/12 for i in range(13)]:
+                fr = pose(E, I, H, s, q*d, 1); tr.append((s["a"]+q*d, Vector(fr["cam"]), [Vector(A.w("spine04")) for A in (I, H) if A.rig.location.z > -40]))
+            E["people"].cue(tr, s["a"])
+            for A in (I, H): A.rig.animation_data_clear()
+            sc.camera.animation_data_clear(); act.an.LAST.clear()
         if a.mb: fr2 = pose(E, I, H, s, t+1/30, 2); camkey(fr2, 2)
-        fr = pose(E, I, H, s, t, 1); camkey(fr, 1); rig(fr, name, (I, H), l)
+        fr = pose(E, I, H, s, t, 1); camkey(fr, 1); rig(fr, name, (I, H), l); luna(E, s, fr, t+s["a"]); E["people"].show(t+s["a"])
         for k, q in E.items():
             if isinstance(q, bpy.types.Object) and k not in FIXED[name]: q.hide_render = k not in SH.SHOWN or q.scale[0] == 0
         su = next((q for q in sc.objects if q.type == 'LIGHT' and q.data.type == 'SUN'), None)

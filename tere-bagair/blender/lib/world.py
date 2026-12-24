@@ -247,8 +247,32 @@ def sky(hdr, k=1., rot=0, tint=None, sat=1.):
 def night(top="#050a1c", low="#23305c", k=1., stars=True, glow="#4a3a5e"):
     w = bpy.data.worlds.get("sky") or bpy.data.worlds.new("sky"); bpy.context.scene.world = w; nt = w.node_tree; nt.nodes.clear(); N, L = nt.nodes, nt.links; tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs['Generated'], sp.inputs[0]); c = M.ramp(nt, sp.outputs[2], [(0, srgb(glow)), (.10, srgb(low)), (.55, srgb(top))])
     if stars:
-        v = M.N(nt, 'ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 130; L.new(tc.outputs['Generated'], v.inputs['Vector']); d = M.ramp(nt, v.outputs['Distance'], [(.0, (1,)*3), (.045, (1,)*3), (.09, (0,)*3)]); s = M.N(nt, 'ShaderNodeSeparateColor'); L.new(v.outputs['Color'], s.inputs[0]); r = M.ramp(nt, s.outputs[0], [(.55, (0,)*3), (1, (3.2, 3.0, 2.8))]); c = M.mix(nt, c, M.mix(nt, d, r, 1., 'MULTIPLY'), 1., 'ADD')
+        D = tc.outputs['Generated']; tw = N.new("ShaderNodeValue"); tw.name = "twinkle"
+        def mul(p, q): m = M.N(nt, 'ShaderNodeMath', operation='MULTIPLY'); L.new(p, m.inputs[0]); (L.new(q, m.inputs[1]) if hasattr(q, "links") else m.inputs[1].__setattr__("default_value", q)); return m.outputs[0]
+        # Milky Way: a soft tilted band with dark dust lanes
+        dt = M.N(nt, 'ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(D, dt.inputs[0]); dt.inputs[1].default_value = (.80, .10, -.59); ab = M.N(nt, 'ShaderNodeMath', operation='ABSOLUTE'); L.new(dt.outputs['Value'], ab.inputs[0]); band = M.ramp(nt, ab.outputs[0], [(0, (1,)*3), (.12, (.55,)*3), (.34, (0,)*3)]); nz = M.noise(nt, 4.5, 8, D); nz.inputs['Roughness'].default_value = .66
+        dust = M.ramp(nt, nz.outputs[0], [(.36, (0, 0, 0)), (.52, srgb("#3a4a92")), (.70, srgb("#a99ad8"))]); c = M.mix(nt, c, M.mix(nt, band, dust, 1., 'MULTIPLY'), .42, 'ADD')
+        for sc_, r0, r1, thr, gain, cols in ((210, .05, .11, .62, 1.5, ("#cfdcff", "#ffffff")), (62, .022, .055, .70, 9., ("#ffe3b8", "#cfe0ff")), (26, .012, .060, .74, 7., ("#ffffff", "#ffdcae"))):      # dust of stars, bright stars, a few with a halo
+            v = M.N(nt, 'ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc_; L.new(D, v.inputs['Vector']); d = M.ramp(nt, v.outputs['Distance'], [(0, (1,)*3), (r0, (1,)*3) if sc_ > 100 else (r0, (.45,)*3), (r1, (0,)*3)]); q = M.N(nt, 'ShaderNodeSeparateColor'); L.new(v.outputs['Color'], q.inputs[0]); on = M.ramp(nt, q.outputs[0], [(thr, (0,)*3), (1, (1,)*3)])
+            w4 = M.N(nt, 'ShaderNodeTexNoise', noise_dimensions='4D'); w4.inputs['Scale'].default_value = sc_*.5; w4.inputs['Detail'].default_value = 0; L.new(v.outputs['Position'], w4.inputs['Vector']); L.new(tw.outputs[0], w4.inputs['W']); fl = M.ramp(nt, w4.outputs[0], [(.32, (.25,)*3), (.62, (1,)*3)])
+            I = mul(mul(mul(d, on), fl), gain); hz = M.ramp(nt, sp.outputs[2], [(.0, (0,)*3), (.16, (1,)*3)]); I = mul(I, hz); hue = M.mix(nt, srgb(cols[0]), srgb(cols[1]), q.outputs[1]); vm = M.N(nt, 'ShaderNodeVectorMath', operation='SCALE'); L.new(hue, vm.inputs[0]); L.new(I, vm.inputs['Scale']); c = M.mix(nt, c, vm.outputs[0], 1., 'ADD')
     b = N.new("ShaderNodeBackground"); b.inputs[1].default_value = k; L.new(c, b.inputs[0]); o = N.new("ShaderNodeOutputWorld"); L.new(b.outputs[0], o.inputs[0]); return w
+def moon(col="#fff4de", halo="#8fb2ff", k=.95):
+    """full moon from the NASA lunar map on a far card that faces the lens, with a glow around it. film.py places it for each shot"""
+    n, R = 48, 1.; V, F, U = [(0, 0, 0)], [], [(.5, .5)]
+    for i in range(1, 17):
+        for a in range(n): r = math.sin(i/16*math.pi/2); x, y = r*math.cos(a/n*math.tau), r*math.sin(a/n*math.tau); z = math.sqrt(max(0, 1-r*r)); V.append((x, y, 0)); U.append((.5+math.atan2(x, z)/math.tau, .5+math.asin(max(-1, min(1, y)))/math.pi))
+    for a in range(n):
+        F.append((0, 1+a, 1+(a+1) % n)); F += [(1+(i-1)*n+a, 1+i*n+a, 1+i*n+(a+1) % n, 1+(i-1)*n+(a+1) % n) for i in range(1, 16)]
+    m = bpy.data.materials.new("moon"); nt = m.node_tree; nt.nodes.clear(); L = nt.links; t = M.N(nt, 'ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(os.path.dirname(PH), "sky", "moon_1024.jpg"), check_existing=True); uv = M.N(nt, 'ShaderNodeTexCoord'); L.new(uv.outputs['UV'], t.inputs[0]); bw = M.N(nt, 'ShaderNodeRGBToBW'); L.new(t.outputs[0], bw.inputs[0]); c = M.ramp(nt, bw.outputs[0], [(.10, srgb("#77809e")), (.42, srgb("#d9d2c4")), (.80, srgb(col))]); e = M.N(nt, 'ShaderNodeEmission'); L.new(c, e.inputs[0]); e.inputs[1].default_value = k; o = M.N(nt, 'ShaderNodeOutputMaterial'); L.new(e.outputs[0], o.inputs[0])
+    d = mesh("moon", V, F, m); ul = d.data.uv_layers.new(name="UV"); ul.data.foreach_set("uv", np.array([U[l.vertex_index] for l in d.data.loops], np.float32).ravel())
+    g = bpy.data.materials.new("moonglow"); nt = g.node_tree; nt.nodes.clear(); L = nt.links; tc = M.N(nt, 'ShaderNodeTexCoord'); ln = M.N(nt, 'ShaderNodeVectorMath', operation='LENGTH'); L.new(tc.outputs['Object'], ln.inputs[0]); dv = M.N(nt, 'ShaderNodeMath', operation='DIVIDE'); L.new(ln.outputs['Value'], dv.inputs[0]); dv.inputs[1].default_value = 6.; h = srgb(halo); q = lambda f, w=0: tuple(f*(x*(1-w)+w) for x in h); rp = M.ramp(nt, dv.outputs[0], [(.10, q(.40, .6)), (.17, q(.26, .45)), (.24, q(.13, .15)), (.42, q(.05)), (1, (0, 0, 0))]); rp2 = rp
+    e = M.N(nt, 'ShaderNodeEmission'); L.new(rp, e.inputs[0]); tr = M.N(nt, 'ShaderNodeBsdfTransparent'); ad = M.N(nt, 'ShaderNodeAddShader'); L.new(e.outputs[0], ad.inputs[0]); L.new(tr.outputs[0], ad.inputs[1]); o = M.N(nt, 'ShaderNodeOutputMaterial'); L.new(ad.outputs[0], o.inputs[0]); b = mesh("moonglow", [(6*math.cos(a/64*math.tau), 6*math.sin(a/64*math.tau), .02) for a in range(64)], [tuple(range(64))], g); b.parent = d
+    for x in (d, b): x.visible_diffuse = x.visible_shadow = x.visible_volume_scatter = False; x.data.materials[0].cycles.emission_sampling = 'NONE'
+    return d
+def aim_moon(o, cam, az, el, deg, dist=520):
+    """az: 0 = +Y, towards +X; el above the horizon; deg: apparent width"""
+    a, b = math.radians(az), math.radians(el); d = Vector((math.sin(a)*math.cos(b), math.cos(a)*math.cos(b), math.sin(b))); o.location = Vector(cam)+d*dist; o.rotation_euler = (-d).to_track_quat('Z', 'Y').to_euler(); o.scale = (dist*math.tan(math.radians(deg/2)),)*3
 def sun(rot, k=4., col="#ffd9a0", ang=1.2):
     l = bpy.data.lights.new("sun", 'SUN'); l.energy = k; l.color = srgb(col); l.angle = math.radians(ang); o = link(bpy.data.objects.new("sun", l)); o.rotation_euler = [math.radians(q) for q in rot]; return o
 def area(name, loc, to, size, k, col="#ffffff", parent=None):

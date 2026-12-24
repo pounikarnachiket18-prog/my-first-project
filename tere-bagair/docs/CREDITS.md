@@ -18,6 +18,6 @@ Sculpture and temple scans were taken from the Objaverse 1.0 mirror of Sketchfab
 
 Changes made: scaled, simplified and, for the relief, elephant and column base, recoloured as local stone.
 
-Other sources: MakeHuman / MPFB base bodies (CC0), Poly Haven textures, skies and models (CC0), Google Fonts (SIL Open Font License).
+Other sources: MakeHuman / MPFB base bodies (CC0), Poly Haven textures, skies and models (CC0), Google Fonts (SIL Open Font License). The moon surface is the lunar map shipped with the three.js examples.
 
 The song is a commercial recording supplied by the client. It is not included in this repository, and publishing it needs the rights holder's permission.

@@ -70,6 +70,10 @@ def lane():
             for dx in (-w*.27, w*.27):
                 if r.random() < .55: O.append(box("lit", (dx, .2, 3.9), (.8, .03, 1.3), warm, 0))
                 O.append(box("sill", (dx, -.26, 3.25), (.95, .34, .08), iv, .02))
+            if len(E.setdefault("jh", [])) < 16 and r.random() < .7:      # carved balcony under a small dome, lit from inside
+                dx = r.choice((-1, 1))*w*.27; E["jh"].append(1); jr = jaali("jr", 1.16, .5, iv, .15, .03, .05); jr.location = (dx, -.72, 3.18); dm = dome(iv, GOLD(), .56, "jd", (dx, -.38, 4.98)); cs = [column(iv, 1.75, .045, "jc") for _ in (0, 1)]
+                for c, q in zip(cs, (-1, 1)): c.location = (dx+q*.52, -.68, 3.2)
+                O += [box("jf", (dx, -.42, 3.10), (1.25, .72, .12), iv, .02), box("jb", (dx, -.34, 2.98), (.9, .5, .14), iv, .03), box("jt", (dx, -.40, 4.94), (1.36, .82, .07), iv, .02), jr, dm, *cs, box("lit", (dx, .19, 3.95), (.8, .03, 1.4), warm, 0), point((dx, -.35, 4.6), 6, "#ffab5c", .1, "jl")]
             O += [floral(1.65, (0, -.17, 3.45)), floral(.62, (0, -.17, 5.35), flat=True)]; group(O, (X, y-w/2, 0), -math.pi/2*sx); nh = len(E["lamps"])+(sx > 0)
             if y-w > -34:       # wall shrine on every house joint, lit by two oil lamps
                 k = E.setdefault("ns", 0); E["ns"] += 1; fx = X-sx*.16; q = [box("sh", (0, -.14, 1.12), (.74, .40, .10), pl[3], .02), box("shb", (0, -.06, 1.02), (.5, .24, .12), pl[3], .03), sc(("ganesha", "uma", "ganesha", "shiva")[k % 4], .62, (0, -.13, 1.165)), box("sht", (0, -.12, 1.98), (.86, .42, .07), pl[3], .02)]+[column(pl[3], .78, .026, "shc") for _ in (0, 1)]
@@ -82,7 +86,12 @@ def lane():
     for p in E["lamps"]:
         for o in L: q = o.copy(); link(q); q.location = Vector(p)+Vector((0, 0, -.18)); q.scale = (1.1,)*3
         s = lathe("flm", [(0, 0), (.022, .02), (.026, .05), (0, .12)], fl, 12, (p[0], p[1], p[2]-.02)); l = point((p[0]*.86, p[1], p[2]-.05), 15, "#ffa95e", .09, "lamp"); E["pts"].append((l, s, l.data.energy))
-    night("#040817", "#1b2a55", .9, True, "#2a2a4c"); sun((32, 0, 172), .75, "#8fb0ff", 2); E["moon"] = area("skyf", (0, -10, 11), (0, -12, 0), 9, 420, "#6f93e6"); return E
+    bm_ = emis("bulb", "#ffcf87", 26); bm_.cycles.emission_sampling = 'NONE'; bp = protos("bulbs", [lathe("bulb", [(0, 0), (.016, .012), (.018, .03), (0, .05)], bm_, 8)]); C = flower_protos(); pp = protos("pl", [lantern(k=3.2)])
+    for i, y in enumerate((9.5, 5.2, 1.0, -3.4, -8.2, -12.6, -17.2, -22, -27)):      # festival strings from wall to wall
+        z = 4.75+.35*(i % 3); a_, b_ = (-1.8, y+.5*(-1)**i, z), (1.8, y-.5*(-1)**i, z+.2); s = scatter("str", garland(a_, b_, .62, 34, None), bp, (.9, 1.3), tilt=.1, seed=i); scatter("strm", garland(a_, b_, .50, 80, None)+np.random.default_rng(i).normal(size=(80, 3))*.02, C["gold"], (.9, 1.25), tilt=1.5, seed=i)
+        if i % 2: scatter("strl", garland(a_, b_, .62, 7, None)[1:-1:2]-[0, 0, .30], pp, (.42, .55), tilt=.05, seed=i)
+        l = point((0, y, z-.75), 9, "#ffb566", .3, "strp"); E["pts"].append((l, s, 9.))
+    night("#030716", "#1c2f66", 1.0, True, "#3a335c"); sun((32, 0, 172), 1.1, "#8fb0ff", 2); E["luna"] = moon(); E["moon"] = area("skyf", (0, -10, 11), (0, -12, 0), 9, 420, "#6f93e6"); return E
 # ------------------------------------------------------------------ 3. CHARBAGH
 def cypress(mat): 
     r = np.random.default_rng(3); n = 900; z = r.beta(1.3, 1.6, n)*4.4+.25; rr = .52*np.sin(np.clip(z/4.8, 0, 1)*math.pi)**.55*r.uniform(.75, 1.05, n)*(1-.35*z/4.8); a = r.uniform(0, 6.283, n); bm = bmesh.new(); lf = petal("cl", mat, .34, .085, .3, .3, 3, 4)
@@ -180,9 +189,15 @@ def roof():
     shrine("parvati", 1.45, (-3.4, 3.4, 0), 0, iv, .55, .42, True, 10); shrine("ganesha", 1.05, (3.4, 3.4, 0), 0, iv, .6, .48, True, 10)
     for i, (a, R) in enumerate(((78, 46), (108, 62), (95, 105), (55, 70), (135, 52), (165, 60), (20, 55), (-60, 60), (-110, 48), (-140, 85))):       # temple towers of the old town, floodlit
         x, y = math.cos(math.radians(a))*R, math.sin(math.radians(a))*R; sc(f"temple{i % 3}", 21+R*.05, (x, y, -17-R*.01), 37*i); k = Vector((x, y, 0)).normalized(); area("tfl", (x*(1-13/R), y*(1-13/R), -9), (x, y, -2), 3, 2600, "#ffb062")
-    wm = [emis(f"city{i}", c, k) for i, (c, k) in enumerate((("#ffb25a", 7), ("#ffd79a", 6), ("#ff8a3c", 7)))]; hs = [M.simple(f"cw{i}", srgb(c), .9) for i, c in enumerate(("#1c2136", "#2a2a44", "#33304a"))]; V, F, mi = [], [], []; WV, WF, wmi = [], [], []
-    for i in range(1500):       # old city around the hill: joined into two meshes
-        a = r.uniform(0, 6.283); R = 16+150*r.random()**.8; x, y = math.cos(a)*R, math.sin(a)*R; w, d, h = r.uniform(2.5, 6), r.uniform(2.5, 6), r.uniform(3, 9)+(R*.02); z0 = -16-R*.02; b = len(V); V += [(x+sx*w/2, y+sy*d/2, z0+sz*h) for sx in (-1, 1) for sy in (-1, 1) for sz in (0, 1)]; F += [tuple(b+q for q in f) for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (1, 5, 7, 3))]; mi += [r.randrange(3)]*5
+    wm = [emis(f"city{i}", c, k) for i, (c, k) in enumerate((("#ffb25a", 7), ("#ffd79a", 6), ("#ff8a3c", 7)))]; hs = [M.simple(f"cw{i}", srgb(c), .9) for i, c in enumerate(("#4a5078", "#7a5f70", "#8a7468"))]; V, F, mi = [], [], []; WV, WF, wmi = [], [], []
+    RY, RX, RW = (12, 45, 62, 85, 104, 140, 195), (-2, -6, -4, 6, 12, 2, -4), (9, 11, 11, 12, 14, 18, 26); rv = lambda y: (float(np.interp(y, RY, RX)), float(np.interp(y, RY, RW)))      # the river
+    tops = []
+    for hm in hs:       # street lamps wash the lower walls with gold
+        nt = hm.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); ge = M.N(nt, 'ShaderNodeNewGeometry'); s3 = M.N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(ge.outputs['Position'], s3.inputs[0]); mr = M.N(nt, 'ShaderNodeMapRange'); nt.links.new(s3.outputs[2], mr.inputs[0]); mr.inputs[1].default_value = -17.5; mr.inputs[2].default_value = -11.; mr.inputs[3].default_value = 1; mr.inputs[4].default_value = 0; pw = M.N(nt, 'ShaderNodeMath', operation='POWER'); nt.links.new(mr.outputs[0], pw.inputs[0]); pw.inputs[1].default_value = 2.; nt.links.new(pw.outputs[0], b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value = (*(np.array(srgb("#ff9446"))*.34), 1); hm.cycles.emission_sampling = 'NONE'
+    for i in range(1700):       # old city around the hill: joined into two meshes
+        a = r.uniform(0, 6.283); R = 16+150*r.random()**.8; x, y = math.cos(a)*R, math.sin(a)*R; w, d, h = r.uniform(2.5, 6), r.uniform(2.5, 6), r.uniform(3, 9)+(R*.02)
+        if y > 8 and abs(x-rv(y)[0]) < rv(y)[1]/2+3.4: continue
+        tops.append((x, y, -16-R*.02+h, min(w, d))); z0 = -16-R*.02; b = len(V); V += [(x+sx*w/2, y+sy*d/2, z0+sz*h) for sx in (-1, 1) for sy in (-1, 1) for sz in (0, 1)]; F += [tuple(b+q for q in f) for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (1, 5, 7, 3))]; mi += [r.randrange(3)]*5
         for q in range(r.randrange(2, 7)):
             sd = r.randrange(4); u = r.uniform(-.35, .35); zz = z0+r.uniform(.3, .92)*h; ww = r.uniform(.25, .45); hh = r.uniform(.4, .7); e = .03; b = len(WV)
             if sd < 2: yy = y+(1 if sd else -1)*(d/2+e); cx = x+u*w; WV += [(cx-ww, yy, zz-hh), (cx+ww, yy, zz-hh), (cx+ww, yy, zz+hh), (cx-ww, yy, zz+hh)]
@@ -192,10 +207,20 @@ def roof():
     o = mesh("city", V, F); [o.data.materials.append(m) for m in hs]; o.data.polygons.foreach_set("material_index", mi); o = mesh("citylights", WV, WF); [o.data.materials.append(m) for m in wm]; o.data.polygons.foreach_set("material_index", wmi); E["city"] = o; E["wave"] = []
     for m in wm:       # her light can sweep outwards over the town: radius input lights every window inside it
         nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); g_ = M.N(nt, 'ShaderNodeNewGeometry'); ln = M.N(nt, 'ShaderNodeVectorMath', operation='LENGTH'); nt.links.new(g_.outputs['Position'], ln.inputs[0]); mr = M.N(nt, 'ShaderNodeMapRange'); nt.links.new(ln.outputs['Value'], mr.inputs[0]); mr.inputs[1].default_value = 480.; mr.inputs[2].default_value = 500.; mr.inputs[3].default_value = b.inputs['Emission Strength'].default_value; mr.inputs[4].default_value = .0; nt.links.new(mr.outputs[0], b.inputs['Emission Strength']); E["wave"].append(mr)
+    ys = np.linspace(12, 195, 90); Vr = []; [Vr.extend([(rv(y)[0]-rv(y)[1]/2, y, -15.72-.02*y), (rv(y)[0]+rv(y)[1]/2, y, -15.72-.02*y)]) for y in ys]; mesh("river", Vr, [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(89)], water("riverw", "#0b2340", .55, .6))
+    dm = protos("cdome", [dome(stone(k), g, 1., "cd") for k in ("ivory", "pink", "sand")]); [bpy.data.objects.remove(o) for o in [o for o in bpy.data.objects if o.name.startswith("cd_fin")]]; T = [q for q in tops if q[3] > 3.2]; T = [T[i] for i in nr.permutation(len(T))[:230]]; E["tops"] = [q for q in tops if q not in T]; scatter("cdomes", [q[:3] for q in T], dm, np.array([q[3]*.36 for q in T]), tilt=0, seed=4)
+    sm = emis("street", "#ffb55e", 16); sm.cycles.emission_sampling = 'NONE'; sp_ = protos("stl", [lathe("st", [(0, -.16), (.16, 0), (0, .16)], sm, 8)]); P = [(rv(y)[0]+s*(rv(y)[1]/2+.7), y, -14.3-.02*y) for y in np.arange(13, 190, 2.6) for s in (-1, 1)]
+    for R in (30, 44, 60, 80, 104, 132): P += [(math.cos(a)*R, math.sin(a)*R, -14.0-.02*R+nr.uniform(-.2, .2)) for a in np.arange(0, 6.283, 2.9/R)]
+    hz_ = lambda R: float(np.interp(R, (8.6, 11, 17), (-5, -11, -16.4))); a = nr.uniform(0, 6.283, 150); R = nr.uniform(8.8, 16.5, 150); P += [(math.cos(x)*q, math.sin(x)*q, hz_(q)+.9) for x, q in zip(a[:60], R[:60])]      # lamps and trees on the palace hill
+    cy = protos("hcy", [cypress(leafy("hlf", "#1c3a2a", "#3d6b45", .2))]); scatter("hcys", [(math.cos(x)*q, math.sin(x)*q, hz_(q)-.2) for x, q in zip(a[60:], R[60:])], cy, (.55, .95), tilt=.03, seed=9)
+    P += [(x+s1*w*.42, y+s2*w*.42, z+.45) for x, y, z, w in tops if x*x+y*y < 70**2 and (x*7+y*3) % 3 < 1.1 for s1 in (-1, 1) for s2 in (-1, 1)]      # lamps on the roof corners
+    scatter("streets", P, sp_, (.8, 1.5), tilt=0, seed=2); y = nr.uniform(14, 150, 170); scatter("rdiya", [(rv(q)[0]+nr.uniform(-.44, .44)*rv(q)[1], q, -15.6-.02*q) for q in y], sp_, (.45, .8), tilt=0, seed=6)
+    for x, y, s in ((27, 36, 1.45), (-31, 40, 1.6), (33, 82, 2.2), (-30, 96, 2.3)):       # lit palaces on the river
+        gateway(iv, pk, g, (x, y, -16.2-.02*y), math.degrees(0)-math.atan2(x, y), s); q = Vector((x, y, 0)).normalized()*(11*s); area("pfl", (x-q.x, y-q.y, -14), (x, y, -8+s*2), 3, 2200*s, "#ffbf7c")
     lp = protos("sl", [lantern(k=7.)]); n = 260; a = nr.uniform(0, 6.283, n); R = 9+70*nr.random(n)**1.2; E["sky"] = np.c_[np.cos(a)*R, np.sin(a)*R, nr.uniform(-12, 42, n)]; E["lan"] = scatter("lans", E["sky"], lp, (1.2, 2.3), tilt=.06, seed=3); dp = protos("dy", list(diya())[:1]); fp = protos("df", [bpy.data.objects["diyaflame"]] if "diyaflame" in bpy.data.objects else []); 
     t = np.linspace(-5, 5, 26); D = np.concatenate([np.c_[t, np.full(26, s*5.35), np.full(26, .98)] for s in (-1, 1)]+[np.c_[np.full(26, s*5.35), t, np.full(26, .98)] for s in (-1, 1)]); scatter("dbowl", D, dp, (1.3, 1.3), tilt=0); scatter("dflame", D, fp, (1.3, 1.5), tilt=0); 
     for p in ((-4.6, -4.6, 1.3), (4.6, -4.6, 1.3), (-4.6, 4.2, 1.3), (4.6, 4.2, 1.3), (0, -5, 1.2), (0, 5, 1.2)): point(p, 26, "#ff9f4d", .25, "diyal")
-    lathe("moon", [(4*math.sin(a), -4*math.cos(a)) for a in np.linspace(0, math.pi, 24)], emis("moon", "#fff3da", 2.2), 40, (-46, 105, 62)); C = flower_protos(); scatter("gar", np.concatenate([garland((x-1, 5.18, .9), (x+1, 5.18, .9), .28, 34, None) for x in range(-4, 5, 2)]), C["gold"], (1.1, 1.4), tilt=1.5); night("#070d26", "#2b3a72", 1.1, True, "#7a4a5c"); sun((50, 0, 200), .55, "#9db8ff", 1.5); return E
+    E["luna"] = moon(); C = flower_protos(); scatter("gar", np.concatenate([garland((x-1, 5.18, .9), (x+1, 5.18, .9), .28, 34, None) for x in range(-4, 5, 2)]), C["gold"], (1.1, 1.4), tilt=1.5); night("#040a22", "#24387c", 1.1, True, "#7a4a5c"); sun((50, 0, 200), .95, "#9db8ff", 1.5); return E
 # ------------------------------------------------------------------ 7. COLONNADE
 def colonnade():
     iv, pk = stone("ivory"), stone("pink"); E = {"cur": []}; n = 10
