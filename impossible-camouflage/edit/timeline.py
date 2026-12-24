@@ -1,12 +1,13 @@
-"""Single source of truth for the cut: shot order, voice-locked start times, in-points. The voice has one 1.5 s breath added at GAP_AT for the disguise sequence."""
-GAP_AT, GAP = 53.20, 1.50
-def v(t): return round(t+(GAP if t >= GAP_AT else 0), 3)      # voice-file time -> film time
-END = 98.9
+"""Single source of truth for the cut: shot order, voice-locked start times, in-points. The voice gets two musical breaths: the disguise, and the 21-gun salute."""
+GAPS = [(53.20, 1.50), (87.30, 4.30)]      # (voice time, seconds added)
+def v(t): return round(t+sum(g for a, g in GAPS if t >= a), 3)      # voice-file time -> film time
+END = 103.2
+SALUTE = 89.7      # first of 21 guns is .10 s in, then one every .145 s
 # (film start, shot, in-point seconds, speed; None = fit the shot to the slot)
 CUT = [(0,'a1',0,1),(2.8,'a2',0,1),(5.8,'a4',0,1),(8.4,'a3',0,None),(10.76,'b1',0,1),(14.75,'b2',0,1),(17.7,'b3',0,1),(20.7,'c3',0,None),(24.5,'c1',0,1),
  (28.1,'c4',0,1),(31.05,'c2',0,None),(33.5,'d1',0,None),(36.2,'d2',0,1),(40.55,'e0',0,1),(42.55,'e1',0,1),(44.87,'e2',.5,1),(45.65,'e3',.5,1),(46.88,'f1',.2,1),(49.45,'f3',.3,1),(50.95,'f2',.35,None),
  (v(53.42),'g1',.2,1),(v(56.1),'h1',.4,1),(v(58.35),'g2',0,1),(v(60.75),'h2',.4,1),(v(63.05),'h3',0,1),(v(65.45),'h4',.1,1),(v(69.2),'i1',0,None),(v(72.08),'i2',0,1),(v(74.38),'i3',.2,1),
- (v(77.1),'j1',0,None),(v(80.66),'j2',0,None),(v(83.55),'j3',0,1),(v(87.42),'j4',0,1),(v(91.6),'k1',0,1)]
+ (v(77.1),'j1',0,None),(v(80.66),'j2',0,None),(v(83.55),'j3',0,1),(v(85.9),'j5',0,1),(SALUTE,'j6',0,1),(v(87.42),'j4',0,1),(v(91.6),'k1',0,1)]
 FPS = 30
 # captions: (voice start, voice end, text). Text follows the approved script.
 CAP = [(0,1.65,'इन्होंने एक पूरे warship को'),(1.70,3.16,'island बना दिया'),(3.30,4.80,'सिर्फ़ अपने घर America'),(4.80,5.70,'पहुँचने के लिए'),(6.20,7.95,'बस एक problem थी'),(8.42,10.3,'वो island मर रहा था'),

@@ -77,18 +77,20 @@ for k,(b,c) in enumerate((('D2','D3 F3 A3 D4 A3 F3 A3 D4'),('Bb1','D3 F3 Bb3 D4 
     o = 4*k; K.ost('pizz',o,c,.5,68+4*k,1); K.ost('cello',o,c,.5,48+6*k,1,.5); K.n('low',o,b,74+4*k,3.8); K.n('timp',o,'D2' if k < 3 else 'A1',70+6*k,1); K.ch('vln',o,('D4 A4','D4 Bb4','E4 G4 C5','E4 A4 C#5')[k],48+6*k,3.9)
 for b,n,d in ((0,'D4',1),(1,'F4',1),(2,'A4',2),(4,'Bb4',1),(5,'A4',1),(6,'F4',2),(8,'G4',1),(9,'A4',1),(10,'C5',2),(12,'A4',1),(13,'C#5',1),(14,'E5',2)): K.n('horn',b,n,72+b,d)
 # 10 home: the voyage theme, now in D major with everyone
-L = Sec(82.16, 93.1, 22); LP = [('D2','D4 F#4 A4'),('G1','D4 G4 B4'),('A1','E4 A4 C#5'),('B1','D4 F#4 B4'),('G1','D4 G4 B4')]
+L = Sec(82.16, 93.2, 22); LP = [('D2','D4 F#4 A4'),('G1','D4 G4 B4'),('A1','E4 A4 C#5'),('B1','D4 F#4 B4'),('G1','D4 G4 B4')]
 for k,(b,c) in enumerate(LP):
-    o = 4*k; L.n('low',o,b,78,3.9); L.ch('vln',o,c+' '+c.split()[0][:-1]+'5',60+(4 if k in (1,2) else 0)-(16 if k > 3 else 0),3.95); (k < 4) and L.ch('choir',o,c,56,3.9); n = c.split()
+    o = 4*k; L.n('low',o,b,78,3.9); L.ch('vln',o,c+' '+c.split()[0][:-1]+'5',60+4*k,3.95); L.ch('choir',o,c,56+3*k,3.9); (k > 1) and L.ch('bone',o,c.split()[0][:-1]+'2 '+c.split()[0][:-1]+'3',62+5*k,3.8); n = c.split()
     for j in range(8): L.n('harp',o+j*.5,p(n[j % 3])+(12 if j % 4 == 3 else 0),58,1)
-    if k < 3: L.n('timp',o,'D2' if k != 2 else 'A1',88,1.4)
+    L.n('timp',o,'D2' if k != 2 else 'A1',88,1.4); L.n('timp',o+2,'D2' if k != 2 else 'A1',62+6*k,1)
 for b,n,d in ((0,'A3',1),(1,'D4',1.5),(2.5,'E4',.5),(3,'F#4',1),(4,'G4',2),(6,'B4',1),(7,'A4',1),(8,'E4',1),(9,'C#5',1.5),(10.5,'B4',.5),(11,'A4',1),(12,'F#4',2),(14,'D4',2)): L.n('horn',b,n,84,d); L.n('vln',b,p(n)+12,66,d)
-for b,n,d in ((16,'B5',1),(17,'A5',1),(18,'F#5',1),(19,'E5',1),(20,'D5',1.8)): L.n('flute',b,n,64,d); L.n('cel',b,n,48,d)
-L.ch('vln',20,'C#4 E4 A4',48,1.9); L.n('low',20,'A1',62,1.9)
+for b,n,d in ((16,'B4',1),(17,'D5',1),(18,'G5',1),(19,'F#5',1),(20,'E5',2)): L.n('horn',b,p(n)-12 if b > 17 else n,88,d); L.n('vln',b,n,84,d)      # under the salute
+L.ch('vln',20,'C#4 E4 A4',74,1.9); L.ch('bone',20,'A2 E3 A3',80,1.9); L.n('low',20,'A1',86,1.9); [L.n('timp',20+.17*j,'A1',52+4*j,.17) for j in range(11)]
+Q = Sec(93.2, 97.4, 8); Q.n('low',0,'D2',62,4); Q.n('low',4,'G1',60,2); Q.n('low',6,'A1',60,2); Q.ch('vln',0,'D4 F#4 A4',48,4); Q.ch('vln',4,'D4 G4 B4',46,2); Q.ch('vln',6,'C#4 E4 A4',46,2); Q.ost('pizz',0,'D3 - A3 - F#3 - A3 - G3 - B3 - A3 - E3 -',.5,58,1)
+for b,n,d in ((0,'F#5',1),(1,'A5',1),(2,'D6',2),(4,'B5',1),(5,'A5',1),(6,'E5',1),(7,'C#5',1)): Q.n('flute',b,n,62,d); Q.n('cel',b,n,48,d)
 # 11 sign-off
-M = Sec(93.1, 97.4, 8); M.ch('vln',0,'D4 F#4 A4',44,4); M.ch('vln',4,'G4 B4 D5',46,2); M.ch('vln',6,'E4 A4 C#5',46,2); M.n('low',0,'D2',58,4); M.n('low',4,'G1',58,2); M.n('low',6,'A1',58,2); M.ost('harp',0,'D4 F#4 A4 D5 F#5 D5 A4 F#4 G4 B4 D5 G5 A4 C#5 E5 A5',.5,58,1,1.6)
+M = Sec(97.4, 101.7, 8); M.ch('vln',0,'D4 F#4 A4',44,4); M.ch('vln',4,'G4 B4 D5',46,2); M.ch('vln',6,'E4 A4 C#5',46,2); M.n('low',0,'D2',58,4); M.n('low',4,'G1',58,2); M.n('low',6,'A1',58,2); M.ost('harp',0,'D4 F#4 A4 D5 F#5 D5 A4 F#4 G4 B4 D5 G5 A4 C#5 E5 A5',.5,58,1,1.6)
 for b,n,d in ((0,'F#5',1.5),(1.5,'E5',.5),(2,'D5',2),(4,'B5',1),(5,'A5',1),(6,'G5',1),(7,'E5',1)): M.n('cel',b,n,54,d)
-Z = Sec(97.4, 99.4, 4); Z.ch('vln',0,'D4 F#4 A4 D5',50,3); Z.ch('low',0,'D2 A2',66,3); Z.ch('harp',0,'D4 A4 D5 F#5 D6',74,4); Z.n('timp',0,'D2',84,2); Z.ch('pizz',0,'D3 D4',88,1); Z.n('cel',0,'D6',62,3)
+Z = Sec(101.7, 103.7, 4); Z.ch('vln',0,'D4 F#4 A4 D5',50,3); Z.ch('low',0,'D2 A2',66,3); Z.ch('harp',0,'D4 A4 D5 F#5 D6',74,4); Z.n('timp',0,'D2',84,2); Z.ch('pizz',0,'D3 D4',88,1); Z.n('cel',0,'D6',62,3)
 mid = mido.MidiFile(ticks_per_beat=960); tr = mido.MidiTrack(); mid.tracks.append(tr); ev = []; tk = lambda s: int(round(s*1920))
 for k,(c,pr) in PROG.items(): ev += [(0,0,mido.Message('program_change',channel=c,program=pr)),(0,0,mido.Message('control_change',channel=c,control=7,value=VOL[k])),(0,0,mido.Message('control_change',channel=c,control=10,value=PAN[k])),(0,0,mido.Message('control_change',channel=c,control=91,value=60))]
 for t,i,n,v,d in N: c = PROG[i][0]; ev += [(tk(t),2,mido.Message('note_on',channel=c,note=n,velocity=v)),(tk(t+max(.05,d)),1,mido.Message('note_off',channel=c,note=n,velocity=0))]

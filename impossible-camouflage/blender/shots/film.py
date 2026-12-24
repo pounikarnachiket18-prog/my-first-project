@@ -1,7 +1,7 @@
 """All shots of The Impossible Camouflage, each an independent scene.
 usage: film.py <shot> <outdir> <f0> <f1|-1> <step> [w h spp threads]   |   film.py list"""
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SHOTS=[('a1',2.8),('a2',3.0),('a3',2.2),('b1',4.0),('b2',3.0),('b3',3.0),('c1',3.6),('c2',2.4),('c3',3.4),('d1',2.6),('d2',4.4),('e1',3.4),('e2',2.2),('e3',2.4),('f1',3.2),('f2',5.0),('f3',2.4),('g1',4.0),('g2',2.6),('h1',3.0),('h2',3.0),('h3',2.4),('h4',4.0),('i1',2.6),('i2',2.6),('i3',3.2),('j1',3.2),('j2',2.8),('j3',4.0),('j4',4.2),('a4',2.7),('c4',3.0),('e0',2.0),('k1',6.0)]
+SHOTS=[('a1',2.8),('a2',3.0),('a3',2.2),('b1',4.0),('b2',3.0),('b3',3.0),('c1',3.6),('c2',2.4),('c3',3.4),('d1',2.6),('d2',4.4),('e1',3.4),('e2',2.2),('e3',2.4),('f1',3.2),('f2',5.0),('f3',2.4),('g1',4.0),('g2',2.6),('h1',3.0),('h2',3.0),('h3',2.4),('h4',4.0),('i1',2.6),('i2',2.6),('i3',3.2),('j1',3.2),('j2',2.8),('j3',2.5),('j4',4.2),('a4',2.7),('c4',3.0),('e0',2.0),('k1',6.0),('j5',2.5),('j6',3.7)]
 if sys.argv[1]=='list': [print(n,round(d*30)) for n,d in SHOTS]; sys.exit()
 from lib.core import *; from lib import refisland as RF, ship as S, props as P, nature as N; from lib.stage import *; from lib.setpieces import *; from lib.people import cast
 D=S.deckz; V3=lambda *a: Vector(a)
@@ -190,9 +190,80 @@ def j2():
         for i,p in enumerate(cr[1:]): idle(p,t,i,hr=(.36,-.05,1.45+.1*math.sin(t*8+i)),hl=(-.36,-.05,1.42+.1*math.sin(t*8+i+1)))
         q=ease(t,-.2,3); aim(c,lerp((26,-24,3.5),(18,-14,6),q)+V3(.5*t,7*t,0),V3(1,y+4,9.5))
     return f
-def j3():
-    dusk(); set_haze(1500,'#f3bd92'); america(); RF.sea(); s=Ship((0,20),88); c=cams(33); cr=[crew(s,*a) for a in (('captain',14.6,-.3,90),('sailor_ben',12.4,-1.7,90),('sailor_mack',6.5,-2.4,60))]
-    def f(t): y=30+7*t; s.at((2,y),t,.8); q=ease(t,-.3,4.3); aim(c,lerp((-26,-46,9),(-12,-66,26),q),lerp((16,110,24),(2,150,32),q))
+CIV={'civ_ann':dict(shape='round',hat='knit',hatcol='#d8a13a',outfit='worker',cloth='#c9503f',trim='#f1ede2',hair='#6b3a1e',scale=.94),'civ_tom':dict(shape='slim',hat='knit',hatcol='#6a4a2f',outfit='worker',cloth='#7fa36a',trim='#3d2a1c',hair='#2a1c18',glasses=True,scale=1.),
+ 'civ_lou':dict(shape='pear',hat='knit',hatcol='#a8352f',outfit='worker',cloth='#5f86b8',trim='#efe6d2',hair='#c4682c',beard='full',beardcol='#c4682c',width=1.12),'civ_may':dict(shape='long',hat='knit',hatcol='#efe6d2',outfit='worker',cloth='#e0a9b4',trim='#7a3b52',hair='#d9a441',scale=.97)}
+class Welcome:
+    """American ships dressed with cheering people. Hulls are instances of the hero ship, people are instances of ten animated cast members."""
+    def __init__(w,s,spots,k=1.,nx=13,seed=4,rows=1,sails=True,amp=1.):
+        from lib.people import CAST as CA; CA.update(CIV); rs=random.Random(seed); w.s=s; w.k=k; w.amp=amp; w.hull=bpy.data.collections.new('hull'); w.T=[]; w.P=[]; w.F=[]
+        for o in [s.root]+list(s.root.children_recursive):
+            if o.type!='FONT' and not o.name.lower().startswith(('name','wake')) and (sails or not o.name.startswith(('sail','jib','spanker'))): w.hull.objects.link(o)
+        w.C=[]
+        for i,n in enumerate(('sailor_ben','civ_ann','sailor_mack','civ_tom','sailor_joe','civ_may','sailor_eli','civ_lou','sailor_sam','sailor_gus')):
+            q=cast(n,'cheer'); c=bpy.data.collections.new(n); w.C.append((q,c,i)); q.pose(hr=(.4,-.1,1.4))
+            if i%3!=2:   # small hand flags
+                h=q.limbs['handr']; tube([(0,-.02,-.10),(0,-.02,.62)],.014,mat('fstick','#6a4326'),6,h)
+                for b in range(5): mesh('ff',[(0,-.02,.28+.066*b),(.46,-.02,.28+.066*b),(.46,-.02,.346+.066*b),(0,-.02,.346+.066*b)],[(0,1,2,3)],mat('fred','#d02b2b',flat=True) if b%2==0 else mat('fwhite','#fffaf0',flat=True),parent=h)
+                mesh('fc',[(0,y_,.445) for y_ in (-.024,)]+[(.20,-.024,.445),(.20,-.024,.611),(0,-.024,.611)],[(0,1,2,3)],mat('fblue','#27509c',flat=True),parent=h); mesh('fc',[(0,-.016,.445),(.20,-.016,.445),(.20,-.016,.611),(0,-.016,.611)],[(0,1,2,3)],mat('fblue','#27509c',flat=True),parent=h)
+            w.sync(q,c)
+        for x,y,yaw,sd in spots:
+            e=link(bpy.data.objects.new('wship',None)); e.instance_type='COLLECTION'; e.instance_collection=w.hull; w.T.append((e,V3(x,y,0),yaw,rs.uniform(0,6))); last=-1
+            for r in range(rows):
+                for j in range(nx):
+                    px=-12+25.5*(j+.5*r)/nx+rs.uniform(-.25,.25); m=rs.choice([q for q in range(10) if q!=last]); last=m; g=link(bpy.data.objects.new('fan',None)); g.instance_type='COLLECTION'; g.instance_collection=w.C[m][1]
+                    w.P.append((g,len(w.T)-1,V3(px,sd*(S.half(px)-1.22*k-.85*r),D(px)+.26*k+.40*r),(180 if sd>0 else 0)+rs.uniform(-16,16),rs.uniform(0,6),rs.uniform(.92,1.06)*k))
+    def sync(w,q,c):
+        for o in list(c.objects): c.objects.unlink(o)
+        for o in [q.root]+list(q.root.children_recursive): c.objects.link(o); o.hide_render=False
+    def at(w,t):
+        for q,c,i in w.C:
+            a=math.sin(t*(8+i%3)+i*1.7); b=math.sin(t*(9-i%2)+i); q.pose(hr=(.47+.08*a,-.14,1.50+.06*b),hl=((-.47+.08*b,-.14,1.50-.06*a) if i%3 else (-.36,-.16,.84)),bob=-.01,lean=(0,4*a,0),head=(-3,6*b,0)); face(q,'cheer' if (t*2.1+i*.37)%1.5<1.05 else 'happy',(0,0),blinks(t,i)); q.root.location=(0,0,-400); q.root.rotation_euler=(0,0,0); w.sync(q,c)
+        bpy.context.view_layer.update(); inv=w.s.root.matrix_world.inverted(); M=[]
+        for e,l,yaw,ph in w.T: m=Matrix.Translation(l+V3(0,0,w.amp*.22*math.sin(t*1.1+ph)))@Matrix.Rotation(R(yaw),4,'Z')@Matrix.Rotation(R(w.amp*1.3*math.sin(t*.9+ph)),4,'X'); M.append(m); e.matrix_world=m@inv
+        for g,i,l,yaw,ph,k in w.P: c_=next(q for q,c,_ in w.C if c==g.instance_collection); g.matrix_world=M[i]@Matrix.Translation(l+V3(0,0,.13*k*abs(math.sin(t*6.5+ph))))@Matrix.Rotation(R(yaw),4,'Z')@Matrix.Scale(k,4)@Matrix.Translation(V3(0,0,400))
+class Confetti:
+    def __init__(w,box_,n,size,seed=2):
+        rs=random.Random(seed); w.L=[]; b=box_
+        for i in range(n):
+            m=mat('conf'+str(i%4),('#e0342b','#fff8ea','#3568c0','#ffc93c')[i%4],flat=True); o=mesh('cf',[(-.5,-.3,0),(.5,-.3,0),(.5,.3,0),(-.5,.3,0)],[(0,1,2,3)],m); o.scale=[size*rs.uniform(.7,1.3)]*3; w.L.append((o,V3(*[rs.uniform(b[2*q],b[2*q+1]) for q in range(3)]),rs.uniform(0,6),rs.uniform(1.1,2.0),b[4],b[5]))
+    def at(w,t,o0=V3(0,0,0)):
+        for o,l,p,v,z0,z1 in w.L: z=z0+(l.z-z0-v*t)%(z1-z0); o.location=o0+V3(l.x+.5*math.sin(t*1.7+p),l.y+.4*math.cos(t*1.3+p),z); o.rotation_euler=(t*5+p,t*3.3+p*2,p)
+def j3():   # home: three American ships dressed with cheering crews, the city, the harbour and the AMERICA sign
+    dusk(); set_haze(1500,'#f3bd92'); america(); RF.sea(); s=Ship((0,20),88); c=cams(33); w=Welcome(s,[(-17,78,-88,1),(21,158,-93,-1),(-31,132,-86,1)],1.75,11); cr=[crew(s,*a) for a in (('captain',-14.5,1.2,-60,'happy'),('sailor_ben',-13.2,-1.6,-110,'cheer'))]; cf=Confetti((-30,16,-40,60,6,40),240,.42)
+    def f(t):
+        y=34+7*t; s.at((13,y),t,.8); w.at(t); cf.at(t,V3(0,y,0))
+        for i,p in enumerate(cr): idle(p,t,i,hr=(.42,-.1,1.40+.09*math.sin(t*9+i)),hl=(-.40,-.1,1.38+.09*math.sin(t*8+i)) if i else (-.34,-.06,.62))
+        q=ease(t,-.3,2.9); aim(c,lerp((-6,-44,27),(-3,-30,33),q),lerp((3,120,28),(2,120,32),q)); c.data.lens=33
+    return f
+def j5():   # close on the crowd as the Evergreen glides past
+    dusk(); set_haze(1500,'#f3bd92'); america(); RF.sea(); s=Ship((60,-60),88); s.wake.hide_render=True; c=cams(30); w=Welcome(s,[(-14,96,-90,1),(-12,150,-90,1)],1.,22,7,2,sails=False,amp=0); cf=Confetti((-10,-1,-16,16,3,15),230,.13); l=area((4,84,14),(-9,94,6),7,900,'#ffd2a0')
+    bw=mat('banner','#fff4dc',.05,.8,emit=.12); xb=-14+S.half(-1)+1.05; box((.06,13.5,1.75),(xb,95.2,3.0),bw,.02); ink(box((.04,13.8,2.0),(xb-.04,95.2,3.0),mat('bannerred','#b9202a',.1,.8),.02),.02); text('WELCOME HOME',1.42,(xb+.05,95.2,2.97),(R(90),0,R(90)),mat('bannerblue','#1d3566',.05,.7),.01)
+    def f(t): w.at(t); y=85.5+.95*t; cf.at(t,V3(0,y+7,0)); l.location.y=y-2; aim(c,V3(-3.4,y,6.9),V3(-9.4,y+7.6,5.9)); c.data.lens=29
+    return f
+class Salute:
+    """Blank charges: every gun gives one flash and a round, stylised smoke puff that rolls outward and thins away."""
+    def __init__(w,guns,t0=.10,gap=.145,seed=6):
+        rs=random.Random(seed); w.G=[]; sm=[mat('smoke'+str(i),c,.10,.95,scale=.9,emit=.16) for i,c in enumerate(('#fff3e2','#f0dccb','#e3c8bd'))]; fl=mat('flash','#ffd36a',flat=True); fl2=mat('flash2','#ff8a2a',flat=True)
+        for i,(p,d) in enumerate(guns):
+            L=[]
+            for k in range(8): bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=3,radius=1); [setattr(v,'co',v.co*(1+.16*noise.noise(v.co*1.9+V3(i,k,0)))) for v in bm.verts]; o=from_bm('puff',bm,sm[k%3],True); L.append((o,V3(rs.uniform(-1,1),rs.uniform(-1,1),rs.uniform(-.4,1)),(k+1)/8,rs.uniform(.75,1.2)))
+            f=[lathe([(.02,0),(.42,.5),(.30,1.3),(.01,2.6)],fl,10),lathe([(.02,-.05),(.62,.4),(.36,1.0),(.01,1.7)],fl2,10)]
+            for o in f: o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); o.location=p
+            w.G.append((p,d,t0+gap*i,L,f))
+    def at(w,t):
+        for p,d,t0,L,f in w.G:
+            u=t-t0; q=0 if u<0 else max(0,1-u/.13)
+            for o in f: o.scale=[max(.001,q*1.5)]*3
+            for o,j,k,z in L:
+                if u<=.02: o.scale=[.001]*3; continue
+                r=1-math.exp(-3.4*u); o.location=p+d*(5.6*k*r+.5*u)+j*(.35+1.15*r)*(.5+k)+V3(0,0,.55*u); s=(.35+1.25*r)*z*(.65+.55*k)*(1-ease(u,1.5,3.4)*.75); o.scale=[s]*3; o.rotation_euler=(u*.7*z,u*.5,u*.4)
+def j6():   # twenty-one guns: three ships, seven each
+    dusk(); set_haze(1500,'#f3bd92'); america(); RF.sea(); s=Ship((60,-60),88); s.wake.hide_render=True; c=cams(28); w=Welcome(s,[(-15.5,52,-90,1),(15.5,66,-90,-1),(-17,103,-90,1)],1.5,12,9,1,sails=True,amp=.35); w.at(0); G=[]
+    for (e,l,yaw,ph),sd in zip(w.T,(1,-1,1)):
+        m=Matrix.Translation(l)@Matrix.Rotation(R(yaw),4,'Z')
+        for x in np.arange(-19,14.5,3.3)[8:1:-1]: zp=S.low(x)-1.45; X,b=S.hp(x,zp); G.append((m@V3(X,sd*(b+1.2),zp),V3(sd,-.14,.14).normalized()))
+    assert len(G)==21; sa=Salute(G); cf=Confetti((-16,16,14,80,3,36),200,.30)
+    def f(t): w.at(t); sa.at(t); cf.at(t); q=ease(t,-.4,4.0); aim(c,lerp((-.2,5,6.2),(-.5,13,8.2),q),lerp((.2,100,20),(0,110,25),q)); c.data.lens=29
     return f
 def j4():
     dusk(); set_haze(1500,'#f3bd92'); america(); RF.sea(); s=Ship((0,60),88); unhatch(s); c=cams(); c.parent=s.root; cp=crew(s,'captain',7.2,.40,-90,'happy'); pt,pl=potted_palm(s.root,(6.75,-.62,D(7)),.40); logo_crate(s.root,(8.5,-1.25,D(8.5)),.95,-96); l=area((3,1.5,8),(7,0,6),2,140,'#ffd9b0'); l.parent=s.root

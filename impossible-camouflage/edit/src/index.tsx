@@ -18,7 +18,7 @@ const Caption: React.FC = () => {
   const c = data.caps.find((x) => t >= x.a && t < x.b); if (!c) return null;
   const k = interpolate(t - c.a, [0, 0.08, 0.16], [0.86, 1.04, 1], {extrapolateRight: 'clamp'}); const o = interpolate(t - c.a, [0, 0.06], [0, 1], {extrapolateRight: 'clamp'});
   return (
-    <div style={{position: 'absolute', left: 90, right: 90, top: 1330, height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: o, transform: `scale(${k})`}}>
+    <div style={{position: 'absolute', left: 90, right: 90, top: c.top ? 300 : 1330, height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: o, transform: `scale(${k})`}}>
       <div style={{fontFamily: 'Baloo', fontWeight: 800, fontSize: 82, lineHeight: 1.18, wordSpacing: 8, textAlign: 'center', color: '#fff', textWrap: 'balance', ...stroke} as React.CSSProperties}>
         {c.t.split(' ').map((w, i) => <React.Fragment key={i}>{i ? ' ' : ''}<span style={{color: HOT.includes(bare(w)) ? '#ffd23d' : '#fff'}}>{w}</span></React.Fragment>)}
       </div>

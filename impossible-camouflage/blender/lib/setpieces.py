@@ -95,5 +95,55 @@ def america():
     for i in range(46):
         x = rs.uniform(78, 190); y = 214-rs.random()*16+(x-78)*.05; h = rs.uniform(4, 11); box((rs.uniform(4, 7), 6, h), (x, y, h/2+1), mat('town'+str(i % 5), cols[i % 5], .15, .8), .1)
     box((130, 30, 3), (135, 212, -.2), mat('quay', '#a58a6c', .3, .9), .2)
+    city(); harbour(); sign(Y)
+def _windows():
+    p = os.path.join(ROOT, 'textures', 'windows.png')
+    if not os.path.exists(p):
+        r = np.random.RandomState(3); a = np.ones((256, 128, 4), np.float32); a[..., :3] = (.60, .42, .32)      # 4 x 8 windows per tile, two thirds of them lit
+        for i in range(8):
+            for j in range(4): a[i*32+7:i*32+27, j*32+9:j*32+23, :3] = (1., .80, .42) if r.rand() < .62 else (.17, .21, .31)
+            a[i*32:i*32+3, :, :3] = (.46, .31, .24)
+        im = bpy.data.images.new('win', 128, 256); im.colorspace_settings.name = 'sRGB'; im.pixels.foreach_set(a.ravel()); im.filepath_raw = p; im.file_format = 'PNG'; im.save(); bpy.data.images.remove(im)
+    return image_mat('windows', p, .8, .22)
+def block(x, y, z, w, d, h, m, cap):
+    """One storey-stacked block with real window rows on every side."""
+    c = [(-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2)]; V = []; F = []; U = []
+    for k in range(4):
+        (x0, y0), (x1, y1) = c[k], c[(k+1) % 4]; n = len(V); V += [(x+x0, y+y0, z), (x+x1, y+y1, z), (x+x1, y+y1, z+h), (x+x0, y+y0, z+h)]; F.append((n, n+1, n+2, n+3)); q = max(1, round((w if k % 2 == 0 else d)/9)); v_ = max(1, round(h/16)); U += [(0, 0), (q, 0), (q, v_), (0, v_)]
+    mesh('tower', V, F, m, uv=U); ink(box((w+.9, d+.9, 1.1), (x, y, z+h+.5), cap, .15), .22)
+def city():
+    """1940s American skyline: stepped art-deco towers with spires, lit for the evening, on both shores."""
+    w = _windows(); cap = mat('cornice', '#d9b98c', .15, .8); br = mat('cornice2', '#a5573c', .18, .8); gold = mat('spire', '#e6b04a', .1, .35, .5); rs = random.Random(11)
+    for x, y, b, h, st in ((-122, 262, 26, 66, 3), (-92, 272, 22, 92, 3), (-66, 280, 20, 54, 2), (-40, 292, 24, 104, 3), (-14, 300, 20, 62, 2), (10, 306, 22, 82, 3), (36, 296, 24, 118, 3), (62, 284, 20, 60, 2), (88, 274, 24, 88, 3), (116, 264, 22, 58, 2), (144, 258, 24, 74, 3), (-150, 256, 24, 48, 2)):
+        z = 1; f = 1.
+        for k in range(st): hh = h*((.55, .28, .17) if st == 3 else (.68, .32))[k]; block(x, y, z, b*f, b*f*.8, hh, w, cap if (x//2) % 2 else br); z += hh+1; f *= .70
+        if st == 3: ink(lathe([(b*.15, 0), (b*.11, 3), (.5, 9), (.18, 20), (.01, 21)], gold, 12, loc=(x, y, z)), .16)
+    for i in range(34):      # low waterfront rows in front of the towers
+        x = -165+i*10+rs.uniform(-2, 2); h = rs.uniform(9, 20); block(x, 246+abs(x)*-.05+rs.uniform(0, 5), 1, rs.uniform(7, 10), 8, h, w, br if i % 3 else cap)
+def harbour():
+    """Quays, warehouses, three dock cranes and a lighthouse."""
+    q = mat('quay', '#a58a6c', .3, .9); brick = mat('brick', '#a34f38', .25, .85, scale=.6); roof = mat('shed', '#4f6b6a', .2, .7); st = mat('crane', '#d9a53a', .15, .5); wh = mat('lwhite', '#f3ead8', .1, .7); rd = mat('lred', '#c23a2c', .1, .6); lamp = mat('lamp2', '#ffe2a0', emit=2.2)
+    for sx in (-1, 1):
+        box((116, 34, 5), (sx*104, 214, 0), q, .3); ink(box((116, 1.2, 1), (sx*104, 196.6, 2.7), wh, .1), .12)
+        for k in range(3):
+            x = sx*(66+k*30); ink(box((24, 12, 9), (x, 208, 7), brick, .15), .18); o = mesh('roof', [(-13, -7, 0), (13, -7, 0), (13, 7, 0), (-13, 7, 0), (-13, 0, 5), (13, 0, 5)], [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)], roof); o.location = (x, 208, 11.5)
+            for j in range(4): box((3, .3, 4), (x-8+j*5.4, 201.9, 6), mat('doors', '#3f5560', .1, .7))
+    for x, a in ((-58, 28), (-92, -20), (84, 160)):
+        for dx in (-3, 3):
+            for dy in (-3, 3): tube([(x+dx, 199+dy, 2), (x+dx*.4, 199+dy*.4, 27)], .42, st, 6)
+        ink(box((6, 5, 4), (x, 199, 28), st, .2), .2); c, s = math.cos(R(a)), math.sin(R(a)); top = (x+26*c, 199-abs(8*s), 48); tube([(x, 199, 29), top], .6, st, 6); tube([(x, 199, 38), top], .16, st, 4); tube([(x, 199, 29), (x, 199, 38)], .4, st, 6); tube([top, (top[0], top[1], 20)], .14, st, 4); box((3.4, 3.4, 3), (top[0], top[1], 18.6), brick, .1)
+    g = empty('lighthouse', (47, 176, 0)); ink(lathe([(9, -2), (8, 1.6), (6, 3), (.1, 3)], mat('rocks2', '#8d7a66', .4, .9), 12, g), .15)
+    for k in range(5): r0, r1 = 3.2-.28*k, 3.2-.28*(k+1); ink(lathe([(r0, 3+4.4*k), (r1, 3+4.4*(k+1))], wh if k % 2 else rd, 24, g), .12)
+    ink(lathe([(2.6, 25), (2.6, 25.8), (1.5, 25.8)], wh, 24, g), .1); lathe([(1.3, 25.8), (1.3, 28.6)], lamp, 16, g); ink(lathe([(1.9, 28.6), (.1, 31)], rd, 16, g), .1)
+def sign(Y):
+    """The giant AMERICA nameplate slung between the bridge towers."""
+    navy = mat('signnavy', '#12295c', .12, .6); gold = mat('signgold', '#f0b93c', .1, .4, emit=.25); wh = mat('signwhite', '#fff6e0', .03, .6, emit=.85); red = mat('gate', '#c8472c', .16, .6); y = Y-9
+    for z in (50.2, 73.8): ink(box((124, 2, 1.8), (0, y+1.4, z), red, .2), .22)
+    ink(box((104, 1.6, 21), (0, y, 62), navy, .4), .3)
+    for z in (52.6, 71.4): box((101, .5, .8), (0, y-1, z), gold, .1)
+    for x in (-50.2, 50.2): box((.8, .5, 19.6), (x, y-1, 62), gold, .1)
+    o = text('AMERICA', 18.5, (0, y-1.1, 61.7), (R(90), 0, 0), wh, .35); 
+    for x in (-45.4, 45.4):      # one white star at each end
+        P_ = [(x+(3.2 if k % 2 == 0 else 1.3)*math.sin(k*math.pi/5), y-1.2, 62+(3.2 if k % 2 == 0 else 1.3)*math.cos(k*math.pi/5)) for k in range(10)]; mesh('star', P_, [tuple(range(10))[::-1]], wh)
 def potted_palm(parent, loc, s=.42):
     g = empty('pot', loc, parent); ink(lathe([(.01, 0), (.20, 0), (.27, .34), (.30, .36), (.30, .44), (.25, .44), (.24, .38), (.01, .38)], mat('terracotta', '#c4623a', .25, .8), 24, g), .012); o = inst(sorted(RF.kit().objects, key=lambda q: q.name)[2], (0, 0, .42), (0, 0, .6), s*.62, g); return g, o
