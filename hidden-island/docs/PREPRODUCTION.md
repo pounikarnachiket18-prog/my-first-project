@@ -102,7 +102,7 @@ Story clear on mute; framing intentional; faces on model; feet planted; nothing 
 ## 12. Direction from the client, 24 December 2026 (overrides earlier sections and the storyboard where they differ)
 - **The ship is big.** Same approved design at 1.5 times the size (`BIG` in `isl/world.py`): 65 m hull, 38 m mainmast, sailors still 1.7 m.
 - **The ship is crowded.** `isl/company.py`: 100 to 270 sailors per shot, ten looks, on deck, on the shrouds, along the yards and in the tops. Moods: storm, panic, alert (island), calm.
-- **The captain steers.** In the storm he is at the wheel himself (`steer` in `isl/physics.py`); Mack hands it over. Board shots 28, 29, 30 and 34, where Mack steers, need rewriting to match.
+- **The captain steers.** In the storm he is at the wheel himself (`steer` in `isl/physics.py`); Mack has the wheel in calm water and hands it over. Board shots 4F, 4G, 4H and 5B are rewritten to match.
 - **The ship answers to the tornado.** Roll, pitch, heave, heading and drift are simulated from waves, storm wind, the funnel's wind field and the rudder (`Voyage`). Roll reaches about 20 to 28 degrees to each side with a period near 5 to 6 s. Lower sails are furled, as a real crew would do.
 - **People panic.** Screaming, fleeing, sliding downhill as she heels, cowering; a few teams still hold their ropes. Scream sounds are still to be made.
 - **Smoothness gate.** Before any render, measure per-frame movement of every hand, foot and body; no main-character hand may move more than about 0.1 m in one frame without a reason.

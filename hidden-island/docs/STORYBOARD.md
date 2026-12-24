@@ -443,11 +443,11 @@ Light: Wet reflective surfaces, lightning as the key light.
 - **Camera height:** 1.6 m
 - **Lens:** 30 mm
 - **Camera move:** Handheld
-- **Subject and position:** First officer, left, clinging to the binnacle; Mack at the wheel, right
-- **Action:** Officer leans in to be heard; Mack is dragged half a turn by the wheel
-- **Expression and eyes:** Officer frightened but clear
-- **Secondary reactions:** Mack shakes water from his eyes
-- **Background:** Quarterdeck rail, streaming flag
+- **Subject and position:** First officer, left, clinging to the binnacle; Captain driving the wheel, right
+- **Action:** Officer leans in to be heard; the wheel drags the Captain half a turn and he hauls it back
+- **Expression and eyes:** Officer frightened but clear; Captain never takes his eyes off the bow
+- **Secondary reactions:** Mack, spent, hangs on the lower spokes
+- **Background:** Sailors scream and slide across the quarterdeck behind them
 - **Light and colour:** Stern lantern warms one side of the face
 - **Environment:** Spokes blur, wheel kicks back
 - **Sound:** Shout, tiller-rope groan
@@ -462,17 +462,17 @@ Light: Wet reflective surfaces, lightning as the key light.
 - **Camera height:** 1.2 m
 - **Lens:** 33 mm
 - **Camera move:** Fast push 0.6 m on "Turn"
-- **Subject and position:** Captain, left of centre, funnel over his shoulder
-- **Action:** Points to the wheel, then a flat hand sweeps to starboard
-- **Expression and eyes:** Certain; eyes on Mack
-- **Secondary reactions:** None in shot
+- **Subject and position:** Captain at the wheel, left of centre, funnel over his shoulder
+- **Action:** One fist stays on the wheel; the other arm sweeps to starboard, then both hands spin her over
+- **Expression and eyes:** Certain; eyes on the crew, then the bow
+- **Secondary reactions:** Panicked sailors behind him turn at the order
 - **Background:** Funnel closer than ever seen from the deck
 - **Light and colour:** Lightning on "funnel"
 - **Environment:** Coat hem whips
 - **Sound:** Voice cuts through, thunder answers
 - **Music:** Brass swell under the last word
 - **Line:** CAPTAIN: Turn the ship! Get us away from that funnel!
-- **Transition:** Cut on the sweep of the hand
+- **Transition:** Cut on the spin of the wheel
 
 ### 4H · 01:23.0 to 01:26.5 · 3.5 s
 
@@ -481,10 +481,10 @@ Light: Wet reflective surfaces, lightning as the key light.
 - **Camera height:** 15 m
 - **Lens:** 24 mm
 - **Camera move:** Rolls with the mast, 10° swing
-- **Subject and position:** Whole deck in frame, crew in three teams
-- **Action:** Mack and Sam on the wheel, Joe and Ben on the braces, Gus lashes a gun
+- **Subject and position:** Whole crowded deck in frame, well over a hundred sailors
+- **Action:** Captain alone at the wheel; Joe and Ben drag a rope team together out of the panic; Gus lashes a gun
 - **Expression and eyes:** Not readable; bodies tell it
-- **Secondary reactions:** All three teams strain on the same beat
+- **Secondary reactions:** Around the teams, men still flee and slide as she heels; one by one they grab the ropes
 - **Background:** Red crate breaks its lashing and slides (damage 2)
 - **Light and colour:** Entire ship lit once by lightning
 - **Environment:** Yards swing round together
@@ -542,7 +542,7 @@ Light: Colour nearly gone; lamplight in the chart cabin.
 - **Camera height:** 0.9 m
 - **Lens:** 28 mm
 - **Camera move:** Jolts sideways with the hit
-- **Subject and position:** Mack's hands and face behind the wheel, Captain's hands join from the left
+- **Subject and position:** Captain's hands and face behind the wheel, Mack's hands join from the left
 - **Action:** Four hands on the wheel; it turns against them
 - **Expression and eyes:** Both strain; eyes on the bow
 - **Secondary reactions:** Sam throws his weight on the lower spokes
