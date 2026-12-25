@@ -15,8 +15,9 @@ const spin = (deg: number): Join => ({kind: "spin", deg});
 const light = (color: string): Join => ({kind: "light", color});
 const melt = (frames: number): Join => ({kind: "melt", frames});
 
+const RED = "brightness(.62) saturate(1.15) hue-rotate(-8deg)"; // the film's rose red
 export const JOIN: Record<string, Join> = {
-  S01: wipe("petal"), S02: spin(-24), S03: push(), S04: wipe("petal"), S05: whip(1), S06: wipe("pillar", false, "saturate(.3) brightness(.62)"), S07: push(), S08: whip(0, 1),
+  S01: wipe("petal", false, RED), S02: spin(-24), S03: push(), S04: wipe("petal", false, RED), S05: whip(1), S06: wipe("pillar", false, "saturate(.3) brightness(.62)"), S07: push(), S08: whip(0, 1),
   S09: push(), S10: whip(0, -1), S11: spin(26), S12: wipe("silk"), S13: push(), S14: light("#ffc27a"), S15: whip(1), S16: light("#ffb764"),
   S17: melt(12), S18: whip(-1), S19: push(), S20: whip(0, -1), S21: whip(1), S22: wipe("pillar", true), S23: wipe("curtain"), S24: spin(30),
   S25: spin(-34), S26: light("#fff0cf"), S27: wipe("marigold"), S28: melt(8), S29: wipe("rose"), S30: whip(-1), S31: whip(0, 1), S32: wipe("lilac"),
