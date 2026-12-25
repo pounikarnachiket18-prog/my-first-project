@@ -7,7 +7,7 @@ Fictional mystery. 9:16, 1080x1920, 30 fps, about 90 s. Script approved by the u
 - Everything premium: ship, props, light. Animated-movie feel: mystery, action, sound effects, beautiful camera angles.
 
 ## Storytelling ideas built into the picture
-1. **The answer is in the first shot.** The camera glides past the black anchor before it finds the gold chest.
+1. **The answer is in the first shot.** The black anchor stands beside the empty chest, with one tiny gold glint. (It is not in the shots before the theft: it did not exist yet.)
 2. **Four fair clues:** paint spots on the cook's apron; a black smear on his fingers; smoke from the galley chimney at night; the deck planks bend under the "small" anchor.
 3. **The viewer knows before the captain.** The cook looks at the anchor each time somebody walks near it.
 4. **Three suspects, three small flashbacks.** Each is lit in its own colour: blue (sleeping sailor), green (guard), red (cook).
@@ -36,3 +36,5 @@ Fictional mystery. 9:16, 1080x1920, 30 fps, about 90 s. Script approved by the u
 | 16 | End: gold spoon, follow line | Golden deck | Gentle push in | Warm theme |
 
 Beats 6 to 9 add a storm that the voice does not mention; nothing in it contradicts the script.
+
+Built scenes, in film order, are listed in `blender/scenes.py`; `blender/render_film.sh` renders them (restartable).
