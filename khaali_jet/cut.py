@@ -10,6 +10,16 @@ def starts():
     t = 0.; o = []
     for s, a, b in EDL: o.append((s, a, b, t)); t = round(t + b - a, 4)
     return o, t
+def grade(miss, dur):
+    """colour and finishing filters; the last shot drains to an archive black-and-white"""
+    T = dur; bw = 1e6 if miss else round(T - 5.2, 3)
+    tm, dark = 0., []                                    # the shaded market street is lifted a little
+    for s, a, b in EDL:
+        if s in miss: continue
+        if s in LIFT: dark.append(f"between(t,{tm:.3f},{tm + b - a - .02:.3f})")
+        tm += b - a
+    lift = f"eq=gamma=1.28:enable='{'+'.join(dark)}'," if dark else ""
+    return f"{lift}eq=contrast=1.16:saturation=1.14:gamma=.95,unsharp=5:5:.6,hue=s='if(lt(t,{bw}),1,max(0,1-(t-{bw})/1.4))',fade=out:st={T - .6:.3f}:d=0.6"
 if __name__ == "__main__":
     dirs, wav, out = sys.argv[1:3], sys.argv[3], sys.argv[4]; W = tempfile.mkdtemp(); n = 0; miss = {}; have = {}
     for d in dirs[::-1]:
@@ -22,12 +32,5 @@ if __name__ == "__main__":
         for f in need: g = f if f in have[s, d] else f - 1; os.symlink(os.path.abspath(f"{d}/{s}_{g:04d}.png"), f"{W}/{n:05d}.png"); n += 1
     print(n, "frames of", round(starts()[1] * 30), "missing:", " ".join(miss) or "none")
     if miss and "--partial" not in sys.argv: shutil.rmtree(W); sys.exit(1)
-    T = n / 30 if miss else starts()[1]; bw = 1e6 if miss else round(T - 5.2, 3)                        # the last shot drains to an archive black-and-white
-    tm, dark = 0., []                                    # the shaded market street is lifted a little
-    for s, a, b in EDL:
-        if s in miss: continue
-        if s in LIFT: dark.append(f"between(t,{tm:.3f},{tm + b - a - .02:.3f})")
-        tm += b - a
-    lift = f"eq=gamma=1.28:enable='{'+'.join(dark)}'," if dark else ""
-    vf = f"scale=1080:1920:flags=lanczos,{lift}eq=contrast=1.16:saturation=1.14:gamma=.95,unsharp=5:5:.6,hue=s='if(lt(t,{bw}),1,max(0,1-(t-{bw})/1.4))',fade=out:st={T - .6:.3f}:d=0.6"
+    vf = "scale=1080:1920:flags=lanczos," + grade(miss, n / 30)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", W + "/%05d.png", *([] if wav == "-" else ["-i", wav]), "-vf", vf, "-c:v", "libx264", "-preset", os.environ.get("PRESET", "veryfast"), "-crf", os.environ.get("CRF", "19"), "-pix_fmt", "yuv420p", *([] if wav == "-" else ["-c:a", "aac", "-b:a", "192k", "-shortest"]), "-movflags", "+faststart", out], check=True); shutil.rmtree(W)

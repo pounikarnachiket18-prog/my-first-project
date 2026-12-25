@@ -80,7 +80,7 @@ def path(pts):
 def aim(pos, tgt, fov, focus=None, f=2.8, shake=0., t=0., roll=0.):
     s = bpy.context.scene; o = s.camera
     if o is None: cam((0, 0, 10), (0, 1, 10), 50); o = s.camera
-    c = o.data; n = [sum(math.sin(t * w * (1 + .13 * i) + i * 2.1 + j) / (j + 1.4) for j, w in enumerate((7.3, 16.1, 31.7))) for i in range(5)]; p = Vector(pos) + Vector(n[:3]) * .035 * shake; d = Vector(tgt) - Vector(pos); L = d.length; d = d + Vector((n[3], n[4], n[2])) * .010 * shake * L
+    c = o.data; n = [sum(math.sin(t * w * (1 + .13 * i) + i * 2.1 + j) / (j + 1.4) for j, w in enumerate((2.3, 4.9, 8.3))) for i in range(5)]; p = Vector(pos) + Vector(n[:3]) * .035 * shake; d = Vector(tgt) - Vector(pos); L = d.length; d = d + Vector((n[3], n[4], n[2])) * .010 * shake * L
     o.location = p; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = d.to_track_quat('-Z', 'Y') @ Matrix.Rotation(roll + .006 * shake * n[1], 3, 'Z').to_quaternion(); c.angle = math.radians(fov); c.dof.use_dof = bool(focus)
     if focus: c.dof.focus_distance = max(.4, focus); c.dof.aperture_fstop = f
 def clear(C):
@@ -302,7 +302,7 @@ def unblur(w):
 _T = [0.]
 def rig(R, p, c, tg, fov, foc=None, fs=5.6, sh=.6, t=0., roll=0., upm=1.):
     """Camera given in the plane's own frame; upm 1 = banks with the plane, 0 = level with the horizon."""
-    a, b = p + R @ np.array(c, float), p + R @ np.array(tg, float); t = _T[0]; n = np.array([math.sin(t * 41 + i * 2) + .6 * math.sin(t * 67 + i) for i in range(3)]) * .007 * sh; aim(a + n, b + n * .3, fov, foc, fs, 0., t); o = bpy.context.scene.camera; d = Vector(b - a).normalized(); u = Vector(R[:, 2] * upm + np.array([0, 0, 1.]) * (1 - upm)); u = (u - d * u.dot(d)).normalized(); r = d.cross(u); o.rotation_quaternion = (Matrix((r, u, -d)).transposed().to_quaternion() @ Matrix.Rotation(roll, 3, 'Z').to_quaternion())
+    a, b = p + R @ np.array(c, float), p + R @ np.array(tg, float); t = _T[0]; n = np.array([math.sin(t * 7 + i * 2) + .6 * math.sin(t * 11 + i) for i in range(3)]) * .007 * sh; aim(a + n, b + n * .3, fov, foc, fs, 0., t); o = bpy.context.scene.camera; d = Vector(b - a).normalized(); u = Vector(R[:, 2] * upm + np.array([0, 0, 1.]) * (1 - upm)); u = (u - d * u.dot(d)).normalized(); r = d.cross(u); o.rotation_quaternion = (Matrix((r, u, -d)).transposed().to_quaternion() @ Matrix.Rotation(roll, 3, 'Z').to_quaternion())
 def trails(w, t, F, names, life=3.6, r1=1.8):
     T = bpy.data.collections["TRAILS"]; clear(T)
     for nm, off, cc, tint in show.TRIO:
