@@ -497,11 +497,11 @@ def grow(k, n):
     if k == 2: litter("snow", None, (.80, .84, .90)); V.scatter("G", [V.grass(70+i, .12, 14, mat=V.leafmat("frostgrass", "#a9a58a", "#dfe3e0")) for i in range(5)], Z(Q[pq][::5]), (.6, 1.1), 3)
     if k == 3: V.scatter("G", [V.grass(i, .16) for i in range(6)], Z(Q[pq]), (.6, 1.1), 3); V.scatter("Bells", [V.bluebell(i) for i in range(5)], Z(Q[pq][::4]), (.8, 1.2), 6)
     # foreground trunk wipe, in camera space
-    vv, ff = [], []; PR.lathe(vv, ff, [(.42, -2.2), (.42, 2.2)], 40); wipe = PR.mesh("WipeTrunk", vv, ff, V.barkmat("bark_oak", "jolcham_oak_bark_01", (1, .95, .88), moss=.6)); wipe.visible_shadow = False
+    vv, ff = [], []; PR.lathe(vv, ff, [(.78 if WIDE else .42, -2.2), (.78 if WIDE else .42, 2.2)], 72 if WIDE else 40); wipe = PR.mesh("WipeTrunk", vv, ff, V.barkmat("bark_oak", "jolcham_oak_bark_01", (1, .95, .88), moss=.6)); wipe.visible_shadow = False
     cam = S.camera((0, -4, 1.3), (0, 0, 1), 38, 3.2, 4)
     for f in range(1, n+1+X):
         gf = G0+f; p = phi(gf); u = ease((gf-150)/46) if k == 3 else 0; R = 4.3+.5*u; c = Vector((R*math.sin(p), -R*math.cos(p), (1.05, 1.15, 1.25, 1.30)[k]*0+1.05+.0016*gf+.15*u)); tg = Vector((0, 0, 1.02+.0012*gf+4.3*u)); S.keycam(cam, f, c, tg, focus=(Vector((0, 0, min(5.5, 1.1+4*u)))+mid*(1-u)*.5-c).length)
-        x = min((.11*(e-gf) for e in (48.5, 96.5, 144.5)), key=abs); Cm = Matrix.Translation(c)@(tg-c).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); keyob(wipe, f, Cm@Matrix.Translation((x, 0, -1.02))@Matrix.Rotation(-math.pi/2, 4, 'X')); wipe.hide_render = abs(x) > 1.0; wipe.keyframe_insert("hide_render", frame=f)
+        x = min(((.20 if WIDE else .11)*(e-gf) for e in (48.5, 96.5, 144.5)), key=abs); Cm = Matrix.Translation(c)@(tg-c).to_track_quat('-Z', 'Y').to_matrix().to_4x4(); keyob(wipe, f, Cm@Matrix.Translation((x, 0, -1.02))@Matrix.Rotation(-math.pi/2, 4, 'X')); wipe.hide_render = abs(x) > (2.1 if WIDE else 1.0); wipe.keyframe_insert("hide_render", frame=f)
     if k in (1, 2):     # the whole valley follows the season
         nt = bpy.data.materials["ground"].node_tree; b = next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED'); old = b.inputs['Base Color'].links[0].from_socket; nt.links.new(M.mix(nt, old, ((.36, .25, .09), (.80, .84, .90))[k-1], (.45, .80)[k-1]), b.inputs['Base Color'])
     k == 2 or S.country(); sk = S.sky(("morning", "golden", "mist", "morning")[k]); S.aim_sun(sk, math.degrees(-ph)*0+(-75, -80, -70, GSUN)[k], (34, 22, 20, 38)[k])
@@ -578,7 +578,7 @@ def s12(n):
     cam = S.camera((0, 0, 150), (0, 1, 0), 23)
     for f in range(1, n+1+X):
         t = (f-1)/24; a = an.ease((t-4.3)/6.1); d = .5*an.ss(0, 5, t)
-        pitchcam(cam, f, (0, 5-1.5*d-112*a, 158-9*t*.35*(1-a)-46*a), 79.5*a, 180*(1-an.ease((t-2.0)/5.2)))      # first the heart the right way up, then we turn and lift to where its point is aimed
+        pitchcam(cam, f, (0, 5-1.5*d-112*a, 158-9*t*.35*(1-a)-46*a), 79.5*a, 180*(1-an.ease((t-2.0)/5.2)), lens=23+8*(1-a) if WIDE else None)      # first the heart the right way up, then we turn and lift to where its point is aimed
     B = PR.balloon(); B["flame"].hide_render = True; B["light"].hide_render = True; [setattr(c, "visible_shadow", False) for c in B["root"].children]      # no stray dark disc on the wood; we look down past the balloon: it drifts off the heart like a lid being lifted
     for f in range(1, n+1+X): t = (f-1)/24; k = an.ss(-.6, 5.4, t); keyob(B["root"], f, Matrix.Translation((3-86*k, 7+34*k, 104-6*k))@Matrix.Rotation(.25*t, 4, 'Z')@Matrix.Rotation(.02*math.sin(t), 4, 'X'))
     sk = S.sky("golden"); az, el = -62, 32; S.aim_sun(sk, az, el); sk['sun'].data.color = (1, .80, .52); sk['sun'].data.energy = 5.6
@@ -615,8 +615,8 @@ def s14(n):
         for f in range(1, n+1+X, 4): t = max(0, (f-1)/24-t0); o.location = p0+Vector((.35*t+.22*(math.sin(w[0]*t+q[0])-math.sin(q[0])), .10*t+.22*(math.sin(w[1]*t+q[1])-math.sin(q[1])), sp*t*t*.35/(1+.12*t))); o.rotation_euler = (w[0]*t+q[0], w[1]*t+q[1], w[2]*t); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
     cam = S.camera((0, 2, 1), (0, 0, 1), 40, 4, 2)
     for f in range(1, n+1+X):
-        t = (f-1)/24; u = ease((t-2.2)/9.9); z = 1.62*math.exp(u*math.log(168/1.62)); el = math.radians(17+53*ss(0, .75, u)); tg = Vector((-.06, 0, .80)).lerp(Vector((0, 8, 0)), ss(.35, 1, u)); d = (z-tg.z)/math.sin(el)
-        if cm: q = cm.node_tree.nodes["climb"].inputs[0]; q.default_value = ss(18, 125, z); q.keyframe_insert("default_value", frame=f)
+        t = (f-1)/24; u = ease((t-2.2)/9.9); z = 1.62*math.exp(u*math.log((120 if WIDE else 168)/1.62)); el = math.radians(17+53*ss(0, .75, u)); tg = Vector((-.06, 0, .80)).lerp(Vector((0, 8, 0)), ss(.35, 1, u)); d = (z-tg.z)/math.sin(el)
+        if cm: q = cm.node_tree.nodes["climb"].inputs[0]; q.default_value = ss(9, 62, z) if WIDE else ss(18, 125, z); q.keyframe_insert("default_value", frame=f)
         S.keycam(cam, f, tg+Vector((0, d*math.cos(el), d*math.sin(el))), tg, focus=max(.5, d-.05), lens=40-14*ss(.1, .9, u))
     S.country(); goldlight(-62, 27); return {}
 
