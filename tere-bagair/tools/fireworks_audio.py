@@ -21,7 +21,7 @@ for tb, sid, x, y, r, kind, c, k in S.CUE:
     if kind in ("crackle", "willow"):      # the stars themselves crackle
         n = int((95 if kind == "crackle" else 45)*(1 if near else .5)); t0 = .62 if kind == "crackle" else .95
         for q in np.sort(t0+g.gamma(2.2, .20, n)): put(pop(g.uniform(.6, 1.3)), tb+q, np.clip(p+g.normal()*.35, -1, 1), .17*k*g.uniform(.35, 1), .5)
-for a, b, k, p in ((91.45, 94.35, .20, -.55), (91.9, 94.6, .17, .6), (112.0, 113.6, .13, .5)):      # strings of ground crackers down in the lanes while she turns
+for a, b, k, p in ((.05, 1.35, .18, -.5), (91.45, 94.35, .20, -.55), (91.9, 94.6, .17, .6), (112.0, 113.6, .13, .5)):      # strings of ground crackers down in the lanes while she turns
     t = a
     while t < b: put(pop(g.uniform(1.4, 2.6)), t, p+g.normal()*.08, k*g.uniform(.5, 1.)*min(1, (t-a)/.3+.3), .6); t += g.exponential(.045)+.012
 n = int(2.2*SR); t = np.arange(n)/SR; m = L+n; Y = np.zeros((L, 2))

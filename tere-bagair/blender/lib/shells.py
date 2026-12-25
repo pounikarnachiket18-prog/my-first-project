@@ -3,6 +3,8 @@
 Kinds: peony (round), willow (long golden trails), ring, crackle (stars that burst again as crackling sparks)."""
 G, R, T, V_, E, W, O = "#ffb648", "#ff4f86", "#36d6e0", "#9a6bff", "#4fe08a", "#fff0d2", "#ff7a2e"
 CUE = [
+ # the opening: the sky is already bursting on the first frame, the biggest one takes her away
+ (-.42, "S00", -.62, .64, .40, "willow", (G, G), 0), (-.12, "S00", .64, .74, .38, "peony", (R, W), 0), (.03, "S00", .10, .90, .30, "peony", (T, W), 1.), (.42, "S00", -.70, .82, .28, "ring", (V_, W), .7), (.72, "S00", .55, .62, .36, "crackle", (O, G), .9), (1.02, "S00", -.55, .66, .32, "peony", (E, G), .85), (1.42, "S00", .06, .78, .60, "willow", (G, W), 1.),
  # the dance: a burst on every beat of her turn, a volley as it ends
  (91.02, "S39", -.62, .62, .34, "willow", (G, G), .9), (91.62, "S39", .60, .74, .36, "peony", (R, W), 1.), (91.92, "S39", -.30, .86, .22, "ring", (T, W), .7), (92.23, "S39", -.70, .60, .36, "crackle", (G, W), 1.),
  (92.53, "S39", .72, .42, .24, "peony", (V_, T), .75), (92.83, "S39", .18, .88, .34, "peony", (E, G), .9), (93.13, "S39", -.74, .80, .26, "ring", (R, W), .7), (93.43, "S39", .66, .72, .40, "crackle", (O, G), 1.), (93.74, "S39", -.52, .66, .34, "peony", (T, V_), .9),

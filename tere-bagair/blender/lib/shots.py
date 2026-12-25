@@ -52,10 +52,26 @@ def lamps(E, y, k0=1., soft=2.5, inv=False):
         q = ss(-soft, soft, (l.location.y-y)*(-1 if inv else 1)); l.data.energy = e*k0*q; s.hide_render = q < .05
 WARM = dict(soft=1.); 
 # ================================================================ I. KAMI - a world with one colour missing (drained court)
-@shot("S01", 0.00, 4.92, "haveli0", "One red petal on an empty seat", "Without you, something was missing", "Extreme close-up to extreme wide, one take", "Eye level on the seat, ending high above the court", "Macro start, reverse fall backwards and up; settles as the first line lands", "60 to 20 mm", "Overcast blue-grey. The petal is the only red in frame", "Hard cut on accent 4.92")
+def ghost(n, blow, seed=4):
+    """rose petals still holding the shape of a dancing woman; blow 0..1 tears them away"""
+    g = np.random.default_rng(seed); k = g.choice(4, n, p=(.60, .22, .09, .09)); a = g.uniform(0, math.tau, n); q = g.random(n); P = np.zeros((n, 3)); z = 1.02*(1-q**.6); r = .13+.62*(1-z/1.02)**1.25
+    P[:] = np.c_[np.cos(a)*r, np.sin(a)*r, z]; m = k == 1; z = 1.02+.42*q; r = .125+.045*np.sin((z-1.02)/.42*math.pi); P[m] = np.c_[np.cos(a)*r*1.15, np.sin(a)*r*.8, z][m]
+    m = k == 2; d = g.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; P[m] = (d*(.085, .10, .125)+(0, 0, 1.59))[m]; m = k == 3; A, B = np.array((.14, 0, 1.40)), np.array((.18, -.02, 1.93)); P[m] = (A+(B-A)*q[:, None]+g.normal(size=(n, 3))*.028)[m]; P += (-.12, 0, 0)
+    w = np.clip(blow*1.9-g.random(n)*1.0-.25*(1-P[:, 2]/1.9), 0, None)[:, None]; s = g.normal(size=(n, 3)); return P+w*(np.array((-1.5, -.7, .55))+s*(.55, .7, .5))+np.c_[np.sin(P[:, 2]*5+blow*6), np.cos(P[:, 2]*4+blow*5), np.zeros(n)]*w*.35, g.uniform(0, 6.28, (n, 3))+blow*5
+HAND0 = V((.04, -.05, 1.93)); GONE = 1.45      # she vanishes on this second
+@shot("S00", 0.00, 2.46, "roof", "She dances, and she is gone", "Instrumental, before the first line", "Full two-shot", "Waist height, looking up into the fireworks", "Slow push in; on the biggest burst she breaks into rose petals that blow past the lens", "24 mm", "Fireworks and moon, then only the cold moon", "Petals cover the lens on 2.46")
 def _(E, I, H, t, u):
-    s = swing(E, t, 2.2); sit(I, s+V((-.46, .0, -.58)), 0); I.look(s+V((.35, -.5, .1)), .6); alive(I, t, dict(longing=1), 1, (2.1,)); I.hand("R", s+V((-.74, -.02, .05)), (0, -1, -.1), (0, 0, 1), 10); petal(E, s+V((.36, -.10, .012)), (R(4), .05, .7), 1.); k = ease((t-.9)/3.7); z = lp(0, 1, k); q = z**1.8
-    p = s+V((.36, -.10, .02)); c = p+V((lp(.05, .0, q), lp(-.20, -6.0, q), lp(.085, 4.3, q))); return dict(cam=c, at=mv(p, (0, .2, 1.05), ss(.02, .5, q)), lens=lp(62, 21, q**.6), f=lp(3.2, 8, z), focus=mv(p, (0, 0, 1), z), roll=lp(-6, 0, z))
+    b = max(0, t-GONE)/1.0; w = ss(GONE, GONE+.5, t); stand(I, (.52, .16, 0), -62); I.hand("R", HAND0+V((.05, .02, .06-.10*w)), (-.3, 0, 1), (.5, 1, 0), 45-25*w, elbow=(-.4, -.6, -.2))
+    if t < GONE: q = t/GONE; put(H, (-.12, 0, 0), lp(-215, 25, q**.8)); H.stand(); H.hand("R", HAND0, (0, 0, 1), (0, -1, 0), 35, elbow=(-.6, -.2, .3)); H.look(V((-.4, -2.2, 1.45)), .55*ss(.5, .85, q)); alive(H, t, dict(joy=1), 2); I.look(H.eyes(), .8); H.dr = dict(turn=R(170), lift=.16)
+    else:
+        SHOWN.add("ghost"); I.look(V((-.12, -.1, 1.5)), .8); P, Q = ghost(5200, .04+b*(.55+.75*b))
+        if "ghost" not in E: E["ghost"] = W.petals("ghost", P, 5, "petal", (.75, 1.25))
+        W.move_points(E["ghost"], P, Q)
+    alive(I, t, dict(smile=1-w, longing=.9*w, wonder=.5*w), 1); sky_l(E, t); k = ease(u); return dict(cam=V((lp(-.60, -.45, k), lp(-2.55, -2.05, k), .98)), at=V((.12, 0, 1.36)), lens=24, f=3.2, focus=(0, 0, 1.4), light=((-1.6, -2.4, 2.1), (0, 0, 1.3), lp(38, 22, w), "#ffd6ae" if t < GONE else "#cdd8ff"))
+@shot("S01", 2.46, 4.92, "haveli0", "He sits alone, the seat beside him empty", "Without you, something was missing", "Medium to extreme wide, one take", "Eye level with him, ending high above the court", "Opens on him sitting still, then falls backwards and up; settles as the first line lands", "30 to 21 mm", "Overcast blue-grey. The petal is the only red in frame", "Hard cut on accent 4.92")
+def _(E, I, H, t, u):
+    s = swing(E, t, 2.2); sit(I, s+V((-.46, .0, -.58)), 0); I.look(s+V((.35, -.5, .1)), .6); alive(I, t, dict(longing=1), 1, (2.1,)); I.hand("R", s+V((-.74, -.02, .05)), (0, -1, -.1), (0, 0, 1), 10); petal(E, s+V((.36, -.10, .012)), (R(4), .05, .7), 1.); k = ease((t-.45)/1.95); z = lp(0, 1, k); q = z**1.8
+    c = s+V((lp(-.10, 0, q), lp(-1.75, -6.0, q), lp(.42, 4.0, q))); return dict(cam=c, at=s+V((lp(-.12, 0, q), 0, lp(.12, .30, q))), lens=lp(30, 21, q), f=lp(3.2, 8, z), focus=I.w("head"), roll=lp(-3, 0, z))
 @shot("S02", 4.92, 7.36, "haveli0", "KAMI in the shadow of the floor", "The feeling of something missing", "Top-down extreme wide", "90 degrees straight down", "Slow clockwise screw while descending; he is one dot off-centre", "24 mm", "Flat blue skylight, long soft shadow of the swing", "Hard cut on accent 7.36")
 def _(E, I, H, t, u):
     s = swing(E, t+4.9, 2.); sit(I, s+V((-.46, .0, -.58)), 0); I.look(s+V((0, -2, 0)), .5); alive(I, t, dict(longing=1), 1); petal(E, s+V((.36, -.10, .012)), (R(4), .05, .7), 1.)

@@ -2,7 +2,6 @@
 import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
 from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people, fireworks
 a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--pad", type=int, default=0); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
-if os.environ.get("HOOKS"): from lib import hooks
 want = [s for s in SH.S if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
 def outs(s):
     d = s["b"]-s["a"]
@@ -46,7 +45,7 @@ def pose(E, I, H, s, t, f):
         [A.rig.keyframe_insert(k, frame=f) for k in ("location", "rotation_euler")]
     return fr
 # where the moon hangs: azimuth from +Y, elevation, apparent width in degrees. Lane shots without an entry get it at the end of the street they look down
-MOON = dict(S25=(-38, 21, 11), S39=(-14, 23, 15), S40=(10, 44, 13), S41=(-17, 9, 10), S42=(5, 15, 15), S43=(0, 45, 11), S44=(33, 4, 9), S45=(7, 6, 12), S08=(4, 36, 17), S16=(3, 15, 14), S14=(-9, 15, 12))
+MOON = dict(S00=(-14, 20, 15), S25=(-38, 21, 11), S39=(-14, 23, 15), S40=(10, 44, 13), S41=(-17, 9, 10), S42=(5, 15, 15), S43=(0, 45, 11), S44=(33, 4, 9), S45=(7, 6, 12), S08=(4, 36, 17), S16=(3, 15, 14), S14=(-9, 15, 12))
 def luna(E, s, fr, t):
     if "luna" not in E: return
     v = Vector(fr["at"])-Vector(fr["cam"]); az, el, deg = MOON.get(s["id"], (0 if v.y > 0 else 176, 23, 15)); W.aim_moon(E["luna"], fr["cam"], az, el, deg); n = sc.world.node_tree.nodes.get("twinkle")

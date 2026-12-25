@@ -2,14 +2,25 @@
 
 **Idea: the missing colour.** Red does not exist in the first part of the film except for one petal. He follows it. When she arrives, red arrives with her and the world regains its colour. The first and last shots are the same swing seat: first with an empty half, finally with both of them.
 
-### S01 · 0:00.00–0:04.92 · One red petal on an empty seat
+### S00 · 0:00.00–0:02.46 · She dances, and she is gone
+
+![S00](../review/frames/S00.jpg)
+
+- **Place:** Rooftop, night  
+- **Song:** Instrumental, before the first line  
+- **Frame:** Full two-shot. Waist height, looking up into the fireworks. 24 mm  
+- **Camera move:** Slow push in; on the biggest burst she breaks into rose petals that blow past the lens  
+- **Light:** Fireworks and moon, then only the cold moon  
+- **Out:** Petals cover the lens on 2.46
+
+### S01 · 0:02.46–0:04.92 · He sits alone, the seat beside him empty
 
 ![S01](../review/frames/S01.jpg)
 
 - **Place:** Courtyard, drained  
 - **Song:** Without you, something was missing  
-- **Frame:** Extreme close-up to extreme wide, one take. Eye level on the seat, ending high above the court. 60 to 20 mm  
-- **Camera move:** Macro start, reverse fall backwards and up; settles as the first line lands  
+- **Frame:** Medium to extreme wide, one take. Eye level with him, ending high above the court. 30 to 21 mm  
+- **Camera move:** Opens on him sitting still, then falls backwards and up; settles as the first line lands  
 - **Light:** Overcast blue-grey. The petal is the only red in frame  
 - **Out:** Hard cut on accent 4.92
 

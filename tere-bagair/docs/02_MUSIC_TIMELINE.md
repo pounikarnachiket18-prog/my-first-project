@@ -4,7 +4,7 @@ Measured from the supplied 120.03 s recording: about 99.4 BPM (one beat = 0.605 
 
 | Time | Section | Energy | What the words say (meaning) | Shots |
 |---|---|---|---|---|
-| 0:00.00 – 0:18.30 | **Hook: the missing colour** | Low. Voice almost alone | Two uses of the opening line: without the beloved, something was missing | S01–S07 |
+| 0:00.00 – 0:18.30 | **Hook: the missing colour** | Low. Voice almost alone | Two uses of the opening line: without the beloved, something was missing | S00–S07 |
 | 0:18.30 – 0:27.90 | **The dark lanes** | Building | Youth spent wandering dark roads | S08–S11 |
 | 0:27.90 – 0:38.43 | **She arrives** | First swell | Peace is found in her arms | S12–S16 |
 | 0:38.43 – 0:47.69 | **Wave and shore** | Open, flowing | He is a lost wave, she is the shore | S17–S20 |
@@ -18,7 +18,8 @@ Measured from the supplied 120.03 s recording: about 99.4 BPM (one beat = 0.605 
 
 | Shot | In | Out | Length | Cut lands on | Place |
 |---|---|---|---|---|---|
-| S01 | 0:00.00 | 0:04.92 | 4.92 s | start | Courtyard, drained |
+| S00 | 0:00.00 | 0:02.46 | 2.46 s | start | Rooftop, night |
+| S01 | 0:02.46 | 0:04.92 | 2.46 s | phrase | Courtyard, drained |
 | S02 | 0:04.92 | 0:07.36 | 2.44 s | accent | Courtyard, drained |
 | S03 | 0:07.36 | 0:09.20 | 1.84 s | accent | Courtyard, drained |
 | S04 | 0:09.20 | 0:11.01 | 1.81 s | accent | Courtyard, drained |
@@ -67,7 +68,7 @@ Measured from the supplied 120.03 s recording: about 99.4 BPM (one beat = 0.605 
 | S47 | 1:55.38 | 1:57.38 | 2.00 s | phrase | Courtyard, in bloom |
 | S48 | 1:57.38 | 2:00.00 | 2.62 s | phrase | Courtyard, in bloom |
 
-48 shots, average 2.50 s, shortest 1.78 s, longest 4.92 s.
+49 shots, average 2.45 s, shortest 1.78 s, longest 4.87 s.
 
 ## Typography
 
