@@ -34,3 +34,22 @@ Epidemic Sound, one fresh download per delivered version.
 | wind | light wind | 574ec821 |
 
 Added to the storm: panic2, "Crowds, Natural Disaster, Horror, Panic 02", edbd617f.
+
+## The landing (`landing.py`)
+Epidemic Sound, one fresh download per delivered version.
+
+| cue | title | id |
+|---|---|---|
+| oars | Boats, Rowboat, Rowing, Wooden Oars | 655588c6 |
+| shore | Gentle Waves Splashing On Sandy Beach 01 | fa45e86e |
+| drag | Boat Dragged On Shore 02 | c3080a53 |
+| steps | Footsteps, Boots, Sand, Walk, Close | 6b544fc7 |
+| jungle | Tropical Rainforest, Daytime, Little Andaman | 09e8d70a |
+| falls | Waterfall, Distant, Iceland, Semi-Close | cd08b40d |
+| drone | Eerie Drone, Low, Resonant Rumble | a4e07739 |
+| wood | Wood, Hitting, Stroking, Squeak | 047bc3b8 |
+| gulls | Seagulls, Sparse | 644693ed |
+| wings | Pigeon, Many Take off | 88c560e2 |
+| gasp | Male, Gasp, Shock 01 | 7e174dd0 |
+| palms | Palm Trees, Rustle, Beach | d61b5c7c |
+| bamboo | Windchime, Bamboo, Coconut | 241b3d7b |
