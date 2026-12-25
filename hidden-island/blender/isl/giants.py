@@ -135,6 +135,8 @@ class Guardian:
         # eyes: gold, deep in the sockets
         s.gold, t = newmat('ggold'); e = t.node('ShaderNodeEmission'); f = t.node('ShaderNodeLayerWeight'); f.inputs[0].default_value = .5; t.set(e.inputs[0], t.ramp(f.outputs['Facing'], [(.0, hx('#ffe08a')), (.22, hx('#ffb02e')), (.5, hx('#e0700c')), (.9, hx('#7a2c04'))])); s.glow = e.inputs[1]; s.glow.default_value = 1.6; o = t.node('ShaderNodeOutputMaterial'); t.l.new(e.outputs[0], o.inputs[0]); s.eyes = []
         for sd in (-1, 1): y = sphere(1.0, (sd*2.65, -3.75, .85), s.gold, 20, (1.35, .8, .72), parent=J['head']); s.eyes.append(y); l = link(bpy.data.objects.new('eyel', bpy.data.lights.new('eyel', 'POINT')), J['head']); l.location = (sd*2.7, -5.6, .6); l.data.energy = 260; l.data.color = hx('#ffb648')[:3]; l.data.shadow_soft_size = .8; s.eyes.append(l)
+        # fire behind the teeth: only seen when it opens its mouth
+        fm, t = newmat('gmaw'); e = t.node('ShaderNodeEmission'); q = t.node('ShaderNodeTexCoord').outputs['Object']; t.set(e.inputs[0], t.ramp(t.noise(q, .5, 3, .6), [(.35, hx('#c23c08')), (.55, hx('#ff8a1e')), (.75, hx('#ffe39a'))])); s.maw = e.inputs[1]; s.maw.default_value = 0; o = t.node('ShaderNodeOutputMaterial'); t.l.new(e.outputs[0], o.inputs[0]); sphere(1, (0, -1.4, -4.2), fm, 20, (3.3, 1.7, 2.2), parent=J['head']); ml = link(bpy.data.objects.new('mawl', bpy.data.lights.new('mawl', 'POINT')), J['head']); ml.location = (0, -5.4, -4.6); ml.data.color = hx('#ff8a2a')[:3]; ml.data.shadow_soft_size = 1.2; ml.data.energy = 0; s.mawl = ml
         # the sun in its chest
         vm, t = newmat('gvein'); e = t.node('ShaderNodeEmission'); q = t.node('ShaderNodeTexCoord').outputs['Object']; ln = t.node('ShaderNodeVectorMath', operation='LENGTH'); t.set(ln.inputs[0], q); t.set(e.inputs[0], t.ramp(t.math('DIVIDE', ln.outputs['Value'], 2.9), [(.0, hx('#fff0b8')), (.35, hx('#ffc04a')), (.75, hx('#f07a14')), (1., hx('#7a2a06'))])); o = t.node('ShaderNodeOutputMaterial'); t.l.new(e.outputs[0], o.inputs[0]); dk = lathe([(.001, 0), (1.5, -.35), (2.9, -.1)], vm, 40, J['torso']); dk.rotation_euler = (R(90), 0, 0); dk.location = (0, -8.05, 16.4); sl = link(bpy.data.objects.new('sunl', bpy.data.lights.new('sunl', 'POINT')), J['torso']); sl.location = (0, -10.5, 16.4); sl.data.color = hx('#ffa63c')[:3]; sl.data.shadow_soft_size = 2
         V_ = m.node_tree.nodes['vein'].outputs[0]; E_ = e.inputs[1]
@@ -174,7 +176,7 @@ class Guardian:
             c = curl[n] if isinstance(curl, dict) else curl
             for i in range(4): s.J[f'f{n}{i}'].rotation_euler = (R(-c*62), R((i-1.5)*-6*(1-c)), 0); s.J[f'g{n}{i}'].rotation_euler = (R(-c*75), 0, 0)
             s.J[f'f{n}4'].rotation_euler = (R(-18-c*30), R(sd*38), 0); s.J[f'g{n}4'].rotation_euler = (R(-c*50), R(-sd*14), 0)
-        s.J['jaw'].rotation_euler = (R(jaw), 0, 0); s.J['pelvis'].location.z = 21.5-drop; s.glow.default_value = glow; s.vein.default_value = vein
+        s.maw.default_value = 1.5*min(1, max(0, jaw-3)/14); s.mawl.data.energy = 90*max(0, jaw-3); s.J['jaw'].rotation_euler = (R(jaw), 0, 0); s.J['pelvis'].location.z = 21.5-drop; s.glow.default_value = glow; s.vein.default_value = vein
         for i, y in enumerate(s.eyes):
             if i % 2 == 0: y.scale = (1.35, .8, .72*max(.02, eye))
             else: y.data.energy = 260*eye*glow/1.6
