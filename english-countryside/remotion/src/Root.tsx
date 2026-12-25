@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Composition, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Composition, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import film from "./film.json";
 
 const { fps, width, height, grade } = film;
@@ -8,11 +8,13 @@ type Shot = { id: string; dir: string; prefix: string; frames: number; fade: num
 // A shot plays its Blender frames 1:1. No scaling moves or fake camera work happens here.
 const Frames: React.FC<{ shot: Shot }> = ({ shot }) => {
   const f = useCurrentFrame();
+  const v = useVideoConfig();
+  const dir = v.width > v.height ? shot.dir.replace("/", "_wide/") : shot.dir; // the 16:9 cut has its own Blender frames
   const n = Math.min(shot.frames, f + 1) + (shot.first ?? 1) - 1;
   const opacity = shot.fade ? interpolate(f, [0, shot.fade], [0, 1], { extrapolateRight: "clamp" }) : 1;
   return (
     <AbsoluteFill style={{ opacity }}>
-      <Img src={staticFile(`${shot.dir}/${shot.prefix}${String(n).padStart(4, "0")}.png`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      <Img src={staticFile(`${dir}/${shot.prefix}${String(n).padStart(4, "0")}.png`)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
     </AbsoluteFill>
   );
 };
@@ -82,5 +84,6 @@ export const Root: React.FC = () => (
   <>
     <Composition id="TestScene" component={TestScene} durationInFrames={total(testShots)} fps={fps} width={width} height={height} />
     <Composition id="Film" component={FilmWithSound} durationInFrames={filmFrames} fps={film.film.playFps /* every 24 fps frame, played a little quicker; the audio stems are already at this pace */} width={width} height={height} />
+    <Composition id="FilmWide" component={FilmWithSound} durationInFrames={filmFrames} fps={film.film.playFps} width={height} height={width} />
   </>
 );

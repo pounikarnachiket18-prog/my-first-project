@@ -11,6 +11,11 @@ FRAMES = {"01w": 84, "01r": 250, "04g": 132, "11a": 88, "01": 168, "01a": 84, "0
 EXT = {"01a": 22, "01b": 60, "02": 12, "03": 29, "04": 48, "07": 29, "14": 81}; X = 0      # frames added after the original end so a scene can hold its line of the voice-over; earlier frames stay identical
 
 
+WIDE = bool(os.environ.get("WIDE"))      # 16:9 cut: same cameras, but the sets need dressing further out to the sides
+def feather(rng, x0, x1, y0, y1, dens, L=5, reach=22, ymin=None):
+    """points outside a planted box, thinning with distance, so the planting has no edge"""
+    k = int(dens*(x1-x0+2*reach)*(y1-y0+2*reach)); P = rng.uniform((x0-reach, y0-reach), (x1+reach, y1+reach), (k, 2)); d = np.hypot(np.maximum(0, np.maximum(x0-P[:,0], P[:,0]-x1)), np.maximum(0, np.maximum(y0-P[:,1], P[:,1]-y1)))
+    return P[(d > 0) & (rng.random(k) < np.exp(-d/L)) & (P[:,1] > (y0 if ymin is None else ymin))]
 def pitchcam(o, f, loc, pitch, yaw=0, lens=None):
     """camera by angles, safe when looking straight down (pitch 0 = down with +Y up, 90 = level)"""
     o.rotation_mode = 'XYZ'; o.location = loc; o.rotation_euler = (math.radians(pitch), 0, math.radians(yaw))
@@ -209,7 +214,11 @@ def s04g(n):
     PR.church((13.5, 27, 0), -.55); S.drywall((-9, 15.5, 0), (24, 14, 0), 1.0, 8)
     P2 = rng.uniform((-4.5, -4), (10, 14), (62000, 2)); gm = (np.abs(P2[:,0]-.02) < .33) & (np.abs(P2[:,1]-.47) < .09); V.scatter("G", [V.grass(i, .11) for i in range(6)], Z(P2[~gm]), (.6, 1.15), 3); P2 = rng.uniform((-4, -3), (9, 12), (420, 2)); P2 = P2[np.hypot(P2[:,0], P2[:,1]) > .7]; V.scatter("Dais", [V.daisy(i, H=.11) for i in range(4)], Z(P2), (.8, 1.2), 5)
     q = np.array([(1.5, 17.5), (-6, 19), (6.2, 19.5), (-12, 14), (24, 20)], float); old, V.STATIC = V.STATIC, True; V.scatter("YardTrees", [V.tree("oak", 10+i, 14000) for i in range(3)], Z(q), (.8, 1.1), 7, amp=0, tilt=.03); V.STATIC = old; S.country()
-    cam = S.camera((-2.3, -2.4, 1), (0, 0, .7), 50, 2.8, 3)
+    if WIDE:
+        wr = np.random.default_rng(64); S.drywall((24, 14, 0), (27, -4, 0), 1.0, 9); Pw = feather(wr, -4.5, 10, -4, 14, 230, 5, 14); V.scatter("Gw", [V.grass(i, .11) for i in range(6)], Z(Pw), (.6, 1.15), 65)
+        for i, (x, y, r_, kd, sc) in enumerate(((8.8, 1.2, .1, 1, 1.), (10.4, 4.6, -.06, 0, 1.05), (13.5, 1.8, .05, 0, .95), (14.5, 6.4, -.1, 1, 1.05), (9.6, 9.0, .04, 0, 1.))): o = headstone(f"OldW{i}", .60, .90+.08*(i % 3), .11, 40+i, kd); o.location = (x, y, 0); o.rotation_euler = (wr.normal()*.05, wr.normal()*.05, r_); o.scale = (sc,)*3
+        V.scatter("YardTreesW", [V.tree("oak", 10+i, 14000) for i in range(3)], Z(np.array([(30, 9), (34, 2), (27.5, 17), (37, 12)], float)), (.85, 1.15), 66, amp=0, tilt=.03)
+    cam = S.camera((-2.3, -2.4, 1), (0, 0, .7), 60 if WIDE else 50, 2.8, 3)
     for f in range(1, n+1+X): u = ss(-1.2, 6.6, (f-1)/24); c = Vector((-2.62+.42*u, -2.55+.35*u, 1.12-.10*u)); S.keycam(cam, f, c, (.10+.02*u, .02, .74-.03*u), focus=(Vector((.0, .15, .75))-c).length)
     sk = S.sky("mist"); S.aim_sun(sk, 285, 26); sk['sun'].data.energy = 2.2; sk['sun'].data.color = (.95, .93, .90); sk['bg'].inputs[1].default_value = 1.15; S.haze(260, (.72, .78, .84), .72, start=8); return dict(exposure=.1)
 
@@ -254,6 +263,7 @@ def s02(n):
     an.blink(kb, 30); an.blink(A["body"].data.shape_keys.key_blocks, 44); an.blink(kb, 122)
     # the hill pasture and the valley with Larkfold in it
     S.gate((0, GY, 0)); S.drywall((-9.5, GY+.05, 0), (-1.86, GY, 0), 1.05, 3); S.drywall((1.86, GY, 0), (9.5, GY+.05, 0), 1.05, 5)
+    if WIDE: wr = np.random.default_rng(60); Pw = feather(wr, -7, 7, -5, 13, 182, 6.5, 26); Pw = Pw[np.abs(Pw[:,1]-GY) > .14]; V.scatter("Gw", [V.grass(i, .15) for i in range(6)], Z(Pw), (.6, 1.15), 61)
     P = rng.uniform((-7, -5), (7, 13), (46000, 2)); P = P[np.abs(P[:,1]-GY) > .14]; V.scatter("G", [V.grass(i, .15) for i in range(6)], Z(P), (.6, 1.15), 3); P = rng.uniform((-7, -4), (7, 14), (1900, 2)); P = P[(np.hypot(P[:,0], P[:,1]) > .6) & (np.abs(P[:,1]-GY) > .2)]
     V.scatter("F", [V.daisy(i, H=.15) for i in range(4)]+[V.daisy(i, ("#f2cf3a", "#ffe97a"), .17, "buttercup") for i in range(3)], Z(P), (.8, 1.2), 4)
     for i, (x, y, r, w, gb) in enumerate(((-26, 104, .3, 9, 1), (-9, 118, -.2, 8, 2), (10, 108, .15, 10, 1), (27, 124, -.35, 9, 2), (-20, 137, .1, 11, 2), (17, 143, -.1, 8, 1))): S.cottage((x, y, 0), r, w=w, gables=gb, seed=i+1)
@@ -293,6 +303,9 @@ def s03(n):
     bed(-5, 3.7, .7, 4.7, ("lavender", "rose", "hydrangea"), 10); bed(2.6, 3.7, 6, 4.7, ("rose", "hydrangea"), 9); bed(-3.6, 1.6, -2.0, 3.4, ("rose", "lavender"), 6); bed(2.7, 1.2, 3.8, 3.2, ("lavender", "hydrangea"), 6)
     cl = [(rng.uniform(-3.4, 1.0), 4.75, max(0, 2.5+.6*math.sin(i*.4)+rng.normal()*.3)) for i in range(130)]; V.scatter("Climb", [V.shrub(30+i, "rose", .30, 420) for i in range(4)], np.array(cl), (.7, 1.2), 3, amp=.02, tilt=.5)
     S.obj("cherry", V.tree("cherry", 5), (-4.6, 4.4, 0), 0, 1.05); S.obj("maple", V.tree("maple", 3), (5.6, 6.4, 0), 1, 1.1); S.country()
+    if WIDE:
+        S.drywall((6.2, 9.4, 0), (30, 6.5, 0), 1.0, 12); S.drywall((-14, 9.0, 0), (-4.0, 9.6, 0), 1.0, 13); Pw = feather(np.random.default_rng(62), -7, 7, -3, 6, 214, 4, 12); V.scatter("LawnW", [V.grass(i, .085, 30) for i in range(5)], Z(Pw), (.7, 1.2), 63, amp=.08)
+        V.scatter("TreesW", [V.tree("oak", 20+i, 14000) for i in range(3)], Z(np.array([(11, 15), (16.5, 13), (24, 17), (-10, 16), (-16, 14)], float)), (.85, 1.15), 64, amp=.02); bed(6.2, 2.6, 8.6, 4.4, ("lavender", "rose"), 7); bed(-8.4, 3.0, -5.4, 4.6, ("lavender", "hydrangea"), 7)
     cam = S.camera((0, -3, 1.4), (0, 0, 1.3), 50, 2.4, 3)
     for f in range(1, n+1+X, 2): u = an.ss(-.5, 4.6, (f-1)/24); a = math.radians(-24+34*u); c = Vector((-.03+3.1*math.sin(a), -3.1*math.cos(a), 1.44+.05*u)); S.keycam(cam, f, c, (-.045, 0, 1.30+.09*u), focus=(Vector((-.05, -.08, 1.5))-c).length)
     sk = S.sky("morning"); S.aim_sun(sk, 222, 36); S.haze(1000, (.74, .82, .90), .72); return {}
@@ -323,9 +336,9 @@ def s04(n):
     s = bpy.context.scene; w = bpy.data.worlds.new("Dusk"); s.world = w; w.node_tree.nodes["Background"].inputs[0].default_value = (.50, .62, .80, 1); w.node_tree.nodes["Background"].inputs[1].default_value = 1.1
     def area(nm, loc, tgt, size, e, col): l = bpy.data.lights.new(nm, 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = size; l.energy = e; l.color = col; o = S.link(bpy.data.objects.new(nm, l)); o.location = loc; o.rotation_euler = (Vector(tgt)-Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return o
     area("WindowLight", (-2.35, .45, 1.55), (.3, .6, 1.0), (1.5, 1.1), 150, (.72, .84, 1.0)); area("Fill", (0, -3.6, 2.2), (0, .5, 1.1), (1.6, 1.2), 9, (.80, .88, 1.0)); area("Ember", (1.6, .9, .5), (.4, .7, 1.1), (.4, .4), 3.5, (1, .62, .34))
-    cam = S.camera((0, -4, 1.4), (0, 1, 1.2), 44, 3.5, 4)
-    for f in range(1, n+1+X, 6): u = (f-1)/(n-1); c = Vector((0, -5.0+.40*u, 1.40-.02*u)); S.keycam(cam, f, c, (0, .8, 1.20+.04*u), focus=(Vector((0, .7, 1.4))-c).length)
-    return dict(exposure=.35)
+    cam = S.camera((0, -4, 1.4), (0, 1, 1.2), 37 if WIDE else 44, 3.5, 4)
+    for f in range(1, n+1+X, 6): u = (f-1)/(n-1); c = Vector((-.10+.10*u, -1.62+.20*u, 1.36-.02*u)) if WIDE else Vector((0, -5.0+.40*u, 1.40-.02*u)); S.keycam(cam, f, c, (0, .8, (1.12 if WIDE else 1.20)+.04*u), focus=(Vector((0, .7, 1.4))-c).length)
+    return dict(exposure=.08 if WIDE else .35)
 
 # ---------------------------------------------------------------- 05-07 the field
 def wm(x, y, deg): return Matrix.Translation((x, y, 0))@Matrix.Rotation(math.radians(deg), 4, 'Z')

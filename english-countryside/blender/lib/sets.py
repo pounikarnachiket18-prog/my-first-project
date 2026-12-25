@@ -181,6 +181,7 @@ def drywall(p0, p1, h=.95, seed=0):
 # ---- the Heart Garden
 def heart_garden(cam_xy=(0, 0), detail=1.0, seed=3, forest=6000, near_r=16, flower_far=True, carpet=False, view=None, bare=None, even=False):
     """even: planting evened out for a climb above the near flowers (no gaps, no ring where near meets far); bare=(x,y,r): worked soil, nothing grows; view=(x,y,heading_deg,halfangle): dense detail only inside the camera wedge"""
+    if view is not None and __import__("os").environ.get("WIDE"): view = (*view[:3], view[3]+14)      # the 16:9 cut sees further to the sides
     if os.environ.get("LITE"): terrain(); return
     rng = np.random.default_rng(seed); H = heart(); terrain(); c = np.array(cam_xy, float)
     def ok(P, m=.0):   # path + bench clearing kept mown
