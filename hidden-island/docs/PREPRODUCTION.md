@@ -108,3 +108,17 @@ Story clear on mute; framing intentional; faces on model; feet planted; nothing 
 - **Smoothness gate.** Before any render, measure per-frame movement of every hand, foot and body; no main-character hand may move more than about 0.1 m in one frame without a reason.
 - **Premium animated-movie look** (from the scene after the storm onwards). `blender/isl/cinema.py`: one low sun that tints mist and sky, height fog, shallow focus, scene-linear EXR frames. `blender/isl/finish.py`: sun shafts, bloom, soft highlight shoulder, grade, grain, 1080x1920.
 - **A living island.** Singing birds, flowers, real falling water: `blender/isl/life.py` (gravity-timed waterfall, spray, hibiscus and frangipani, songbirds whose beaks follow `NOTES`, parrots in flight, butterflies, blossoms on the slopes). Two shots added to the storyboard: `birds` and `falls` in `blender/shots/dawn.py`. Chirps must be placed at the times in `NOTES`.
+
+## 13. Ending agreed with the client, 25 December 2026 (about 60 s; replaces the earlier ending)
+A is good, B is bad, C is unknown. The sign's eye belongs to C. The barefoot prints on the beach belong to the lost villagers.
+1. **Into the past.** The captain touches the sign. Birds and wind stop, light sweeps out from the waterfall, the broken huts become new, the jetty repairs itself, fires light. The village looks lived in, but nobody is there.
+2. **The diary.** Ben finds it open beside a burning candle, the ink still wet: drawings of their ship, the tornado, the boat. Text: "Today they arrive. Seven of them." Ben counts seven crew.
+3. **B arrives.** The bay rises and the drowned one climbs out and reaches for the crew.
+4. **A arrives, "The mountain wakes up", about 12 s.** (a) B's wet hand comes down over fallen Ben; sound drops to a heartbeat. (b) Boom; B looks up past the crew. (c) The cliff cracks, dust, hundreds of birds leave the trees on A's shoulders. (d) Two golden eyes open in dark stone. (e) A stands; the camera tilts up and up. (f) B strikes; A's hand slams into the sand and blocks it, Ben safe between the fingers. (g) Hero shot from behind tiny Ben, sun behind A's head, one second of silence. (h) The roar blows the hats off; A charges.
+5. **Fight.** A throws B into the bay and the wave rocks the ship; B pulls A into the water; tiny sailors run between their feet.
+6. **Silence.** A slow drum. Both let go and step back. A lowers its head.
+7. **C arrives** through the waterfall, taller than both, a wooden mask with the sign's eye.
+8. **C's face.** The mask fills the screen and slowly opens: one real eye looks at us.
+9. Cut to black: "PART 2".
+
+Models: A `Guardian` 60 m and B `Drowned` 58 m in `blender/isl/giants.py`; C `Masked` 84 m in `blender/isl/masked.py`. Pictures and shots: `blender/shots/ending.py` (`hero`, `deep`, `through`, and turntables `turn`, `turnb`, `turnc`).
