@@ -332,7 +332,7 @@
 - **Light:** Sun flares between their faces  
 - **Out:** Whip pan with the drum fill on 67.18
 
-### S30 · 1:07.18–1:09.52 · Lilac tunnel
+### S30 · 1:07.18–1:08.37 · Lilac tunnel
 
 ![S30](../review/frames/S30.jpg)
 
@@ -343,29 +343,7 @@
 - **Light:** Shafts of sun through jacaranda  
 - **Out:** Trunk wipe
 
-### S31 · 1:09.52–1:11.73 · Hem and petals
-
-![S31](../review/frames/S31.jpg)
-
-- **Place:** Jacaranda avenue  
-- **Song:** Strings answer  
-- **Frame:** Close on running feet and hem. Ground level. 35 mm  
-- **Camera move:** Tracks beside the gold border; petals kick up  
-- **Light:** Sun glitter on gold thread  
-- **Out:** Cut on 71.73
-
-### S32 · 1:11.73–1:14.16 · Hide and seek
-
-![S32](../review/frames/S32.jpg)
-
-- **Place:** Jacaranda avenue  
-- **Song:** Flute phrase  
-- **Frame:** Medium. Eye level. 40 mm  
-- **Camera move:** Camera slides behind a trunk; on the far side she leans out  
-- **Light:** Dappled green and lilac  
-- **Out:** Trunk wipe, accent 73.5
-
-### S33 · 1:14.16–1:16.56 · Look up
+### S33 · 1:08.37–1:10.77 · Look up
 
 ![S33](../review/frames/S33.jpg)
 
@@ -376,62 +354,7 @@
 - **Light:** Sky burning through lilac  
 - **Out:** Cut on 76.56
 
-### S34 · 1:16.56–1:19.60 · Curtain race
-
-![S34](../review/frames/S34.jpg)
-
-- **Place:** Colonnade  
-- **Song:** Build before the drop  
-- **Frame:** Wide to close. Waist height. 24 mm  
-- **Camera move:** Steadicam push down the colonnade, curtains slapping the lens, she looks back  
-- **Light:** Sun shafts hang in dust  
-- **Out:** Curtain covers lens on the big hit, 79.60
-
-### S35 · 1:19.60–1:22.92 · The world opens
-
-![S35](../review/frames/S35.jpg)
-
-- **Place:** Lake and ghat, sunset  
-- **Song:** Biggest accent of the song  
-- **Frame:** Close two-shot to extreme wide. Behind their heads, rising to 16 m. 35 to 18 mm  
-- **Camera move:** Explosive pull-back on the hit: heads, ghat, gate, lake, palace, mountains  
-- **Light:** Full sunset over water  
-- **Out:** Glide into boat on 82.92
-
-### S36 · 1:22.92–1:25.80 · Drifting together
-
-![S36](../review/frames/S36.jpg)
-
-- **Place:** Lake and ghat, sunset  
-- **Song:** Strings soften  
-- **Frame:** Medium two-shot. From the prow, seat height. 40 mm  
-- **Camera move:** Slow lateral arc around the canopy posts  
-- **Light:** Sun behind the canopy, garland swinging  
-- **Out:** Cut to water on 85.80
-
-### S37 · 1:25.80–1:28.24 · One petal, one ripple
-
-![S37](../review/frames/S37.jpg)
-
-- **Place:** Lake and ghat, sunset  
-- **Song:** A single plucked note  
-- **Frame:** Extreme close-up to top-down. Over the water. 60 to 24 mm  
-- **Camera move:** Petal lands, camera rises with the ring until the boat drifts through it  
-- **Light:** Rose sky mirrored in black water  
-- **Out:** Ripple ring match cuts to spinning court
-
-### S38 · 1:28.24–1:31.32 · He stands still, the world turns
-
-![S38](../review/frames/S38.jpg)
-
-- **Place:** Courtyard, in bloom  
-- **Song:** Melody returns, wider  
-- **Frame:** Medium to wide. Chest height. 28 mm  
-- **Camera move:** Full 360 orbit; on the far side of the turn she is suddenly beside him  
-- **Light:** Sun crosses the lens once per turn  
-- **Out:** Completes the circle on 91.32
-
-### S39 · 1:31.32–1:34.41 · Dance on the roof
+### S39 · 1:10.77–1:13.85 · Dance on the roof
 
 ![S39](../review/frames/S39.jpg)
 
@@ -442,18 +365,7 @@
 - **Light:** Moon, lanterns, polished floor  
 - **Out:** Cut on 94.41
 
-### S40 · 1:34.41–1:37.50 · Letting the lantern go
-
-![S40](../review/frames/S40.jpg)
-
-- **Place:** Rooftop, night  
-- **Song:** Quiet before the last verse  
-- **Frame:** Medium close-up. Slightly low. 35 mm  
-- **Camera move:** Crane up with the lantern from their hands into a sky of hundreds  
-- **Light:** Paper glow on both faces  
-- **Out:** Tilt ends on her, 97.50
-
-### S41 · 1:37.50–1:40.08 · Lit from within
+### S41 · 1:13.85–1:16.43 · Lit from within
 
 ![S41](../review/frames/S41.jpg)
 
@@ -464,7 +376,7 @@
 - **Light:** Single flame against indigo  
 - **Out:** Hard cut on 100.08
 
-### S42 · 1:40.08–1:43.14 · Her light crosses the city
+### S42 · 1:16.43–1:19.49 · Her light crosses the city
 
 ![S42](../review/frames/S42.jpg)
 
@@ -475,7 +387,7 @@
 - **Light:** Dark town, then a spreading tide of gold  
 - **Out:** Accent 103.14, wave reaches the horizon
 
-### S43 · 1:43.14–1:45.60 · ROSHAN, written in lanterns
+### S43 · 1:19.49–1:21.95 · ROSHAN, written in lanterns
 
 ![S43](../review/frames/S43.jpg)
 
@@ -486,7 +398,7 @@
 - **Light:** Word is made only of paper lights  
 - **Out:** Hard cut on 105.60
 
-### S44 · 1:45.60–1:48.07 · Seen
+### S44 · 1:21.95–1:24.42 · Seen
 
 ![S44](../review/frames/S44.jpg)
 
@@ -497,7 +409,7 @@
 - **Light:** Lantern glow both sides, moon rim  
 - **Out:** Cut on 108.07
 
-### S45 · 1:48.07–1:52.94 · From her eye to the whole city
+### S45 · 1:24.42–1:29.29 · From her eye to the whole city
 
 ![S45](../review/frames/S45.jpg)
 
@@ -508,7 +420,7 @@
 - **Light:** Warm centre, cool edges at every scale  
 - **Out:** Longest shot, lands on accent 112.94
 
-### S46 · 1:52.94–1:55.38 · Lifted
+### S46 · 1:29.29–1:31.73 · Lifted
 
 ![S46](../review/frames/S46.jpg)
 
@@ -519,7 +431,7 @@
 - **Light:** Sun behind her, skirt as a crimson sail  
 - **Out:** Petal blows to lens, 115.38
 
-### S47 · 1:55.38–1:57.38 · The petal comes home
+### S47 · 1:31.73–1:33.73 · The petal comes home
 
 ![S47](../review/frames/S47.jpg)
 
@@ -530,7 +442,7 @@
 - **Light:** Golden instead of blue  
 - **Out:** Match on action, 117.38
 
-### S48 · 1:57.38–2:00.00 · Nothing missing
+### S48 · 1:33.73–1:36.35 · Nothing missing
 
 ![S48](../review/frames/S48.jpg)
 

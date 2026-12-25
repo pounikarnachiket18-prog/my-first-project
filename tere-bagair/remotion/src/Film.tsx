@@ -14,7 +14,7 @@ const HIT: Record<string, number> = {S05: 1, S10: 0.8, S27: 1, S35: 1.6, S39: 0.
 const Picture: React.FC<{shot: Shot; local: number} & Props> = ({shot, local, dir, srcFps, pad}) => {
   const {fps} = useVideoConfig();
   const p = Math.round((pad * srcFps) / fps);
-  const n = Math.min(frameAt(shot.b, srcFps) - 1 + p, Math.max(frameAt(shot.a, srcFps) - p, Math.floor((shot.a + local / fps) * srcFps + 1e-6), 0));
+  const n = Math.min(frameAt(shot.src + shot.b - shot.a, srcFps) - 1 + p, Math.max(frameAt(shot.src, srcFps) - p, Math.floor((shot.src + local / fps) * srcFps + 1e-6), 0));
   return <Img src={staticFile(`${dir}/${shot.id}_${String(n).padStart(4, "0")}.jpg`)} style={{width: "100%", height: "100%", objectFit: "cover", display: "block"}} />;
 };
 
@@ -139,7 +139,7 @@ export const Film: React.FC<Props> = (p) => {
       })}
       <Finish />
       {p.slate ? <Slate /> : null}
-      <Audio src={staticFile("song.mp3")} volume={(f) => interpolate(f, [d - 0.8 * fps, d - 1], [1, 0], clamp)} />
+      <Audio src={staticFile("song_cut.wav")} volume={(f) => interpolate(f, [d - 0.8 * fps, d - 1], [1, 0], clamp)} />
     </AbsoluteFill>
   );
 };

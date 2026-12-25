@@ -2,11 +2,11 @@
 import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
 from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people, fireworks
 a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--pad", type=int, default=0); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
-want = [s for s in SH.S if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
+want = [s for s in SH.S if (a.ids == "all" or a.at or s["id"] not in SH.OUT) if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
 def outs(s):
     d = s["b"]-s["a"]
     if a.at: return [(f"{T}/stills/{s['id']}_{int(float(q)*100):02d}.jpg", float(q)*d) for q in a.at.split(",")]
-    f0, f1 = math.ceil(s["a"]*a.fps-1e-6), math.ceil(s["b"]*a.fps-1e-6); return [(f"{T}/frames/{a.res}_{a.fps:g}/{s['id']}_{f:04d}.jpg", f/a.fps-s["a"]) for f in range(max(0, f0-a.pad), min(f1+a.pad, int(120*a.fps)))]      # pad: spare frames past each cut for the transitions
+    f0, f1 = math.ceil(s["a"]*a.fps-1e-6), math.ceil(SH.ENDS.get(s["id"], s["b"])*a.fps-1e-6); return [(f"{T}/frames/{a.res}_{a.fps:g}/{s['id']}_{f:04d}.jpg", f/a.fps-s["a"]) for f in range(max(0, f0-a.pad), min(f1+a.pad, int(120*a.fps)))]      # pad: spare frames past each cut for the transitions
 def load(name):
     bpy.ops.wm.read_factory_settings(use_empty=True); E = sets.SETS[name](); act.an.USED.clear(); act.an.LAST.clear(); sc = bpy.context.scene
     for n in ("ISHAAN", "MEHER"):
@@ -21,6 +21,11 @@ def load(name):
                 for at in o.data.attributes:
                     if at.name == "radius": v = np.empty(len(at.data), np.float32); at.data.foreach_get("value", v); at.data.foreach_set("value", v*1.7)
             if o.name.split("_")[0] in ("Ishaan", "Meher"): [setattr(m, "render_levels", 0) for m in o.modifiers if m.type == 'SUBSURF']
+    k = bpy.data.objects.get("Meher_kurta")      # her sleeve ends sit a little proud of the arm, so skin never shows through
+    if k:
+        me = k.data; co = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); ti = [i for i, m in enumerate(me.materials) if m.name == "Meher_trim"]; tv = np.array(sorted({v for p in me.polygons if p.material_index in ti for v in p.vertices if abs(co[v, 0]) > .2}))
+        if len(tv):
+            D = np.array([np.sqrt(((co[tv]-c)**2).sum(1)).min() if abs(c[0]) > .2 else 9 for c in co]); w = np.clip(1-D/.045, 0, 1); w = w*w*(3-2*w); nr_ = np.array([v.normal[:] for v in me.vertices]); co += nr_*(w*.0085)[:, None]; me.vertices.foreach_set("co", co.ravel()); me.update()
     E["people"] = people.People(name, E); return E, act.Actor("Ishaan"), act.Actor("Meher"), l
 KEY = dict(haveli0=(20, "#dfe6ff", 10, "#c9d6ff"), lane=(13, "#ffdcb8", 16, "#8fb0ff"), lake=(16, "#ffdcc0", 0, "#ffffff"), haveli=(16, "#ffe6cc", 0, "#ffffff"), garden=(16, "#ffe6cc", 0, "#ffffff"), forest=(30, "#fff0dc", 0, "#ffffff"), colonnade=(24, "#ffe8d0", 0, "#ffffff"), roof=(13, "#ffdab4", 14, "#a9c0ff"))
 EXPO = dict(haveli0=.75, lane=.55, colonnade=.45, forest=.75, roof=.3)
@@ -29,6 +34,7 @@ def rig(fr, st, A, ls):
     c = Vector(fr["cam"]); H = [a.w("head")+Vector((0, 0, .06)) for a in A if a.rig.location.z > -40]; k, r = ls
     if not H: k.data.energy = r.data.energy = 0; return
     h = min(H, key=lambda q: (q-c).length); v = c-h; v.z = 0; v = v.normalized() if v.length > .05 else Vector((0, -1, 0)); s = Vector((-v.y, v.x, 0)); D = (c-h).length; w = 1 if D < 3 else max(.25, 1.6-D*.2); e, col, e2, col2 = KEY[st]
+    k.visible_glossy = D < 3.2      # in wide shots the key would mirror as a white patch on the marble
     if "light" in fr: k.location, to, p, col = Vector(fr["light"][0]), Vector(fr["light"][1]), fr["light"][2], fr["light"][3]
     else: d = 1.5; k.location = h+(v*.75+s*.8).normalized()*d+Vector((0, 0, .55)); to = h; p = e*w
     k.data.energy = p; k.data.color = W.srgb(col); k.rotation_euler = (to-k.location).to_track_quat('-Z', 'Y').to_euler(); r.location = h-v*1.5-s*.9+Vector((0, 0, 1.0)); r.rotation_euler = (h-r.location).to_track_quat('-Z', 'Y').to_euler(); r.data.energy = e2*w; r.data.color = W.srgb(col2)

@@ -258,3 +258,13 @@ def diya1(E, p):
     [o.__setattr__("location", p) for o in E["dy1"]]; E["kd"] = 1
 def wave(E, r): [(m.inputs[1].__setattr__("default_value", r), m.inputs[2].__setattr__("default_value", r+14)) for m in E["wave"]]; E["kw"] = 1
 assert all(abs(p["b"]-q["a"]) < 1e-6 for p, q in zip(S, S[1:])) and S[0]["a"] == 0 and S[-1]["b"] == 120
+# ================================================================ THE EDIT
+# Shots are staged on the clock of the full recording. The film uses a shorter song: the instrumental plays its tune once, 73.165 s joins 96.815 s (tools/song_edit.py).
+GAP = 23.65; OUT = {"S31", "S32", "S34", "S35", "S36", "S37", "S38", "S40"}; ENDS = dict(S30=68.37, S39=94.40); PLACED = dict(S33=68.37, S39=70.77); DUR = 96.35
+def edit():
+    """shots in the film, with src = their place in the recording and a, b = their place in the film"""
+    R = []
+    for s in S:
+        if s["id"] in OUT: continue
+        a = PLACED.get(s["id"], s["a"] if s["a"] < 73 else s["a"]-GAP); e = ENDS.get(s["id"], s["b"]); R.append(dict(s, src=s["a"], a=round(a, 3), b=round(a+e-s["a"], 3)))
+    assert all(abs(p["b"]-q["a"]) < .002 for p, q in zip(R, R[1:])) and abs(R[-1]["b"]-DUR) < .002, [(p["id"], p["b"], q["a"]) for p, q in zip(R, R[1:]) if abs(p["b"]-q["a"]) >= .002]; return R
