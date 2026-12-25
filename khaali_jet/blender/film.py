@@ -349,7 +349,8 @@ def s_ctouch(w, C, g):
 CLOSE = ("cwing", "cprop", "cwhirl", "cempty", "cwheel", "clens", "ctouch")
 SHOTS = dict(form=(s_form, 3.8, .75), show=(s_show, 3.0, .75), cross=(s_cross, 3.4, .75), spin=(s_spin, 2.4, .70), chute=(s_chute, 2.6, .75), roof=(s_roof, 2.6, .85), bazaar=(s_bazaar, 2.8, 1.45), temple=(s_temple, 2.5, .72), wedA=(s_wedA, 1.6, .90), wedB=(s_wedB, 2.2, .85), wedC=(s_wedC, 1.7, .95), school=(s_school, 2.3, 1.0), land=(s_land, 4.2, .68),
     cwing=(s_cwing, 1.5, .8), cprop=(s_cprop, 1.5, .8), cwhirl=(s_cwhirl, 1.4, .8), cempty=(s_cempty, 1.6, .9), cwheel=(s_cwheel, 1.3, .85), clens=(s_clens, 1.4, .95), ctouch=(s_ctouch, 1.2, .75))
-TRI = ("show", "form", "cross", "cwing")
+TRI = ("show", "form", "cross", "cwing", "radio")
+BL = CLOSE + ("fight", "pov", "jump", "level", "radio", "spire", "field", "near", "nobody", "rise")      # shots that show real blades
 def wings(flip):
     """The name under the wing reads upright from whichever side the shot sees it."""
     for n in "LR":
@@ -372,11 +373,12 @@ def main():
     print("built", round(time.time() - t0, 1), flush=True)
     for a, fr in todo.items():
         for nm in ("Y2", "Y3"):
-            for o in list(bpy.data.collections[nm].all_objects): o.hide_render = a not in TRI or (o.name.endswith("_blades") and a not in CLOSE)
+            for o in list(bpy.data.collections[nm].all_objects): o.hide_render = a not in TRI or (o.name.endswith("_blades") and a not in BL)
             q = w.seat[nm]; q.hide_render = a not in TRI
-        wings(a in ("wedB", "wedC", "school")); bpy.data.objects["YELLOW_blades"].hide_render = a not in CLOSE; unblur(w) if sc.camera else None
-        w.seat["YELLOW"].hide_render = a not in TRI + ("spin", "cprop", "cwhirl"); clear(bpy.data.collections["TRAILS"]); w.cr.live = []; C = coll("SHOT_" + a); sc.view_settings.exposure = SHOTS[a][2]; at = SHOTS[a][0](w, C, np.random.default_rng(7))
+        wings(a in ("wedB", "wedC", "school")); bpy.data.objects["YELLOW_blades"].hide_render = a not in BL; unblur(w) if sc.camera else None
+        w.seat["YELLOW"].hide_render = a not in ("show", "form", "cross", "cwing", "spin", "cprop", "cwhirl"); clear(bpy.data.collections["TRAILS"]); w.cr.live = []; C = coll("SHOT_" + a); sc.view_settings.exposure = SHOTS[a][2]; at = SHOTS[a][0](w, C, np.random.default_rng(7))
         for f in fr:
             t1 = time.time(); t = f / FPS; w.cr.update(t); u_ = t * .5 % 1 * 6; i_ = int(u_); A_ = w.cr.clip['P1_seat']; sm.vertices.foreach_set('co', A_[i_] * (1 - u_ + i_) + A_[(i_ + 1) % 6] * (u_ - i_)); sm.update(); at(t); t2 = time.time(); p = f"{out}/{a}_{f:04d}.png"; still(out + "/_raw.png"); im = grade(Image.open(out + "/_raw.png"), f); im.save(p + ".tmp", "PNG", compress_level=2); os.replace(p + ".tmp", p); print(a, f, round(t2 - t1, 1), round(time.time() - t2, 1), flush=True)
-        clear(C); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name == "CH_root"]; bpy.data.collections.remove(C)
-if __name__ == "__main__": main()
+        clear(C); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name == "CH_root"]; bpy.data.objects['YELLOW_prop'].rotation_euler = (0, 0, 0); bpy.data.collections.remove(C)
+if __name__ == "__main__":
+    sys.modules["film"] = sys.modules["__main__"]; import shots2; SHOTS.update(shots2.MORE); main()

@@ -73,7 +73,7 @@ def build():
     bpy.context.view_layer.update()
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1., max(0., (x - a) / (b - a))))
 if __name__ == "__main__":
-    t0 = time.time(); build(); print("dressed", round(time.time() - t0, 1), flush=True); bpy.ops.file.pack_all(); pz = bpy.data.objects[N_ + "_rig"].data.bones["pelvis"].matrix_local.translation.z; banim.clips({N_: "chute seat"}, "anim3"); f = dict(np.load(OUT + "anim3.npz")); f["P1_seatz"] = np.array([pz - bake.ZM]); np.savez(OUT + "anim3.npz", **f)
+    t0 = time.time(); build(); print("dressed", round(time.time() - t0, 1), flush=True); bpy.ops.file.pack_all(); pz = bpy.data.objects[N_ + "_rig"].data.bones["pelvis"].matrix_local.translation.z; banim.clips({N_: "chute seat fight tumble"}, "anim3"); f = dict(np.load(OUT + "anim3.npz")); f["P1_seatz"] = np.array([pz - bake.ZM]); np.savez(OUT + "anim3.npz", **f)
     if len(_a) > 3:
         bpy.data.collections[N_].hide_render = True; k = bpy.data.collections["A_P1"]; V = coll("SHOW")
         for i, r in enumerate((.35, math.pi + .4)): e = bpy.data.objects.new("e", None); V.objects.link(e); e.instance_type = 'COLLECTION'; e.instance_collection = k; e.location = (i * 1.15, 0, 0); e.rotation_euler.z = r

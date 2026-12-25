@@ -74,7 +74,7 @@ def give(D, r, up=0): stand(D); D.update(spine(3)); look(D, up); arms(D, "l", 78
 @P
 def varmala(D, r): give(D, r, -2)
 @P
-def frozen(D, r): give(D, r, 27); D.update(spine(-6)); arms(D, "l", 62, 14, 92, -9, 88, -4); arms(D, "r", 62, 14, 92, -9, 88, -4)
+def frozen(D, r): give(D, r, 38); D.update(spine(-10)); arms(D, "l", 62, 14, 92, -9, 88, -4); arms(D, "r", 62, 14, 92, -9, 88, -4)
 @P
 def flinch(D, r): stand(D, -3); D.update(spine(-9, 4)); look(D, 25); arms(D, "l", 70, 34, 142, -18, 150, 0); arms(D, "r", 52, 30, 120, -14, 126, 0)
 @P
@@ -107,12 +107,12 @@ if __name__ == "__main__":
     person("GM1", 1, "middleage_caucasian_male", BR, .60, .6, .52, S_M, (.5, .6, (.8, .8, 1)), ("coat", (.030, .045, .095), None), None, "short03", "shoes03")
     person("GF1", 0, "middleage_caucasian_female", FA, .55, .55, .44, "female_casualsuit01", (.3, .3, (.4, .8, .8)), ("shawl", (.42, .10, .20), (.80, .50, .14)), None, "ponytail01", "shoes02")
     red = go = GOLD()
-    I = info("PND"); hz = I["R"]["thigh_l"].translation.z; wh = m_brocade("pnd_dh", (.66, .60, .48), sc=.01, band=((.05, .09),), rough=.9); skirt(I, "PND_dh", hz + .02, .06, (.205, .160), (.235, .205), wh, 13, .022); beads(I, "PND_rud", M("w_rud", (.16, .045, .02), .6).m, .01, .105, .100, .22, .011, n=62, yo=.01); ang = m_wool("pnd_ang", (.80, .20, .015), (.60, .06, .01)); nk = I["R"]["neck_01"].translation; V = []
+    bpy.data.objects["PND_top"].data.materials[0] = m_brocade("pnd_top", (.66, .60, .48), sc=.01, rough=.9); I = info("PND"); hz = I["R"]["thigh_l"].translation.z; wh = m_brocade("pnd_dh", (.66, .60, .48), sc=.01, band=((.05, .09),), rough=.9); skirt(I, "PND_dh", hz + .02, .06, (.205, .160), (.235, .205), wh, 13, .022); beads(I, "PND_rud", M("w_rud", (.16, .045, .02), .6).m, .01, .105, .100, .22, .011, n=62, yo=.01); ang = m_wool("pnd_ang", (.80, .20, .015), (.60, .06, .01)); nk = I["R"]["neck_01"].translation; V = []
     for j in range(37):
         u = j / 36
         for q in range(6): e = (q / 5 - .5) * .20; t = u * 1.0; V.append((.13 + e * .8 + .015 * math.sin(e * 60) if u < .5 else .13 + e * .8, nk.y + .13 - .30 * min(1, max(0, (u - .40) * 6)) + .01 * math.sin(e * 70), nk.z + .03 - abs(u - .48) * 1.45 + .02 * math.sin(e * 50)))
     put(I, "PND_ang", V, [(j * 6 + q, j * 6 + q + 1, j * 6 + q + 7, j * 6 + q + 6) for j in range(36) for q in range(5)], [ang], "spine_03"); T_ = Batch("PND_til", M("w_til", (.75, .10, .01), .8).m, I["C"]); HH = I["zt"] - I["zc"]; T_.ball((0, I["y0"] - .001, I["zt"] - .36 * HH), .008, 8, 6, (.7, .5, 2.4)); conv(I, T_.done(), "head")
-    I = info("GM1"); hz = I["R"]["thigh_l"].translation.z; skirt(I, "GM1_sk", hz + .02, hz - .30, (.21, .165), (.24, .20), bpy.data.objects["GM1_top"].data.materials[0], 6, .008); turban(I, "GM1_saf", (.80, .10, .28), (.95, .70, .20))
+    bpy.data.objects["GM1_top"].data.materials[0] = m_brocade("gm1_top", (.030, .045, .095), sc=19.); I = info("GM1"); hz = I["R"]["thigh_l"].translation.z; skirt(I, "GM1_sk", hz + .02, hz - .30, (.21, .165), (.24, .20), bpy.data.objects["GM1_top"].data.materials[0], 6, .008); turban(I, "GM1_saf", (.80, .10, .28), (.95, .70, .20))
     I = info("GF1"); hz = I["R"]["thigh_l"].translation.z; skirt(I, "GF1_leh", hz + .05, .015, (.20, .16), (.47, .43), m_brocade("gf1_leh", (.012, .16, .17), sc=13., band=((.03, .13),)), 24, .022, pw=.9); beads(I, "GF1_n", go, .02, .085, .080, .09, .008, n=60, yo=0)
     print("dressed", round(time.time() - t0, 1), flush=True); bpy.context.view_layer.update(); C = coll("TMPB"); out = []
     USE = dict(GRM="frozen", BRD="frozen flinch", GRS="varmala", BRS="varmala", PND="namaste shock point", GM1="clap film shock duck", GF1="clap mouth shock")

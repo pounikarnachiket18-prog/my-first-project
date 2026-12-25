@@ -34,8 +34,21 @@ def seat(p):                                         # hands on stick and thrott
     D = spine(-4); look(D, 3 + 2 * S_(p)); a = 2.5 * S_(p)
     for s, g in (("l", 1), ("r", -1)): D[f"thigh_{s}"] = fwd(80, 8, g); D[f"calf_{s}"] = fwd(28, 0, g); arms(D, s, 28 + a * g, 10, 70 + a, -14, 74, -10)
     return D
+def fight(p):                                        # both fists on the stick, body thrown about, head snapping round
+    a = 7 * S_(p) + 4 * S_(2 * p + .3); D = spine(6 + a * .6, 9 * S_(p + .15)); look(D, -4 + 9 * S_(p + .4)); D["head"] = Vector((.28 * S_(p + .1), D["head"][1], D["head"][2])).normalized()
+    for s, g in (("l", 1), ("r", -1)): D[f"thigh_{s}"] = fwd(80 + a * .3 * g, 8, g); D[f"calf_{s}"] = fwd(28 + a * .5 * g, 0, g); arms(D, s, 34 + a, 6, 66 - a * .8, -24, 72, -16)
+    return D
+def tumble(p):                                       # clear of the cockpit: arms and legs flung wide
+    a = 12 * S_(p); D = {}; D.update(spine(-14 + a * .5, a)); look(D, 14)
+    for s, g in (("l", 1), ("r", -1)): arms(D, s, 96 + a * g, 74 + a, 118 - a * g, 60, 118, 50); D[f"thigh_{s}"] = fwd(38 + 26 * g * S_(p + .2), 26, g); D[f"calf_{s}"] = fwd(-38 - a * g, 12, g); D[f"foot_{s}"] = fwd(-20, 6, g)
+    return D
+def walk(p):
+    D = {}; D.update(spine(3, 2 * S_(p))); look(D, 4); a = S_(p)
+    for s, g in (("l", 1), ("r", -1)):
+        q = a * g; lift = max(0., math.cos(2 * math.pi * p) * g); D[f"thigh_{s}"] = fwd(21 * q + 9 * lift, 3, g); D[f"calf_{s}"] = fwd(21 * q - 30 * lift - 3, 2, g); D[f"foot_{s}"] = fwd(74 + 10 * q - 14 * lift, 6, g); arms(D, s, -17 * q + 2, 11, -9 * q + 16, 4, -8 * q + 18, 2)
+    return D
 def two(a, b): return lambda p: mix(pose(a), awe() if b == 'awe' else pose(b), p)
-CL = dict(run=(run, 12, 1), panic=(panic, 12, 1), cheer=(cheer, 10, 1), clap=(clap, 8, 1), wave=(idle, 8, 1), chute=(chute, 8, 1), seat=(seat, 6, 1), ducks=(lambda p: mix(pose("point"), pose("duck"), p), 9, 0), gasp=(two("pockets", "awe"), 9, 0), gaspm=(two("clap", "mouth"), 9, 0), gaspc=(two("clap", "awe"), 9, 0), pray=(two("namaste", "awe"), 9, 0) if "namaste" in POSES else None)
+CL = dict(run=(run, 12, 1), panic=(panic, 12, 1), cheer=(cheer, 10, 1), clap=(clap, 8, 1), wave=(idle, 8, 1), chute=(chute, 8, 1), seat=(seat, 6, 1), fight=(fight, 10, 1), tumble=(tumble, 8, 1), walk=(walk, 12, 1), still=(two('pockets', 'pockets'), 2, 0), ducks=(lambda p: mix(pose("point"), pose("duck"), p), 9, 0), gasp=(two("pockets", "awe"), 9, 0), gaspm=(two("clap", "mouth"), 9, 0), gaspc=(two("clap", "awe"), 9, 0), pray=(two("namaste", "awe"), 9, 0) if "namaste" in POSES else None)
 def clips(use, out, extra=None):
     """use: name -> clip names. extra(name, clip, rig, D) may add temporary meshes (garlands) and returns them."""
     t0 = time.time(); C = coll("TMPA"); keep = []; arr = {}
@@ -53,7 +66,7 @@ def clips(use, out, extra=None):
     bpy.data.libraries.write(OUT + out + ".blend", set(keep), fake_user=True, compress=False); np.savez(OUT + out + ".npz", **arr); print("clips", len(arr), round(time.time() - t0, 1), flush=True)
 def give(p):
     D = {}; q = 1 - p; stand(D, 1); D.update(spine(3 + 4 * p)); look(D, -2); [arms(D, s, 58 + 24 * p, 12, 84 + 28 * p, -7, 84 + 24 * p, -5) for s in "lr"]; return D
-USE = dict(M1="run clap cheer", F1="run gaspm clap", M2="run cheer wave ducks", M3="panic clap", F2="run clap gaspm", M4="run cheer panic", F3="run panic gaspm", F4="panic clap gaspm", M5="run cheer gasp", C1="run cheer ducks", C2="run cheer ducks panic", P1="chute")
+USE = dict(M1="run clap cheer walk gaspc", F1="run gaspm clap walk", M2="run cheer wave ducks walk", M3="panic clap walk gaspm", F2="run clap gaspm walk", M4="run cheer panic gasp", F3="run panic gaspm walk", F4="panic clap gaspm walk", M5="run cheer gasp", C1="run cheer ducks gaspm", C2="run cheer ducks panic", P1="chute")
 if __name__ == "__main__":
     reset()
     with bpy.data.libraries.load(OUT + f"cast{_p}.blend") as (a, b): b.collections = [n for n in a.collections if n in USE]
