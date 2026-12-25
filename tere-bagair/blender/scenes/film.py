@@ -26,6 +26,10 @@ def load(name):
         me = k.data; co = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); ti = [i for i, m in enumerate(me.materials) if m.name == "Meher_trim"]; tv = np.array(sorted({v for p in me.polygons if p.material_index in ti for v in p.vertices if abs(co[v, 0]) > .2}))
         if len(tv):
             D = np.array([np.sqrt(((co[tv]-c)**2).sum(1)).min() if abs(c[0]) > .2 else 9 for c in co]); w = np.clip(1-D/.045, 0, 1); w = w*w*(3-2*w); nr_ = np.array([v.normal[:] for v in me.vertices]); co += nr_*(w*.0085)[:, None]; me.vertices.foreach_set("co", co.ravel()); me.update()
+    sh = bpy.data.objects["Ishaan_shoes"].data; P = np.zeros(len(sh.vertices)*3); sh.vertices.foreach_get("co", P); P = P.reshape(-1, 3)      # the high ankle lining of his shoes came through the trouser leg: keep it well inside
+    for side in (P[:, 0] < 0, P[:, 0] >= 0): k = side & (P[:, 2] > .13); c = P[k, :2].mean(0); q = side*np.clip((P[:, 2]-.085)/.045, 0, 1)*.42; P[:, :2] += (c-P[:, :2])*q[:, None]
+    sh.vertices.foreach_set("co", P.ravel()); sh.update()
+    ch = bpy.data.objects["Meher_churidar"].data; import bmesh; bm = bmesh.new(); bm.from_mesh(ch); bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(v.co.z for v in f.verts) > .30], context='FACES'); bm.to_mesh(ch); bm.free(); ch.update()      # leggings above the shin are never seen and came through the skirt at the knee
     E["people"] = people.People(name, E); return E, act.Actor("Ishaan"), act.Actor("Meher"), l
 KEY = dict(haveli0=(20, "#dfe6ff", 10, "#c9d6ff"), lane=(13, "#ffdcb8", 16, "#8fb0ff"), lake=(16, "#ffdcc0", 0, "#ffffff"), haveli=(16, "#ffe6cc", 0, "#ffffff"), garden=(16, "#ffe6cc", 0, "#ffffff"), forest=(30, "#fff0dc", 0, "#ffffff"), colonnade=(24, "#ffe8d0", 0, "#ffffff"), roof=(13, "#ffdab4", 14, "#a9c0ff"), baoli=(20, "#ffe6cc", 0, "#ffffff"), sheesh=(15, "#ffd2a0", 9, "#ffb870"), mustard=(20, "#ffe8c8", 0, "#ffffff"), snow=(15, "#ffdcc4", 8, "#ffb27a"), desert=(20, "#ffcfa4", 0, "#ffffff"), camp=(14, "#ffcf9c", 13, "#a9c0ff"))
 EXPO = dict(baoli=.25, sheesh=.3, camp=.35, snow=.1, haveli0=.75, lane=.55, colonnade=.45, forest=.75, roof=.3)

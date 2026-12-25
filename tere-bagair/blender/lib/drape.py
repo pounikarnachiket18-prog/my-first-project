@@ -73,8 +73,14 @@ def update(actor, t, vel=(0, 0, 0), turn=0., wind=(0, 0, 0), lift=0.):
         f = lambda b: np.array(P.head(b)); hipc = (f("upperleg01.L")+f("upperleg01.R"))/2; gc = hipc*[1, 1, 0]; root0 = np.array([0, cy, 0]); H = W+(gc-root0)*[1, 1, 0]; H[..., 2] += (hipc[2]-(f0 := float((P.rest["upperleg01.L"].to_translation()).z)))*(1-tw)
         H[..., :2] += (drag[None, None, :2]*.95*tw[..., None]**1.6); wv = np.sin(2.3*t+lag*3+tw*4)*.012+np.sin(3.7*t-lag*5+tw*6)*.007; sp = min(2.2, float(np.linalg.norm(drag))/.1); H[..., :2] *= 1; H[..., 0] += np.sin(lag)*wv*tw*(.5+sp); H[..., 1] -= np.cos(lag)*wv*tw*(.5+sp); H[..., 2] += (.02*sp*np.clip((np.stack([np.sin(lag), -np.cos(lag)], -1)@(drag[:2]/(np.linalg.norm(drag[:2])+1e-6))), 0, 1)+min(.10, abs(turn)*.018)+lift*.4)*tw**2
         k = sm(.0, .28, tw)[..., None]; Q = top*(1-k)+H*k
-        for b0, b1, r in (("upperleg01.L", "lowerleg01.L", .095), ("upperleg01.R", "lowerleg01.R", .095), ("lowerleg01.L", "foot.L", .075), ("lowerleg01.R", "foot.R", .075), ("foot.L", "toe2-1.L", .07), ("foot.R", "toe2-1.R", .07)):
-            a, b = f(b0), f(b1); d = b-a; u = np.clip(((Q-a)@d)/(d@d), 0, 1); c = a+u[..., None]*d; v = Q-c; v[..., 2] = 0; o_ = Q-gc; o_[..., 2] = 0; o_ /= np.linalg.norm(o_, axis=-1, keepdims=True)+1e-6; e = (v*o_).sum(-1); near = np.exp(-((v-o_*e[..., None])**2).sum(-1)/(2*.075**2))*(np.abs(Q[..., 2]-c[..., 2]) < .12); push = np.maximum(0, r-e)*near; Q += o_*push[..., None]
+        for it in range(4):
+            Q0 = Q.copy()
+            for b0, b1, r in (("upperleg01.L", "lowerleg01.L", .095), ("upperleg01.R", "lowerleg01.R", .095), ("lowerleg01.L", "foot.L", .075), ("lowerleg01.R", "foot.R", .075), ("foot.L", "toe2-1.L", .07), ("foot.R", "toe2-1.R", .07)):
+                a, b = f(b0), f(b1); d = b-a; u = np.clip(((Q-a)@d)/(d@d), 0, 1); c = a+u[..., None]*d; v = Q-c; v[..., 2] = 0; o_ = Q-gc; o_[..., 2] = 0; o_ /= np.linalg.norm(o_, axis=-1, keepdims=True)+1e-6; e = (v*o_).sum(-1); near = np.exp(-((v-o_*e[..., None])**2).sum(-1)/(2*.075**2))*(np.abs(Q[..., 2]-c[..., 2]) < .12); push = np.maximum(0, r-e)*near; Q += o_*push[..., None]
+            D = Q-Q0      # spread the push of knees and feet over the cloth, so it falls softly instead of making a shelf
+            for q in (1, 2, 4): D = (np.roll(D, q, 1)+2*D+np.roll(D, -q, 1))/4
+            for q in (1, 2, 3): e_ = np.concatenate([D[:1]]*q+[D]+[D[-1:]]*q); D = (e_[:-2*q]+2*D+e_[2*q:])/4
+            Q = Q0+D*1.12
         kn = (f("lowerleg01.L")+f("lowerleg01.R"))/2; si = float(sm(.08, .16, .42-(hipc[2]-kn[2])))      # thighs level = seated
         if si > 0: Q = Q*(1-si)+_seated(top, W, th, tw, pl, hipc, kn, (f("toe2-1.L")+f("toe2-1.R"))/2, drag, t)*si
         Q[..., 2] = np.maximum(Q[..., 2], .012); _put(s, Q.reshape(-1, 3))
