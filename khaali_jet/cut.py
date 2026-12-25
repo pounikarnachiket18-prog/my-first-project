@@ -1,7 +1,7 @@
-"""The film's edit: (shot, in, out) in seconds of each rendered shot. The first three are the flash-forward hook.
+"""The film's edit: (shot, in, out) in seconds of each rendered shot.
 usage: cut.py <newest_dir> <older_dir> <audio.wav|-> <out.mp4>   later folders are only used where a shot is not finished in the first"""
 import sys, os, re, tempfile, subprocess, shutil
-EDL = [("chute", .3, 1.9), ("clens", .1, 1.4), ("land", .3, 2.7),
+EDL = [
  ("form", 0, 3.8), ("cwing", 0, 1.5), ("show", 0, 3.), ("cross", 0, 3.4), ("cprop", 0, 1.5), ("spin", 0, 2.4), ("happy", 0, 2.6), ("cwhirl", 0, 1.4), ("fight", 0, 2.6), ("pov", 0, 1.6), ("jump", 0, 2.4),
  ("hush", 0, 2.6), ("chute", 0, 2.6), ("level", 0, 2.8), ("cempty", 0, 1.6), ("radio", 0, 3.4), ("roof", 0, 2.6), ("wash", 0, 2.8), ("cwheel", 0, 1.3), ("bazaar", 0, 2.8), ("hide", 0, 2.6), ("clens", 0, 1.4), ("spire", 0, 1.8), ("temple", 0, 2.5),
  ("wedA", 0, 1.6), ("wedB", 0, 2.2), ("vows", 0, 2.), ("wedC", 0, 1.7), ("teach", 0, 2.2), ("school", 0, 2.3), ("safe", 0, 2.6), ("field", 0, 3.), ("ctouch", 0, 1.2), ("land", 0, 4.2), ("near", 0, 3.2), ("nobody", 0, 3.4), ("rise", 0, 7.)]

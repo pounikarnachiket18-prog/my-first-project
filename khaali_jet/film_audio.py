@@ -3,7 +3,7 @@ import sys, subprocess, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from cut import starts
 E_, _T = starts(); FIRST = {}
-for n_, a_, b_, t0_ in E_[3:]: FIRST.setdefault(n_, t0_)
+for n_, a_, b_, t0_ in E_: FIRST.setdefault(n_, t0_)
 S0 = FIRST; t_ = _T
 SR = 48000; DUR = t_; N = int(DUR * SR); T = np.arange(N) / SR; G = np.random.default_rng(5); db = lambda d: 10 ** (d / 20); hz = lambda m: 440 * 2 ** ((m - 69) / 12); tt = lambda d: np.arange(int(d * SR)) / SR
 def flt(x, lo=None, hi=None, o=2):
@@ -82,7 +82,7 @@ def drive(a, b, roots, L):
 E0 = [e[3] for e in E_]; F_ = S0["form"]
 def pad(ms, a, d, g, cut=800, att=.4, rel=.8): place(strs, chord(ms, d, cut, min(att, d * .4), min(rel, d * .5)), a, g)
 place(sfx, np.tanh(flt(noise(int(.5 * SR)), 90, 2200) * np.exp(-tt(.5) * 11) * 1.4), .02, .7)
-drive(0, F_ - .15, [38, 34, 39], 1.05); place(fx, braam(), 0, .9); place(fx, braam(), E0[1] + 1., .8); place(drums, taiko(44, 1.4), E0[2] + .2, 1.2); place(fx, riser(1.2), F_ - 1.2, .5)
+place(fx, braam(), 0, .9); place(drums, taiko(44, 1.4), .02, 1.1)
 drive(F_, S0["cprop"], [38, 38, 34, 36, 38, 41, 34, 36], .62); drive(S0["cprop"] + .4, S0["happy"], [39, 40], .95); pad([38, 45, 50, 53], S0["happy"], 2.6, .8); drive(S0["cwhirl"], S0["jump"] + .4, [39, 40, 41, 42], 1.1)
 pad([50, 57], S0["hush"] + .2, 2.6, .45, 600, .8, 1.2); pad([50, 57, 62, 65], S0["chute"] + .05, 2.6, .8, 700); drive(S0["level"], S0["cempty"], [34, 36], .8); pad([38, 45, 53], S0["cempty"], 1.7, .8); pad([34, 41, 50, 53], S0["radio"], 3.5, .75)
 for q in np.arange(0, 3.3, .82): place(drums, taiko(50, .6), S0["radio"] + q, .5)
