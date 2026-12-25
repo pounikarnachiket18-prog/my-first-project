@@ -21,6 +21,6 @@ if __name__ == "__main__":
         for f in need: g = f if f in have[s, d] else f - 1; os.symlink(os.path.abspath(f"{d}/{s}_{g:04d}.png"), f"{W}/{n:05d}.png"); n += 1
     print(n, "frames of", round(starts()[1] * 30), "missing:", " ".join(miss) or "none")
     if miss and "--partial" not in sys.argv: shutil.rmtree(W); sys.exit(1)
-    T = starts()[1]; bw = T - 5.2                        # the last shot drains to an archive black-and-white
-    vf = f"scale=1080:1920:flags=lanczos,eq=contrast=1.16:saturation=1.14:gamma=.95,unsharp=5:5:.6,hue=s='if(lt(t,{bw}),1,max(0,1-(t-{bw})/1.4))',fade=out:st={T - .6}:d=.6"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", W + "/%05d.png", *([] if wav == "-" else ["-i", wav]), "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", *([] if wav == "-" else ["-c:a", "aac", "-b:a", "192k", "-shortest"]), "-movflags", "+faststart", out], check=True); shutil.rmtree(W)
+    T = n / 30 if miss else starts()[1]; bw = 1e6 if miss else round(T - 5.2, 3)                        # the last shot drains to an archive black-and-white
+    vf = f"scale=1080:1920:flags=lanczos,eq=contrast=1.16:saturation=1.14:gamma=.95,unsharp=5:5:.6,hue=s='if(lt(t,{bw}),1,max(0,1-(t-{bw})/1.4))',fade=out:st={T - .6:.3f}:d=0.6"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "30", "-i", W + "/%05d.png", *([] if wav == "-" else ["-i", wav]), "-vf", vf, "-c:v", "libx264", "-preset", os.environ.get("PRESET", "veryfast"), "-crf", os.environ.get("CRF", "19"), "-pix_fmt", "yuv420p", *([] if wav == "-" else ["-c:a", "aac", "-b:a", "192k", "-shortest"]), "-movflags", "+faststart", out], check=True); shutil.rmtree(W)
