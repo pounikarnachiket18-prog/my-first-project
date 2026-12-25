@@ -2,6 +2,7 @@
 import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
 from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people, fireworks
 a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--pad", type=int, default=0); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
+if os.environ.get("HOOKS"): from lib import hooks
 want = [s for s in SH.S if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
 def outs(s):
     d = s["b"]-s["a"]
