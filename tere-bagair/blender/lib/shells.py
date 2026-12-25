@@ -1,4 +1,4 @@
-"""Fireworks cue sheet, shared by picture (lib/fireworks.py) and sound (tools/fireworks_audio.py).
+"""Fireworks cue sheet for lib/fireworks.py. Picture only: the film carries the song and no sound effects.
 (film time of the burst, shot, x, y, size, kind, colours, loudness). x, y: place in the frame, -1..1. size: radius as a part of half the frame height.
 Kinds: peony (round), willow (long golden trails), ring, crackle (stars that burst again as crackling sparks)."""
 G, R, T, V_, E, W, O = "#ffb648", "#ff4f86", "#36d6e0", "#9a6bff", "#4fe08a", "#fff0d2", "#ff7a2e"
