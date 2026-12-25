@@ -19,15 +19,19 @@ def rows(g, x0, x1, y0, y1, n, gap=.62, avoid=None, face=0., jit=.25):
         cell.add(q); P.append((q[0] * gap + g.uniform(-.1, .1), q[1] * gap + g.uniform(-.1, .1), face + g.normal(0, jit), g.uniform(.95, 1.05)))
     return P
 CHEER = [("M1", "cheer", 1.1), ("M2", "cheer", 1.), ("M4", "cheer", 1.2), ("M5", "cheer", .95), ("F2", "clap", 2.), ("F4", "clap", 1.8), ("M3", "clap", 1.9), ("GM1", "clap", 1.7), ("F1", "clap", 2.1), ("C1", "cheer", 1.4), ("M2", "wave", .7), ("GF1", "clap", 1.9), ("C2", "cheer", 1.3)]
-GASP = [("M1", "gaspc"), ("M3", "gaspm"), ("M4", "gasp"), ("C1", "gaspm"), ("F1", "gaspm"), ("F2", "gaspm"), ("F3", "gaspm"), ("F4", "gaspm"), ("M5", "gasp"), ("GM1", "gaspc"), ("GF1", "gaspm")]
+GASP = [("M1", "gaspc"), ("M3", "gaspm"), ("M4", "gasp"), ("C1", "gaspm"), ("F1", "gaspm"), ("F2", "gaspm"), ("F3", "gaspm"), ("M5", "gasp"), ("GM1", "gaspc"), ("GF1", "gaspm")]
 def s_happy(w, C, g):
     """Faces: they cheer the spin, sure it belongs to the show."""
     show.ground_props(C); spread(w.cr, C, CHEER, rows(g, -9, 9, -44, -27.4, 230, .66, None, math.pi * 0 + math.pi), g, 2)
     def at(t): notrail(); show.orient(w.pl["YELLOW"], (0, -300, 300), (0, 1, 0), (0, 0, 1)); aim((-1.3 + .75 * t, -23.6 - .2 * t, Z(0, -24) + 1.95), (.4 + .3 * t, -31, Z(0, -30) + 1.55), 44, 5.2, 3.2, .5, t)
     return at
+FRONT = [("GF1", "gaspm", 1.5, .25, .62, -27.55, .10), ("M1", "gaspc", 1.8, .05, -.42, -27.75, -.12), ("C1", "ducks", .12, 0, .12, -27.05, .0), ("M4", "gasp", 1.4, .15, 1.60, -27.9, .22), ("F2", "gaspm", 1.7, .4, -1.42, -27.7, -.2),
+ ("M5", "gasp", 1.2, .3, -.95, -28.6, .05), ("F3", "gaspm", 1.5, .1, .15, -28.6, .12), ("M2", "ducks", .1, 0, 1.12, -28.7, -.1), ("GM1", "gaspc", 1.6, .35, -2.1, -28.5, -.15), ("M3", "gaspm", 1.3, .5, 2.2, -28.7, .2),
+ ("F1", "gaspm", 1.6, .2, -1.55, -29.3, .1), ("C2", "ducks", .1, 0, -.42, -29.25, -.1), ("M1", "gaspc", 1.3, .45, .65, -29.35, .15), ("GF1", "gaspm", 1.2, .5, -2.9, -29.3, .0), ("M4", "gasp", 1.6, .3, 1.75, -29.4, -.1)]
 def s_hush(w, C, g):
     """The same faces a second later: hands to mouths, nobody breathes."""
-    show.ground_props(C); it = rows(g, -9, 9, -44, -27.2, 210, .68, None, math.pi, .16); by = {}
+    show.ground_props(C); it = rows(g, -9, 9, -44, -29.7, 190, .68, None, math.pi, .16); by = {}
+    for who, clip, r, st, x, y, h in FRONT: w.cr.put(who, clip, 0, r, [(x, y, math.pi + h, 1.)], C, 0., False, st)
     for q in it: by.setdefault((int(g.integers(len(GASP))), int(g.integers(3))), []).append(q)
     for (i, p), v in by.items(): w.cr.put(*GASP[i], 0, g.uniform(1.3, 1.9), v, C, 0., False, .05 + .16 * p)
     def at(t): notrail(); show.orient(w.pl["YELLOW"], (0, -300, 300), (0, 1, 0), (0, 0, 1)); aim((1.5 - .30 * t, -23.2 - .55 * t, Z(0, -24) + 1.85), (-.3, -31, Z(0, -30) + 1.60), 42 - 1.5 * t, 4.8, 3., .25, t)

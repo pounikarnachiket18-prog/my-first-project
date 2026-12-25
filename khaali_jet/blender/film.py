@@ -10,6 +10,37 @@ from grade import grade
 from PIL import Image
 FPS = 30
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1., max(0., (x - a) / (b - a))))
+DYE = [(.62, .17, .03), (.03, .06, .20), (.36, .03, .05), (.60, .52, .40), (.02, .20, .19), (.62, .33, .03), (.05, .05, .06), (.55, .08, .20), (.05, .15, .06), (.22, .24, .28), (.48, .04, .02), (.10, .22, .45), (.20, .05, .22), (.52, .12, .05)]   # saffron navy maroon cream teal mustard black pink green grey red blue plum rust
+def vary(base):
+    """Every copy in the crowd gets its own clothes colours (random per instance), and hair goes near-black."""
+    done = set()
+    for who, o in base.items():
+        if who not in "M1 M2 M3 M4 M5 F1 F2 F3 F4 C1 C2 GM1 GF1".split(): continue
+        for m in o.data.materials:
+            k = m.name.split(".")[0].split("_", 1)[-1]; hair = k == "hair"
+            if m.name in done or k not in "top cap capw band muf suit leh saf_m hair".split(): continue
+            done.add(m.name); nt = m.node_tree; N = nt.nodes; L = nt.links; b = next((n for n in N if n.type == "BSDF_PRINCIPLED"), None)
+            if not b: continue
+            s = b.inputs["Base Color"]; h = N.new("ShaderNodeHueSaturation"); h.inputs["Color"].default_value = s.default_value
+            if s.is_linked: L.new(s.links[0].from_socket, h.inputs["Color"])
+            L.new(h.outputs[0], s)
+            if hair: h.inputs["Value"].default_value = .22; continue
+            i = N.new("ShaderNodeObjectInfo")
+            def rnd(f, add, lo, hi):
+                a = N.new("ShaderNodeMath"); a.operation = "MULTIPLY_ADD"; a.inputs[1].default_value = f; L.new(i.outputs["Random"], a.inputs[0])
+                e = N.new("ShaderNodeMath"); e.operation = "MULTIPLY_ADD"; e.inputs[1].default_value = .618 + .07 * f; e.inputs[2].default_value = add; L.new(i.outputs["Object Index"], e.inputs[0]); L.new(e.outputs[0], a.inputs[2])
+                c = N.new("ShaderNodeMath"); c.operation = "FRACT"; L.new(a.outputs[0], c.inputs[0]); r = N.new("ShaderNodeMapRange"); r.inputs[3].default_value = lo; r.inputs[4].default_value = hi; L.new(c.outputs[0], r.inputs[0]); return r.outputs[0]
+            j = len(done) * .377
+            if k in ("suit", "band"): L.new(rnd(7.3, j, .46, .54), h.inputs["Hue"]); L.new(rnd(23.1, j, .6, 1.3), h.inputs["Value"]); continue
+            # dye: the cloth's own light and dark, coloured from a winter palette
+            im = next((n.image for n in N if n.type == "TEX_IMAGE" and n.image and n.image.colorspace_settings.name == "sRGB"), None); lum = .3
+            if im:
+                t = im.copy(); t.scale(32, 32); q = np.array(t.pixels[:]).reshape(-1, t.channels)[:, :3]; lum = float((q ** 2.2).mean()); bpy.data.images.remove(t)
+            r = N.new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "CONSTANT"; E = r.color_ramp.elements
+            while len(E) < len(DYE): E.new(.5)
+            for n_, col in enumerate(DYE): E[n_].position = n_ / len(DYE); E[n_].color = (*col, 1)
+            L.new(rnd(7.3, j, 0., .999), r.inputs[0]); h.inputs["Saturation"].default_value = .25; h.inputs["Value"].default_value = min(8., .85 / max(lum, .02))
+            x = N.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.clamp_result = True; x.inputs[0].default_value = 1.; L.new(h.outputs[0], x.inputs[6]); L.new(r.outputs[0], x.inputs[7]); L.new(x.outputs[2], s)
 class Cast:
     """Instanced people whose shared meshes are rewritten each frame from baked motion clips."""
     def __init__(s): s.base = {}; s.clip = {}; s.live = []; s.n = 0
@@ -18,10 +49,11 @@ class Cast:
             with bpy.data.libraries.load(OUT + f"anim{p}.blend") as (a, b): b.objects = a.objects
             for o in b.objects: s.base[o.name.split(".")[0][2:]] = o
             f = np.load(OUT + f"anim{p}.npz"); s.clip.update({k: f[k] for k in f.files})
+        vary(s.base)
     def put(s, who, clip, phase, rate, items, C, lift=0., loop=True, start=0., move=None):
         """items (x, y, heading, scale). rate: cycles per second, or for one-shot clips 1/duration from start."""
         s.n += 1; o = s.base[who]; me = o.data.copy(); t = bpy.data.objects.new("tmp", me); a = np.array(items, float); zz = height(a[:, 0], a[:, 1]) - .02 + lift
-        q = scatter(f"L{s.n}_{who}", t, np.stack([a[:, 0], a[:, 1], zz], 1), a[:, 2], a[:, 3], C); bpy.data.objects.remove(t); s.live.append(dict(me=me, A=s.clip[f"{who}_{clip}"], ph=phase, r=rate, loop=loop, st=start, a=a, o=q, mv=move, last=None, lift=lift))
+        q = scatter(f"L{s.n}_{who}", t, np.stack([a[:, 0], a[:, 1], zz], 1), a[:, 2], a[:, 3], C); bpy.data.objects.remove(t); q.children[0].pass_index = s.n; s.live.append(dict(me=me, A=s.clip[f"{who}_{clip}"], ph=phase, r=rate, loop=loop, st=start, a=a, o=q, mv=move, last=None, lift=lift))
     def update(s, t):
         for L in s.live:
             n = len(L["A"]); u = (L["ph"] + L["r"] * t) % 1 * n if L["loop"] else min(1., max(0., (t - L["st"]) * L["r"])) * (n - 1)
@@ -187,7 +219,7 @@ def _wed(w, C, g):
     return wedding, wedding.Y0
 def party(w, C, g, Y, st):
     """Stage guests react one after another; the ones on the snow keep their winter coats."""
-    w.cr.put("PND", "pray", 0, 1.7, [(-1.75, Y + .95, .60, 1.)], C, .62, False, st); w.cr.put("GF1", "gaspm", 0, 2., [(1.75, Y + .85, -.70, 1.)], C, .62, False, st + .10); w.cr.put("GM1", "gaspc", 0, 2., [(2.45, Y + .25, -.95, 1.)], C, .62, False, st + .2); w.cr.put("F4", "gaspm", 0, 2., [(-2.45, Y + .3, .95, 1.)], C, .62, False, st + .18); w.cr.put("C1", "ducks", 0, 1.8, [(-1.45, Y - .75, 1.25, 1.)], C, .62, False, st + .3); w.cr.put("F1", "gaspm", 0, 1.8, [(2.65, Y + 1.35, -.6, 1.)], C, .62, False, st + .05); w.cr.put("M5", "gasp", 0, 1.8, [(-2.75, Y + 1.35, .6, 1.)], C, .62, False, st + .22)
+    w.cr.put("PND", "pray", 0, 1.7, [(-1.75, Y + .95, .60, 1.)], C, .62, False, st); w.cr.put("GF1", "gaspm", 0, 2., [(1.75, Y + .85, -.70, 1.)], C, .62, False, st + .10); w.cr.put("M5", "gasp", 0, 2., [(2.45, Y + .25, -.95, 1.)], C, .62, False, st + .2); w.cr.put("F4", "gaspm", 0, 2., [(-2.45, Y + .3, .95, 1.)], C, .62, False, st + .18); w.cr.put("C1", "ducks", 0, 1.8, [(-1.45, Y - .75, 1.25, 1.)], C, .62, False, st + .3); w.cr.put("F1", "gaspm", 0, 1.8, [(2.65, Y + 1.35, -.6, 1.)], C, .62, False, st + .05); w.cr.put("GM1", "gaspc", 0, 1.8, [(-2.75, Y + 1.35, .6, 1.)], C, .62, False, st + .22)
     ks = [("F2", "gaspm"), ("F3", "gaspm"), ("M5", "gasp"), ("GM1", "gaspc"), ("GF1", "gaspm"), ("M2", "ducks"), ("F1", "gaspm"), ("F4", "gaspm")]; P = []; by = {}; n = 0
     while len(P) < 60 and n < 9000:
         n += 1; x = g.uniform(-9, 9); y = Y + g.uniform(-13, 8)
