@@ -189,6 +189,7 @@ def roof():
     shrine("parvati", 1.45, (-3.4, 3.4, 0), 0, iv, .55, .42, True, 10); shrine("ganesha", 1.05, (3.4, 3.4, 0), 0, iv, .6, .48, True, 10)
     for i, (a, R) in enumerate(((78, 46), (108, 62), (95, 105), (55, 70), (135, 52), (165, 60), (20, 55), (-60, 60), (-110, 48), (-140, 85))):       # temple towers of the old town, floodlit
         x, y = math.cos(math.radians(a))*R, math.sin(math.radians(a))*R; sc(f"temple{i % 3}", 21+R*.05, (x, y, -17-R*.01), 37*i); k = Vector((x, y, 0)).normalized(); area("tfl", (x*(1-13/R), y*(1-13/R), -9), (x, y, -2), 3, 2600, "#ffb062")
+    [area("wallwash", (x, -19, -11), (x*.6, -6, -4), 3, 1500, "#ffb062") for x in (-7, 0, 7)]      # the palace wall under the terrace, floodlit
     wm = [emis(f"city{i}", c, k) for i, (c, k) in enumerate((("#ffb25a", 7), ("#ffd79a", 6), ("#ff8a3c", 7)))]; hs = [M.simple(f"cw{i}", srgb(c), .9) for i, c in enumerate(("#4a5078", "#7a5f70", "#8a7468"))]; V, F, mi = [], [], []; WV, WF, wmi = [], [], []
     RY, RX, RW = (12, 45, 62, 85, 104, 140, 195), (-2, -6, -4, 6, 12, 2, -4), (9, 11, 11, 12, 14, 18, 26); rv = lambda y: (float(np.interp(y, RY, RX)), float(np.interp(y, RY, RW)))      # the river
     tops = []

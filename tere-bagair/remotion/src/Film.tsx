@@ -139,6 +139,7 @@ export const Film: React.FC<Props> = (p) => {
       })}
       <Finish />
       {p.slate ? <Slate /> : null}
+      <Audio src={staticFile("crackers.wav")} volume={0.7} />
       <Audio src={staticFile("song.mp3")} volume={(f) => interpolate(f, [d - 0.8 * fps, d - 1], [1, 0], clamp)} />
     </AbsoluteFill>
   );

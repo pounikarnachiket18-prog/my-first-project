@@ -11,3 +11,4 @@ python3 "$H/tools/fetch_assets.py"; $BL "$H/tools/fetch_sculpture.py"; cd "$H/bl
 cd "$H/remotion" && npm install; echo "Copy the song to remotion/public/song.mp3, then: . $W/env.sh"
 mkdir -p "$H/assets/sky"; [ -s "$H/assets/sky/moon_1024.jpg" ] || curl -sSL -o "$H/assets/sky/moon_1024.jpg" https://raw.githubusercontent.com/mrdoob/three.js/r160/examples/textures/planets/moon_1024.jpg
 (cd "$H/blender"; for n in Arun Dev Bala Tara Leela Gauri; do [ -s "$H/assets/build/crowd_$n.blend" ] || $BL -m lib.crowd $n; done)      # townspeople
+$BL "$H/tools/fireworks_audio.py"      # cracker sounds

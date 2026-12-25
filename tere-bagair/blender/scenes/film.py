@@ -1,6 +1,6 @@
 """Shot renderer: film.py S01,S05 [--at .1,.6] | [--fps 6] [--res 360] [--spp 12] [--mb] -> tmp/stills or tmp/frames/<res>_<fps>/SNN_ffff.jpg"""
 import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
-from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people
+from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people, fireworks
 a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--pad", type=int, default=0); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
 want = [s for s in SH.S if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
 def outs(s):
@@ -60,14 +60,16 @@ for name in dict.fromkeys(s["set"] for s in want):
         if last != s["id"]:      # set pieces made by one shot stay out of the others
             for A in (I, H): A.rig.animation_data_clear()
             sc.camera.animation_data_clear(); act.an.LAST.clear(); last = s["id"]
-            tr = []; d = s["b"]-s["a"]
+            tr = []; tf = []; d = s["b"]-s["a"]
             for q in [i/12 for i in range(13)]:
-                fr = pose(E, I, H, s, q*d, 1); tr.append((s["a"]+q*d, Vector(fr["cam"]), [Vector(A.w("spine04")) for A in (I, H) if A.rig.location.z > -40]))
+                fr = pose(E, I, H, s, q*d, 1); tr.append((s["a"]+q*d, Vector(fr["cam"]), [Vector(A.w("spine04")) for A in (I, H) if A.rig.location.z > -40])); tf.append((s["a"]+q*d, Vector(fr["cam"]), Vector(fr["at"]), fr["lens"]))
             E["people"].cue(tr, s["a"])
+            if name == "roof": E.setdefault("fire", fireworks.Fire()).cue(s["id"], tf)
             for A in (I, H): A.rig.animation_data_clear()
             sc.camera.animation_data_clear(); act.an.LAST.clear()
         if a.mb: fr2 = pose(E, I, H, s, t+1/30, 2); camkey(fr2, 2)
         fr = pose(E, I, H, s, t, 1); camkey(fr, 1); rig(fr, name, (I, H), l); luna(E, s, fr, t+s["a"]); E["people"].show(t+s["a"])
+        if "fire" in E: E["fire"].show(t+s["a"], fr["cam"], (0, 0, 1.2))
         for k, q in E.items():
             if isinstance(q, bpy.types.Object) and k not in FIXED[name]: q.hide_render = k not in SH.SHOWN or q.scale[0] == 0
         su = next((q for q in sc.objects if q.type == 'LIGHT' and q.data.type == 'SUN'), None)
