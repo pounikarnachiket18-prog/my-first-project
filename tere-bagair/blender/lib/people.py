@@ -40,12 +40,12 @@ def cast(st, E):
     return P
 class People:
     def __init__(s, st, E): s.C = crowd.Crowd(); s.P = cast(st, E); s.on = s.P
-    def cue(s, track, a):
+    def cue(s, track, a, room=.80):
         """track: [(t, camera, [lead positions])]. Leaves out anyone who would block the lens or walk through the couple during this shot"""
         def clear(p):
             for t, c, L in track:
                 q = V(p.at(t)[2]); h = q+V((0, 0, 1.)); d = c-h; d.z = max(0, abs(d.z)-1.)
-                if d.length < 1.15 or any(((q-l)*V((1, 1, 0)) if False else V((q.x-l.x, q.y-l.y, 0))).length < .80 for l in L): return False
+                if d.length < 1.15 or any(((q-l)*V((1, 1, 0)) if False else V((q.x-l.x, q.y-l.y, 0))).length < room for l in L): return False
                 for l in L:      # nobody between the lens and the couple
                     e = V((l.x-c.x, l.y-c.y, 0)); w = V((q.x-c.x, q.y-c.y, 0)); n = e.length
                     if n > .3 and 0 < w.dot(e)/n < n and abs(w.x*e.y-w.y*e.x)/n < .50 and c.z < 2.6: return False

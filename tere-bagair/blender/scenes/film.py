@@ -63,7 +63,7 @@ for name in dict.fromkeys(s["set"] for s in want):
             tr = []; tf = []; d = s["b"]-s["a"]
             for q in [i/12 for i in range(13)]:
                 fr = pose(E, I, H, s, q*d, 1); tr.append((s["a"]+q*d, Vector(fr["cam"]), [Vector(A.w("spine04")) for A in (I, H) if A.rig.location.z > -40])); tf.append((s["a"]+q*d, Vector(fr["cam"]), Vector(fr["at"]), fr["lens"]))
-            E["people"].cue(tr, s["a"])
+            E["people"].cue(tr, s["a"], 7 if s["id"] == "S46" else .80)
             if name == "roof": E.setdefault("fire", fireworks.Fire()).cue(s["id"], tf)
             for A in (I, H): A.rig.animation_data_clear()
             sc.camera.animation_data_clear(); act.an.LAST.clear()

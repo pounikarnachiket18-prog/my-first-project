@@ -371,8 +371,8 @@
 
 - **Place:** Jacaranda avenue  
 - **Song:** Strings climb  
-- **Frame:** Extreme low, both leaning in. Ground, straight up. 18 mm  
-- **Camera move:** Spinning view of canopy; two faces enter the ring of blossom  
+- **Frame:** Medium two-shot. Below the chest, tilting up. 18 mm  
+- **Camera move:** Fast half orbit around them while the blossom canopy turns overhead  
 - **Light:** Sky burning through lilac  
 - **Out:** Cut on 76.56
 
