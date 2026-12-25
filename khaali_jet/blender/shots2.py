@@ -158,8 +158,8 @@ def s_near(w, C, g):
     """The villagers close in, slowly, on an engine that is still ticking over."""
     x, y, zz = parked(w); who = [("M1", "walk"), ("F1", "walk"), ("M3", "walk"), ("F2", "walk"), ("M2", "walk"), ("F4", "walk"), ("F3", "walk")]; n = 0
     for i in range(30):
-        a = -1.25 + 2.5 * (i / 29) + g.normal(0, .06) - .15; R = 8.2 + 5.5 * g.random(); px, py = x - R * math.cos(a), y - .8 + R * math.sin(a); h = math.atan2(x - px, -(y - .8 - py)); w.cr.put(*who[i % 7], g.random(), g.uniform(.72, .85), [(px, py, h, g.uniform(.96, 1.04))], C, move=lambda a, t: (a[:, 0] + np.sin(a[:, 2]) * .95 * t, a[:, 1] - np.cos(a[:, 2]) * .95 * t, a[:, 2]))
-    def at(t): notrail(); idle_at(w, t, x, y, zz); aim((x + 6.6 - .3 * t, y + 7.0 - .3 * t, zz + 2.1 + .2 * t), (x - 2.0, y - 1.0, zz - .1), 58, None, 4, .25, t)
+        a = -1.30 + 1.95 * (i / 29) + g.normal(0, .06) - .15; R = 5.6 + 5.5 * g.random(); px, py = x - R * math.cos(a), y - .8 + R * math.sin(a); h = math.atan2(x - px, -(y - .8 - py)); w.cr.put(*who[i % 7], g.random(), g.uniform(.72, .85), [(px, py, h, g.uniform(.96, 1.04))], C, move=lambda a, t: (a[:, 0] + np.sin(a[:, 2]) * .95 * t, a[:, 1] - np.cos(a[:, 2]) * .95 * t, a[:, 2]))
+    def at(t): notrail(); idle_at(w, t, x, y, zz); aim((x + 6.6 - .3 * t, y + 6.0 - .3 * t, zz + 2.7 + .2 * t), (x - 2.0, y - 1.0, zz + .05), 56, None, 4, .25, t)
     return at
 def s_nobody(w, C, g):
     """Over their shoulders, up to the sill, and in: two seats, a swinging strap, nobody."""
