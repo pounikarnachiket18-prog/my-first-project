@@ -14,7 +14,7 @@ def load(name):
         [sc.collection.children.link(c) for c in y.collections]
     c = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", c); sc.collection.objects.link(co); sc.camera = co; c.sensor_fit = 'HORIZONTAL'; c.sensor_width = 24; c.clip_start = .008; c.clip_end = 900; l = [W.area(n, (0, 0, -99), (0, 0, 0), .6, 1) for n in ("key", "rim")]; [(setattr(q, "visible_camera", False), setattr(q.data, "shape", "DISK")) for q in l]; [setattr(q, "visible_glossy", i == 0) for i, q in enumerate(l)]; r = sc.render; r.engine = 'CYCLES'; q = sc.cycles; q.samples = a.spp; q.use_denoising = True; q.max_bounces = 5; q.diffuse_bounces = 2; q.glossy_bounces = 2; q.volume_bounces = 0; q.transparent_max_bounces = 10; q.caustics_reflective = q.caustics_refractive = False; q.volume_step_rate = 4; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = EXPO.get(name, 0); r.use_persistent_data = True; r.resolution_x = a.res; r.resolution_y = a.res*16//9; r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 93; r.use_motion_blur = a.mb; r.motion_blur_shutter = .5; r.motion_blur_position = 'START'
     if a.fast:      # animatic: a third of the hair at 1.7x width, no subdivision, light denoiser
-        q.denoising_prefilter = 'NONE'; q.denoising_quality = 'FAST'; q.max_bounces = 4
+        q.denoising_prefilter = 'ACCURATE'; q.denoising_quality = 'HIGH'; q.max_bounces = 4; q.sample_clamp_indirect = 4
         for o in sc.objects:
             if o.type == 'CURVES' and o.data.curves and len(o.data.curves) > 3000:
                 n = len(o.data.curves); o.data.remove_curves(indices=[i for i in range(n) if i % 3])
