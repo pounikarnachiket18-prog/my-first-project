@@ -1,5 +1,15 @@
 #!/bin/bash
-# Cuts the rendered preview frames (every 2nd frame, 15 fps) to the soundtrack. usage: preview.sh <frames_dir> <audio.wav> <out.mp4>
-set -e; L=$(mktemp); for s in form show cross spin chute roof bazaar temple wedA wedB wedC school land; do n=$(python3 -c "print(dict(form=3.8,show=3.0,cross=3.4,spin=2.4,chute=2.6,roof=2.6,bazaar=2.8,temple=2.5,wedA=1.6,wedB=2.2,wedC=1.7,school=2.3,land=4.2)['$s'])")
-for f in $(python3 -c "print(*[f'{i:04d}' for i in range(0,int($n*30+.5),2)])"); do echo "file '$1/${s}_$f.png'" >> $L; echo "duration 0.0666667" >> $L; done; done
-ffmpeg -v error -y -f concat -safe 0 -i $L -i "$2" -vf "fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5" -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$3"; rm $L
+# Cuts rendered preview frames (every 2nd frame, 15 fps) to the soundtrack; frames in <new_dir> win over <old_dir>.
+# usage: preview.sh <new_dir> <old_dir> <audio.wav> <out.mp4>
+set -e; W=$(mktemp -d)
+python3 - "$1" "$2" "$W" <<'P'
+import sys, os, re
+new, old, W = sys.argv[1:]; H = os.getcwd(); seq = eval(re.search(r"^SEQ = (.*)$", open("preview_audio.py").read(), re.M).group(1)); n = 0; miss = []
+for s, d in seq:
+    fr = [f"{s}_{i:04d}.png" for i in range(0, int(d * 30 + .5), 2)]; src = new if all(os.path.exists(f"{new}/{f}") for f in fr) else old
+    for f in fr:
+        if not os.path.exists(f"{src}/{f}"): miss.append(f); continue
+        os.symlink(f"{src}/{f}", f"{W}/{n:05d}.png"); n += 1
+print(n, "frames", "MISSING " + " ".join(miss[:8]) if miss else ""); sys.exit(bool(miss))
+P
+ffmpeg -v error -y -framerate 15 -i "$W/%05d.png" -i "$3" -vf "scale=1080:1920:flags=lanczos,eq=contrast=1.16:saturation=1.14:gamma=.95,unsharp=5:5:.6,fps=30" -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$4"; rm -r "$W"

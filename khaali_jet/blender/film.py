@@ -88,11 +88,11 @@ def s_form(w, C, g):
     base = lambda t: np.array([0., -900 + 48. * t, 165 + 5 * math.sin(.7 * t)]); PATH = {}
     for nm, sd in (("YELLOW", 0), ("Y2", -1), ("Y3", 1)):
         def f(t, sd=sd, nm=nm):
-            k = ss(.1, 1.5, t); r = 2 * math.pi * ss(1.65, 3.55, t); off = np.array([sd * (13.0 - 2.6 * k), -abs(sd) * (1.5 + 5.6 * k) , .35 * math.sin(2.1 * t + sd * 1.7) + abs(sd) * -.6]); c, s_ = math.cos(r), math.sin(r); q = lambda v: np.array([v[0] * c + v[2] * s_, v[1], -v[0] * s_ + v[2] * c])
+            k = ss(.1, 1.5, t); r = 2 * math.pi * ss(1.65, 3.55, t); off = np.array([sd * (11.5 - 3.3 * k), -abs(sd) * (1.5 + 6.0 * k) , .35 * math.sin(2.1 * t + sd * 1.7) + abs(sd) * -.6]); c, s_ = math.cos(r), math.sin(r); q = lambda v: np.array([v[0] * c + v[2] * s_, v[1], -v[0] * s_ + v[2] * c])
             return base(t) + q(off), unit(np.array([.012 * math.sin(3 * t + sd), 1., .02 * math.cos(1.9 * t + sd * 2)])), q(unit(np.array([.05 * math.sin(2.3 * t + 2 * sd) - sd * .10 * math.sin(math.pi * min(1, max(0, t / 1.5))), 0, 1.])))
         PATH[nm] = f
     def at(t):
-        _trio(w, t, PATH, 4.2, r1=2.0); b = base(t); a = -1.12 + .20 * t; R = 44 - .7 * t; aim(b + np.array([R * math.sin(a), R * math.cos(a) - 3, 7.5 - 2.6 * t]), b + np.array([0, -3.5, .2]), 56, None, 4, 1., t, .05 * math.sin(1.3 * t))
+        _trio(w, t, PATH, 4.2, r1=2.0); b = base(t); a = -1.12 + .20 * t; R = 31 - .8 * t; aim(b + np.array([R * math.sin(a), R * math.cos(a) - 3, 7.5 - 2.6 * t]), b + np.array([0, -3.5, .2]), 56, None, 4, 1., t, .05 * math.sin(1.3 * t))
     return at
 def s_cross(w, C, g):
     """Low pass straight over the crowd in a vic, then the break: left, right and straight up, three colours fanning out."""
@@ -122,7 +122,7 @@ def s_spin(w, C, g):
     def at(t):
         T = bpy.data.collections["TRAILS"]; clear(T); tt = t + .7; p = f(tt); fw = (f(tt + .02) - f(tt - .02)); a = 3.7 * tt + .6 * tt * tt; h = np.array([math.cos(a), math.sin(a), -.42 + .16 * math.sin(5 * tt)]); b = .62 * math.sin(4.3 * tt) + .35; up = np.array([-math.sin(a) * math.sin(b), math.cos(a) * math.sin(b), math.cos(b)]); show.orient(w.pl["YELLOW"], p, h, up)
         smoke.tube("tr_s", lambda q: f(q) + np.array([0, 0, .5]), tt, 4.6, "white", T, sm, .035, .30, 2.6, (1.0, .3, 1.6), t_on=-3.4)
-        lag = f(tt - .10); aim((14, -34, z(14, -34) + 1.7), lag + np.array([0, 0, 3.5]), 24 - 1.6 * t, None, 4, 1.6, t, .05 * math.sin(2 * t))
+        lag = f(tt - .10); aim((14, -34, z(14, -34) + 1.7), lag + np.array([0, 0, 1.6]), 14.5 - 1.2 * t, None, 4, 1.6, t, .05 * math.sin(2 * t))
     return at
 def s_chute(w, C, g):
     """The pilot hangs under a tricolour canopy, eyes on his plane falling away and levelling out below."""
@@ -249,13 +249,118 @@ def s_land(w, C, g):
         if m.any(): P = np.stack([1.2 + s2[m] * (.95 + a[m] * vs[m] * (1.2 + 1.6 * abs(r2[m, 0]))), ypos(tc[m]) + a[m] * vs[m] * (9 + 4 * r2[m, 1]), zz + h[m]], 1); scatter("CLODS2", cl, P, r2[m, 0] * 3, szc[m], C)
         c = (-2.2, end + 7.2, z(-2, end + 7.2) + .55); aim(c, (x * .8, y - .5, zz + 1.7 + .3 * hop), 30 + 22 * ss(.8, 3., t), math.dist(c[:2], (x, y)) - 1, 2.8, .3 + 1.4 * sp / V * ss(.4, .6, t), t)
     return at
-SHOTS = dict(form=(s_form, 3.8, .75), show=(s_show, 3.0, .75), cross=(s_cross, 3.4, .75), spin=(s_spin, 2.4, .70), chute=(s_chute, 2.6, .75), roof=(s_roof, 2.6, .85), bazaar=(s_bazaar, 2.8, 1.45), temple=(s_temple, 2.5, .72), wedA=(s_wedA, 1.6, .90), wedB=(s_wedB, 2.2, .85), wedC=(s_wedC, 1.7, .95), school=(s_school, 2.3, 1.0), land=(s_land, 4.2, .68))
+# ------------------------------------------------------------------ action close-ups: cameras bolted to, or skimming past, the plane
+def pose(w, p, fw, up, nm="YELLOW", spin=0.):
+    show.orient(w.pl[nm], p, fw, up); pr = bpy.data.objects[nm + "_prop"]; pr.rotation_euler = (spin, 0, 0); return np.array(w.pl[nm].rotation_quaternion.to_matrix()), np.array(p, float)
+def blurred(w, t, f, names=("YELLOW",), sh=.5):
+    """Keys plane, propeller and camera one frame either side of t, so that Cycles streaks whatever really moves against the lens."""
+    sc = bpy.context.scene; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = sh; _T[0] = t; obs = [w.pl[n] for n in names] + [bpy.data.objects[n + "_prop"] for n in names]
+    for k, dt in ((0, -1 / FPS), (2, 1 / FPS), (1, 0.)):
+        f(t + dt, .62 * dt * FPS + 1.9 * t * FPS)
+        for o in obs + [sc.camera]:
+            q = "rotation_quaternion" if o.rotation_mode == 'QUATERNION' else "rotation_euler"
+            if k and q == "rotation_quaternion" and o.name in last and last[o.name].dot(o.rotation_quaternion) < 0: o.rotation_quaternion.negate()
+            if q == "rotation_quaternion" and k == 0: last[o.name] = o.rotation_quaternion.copy()
+            o.keyframe_insert("location", frame=k); o.keyframe_insert(q, frame=k)
+    sc.frame_set(1)
+last = {}
+def unblur(w):
+    sc = bpy.context.scene; sc.render.use_motion_blur = False
+    for o in [x for n in w.pl for x in (w.pl[n], bpy.data.objects[n + "_prop"])] + [sc.camera]: o and o.animation_data_clear()
+_T = [0.]
+def rig(R, p, c, tg, fov, foc=None, fs=5.6, sh=.6, t=0., roll=0., upm=1.):
+    """Camera given in the plane's own frame; upm 1 = banks with the plane, 0 = level with the horizon."""
+    a, b = p + R @ np.array(c, float), p + R @ np.array(tg, float); t = _T[0]; n = np.array([math.sin(t * 41 + i * 2) + .6 * math.sin(t * 67 + i) for i in range(3)]) * .007 * sh; aim(a + n, b + n * .3, fov, foc, fs, 0., t); o = bpy.context.scene.camera; d = Vector(b - a).normalized(); u = Vector(R[:, 2] * upm + np.array([0, 0, 1.]) * (1 - upm)); u = (u - d * u.dot(d)).normalized(); r = d.cross(u); o.rotation_quaternion = (Matrix((r, u, -d)).transposed().to_quaternion() @ Matrix.Rotation(roll, 3, 'Z').to_quaternion())
+def trails(w, t, F, names, life=3.6, r1=1.8):
+    T = bpy.data.collections["TRAILS"]; clear(T)
+    for nm, off, cc, tint in show.TRIO:
+        if nm in names: smoke.tube("tr_" + nm, (lambda f: lambda q: (lambda a: a[0] - unit(a[1]) * 4.9 - unit(a[2]) * .4)(f(q)))(F[nm]), t, life, cc, T, bpy.data.materials.get("smoke_" + cc) or smoke.mat(cc), .03, .20, r1)
+def s_cwing(w, C, g):
+    """On the lead plane's wing strut: the pilot at work, his wingman tucked in tight behind him."""
+    F = {}
+    for nm, off in (("YELLOW", (0, 0, 0)), ("Y2", (9.5, -7.5, -.6)), ("Y3", (-9.5, -8.5, .3))): F[nm] = lambda t, off=off, k=off[0]: (np.array([0, -860 + 48. * t, 168.]) + np.array(off) + np.array([.15 * math.sin(2.2 * t + k), 0, .3 * math.sin(1.7 * t + k)]), np.array([.01, 1., .015]), np.array([.10 * math.sin(1.9 * t + .3 * k) + .16, 0, 1.]))
+    def at(t):
+        trails(w, t, F, ("YELLOW", "Y2", "Y3"))
+        def f(q, sp):
+            for n in ("Y2", "Y3"): pose(w, *F[n](q), n, sp)
+            R, p = pose(w, *F["YELLOW"](q), "YELLOW", sp); rig(R, p, (5.6 - .5 * q, 3.7 - .1 * q, .55), (.15, -.1, .05), 50, None, 5, .7, q, 0, .7)
+        blurred(w, t, f, ("YELLOW", "Y2", "Y3"))
+    return at
+def s_cprop(w, C, g):
+    """Nose to nose: the engine coughs black smoke, the propeller stutters, the whole airframe shudders."""
+    k = lambda t: ss(.35, .6, t); base = lambda t: np.array([0, -40 + 40. * t, z(0, 0) + 120 - 6 * k(t) * t]); F = lambda t: (base(t), np.array([.05 * k(t) * math.sin(17 * t), 1., .05 - .14 * k(t)]), np.array([k(t) * (.10 * math.sin(23 * t) - .50 * ss(.7, 1.5, t)), 0, 1.])); ex = lambda s_: (lambda q: (lambda a: a[0] + unit(a[1]) * (1.45 if s_ < 0 else 1.2) + unit(a[2]) * (-.45 if s_ < 0 else .30) + np.array([s_ * .40 if s_ < 0 else -.1, 0, 0]))(F(q)))
+    smoke.COL["dark"] = (.035, .033, .032)
+    def at(t):
+        T = bpy.data.collections["TRAILS"]; trails(w, t, {"YELLOW": F}, ("YELLOW",)); m = bpy.data.materials.get("smoke_dark") or smoke.mat("dark")
+        if t > .42: [smoke.tube(f"dk{s_}", ex(s_), t, .7, "dark", T, m, .006, .11, 1.15, (-1.6 if s_ < 0 else -.3, .2, .5 if s_ < 0 else 2.4), t_on=.36) for s_ in (-1, 1)]
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp * (1 - .55 * k(q) * (.5 + .5 * math.sin(26 * q)))); rig(R, p, (5.6 - .6 * q, 2.6 - .2 * q, -.10), (1.15, .1, .0), 50, None, 5, 1. + 3 * k(q), q, 0, .6)
+        blurred(w, t, f)
+    return at
+def s_cwhirl(w, C, g):
+    """Bolted to the wingtip: the plane stays locked in frame while sky, peaks and airfield whirl round it."""
+    def F(t): a = 2.6 * t + 1.1 * t * t; b = .75 + .25 * math.sin(3 * t); return np.array([4 * math.cos(a), 60 + 4 * math.sin(a), z(0, 60) + 120 - 20 * t]), np.array([math.cos(a), math.sin(a), -.55]), np.array([-math.sin(a) * math.sin(b), math.cos(a) * math.sin(b), math.cos(b)])
+    def at(t):
+        trails(w, t, {"YELLOW": F}, ("YELLOW",), 3., 1.5)
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); rig(R, p, (4.3, 4.6, 1.5), (.1, -.1, -.1), 56, None, 5, 2.2, q, .08 * math.sin(9 * q))
+        blurred(w, t, f)
+    return at
+def s_cempty(w, C, g):
+    """Slow push to the cockpit: harness gone, seat empty, and the plane still flying."""
+    F = lambda t: (np.array([1., 2240 + 40. * t, z(1, 2260) + 58 - 2 * t]), np.array([.0, 1., -.04]), np.array([.16 * math.sin(1.7 * t), 0, 1.]))
+    def at(t):
+        clear(bpy.data.collections["TRAILS"])
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); rig(R, p, (1.75 - .35 * q, 3.3 - .75 * q, .42), (-.35, 0, .16), 42, None, 5, .5, q, 0, .75)
+        blurred(w, t, f)
+    return at
+def s_cwheel(w, C, g):
+    """Down beside the landing gear as the wheels all but brush the snowy ridges of the village."""
+    px = path([(0, 9.5, 2528, 12.2), (.7, 9.8, 2557, 10.6), (1.4, 9.2, 2586, 11.4), (2.1, 8, 2615, 13)])
+    def F(t): p = px(t); b = .20 * math.sin(3.2 * t); return np.array([p[0], p[1], z(9, 2550) + p[2]]), px(t + .03) - px(t - .03), np.array([math.sin(b), 0, math.cos(b)])
+    def at(t):
+        clear(bpy.data.collections["TRAILS"])
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); rig(R, p, (-3.7 + .3 * q, 2.7, -.55), (3.6, -.1, -1.25), 62, None, 5, 1.6, q, 0, .5)
+        blurred(w, t, f)
+    return at
+def s_clens(w, C, g):
+    """Head-on over the lane: it fills the frame and tears past the lens."""
+    c0 = np.array([float(street(2700)) + .2, 2700., z(0, 2700) + 10.4])
+    def F(t): b = -.42 + .62 * t; y = 2658 + 33. * t; return np.array([c0[0] - 1.0 + .5 * t, y, c0[2] + 1.2 + 1.9 * ss(.55, 1.2, t)]), np.array([.02, 1., -.02]), np.array([math.sin(b), 0, math.cos(b)])
+    def at(t):
+        clear(bpy.data.collections["TRAILS"])
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); k = ss(.75, 1.25, t); tg = p + np.array([0, 0, .1]); aim(c0 + np.array([0, 0, .15 * math.sin(20 * q) * k * .3]), tg, 21 + 41 * k, None, 5, .5 + 3 * k, t)
+        blurred(w, t, f)
+    return at
+def snowpuff(C):
+    """Soft powder ball, thin at the rim."""
+    k = M("spray2", (.93, .95, .98), 1., Specular_IOR_Level=0.); k.set("Emission Color", (.80, .88, 1, 1)); k.set("Emission Strength", .10); lw = k.node("LayerWeight", {"Blend": .5}).outputs["Facing"]; q = k.noise(1.7, 6, k.pos(), .62); k.link(k.math('MULTIPLY', mapr(k, k.math('ADD', lw, k.math('MULTIPLY', k.math('SUBTRACT', q, .5), 1.3)), .85, .30), .26), k.b.inputs["Alpha"])
+    B = Batch("puff3", k.m, C); B.ball((0, 0, 0), .5, 16, 10); b = B.done(); C.objects.unlink(b); return b
+def s_ctouch(w, C, g):
+    """Ankle height beside the tyre: rubber slams into the snow and the powder explodes."""
+    n = 2600; tc = g.uniform(.30, 1.5, n); r = g.normal(0, 1, (n, 3)); sz = g.uniform(.012, .075, n) ** 1.0 * (g.random(n) ** 1.5 + .25); pf = snowpuff(C); tp = np.sort(g.uniform(.30, 1.5, 260)); rp = g.normal(0, 1, (260, 3)); B = Batch("clod3", stills.mt_snow(), C); B.ball((0, 0, 0), .5, 6, 4); cl = B.done(); C.objects.unlink(cl); X0, V = 1.2, 24.; Y = lambda t: 4852 + V * t - 2.6 * np.clip(np.asarray(t) - .3, 0, None) ** 2
+    def F(t): h = 1.05 * (1 - ss(-.4, .30, t)) + .16 * abs(math.sin(7 * (t - .3))) * math.exp(-3 * max(0, t - .3)) * (t > .3); y = float(Y(t)); return np.array([X0, y, z(X0, y) + 1.33 + h]), np.array([0, 1., .035]), np.array([.05 * math.sin(6 * t), 0, 1.])
+    def at(t):
+        clear(bpy.data.collections["TRAILS"]); [bpy.data.objects.remove(o) for o in list(C.objects) if o.name.startswith(("CLODS3", "PUFF3"))]; ap = t - tp; mp = (ap > 0) & (ap < 1.1)
+        if mp.any(): q_ = ap[mp]; e_ = 1 - np.exp(-3.5 * q_); si = np.where(rp[mp, 0] > 0, 1, -1); scatter("PUFF3", pf, np.stack([X0 + si * (1.06 + e_ * (.5 + .7 * abs(rp[mp, 1]))), Y(tp[mp]) + .7 + q_ * 19 * np.exp(-.5 * q_), z(X0, 4860) + .1 + e_ * (.25 + .8 * abs(rp[mp, 2]))], 1), rp[mp, 0] * 3, .25 + 1.9 * e_, C)
+        a = t - tc; sd = np.where(r[:, 0] > 0, 1, -1); h = (1.8 + 2.8 * abs(r[:, 2])) * a - 4.9 * a * a; m = (a > 0) & (h > 0)
+        if m.any(): y = Y(tc[m]) + .9 + a[m] * (19 + 5 * r[m, 1]); scatter("CLODS3", cl, np.stack([X0 + sd[m] * (1.06 + a[m] * (.7 + 1.5 * abs(r[m, 0]))), y, z(X0, 4860) + h[m]], 1), r[m, 0] * 3, sz[m], C)
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); c = np.array([X0 - 3.9, p[1] + 5.4 - .6 * q, z(X0 - 3.9, p[1]) + .50]); aim(c, p + np.array([-.2, .5, -.35]), 50, None, 5, .5 + 2.5 * math.exp(-6 * abs(t - .33)), t)
+        blurred(w, t, f, sh=.10)
+    return at
+CLOSE = ("cwing", "cprop", "cwhirl", "cempty", "cwheel", "clens", "ctouch")
+SHOTS = dict(form=(s_form, 3.8, .75), show=(s_show, 3.0, .75), cross=(s_cross, 3.4, .75), spin=(s_spin, 2.4, .70), chute=(s_chute, 2.6, .75), roof=(s_roof, 2.6, .85), bazaar=(s_bazaar, 2.8, 1.45), temple=(s_temple, 2.5, .72), wedA=(s_wedA, 1.6, .90), wedB=(s_wedB, 2.2, .85), wedC=(s_wedC, 1.7, .95), school=(s_school, 2.3, 1.0), land=(s_land, 4.2, .68),
+    cwing=(s_cwing, 1.5, .8), cprop=(s_cprop, 1.5, .8), cwhirl=(s_cwhirl, 1.4, .8), cempty=(s_cempty, 1.6, .9), cwheel=(s_cwheel, 1.3, .85), clens=(s_clens, 1.4, .95), ctouch=(s_ctouch, 1.2, .75))
+TRI = ("show", "form", "cross", "cwing")
+def wings(flip):
+    """The name under the wing reads upright from whichever side the shot sees it."""
+    for n in "LR":
+        for q in bpy.data.materials["YELLOW_w" + n].node_tree.nodes:
+            if q.type == 'TEX_IMAGE' and q.image and os.path.basename(q.image.filepath) in (f"yel_wing_{n}.png", f"yel_wing_{n}_flip.png"): cs = q.image.colorspace_settings.name; q.image = bpy.data.images.load((OUT + f"yel_wing_{n}_flip.png") if flip else os.path.join(KON, "assets/gen", f"yel_wing_{n}.png"), check_existing=True); q.image.colorspace_settings.name = cs
 def main():
     out, which = sys.argv[1:3]; Wd, H, N, step = [int(v) for v in sys.argv[3:7]]; t0 = time.time(); os.makedirs(out, exist_ok=True); jobs = {}
     if ":" in which:
         for q in which.split(","): a, b = q.split(":"); jobs.setdefault(a, []).append(int(b))
     else:
-        for a in (SHOTS if which == "all" else which.split(",")): jobs[a] = list(range(0, int(SHOTS[a][1] * FPS + .5), step))
+        for a in (CLOSE if which == "close" else SHOTS if which == "all" else which.split(",")): jobs[a] = list(range(0, int(SHOTS[a][1] * FPS + .5), step))
     todo = {a: [f for f in v if not os.path.exists(f"{out}/{a}_{f:04d}.png")] for a, v in jobs.items()}; todo = {a: v for a, v in todo.items() if v}
     if not todo: return
     reset(); world.build(); w = W(); w.cr = Cast(); w.cr.load(); w.pl = {}
@@ -267,9 +372,10 @@ def main():
     print("built", round(time.time() - t0, 1), flush=True)
     for a, fr in todo.items():
         for nm in ("Y2", "Y3"):
-            for o in list(bpy.data.collections[nm].all_objects): o.hide_render = a not in ("show", "form", "cross") or o.name.endswith("_blades")
-            q = w.seat[nm]; q.hide_render = a not in ("show", "form", "cross")
-        w.seat["YELLOW"].hide_render = a not in ("show", "form", "cross", "spin"); clear(bpy.data.collections["TRAILS"]); w.cr.live = []; C = coll("SHOT_" + a); sc.view_settings.exposure = SHOTS[a][2]; at = SHOTS[a][0](w, C, np.random.default_rng(7))
+            for o in list(bpy.data.collections[nm].all_objects): o.hide_render = a not in TRI or (o.name.endswith("_blades") and a not in CLOSE)
+            q = w.seat[nm]; q.hide_render = a not in TRI
+        wings(a in ("wedB", "wedC", "school")); bpy.data.objects["YELLOW_blades"].hide_render = a not in CLOSE; unblur(w) if sc.camera else None
+        w.seat["YELLOW"].hide_render = a not in TRI + ("spin", "cprop", "cwhirl"); clear(bpy.data.collections["TRAILS"]); w.cr.live = []; C = coll("SHOT_" + a); sc.view_settings.exposure = SHOTS[a][2]; at = SHOTS[a][0](w, C, np.random.default_rng(7))
         for f in fr:
             t1 = time.time(); t = f / FPS; w.cr.update(t); u_ = t * .5 % 1 * 6; i_ = int(u_); A_ = w.cr.clip['P1_seat']; sm.vertices.foreach_set('co', A_[i_] * (1 - u_ + i_) + A_[(i_ + 1) % 6] * (u_ - i_)); sm.update(); at(t); t2 = time.time(); p = f"{out}/{a}_{f:04d}.png"; still(out + "/_raw.png"); im = grade(Image.open(out + "/_raw.png"), f); im.save(p + ".tmp", "PNG", compress_level=2); os.replace(p + ".tmp", p); print(a, f, round(t2 - t1, 1), round(time.time() - t2, 1), flush=True)
         clear(C); [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.name == "CH_root"]; bpy.data.collections.remove(C)
