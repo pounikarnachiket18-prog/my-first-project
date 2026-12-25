@@ -109,7 +109,7 @@ Story clear on mute; framing intentional; faces on model; feet planted; nothing 
 - **Premium animated-movie look** (from the scene after the storm onwards). `blender/isl/cinema.py`: one low sun that tints mist and sky, height fog, shallow focus, scene-linear EXR frames. `blender/isl/finish.py`: sun shafts, bloom, soft highlight shoulder, grade, grain, 1080x1920.
 - **A living island.** Singing birds, flowers, real falling water: `blender/isl/life.py` (gravity-timed waterfall, spray, hibiscus and frangipani, songbirds whose beaks follow `NOTES`, parrots in flight, butterflies, blossoms on the slopes). Two shots added to the storyboard: `birds` and `falls` in `blender/shots/dawn.py`. Chirps must be placed at the times in `NOTES`.
 
-## 13. Ending agreed with the client, 25 December 2026 (about 60 s; replaces the earlier ending)
+## 13. Superseded: the giants' fight (replaced by section 14 the same day; kept because the models may return in Part 2)
 A is good, B is bad, C is unknown. The sign's eye belongs to C. The barefoot prints on the beach belong to the lost villagers.
 1. **Into the past.** The captain touches the sign. Birds and wind stop, light sweeps out from the waterfall, the broken huts become new, the jetty repairs itself, fires light. The village looks lived in, but nobody is there.
 2. **The diary.** Ben finds it open beside a burning candle, the ink still wet: drawings of their ship, the tornado, the boat. Text: "Today they arrive. Seven of them." Ben counts seven crew.
@@ -122,3 +122,15 @@ A is good, B is bad, C is unknown. The sign's eye belongs to C. The barefoot pri
 9. Cut to black: "PART 2".
 
 Models: A `Guardian` 60 m and B `Drowned` 58 m in `blender/isl/giants.py`; C `Masked` 84 m in `blender/isl/masked.py`. Pictures and shots: `blender/shots/ending.py` (`hero`, `deep`, `through`, and turntables `turn`, `turnb`, `turnc`).
+
+## 14. Ending agreed with the client, 25 December 2026: "They have been here before" (about 50 s; current)
+Rule: the audience is always one step ahead of the crew. No fight. A is redesigned (temple stone) and approved; B and C are held for Part 2.
+1. **Silence, 5 s.** The captain's hand leaves the sign. The birds stop together. The crew walks up between the huts.
+2. **The hut, 9 s.** Ben pushes a door; a blade of light crosses the floor and climbs a table. Seven skeletons sit round it as if at supper. Ben counts them, then counts the crew: seven.
+3. **The clothes, 8 s.** One wears a red striped shirt like Joe's. One wears Ben's sailor collar. At the head of the table: the captain's hat. The captain takes off their own hat and holds the two side by side: the same tear, the same badge.
+4. **The diary, 10 s.** Under the captain's bones. Drawings: their ship, the tornado, the longboat. The captain goes pale: "This is my handwriting." The last page: "DO NOT WAKE HIM."
+5. **The marks, 6 s.** On the wall, the sign's eye and three strokes, and under them the knife. Ben: "Three marks. We came three times." A fourth stroke is there, fresh, with the wood dust still falling.
+6. **Him, 10 s.** The candle flames lean toward the door. The ground breathes. Through the doorway, what they took for a cliff is a stone face; it opens its eyes.
+7. Cut to black on the breath in. "PART 2".
+
+Continuity: the carved sign (landing scene) already shows the eye and exactly three strokes.
