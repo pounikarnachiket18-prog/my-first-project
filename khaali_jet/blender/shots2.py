@@ -131,15 +131,15 @@ def s_vows(w, C, g):
     return at
 def s_teach(w, C, g):
     """The teacher sees it first and shouts; the children behind her are still playing."""
-    x, y = 23.4, 3992.; z0 = Z(x, y); w.cr.put("F1", "gaspm", 0, 2.6, [(x, y, .25, 1.)], C, 0., False, .25); ks = [("C1", "cheer", 1.3), ("C2", "cheer", 1.1), ("C1", "run", 1.4), ("C2", "run", 1.3)]
+    x, y = 23.4, 3992.; z0 = Z(x, y); w.cr.put("F3", "gaspm", 0, 2.6, [(x, y, -.3, 1.)], C, 0., False, .25); ks = [("C1", "cheer", 1.3), ("C2", "cheer", 1.1), ("C1", "run", 1.4), ("C2", "run", 1.3)]
     for i in range(14): a, b = x + g.uniform(-5, 7), y + g.uniform(3.5, 14); k = ks[i % 4]; w.cr.put(k[0], k[1], g.random(), k[2], [(a, b, g.uniform(-3, 3), g.uniform(.86, 1.02))], C, move=(lambda a, t: (a[:, 0] + np.sin(a[:, 2]) * 2.2 * t, a[:, 1] - np.cos(a[:, 2]) * 2.2 * t, a[:, 2])) if k[1] == "run" else None)
-    def at(t): notrail(); show.orient(w.pl["YELLOW"], (x - 1, y - 90 + 26 * t, z0 + 16 - 2 * t), (0, 1, -.05), (.1, 0, 1)); k = ss(.2, 1.5, t); aim((x - .75 + .2 * t, y - 2.7 + .35 * t, z0 + 1.48), (x + .35, y + 2, z0 + 1.55), 44 - 4 * k, 2.6 - .3 * t, 3., .4 + .5 * k, t)
+    def at(t): notrail(); show.orient(w.pl["YELLOW"], (x - 1, y - 90 + 26 * t, z0 + 16 - 2 * t), (0, 1, -.05), (.1, 0, 1)); k = ss(.2, 1.5, t); aim((x - 1.5 + .2 * t, y - 2.35 + .35 * t, z0 + 1.48), (x - .08, y + .3, z0 + 1.52), 44 - 4 * k, 2.6 - .3 * t, 3., .4 + .5 * k, t)
     return at
 def s_safe(w, C, g):
     """Not a scratch: small heads come up, somebody waves, the plane shrinks towards the fields."""
     ks = [("C1", "cheer", 1.4), ("C2", "cheer", 1.2), ("C1", "cheer", 1.1), ("M2", "wave", .8), ("F1", "clap", 1.8)]; z0 = Z(24, 4006)
     for i in range(20): k = ks[i % 5 if i < 3 or i % 5 < 3 else 0]; w.cr.put(*[k[0], k[1], g.random(), k[2]], [(24 + g.uniform(-6.5, 5.5), 4004 + g.uniform(-3, 9), math.pi + g.normal(0, .3), g.uniform(.86, 1.02) if k[0][0] == "C" else 1.)], C)
-    def at(t): notrail(); y = 4022 + 27 * t; show.orient(w.pl["YELLOW"], (20 - 3.5 * t, y, z0 + 11.5 + .6 * t), (-.13, 1, .0), (-.30 * math.sin(1.5 * t), 0, 1)); aim((23.2 + .25 * t, 3996.2, z0 + 1.15 + .25 * t), (21.4 - .8 * t, 4020, z0 + 6.2), 56, 9, 4., .4, t)
+    def at(t): notrail(); y = 4022 + 27 * t; show.orient(w.pl["YELLOW"], (20 - 3.5 * t, y, z0 + 11.5 + .6 * t), (-.13, 1, .0), (-.30 * math.sin(1.5 * t), 0, 1)); aim((21.6 + .25 * t, 3996.2, z0 + 1.15 + .25 * t), (21.4 - .8 * t, 4020, z0 + 6.2), 56, 9, 4., .4, t)
     return at
 def s_field(w, C, g):
     """Fields at last: tracking beside it, metre by metre, until its shadow meets the wheels."""
