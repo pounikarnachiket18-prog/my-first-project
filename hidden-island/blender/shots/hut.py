@@ -98,9 +98,9 @@ def face():       # the one at the head of the table
 def found():      # what Ben sees
     A, g = room(); L, fl, bk = supper(g); du = beams(); c = camera((0, -3, 1.6), (0, 1, 1.4), 26); d1 = area((.5, -2.2, 3.0), (0, 1.8, .9), .7, 34, '#8fb4d6'); f1 = area((-2.6, 1.2, 2.5), (.2, 1.4, 1.1), .8, 11, '#5f8fc0'); k1 = area((0, 2.6, .95), (0, 3.2, 1.5), .15, 2.2, '#ffa850')
     def f(t):
-        du(t)
+        du(t); o = sm(t, .3, 2.6); d1.data.energy = 34*o; f1.data.energy = 11*(.15+.85*o)      # the door swings open and the daylight finds them
         for i, (q, l) in enumerate(fl): w = .85+.12*math.sin(t*11+i*2)+.07*math.sin(t*17.3+i); l.data.energy = 24*w; q.scale = (1, 1, .85+.25*w); q.rotation_euler = (R(4*math.sin(t*5+i)), R(5*math.sin(t*3.7+i*2)), 0)
-        k = sm(t, 0, 5); fly(c, (.08-.08*k, -3.45+.9*k, 1.84), (.0, 1.6, 1.20), 24); focus(c, (0, 2.6, 1.2), 4.)
+        k = sm(t, .2, 6.5); fly(c, (.08-.08*k+.012*math.sin(t*1.9), -3.45+1.75*k, 1.84-.10*k+.012*math.sin(t*3.8)), (.0, 1.6+.6*k, 1.20+.10*k), 24+3*k); focus(c, (0, 2.6, 1.2), 4.)
     return f
 if __name__ == '__main__':
     what, out = sys.argv[1:3]; a, b, st = [int(x) for x in sys.argv[3:6]]; w, h, spp, th = [int(x) for x in (sys.argv[6:10] or (720, 1280, 6, 2))]; t0 = time.time(); reset(); shot = globals()[what](); print('built', round(time.time()-t0, 1), 'inks', split_ink()); film(shot, out, range(a, b, st), w, h, spp, th)
