@@ -159,10 +159,19 @@ class Hidden:
     def sign(s, p):   # half-buried board: an eye set inside a falling wave, three notches beneath. Nobody aboard knows it.
         z = s.ground(*p); g = empty('sign', (p[0], p[1], z)); g.rotation_euler = (R(-7), R(9), R(52)); s.sg = g; W = s.wood; D = MATS['oldwood2']; cv = mat('carve', '#1d1613', .3, .95)
         for x in (-.72, .70): ink(tube([(x, .06, -.8), (x+.03, .06, 1.75 if x < 0 else 1.5)], .085, D, 7, g), .014)
-        for i, (h, w, o) in enumerate(((.62, 1.95, .05), (.95, 2.1, -.04), (1.28, 1.8, .06))): ink(box((w, .07, .31), (o, -.03, h), W, .02, (0, R((-1.5, 1, -2.5)[i]), 0), g, True), .012)
-        st = lambda P, w=.028: tube([(x, -.075, z_) for x, z_ in P], w, cv, 6, g)
-        th = np.linspace(0, math.pi, 15); st([(-.46*math.cos(a), .97+.25*math.sin(a)) for a in th]); st([(-.46*math.cos(a), .97-.20*math.sin(a)) for a in th]); st([(.12*math.cos(a), .98+.12*math.sin(a)) for a in np.linspace(0, 6.283, 17)], .03); sphere(.05, (0, -.07, .98), cv, 10, parent=g)
-        st([(-.62, 1.36), (-.35, 1.44), (0, 1.33), (.35, 1.44), (.62, 1.36)]); [st([(x, .70), (x+.03, .56)]) for x in (-.16, 0, .16)]
+        bd = [box((w, .07, .31), (o, -.03, h), W, .02, (0, R((-1.5, 1, -2.5)[i]), 0), g, True) for i, (h, w, o) in enumerate(((.62, 1.95, .05), (.95, 2.1, -.04), (1.28, 1.8, .06)))]; K = []
+        st = lambda P, w=.036: K.append(tube([(x, -.066, z_) for x, z_ in P], w, cv, 4, g, smooth=False))
+        th = np.linspace(-.10, math.pi+.10, 17); st([(-.46*math.cos(a), .97+.25*math.sin(a)) for a in th]); st([(-.46*math.cos(a), .97-.20*math.sin(a)) for a in th]); rg = lambda k, r=.125, w=.034: (r*math.cos(k[0])+w*math.cos(k[1])*math.cos(k[0]), -.066+w*math.sin(k[1]), .98+r*math.sin(k[0])+w*math.cos(k[1])*math.sin(k[0])); N = 24; K.append(mesh('ring', [rg((6.28318*i/N, math.pi/2*j)) for i in range(N) for j in range(4)], [(4*i+j, 4*i+(j+1) % 4, 4*((i+1) % N)+(j+1) % 4, 4*((i+1) % N)+j) for i in range(N) for j in range(4)], cv, smooth=False, parent=g)); K.append(sphere(.055, (0, -.066, .98), cv, 10, parent=g))
+        st([(-.62, 1.36), (-.35, 1.44), (0, 1.33), (.35, 1.44), (.62, 1.36)]); [st([(x, .70), (x+.03, .54)]) for x in (-.16, 0, .16)]
+        for c in K:      # cutters must be closed and face outwards
+            bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(c.data); bm.free()
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+        for q in bd:      # the mark is really cut into the timber: every stroke is subtracted from the boards
+            q.data.materials.append(cv)
+            for c in K: m = q.modifiers.new('cut', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = c; m.solver = 'EXACT'; m.material_mode = 'TRANSFER'
+        dg.update(); new = [bpy.data.meshes.new_from_object(q.evaluated_get(dg)) for q in bd]; assert all(len(me.polygons) > 40 for me in new), [len(me.polygons) for me in new]
+        for q, me in zip(bd, new): q.modifiers.clear(); q.data = me; ink(q, .010)
+        for c in K: bpy.data.objects.remove(c)
     def at(s, t, light=0):
         s.flow.inputs[1].default_value = t*30; s.birds.at(t); s.gl.hide_render = light <= .01; s.glow.default_value = 1.7*light
         for i, m in enumerate(s.mist): m.at(t, i)
