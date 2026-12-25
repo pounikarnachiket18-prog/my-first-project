@@ -39,7 +39,7 @@ def s_fight(w, C, g):
     f_ = cockpit_man(w, C, "YELLOW", "fight")
     def at(t):
         notrail(); f_(t * 1.15)
-        def f(q, sp): R, p = pose(w, *SPIN(q), "YELLOW", sp); rig(R, p, (1.02 - .10 * q, .50, .50), (-.45, -.02, .30), 62, None, 5, 1.7, q, .06 * math.sin(8 * q))
+        def f(q, sp): R, p = pose(w, *SPIN(q), "YELLOW", sp); rig(R, p, (.66 - .06 * q, .20, .50), (-.45, -.01, .34), 66, None, 5, 1.7, q, .06 * math.sin(8 * q))
         blurred(w, t, f, sh=.35)
     return at
 def s_pov(w, C, g):
@@ -58,8 +58,8 @@ def s_jump(w, C, g):
         def f(q, sp):
             R, p = pose(w, *B(q), "YELLOW", sp); s = p + R @ V3(-.2, -.95, -.35); u = max(0., q - tj); p0, _, _ = B(min(q, tj)); d0 = p0 + R @ V3(-.2, -.95, -.35) if u else s
             q0 = d0 + V3(3.6 * u, 36 * u * (1 - .16 * u), -9 * u - 4.9 * u * u) if u else s; e = Matrix.Rotation(1.9 * u, 3, 'X') @ Matrix.Rotation(1.3 * u + 1.2, 3, 'Z') @ Matrix.Rotation(.9 * u, 3, 'Y'); c = Vector((0, 0, 1.)); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = e.to_quaternion(); o.location = Vector(q0) - e @ c + Vector((.15, 0, 0))
-            m = ss(.35, 1.2, q); tg = p * (1 - m) + q0 * m + V3(.5, 0, .1); aim(V3(8.0 - .6 * q, 1420 + 36 * q + 5.4 - 1.2 * q, 268 - 9 * q - 1.6 - 3.8 * u * u), tg, 50, None, 5, 1.1, t)
-        blurred(w, t, f, sh=.3)
+            m = ss(.35, 1.2, q); tg = p * (1 - m) + q0 * m + V3(.3, 0, .1); c0 = V3(8.0 - .6 * q, 1420 + 36 * q + 5.4 - 1.2 * q, 268 - 9 * q - 3.6); c1 = q0 + V3(3.6, 2.6, -.9); n_ = ss(.55, 1.5, q); aim(c0 * (1 - n_) + c1 * n_, tg, 50, None, 5, 1.1, t)
+        blurred(w, t, f, sh=.3, more=(o,))
     return at
 def s_level(w, C, g):
     """Alone, it rights itself: the wings roll level just above the snow and the nose comes up."""
@@ -73,7 +73,7 @@ def s_level(w, C, g):
     return at
 def s_radio(w, C, g):
     """The wingman, eyes wide, looks across at a cockpit with nobody in it."""
-    f_ = cockpit_man(w, C, "Y3", "fight"); F = {"Y3": lambda t: (V3(0, 1150 + 42. * t, 205), V3(0, 1, .01), V3(.08 * math.sin(1.8 * t), 0, 1.)), "YELLOW": lambda t: (V3(11.5 + .6 * math.sin(t), 1156 + 42. * t, 203.6 + .5 * math.sin(1.3 * t)), V3(.02, 1, 0), V3(.12 * math.sin(1.5 * t + 1), 0, 1.))}
+    f_ = cockpit_man(w, C, "Y3", "fight"); F = {"Y3": lambda t: (V3(0, 1150 + 42. * t, 205), V3(0, 1, .01), V3(.08 * math.sin(1.8 * t), 0, 1.)), "YELLOW": lambda t: (V3(11.0 + .4 * math.sin(t), 1144.5 + 42. * t, 204.7 + .3 * math.sin(1.3 * t)), V3(.02, 1, 0), V3(.12 * math.sin(1.5 * t + 1), 0, 1.))}
     def at(t):
         trails(w, t, {"Y3": F["Y3"]}, ("Y3",)); f_(.12 * math.sin(3 * t))
         def f(q, sp): pose(w, *F["YELLOW"](q), "YELLOW", sp); pose(w, V3(0, -900, 300), V3(0, 1, 0), V3(0, 0, 1), "Y2", sp); R, p = pose(w, *F["Y3"](q), "Y3", sp); rig(R, p, (.95 - .10 * q, 2.0 - .22 * q, .62), (-.35, -.9, .22), 58, None, 5, .5, q, 0, .7)
@@ -100,7 +100,7 @@ def s_wash(w, C, g):
             q = max(0., t - hit - (y - y0) * .02); gu = ss(0, .16, q) * math.exp(-.55 * q); an = .12 * math.sin(2.2 * t + ph) + 1.75 * gu; rip = .30 * gu * np.sin(17 * t + 7 * W_ + ph + 3 * U) * W_ + .03 * np.sin(5 * t + 5 * U + ph); fl = max(0., q - .12) if loose else 0.
             X = x0 + x + wd * U + .04 * np.sin(6 * U + ph) * W_ + .8 * fl; L = h * W_; Y_ = y + L * math.sin(an) + rip * math.cos(an) + 10 * fl * math.exp(-.3 * fl); Zz = z0 + zl - .22 * 4 * np.clip((x + wd * U + 4.6) / 9.2, 0, 1) * (1 - np.clip((x + wd * U + 4.6) / 9.2, 0, 1)) - L * math.cos(an) - rip * math.sin(an) + 3.2 * fl - 1.6 * fl * fl
             me.vertices.foreach_set("co", np.stack([X, Y_, Zz], -1).astype(np.float32).ravel()); me.update()
-        show.orient(w.pl["YELLOW"], (x0 + .4, y0 - 24 + 25 * t, z0 + 8.6 + .4 * math.sin(2 * t)), (.02, 1, .02), (.16 * math.sin(2.3 * t), 0, 1)); aim((x0 - .9 + .1 * t, y0 + 11.2, z0 + 1.35), (x0 + .1, y0 + 1, z0 + 3.9 + 1.0 * ss(.4, 1., t)), 58, 9, 4., .5 + 2.6 * ss(.85, 1.05, t) * (1 - ss(1.3, 2.4, t)), t)
+        show.orient(w.pl["YELLOW"], (x0 + .4, y0 - 24 + 25 * t, z0 + 8.6 + .4 * math.sin(2 * t)), (.02, 1, .02), (.16 * math.sin(2.3 * t), 0, 1)); aim((x0 - .9 + .1 * t, y0 + 11.2, z0 + 1.35), (x0 + .1, y0 + 1, z0 + 3.2 + .9 * ss(.4, 1., t)), 58, 9, 4., .5 + 2.6 * ss(.85, 1.05, t) * (1 - ss(1.3, 2.4, t)), t)
     return at
 def s_hide(w, C, g):
     """Under the fruit cart: children squeezed between the wheels, running boots, then the shadow."""
@@ -123,7 +123,7 @@ def s_spire(w, C, g):
 def s_vows(w, C, g):
     """Tight on the couple: smiles freeze, eyes go up, mouths fall open while petals whirl."""
     wd, Y = film._wed(w, C, g); w.cr.put("GRM", "varm", 0, 2.4, [(-.50, Y, math.pi / 2, 1.)], C, .62, False, .15); w.cr.put("BRD", "varm", 0, 2.6, [(.50, Y, -math.pi / 2, 1.06)], C, .62, False, .05); party(w, C, g, Y, .2); pt = petals(C, Y, g)
-    def at(t): notrail(); pt(t, .10); show.orient(w.pl["YELLOW"], (.5, Y - 6 + 26 * t, Z(0, Y) + 9.2), (0, 1, .02), (.1, 0, 1)); k = ss(.0, 1.6, t); aim((.55 - .28 * t, Y - 1.95 + .12 * t, Z(0, Y) + 1.98), (0, Y + .05, Z(0, Y) + 2.20), 44 - 3 * k, 2., 3.4, .5 + 1.2 * (1 - ss(.2, 1., t)), t)
+    def at(t): notrail(); pt(t, .10); show.orient(w.pl["YELLOW"], (.5, Y - 6 + 26 * t, Z(0, Y) + 9.2), (0, 1, .02), (.1, 0, 1)); k = ss(.0, 1.6, t); aim((.55 - .28 * t, Y - 1.95 + .12 * t, Z(0, Y) + 2.02), (-.44 + 1.06 * ss(.75, 1.25, t), Y + .02, Z(0, Y) + 2.24), 38 - 3 * k, 2., 3.4, .5 + 1.2 * (1 - ss(.2, 1., t)), t)
     return at
 def s_teach(w, C, g):
     """The teacher sees it first and shouts; the children behind her are still playing."""
@@ -143,7 +143,7 @@ def s_field(w, C, g):
     def F(q): p = pf(q); b = .10 * math.sin(2.1 * q); return V3(p[0], p[1], Z(p[0], p[1]) + p[2]), pf(q + .03) - pf(q - .03), V3(math.sin(b), 0, math.cos(b))
     def at(t):
         notrail()
-        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); aim(V3(-8.8 + .7 * q, p[1] + 6.6 - 1.8 * q, max(Z(-8, p[1]) + .9, p[2] - 1.5 + .2 * q)), p + V3(.6, .6, -.45), 52, None, 5, .7, t)
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); aim(V3(-8.8 + .7 * q, p[1] + 6.6 - 1.8 * q, max(Z(-8, p[1]) + .9, p[2] - 1.5 + .2 * q)), p + V3(.6, -.7, -.45), 54, None, 5, .7, t)
         blurred(w, t, f, sh=.35)
     return at
 def parked(w):
@@ -155,14 +155,14 @@ def s_near(w, C, g):
     x, y, zz = parked(w); who = [("M1", "walk"), ("F1", "walk"), ("M3", "walk"), ("F2", "walk"), ("M2", "walk"), ("F4", "walk"), ("F3", "walk")]; n = 0
     for i in range(30):
         a = -1.25 + 2.5 * (i / 29) + g.normal(0, .06) - .15; R = 8.2 + 5.5 * g.random(); px, py = x - R * math.cos(a), y - .8 + R * math.sin(a); h = math.atan2(x - px, -(y - .8 - py)); w.cr.put(*who[i % 7], g.random(), g.uniform(.72, .85), [(px, py, h, g.uniform(.96, 1.04))], C, move=lambda a, t: (a[:, 0] + np.sin(a[:, 2]) * .95 * t, a[:, 1] - np.cos(a[:, 2]) * .95 * t, a[:, 2]))
-    def at(t): notrail(); idle_at(w, t, x, y, zz); aim((x + 6.4 - .3 * t, y + 5.6 - .3 * t, zz + .55 + .25 * t), (x - 1.6, y - .4, zz + .05), 58, None, 4, .25, t)
+    def at(t): notrail(); idle_at(w, t, x, y, zz); aim((x + 6.6 - .3 * t, y + 7.0 - .3 * t, zz + 2.1 + .2 * t), (x - 2.0, y - 1.0, zz - .1), 58, None, 4, .25, t)
     return at
 def s_nobody(w, C, g):
     """Over their shoulders, up to the sill, and in: two seats, a swinging strap, nobody."""
     x, y, zz = parked(w); R0 = 2.9
-    for (nm, cl), dx, dy, h in ((("F1", "gaspm"), -2.35, .55, .0), (("M5", "gasp"), -2.5, -1.05, .1), (("F4", "gaspm"), 2.0, .5, 0), (("GM1", "gaspc"), 2.25, -.9, 0), (("F2", "gaspm"), 2.9, .1, 0), (("F3", "gaspm"), -3.1, -.2, 0)): px, py = x + dx, y + dy; w.cr.put(nm, cl, 0, 1.2, [(px, py, math.atan2(x - px, -(y - .3 - py)) + h, 1.)], C, 0., False, 1.0 + .2 * abs(dy))
+    for (nm, cl), dx, dy, h in ((("F1", "gaspm"), -2.0, -2.5, .0), (("M5", "gasp"), -2.4, -1.6, .1), (("F4", "gaspm"), 2.0, .5, 0), (("GM1", "gaspc"), 2.25, -.9, 0), (("F2", "gaspm"), 2.9, .1, 0), (("F3", "gaspm"), -3.3, -1.0, 0)): px, py = x + dx, y + dy; w.cr.put(nm, cl, 0, 1.2, [(px, py, math.atan2(x - px, -(y - .3 - py)) + h, 1.)], C, 0., False, 1.0 + .2 * abs(dy))
     def at(t):
-        notrail(); idle_at(w, t, x, y, zz); k = ss(.2, 2.8, t); aim((x - 3.7 + 2.45 * k, y + 1.75 - 1.05 * k, zz + 1.02 - .10 * k), (x + .15, y - .35 - .1 * k, zz + .18 - .10 * k), 52, None, 4, .35, t)
+        notrail(); idle_at(w, t, x, y, zz); k = ss(.2, 2.8, t); aim((x - 3.7 + 2.45 * k, y + 1.75 - 1.05 * k, zz + .42 + .06 * k), (x + .15, y - .35 - .15 * k, zz + .16 - .04 * k), 52, None, 4, .35, t)
     return at
 def s_rise(w, C, g):
     """The camera climbs away: one yellow plane, one long scar in the snow, a ring of people."""
@@ -172,4 +172,4 @@ def s_rise(w, C, g):
     for i in range(62): a = 2 * math.pi * i / 62 + g.normal(0, .04); R = 7.4 + 2.6 * g.random(); px, py = x + R * math.cos(a), y - 1.4 + R * math.sin(a); w.cr.put(*who[i % 8], g.random(), .001 if i % 3 else g.uniform(.5, .9), [(px, py, math.atan2(x - px, -(y - 1.4 - py)), g.uniform(.95, 1.05))], C)
     def at(t): notrail(); idle_at(w, t, x, y, zz); k = ss(-1.5, 9, t); a = -.9 + .10 * t; R = 11 + 26 * k; aim((x + R * math.sin(a), y - R * math.cos(a), zz + 5 + 44 * k), (x, y - 1 + 4 * k, zz + 1.2), 48, None, 4, .12, t)
     return at
-MORE = dict(happy=(s_happy, 2.6, 1.45), hush=(s_hush, 2.6, 1.45), fight=(s_fight, 2.6, .95), pov=(s_pov, 1.6, .75), jump=(s_jump, 2.4, .8), level=(s_level, 2.8, .8), radio=(s_radio, 3.4, .9), wash=(s_wash, 2.8, 1.0), hide=(s_hide, 2.6, 1.25), spire=(s_spire, 1.8, .85), vows=(s_vows, 2.0, .95), teach=(s_teach, 2.2, .95), safe=(s_safe, 2.6, .9), field=(s_field, 3.0, .75), near=(s_near, 3.2, .75), nobody=(s_nobody, 3.4, .85), rise=(s_rise, 7.0, .72))
+MORE = dict(happy=(s_happy, 2.6, 1.45), hush=(s_hush, 2.6, 1.45), fight=(s_fight, 2.6, 1.5), pov=(s_pov, 1.6, .75), jump=(s_jump, 2.4, .8), level=(s_level, 2.8, .8), radio=(s_radio, 3.4, .9), wash=(s_wash, 2.8, 1.0), hide=(s_hide, 2.6, 1.25), spire=(s_spire, 1.8, .85), vows=(s_vows, 2.0, .95), teach=(s_teach, 2.2, .95), safe=(s_safe, 2.6, .9), field=(s_field, 3.0, .75), near=(s_near, 3.2, .75), nobody=(s_nobody, 3.4, .85), rise=(s_rise, 7.0, .72))

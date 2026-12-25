@@ -252,9 +252,9 @@ def s_land(w, C, g):
 # ------------------------------------------------------------------ action close-ups: cameras bolted to, or skimming past, the plane
 def pose(w, p, fw, up, nm="YELLOW", spin=0.):
     show.orient(w.pl[nm], p, fw, up); pr = bpy.data.objects[nm + "_prop"]; pr.rotation_euler = (spin, 0, 0); return np.array(w.pl[nm].rotation_quaternion.to_matrix()), np.array(p, float)
-def blurred(w, t, f, names=("YELLOW",), sh=.5):
+def blurred(w, t, f, names=("YELLOW",), sh=.5, more=()):
     """Keys plane, propeller and camera one frame either side of t, so that Cycles streaks whatever really moves against the lens."""
-    sc = bpy.context.scene; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = sh; _T[0] = t; obs = [w.pl[n] for n in names] + [bpy.data.objects[n + "_prop"] for n in names]
+    sc = bpy.context.scene; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = sh; _T[0] = t; obs = [w.pl[n] for n in names] + [bpy.data.objects[n + "_prop"] for n in names] + list(more)
     for k, dt in ((0, -1 / FPS), (2, 1 / FPS), (1, 0.)):
         f(t + dt, .62 * dt * FPS + 1.9 * t * FPS)
         for o in obs + [sc.camera]:
