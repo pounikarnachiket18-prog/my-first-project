@@ -68,7 +68,7 @@ def s_level(w, C, g):
     c = V3(-7., 2016, Z(-7, 2016) + 3.4)
     def at(t):
         notrail()
-        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); aim(c, p + V3(0, 0, .2), 30 + 22 * ss(1.2, 2.1, t), None, 5, .5 + 1.8 * ss(1.4, 2.1, t), t)
+        def f(q, sp): R, p = pose(w, *F(q), "YELLOW", sp); aim(c, p + V3(0, 0, .2), 15 + 9 * ss(.5, 1.2, t) + 28 * ss(1.2, 2.1, t), None, 5, .5 + 1.8 * ss(1.4, 2.1, t), t)
         blurred(w, t, f, sh=.35)
     return at
 def s_radio(w, C, g):
