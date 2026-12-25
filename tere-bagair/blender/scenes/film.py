@@ -1,14 +1,14 @@
 """Shot renderer: film.py S01,S05 [--at .1,.6] | [--fps 6] [--res 360] [--spp 12] [--mb] -> tmp/stills or tmp/frames/<res>_<fps>/SNN_ffff.jpg"""
 import sys, os, bpy, math, time, argparse, numpy as np; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")); from mathutils import Vector, Matrix
-from lib import sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people, fireworks
+from lib import places, sets, shots as SH, act, stage, drape, world as W, materials as M, anim as an, people, fireworks
 a = argparse.ArgumentParser(); a.add_argument("ids"); a.add_argument("--at"); a.add_argument("--fps", type=float, default=6); a.add_argument("--res", type=int, default=360); a.add_argument("--spp", type=int, default=12); a.add_argument("--mb", action="store_true"); a.add_argument("--pad", type=int, default=0); a.add_argument("--fast", action="store_true"); a = a.parse_args(); T = os.path.abspath(os.path.join(stage.B, "..", "..", "tmp"))
 want = [s for s in SH.S if (a.ids == "all" or a.at or s["id"] not in SH.OUT) if a.ids == "all" or s["id"] in a.ids.split(",") or s["set"] in a.ids.split(",")]
 def outs(s):
     d = s["b"]-s["a"]
     if a.at: return [(f"{T}/stills/{s['id']}_{int(float(q)*100):02d}.jpg", float(q)*d) for q in a.at.split(",")]
-    f0, f1 = math.ceil(s["a"]*a.fps-1e-6), math.ceil(SH.ENDS.get(s["id"], s["b"])*a.fps-1e-6); return [(f"{T}/frames/{a.res}_{a.fps:g}/{s['id']}_{f:04d}.jpg", f/a.fps-s["a"]) for f in range(max(0, f0-a.pad), min(f1+a.pad, int(120*a.fps)))]      # pad: spare frames past each cut for the transitions
+    f0, f1 = (math.ceil(q*a.fps-1e-6) for q in SH.USE.get(s["id"], (s["a"], s["b"]))); return [(f"{T}/frames/{a.res}_{a.fps:g}/{s['id']}_{f:04d}.jpg", f/a.fps-s["a"]) for f in range(max(0, f0-a.pad), f1+a.pad)]      # pad: spare frames past each cut for the transitions
 def load(name):
-    bpy.ops.wm.read_factory_settings(use_empty=True); E = sets.SETS[name](); act.an.USED.clear(); act.an.LAST.clear(); sc = bpy.context.scene
+    bpy.ops.wm.read_factory_settings(use_empty=True); E = {**sets.SETS, **places.PLACES}[name](); act.an.USED.clear(); act.an.LAST.clear(); sc = bpy.context.scene
     for n in ("ISHAAN", "MEHER"):
         with bpy.data.libraries.load(f"{stage.B}/chr_{n}.blend") as (x, y): y.collections = [c for c in x.collections if c.startswith("CHR_")]
         [sc.collection.children.link(c) for c in y.collections]
@@ -27,14 +27,14 @@ def load(name):
         if len(tv):
             D = np.array([np.sqrt(((co[tv]-c)**2).sum(1)).min() if abs(c[0]) > .2 else 9 for c in co]); w = np.clip(1-D/.045, 0, 1); w = w*w*(3-2*w); nr_ = np.array([v.normal[:] for v in me.vertices]); co += nr_*(w*.0085)[:, None]; me.vertices.foreach_set("co", co.ravel()); me.update()
     E["people"] = people.People(name, E); return E, act.Actor("Ishaan"), act.Actor("Meher"), l
-KEY = dict(haveli0=(20, "#dfe6ff", 10, "#c9d6ff"), lane=(13, "#ffdcb8", 16, "#8fb0ff"), lake=(16, "#ffdcc0", 0, "#ffffff"), haveli=(16, "#ffe6cc", 0, "#ffffff"), garden=(16, "#ffe6cc", 0, "#ffffff"), forest=(30, "#fff0dc", 0, "#ffffff"), colonnade=(24, "#ffe8d0", 0, "#ffffff"), roof=(13, "#ffdab4", 14, "#a9c0ff"))
-EXPO = dict(haveli0=.75, lane=.55, colonnade=.45, forest=.75, roof=.3)
+KEY = dict(haveli0=(20, "#dfe6ff", 10, "#c9d6ff"), lane=(13, "#ffdcb8", 16, "#8fb0ff"), lake=(16, "#ffdcc0", 0, "#ffffff"), haveli=(16, "#ffe6cc", 0, "#ffffff"), garden=(16, "#ffe6cc", 0, "#ffffff"), forest=(30, "#fff0dc", 0, "#ffffff"), colonnade=(24, "#ffe8d0", 0, "#ffffff"), roof=(13, "#ffdab4", 14, "#a9c0ff"), baoli=(20, "#ffe6cc", 0, "#ffffff"), sheesh=(15, "#ffd2a0", 9, "#ffb870"), mustard=(20, "#ffe8c8", 0, "#ffffff"), snow=(15, "#ffdcc4", 8, "#ffb27a"), desert=(20, "#ffcfa4", 0, "#ffffff"), camp=(14, "#ffcf9c", 13, "#a9c0ff"))
+EXPO = dict(baoli=.25, sheesh=.3, camp=.35, snow=.1, haveli0=.75, lane=.55, colonnade=.45, forest=.75, roof=.3)
 def rig(fr, st, A, ls):
     """key and rim follow the face nearest the lens, fade with distance so wide shots keep the natural light"""
     c = Vector(fr["cam"]); H = [a.w("head")+Vector((0, 0, .06)) for a in A if a.rig.location.z > -40]; k, r = ls
     if not H: k.data.energy = r.data.energy = 0; return
     h = min(H, key=lambda q: (q-c).length); v = c-h; v.z = 0; v = v.normalized() if v.length > .05 else Vector((0, -1, 0)); s = Vector((-v.y, v.x, 0)); D = (c-h).length; w = 1 if D < 3 else max(.25, 1.6-D*.2); e, col, e2, col2 = KEY[st]
-    k.visible_glossy = D < 3.2      # in wide shots the key would mirror as a white patch on the marble
+    k.visible_glossy = D < 1.9      # catchlight for close faces only; further away the key would show as a disc on silk and marble
     if "light" in fr: k.location, to, p, col = Vector(fr["light"][0]), Vector(fr["light"][1]), fr["light"][2], fr["light"][3]
     else: d = 1.5; k.location = h+(v*.75+s*.8).normalized()*d+Vector((0, 0, .55)); to = h; p = e*w
     k.data.energy = p; k.data.color = W.srgb(col); k.rotation_euler = (to-k.location).to_track_quat('-Z', 'Y').to_euler(); r.location = h-v*1.5-s*.9+Vector((0, 0, 1.0)); r.rotation_euler = (h-r.location).to_track_quat('-Z', 'Y').to_euler(); r.data.energy = e2*w; r.data.color = W.srgb(col2)
@@ -51,7 +51,7 @@ def pose(E, I, H, s, t, f):
         [A.rig.keyframe_insert(k, frame=f) for k in ("location", "rotation_euler")]
     return fr
 # where the moon hangs: azimuth from +Y, elevation, apparent width in degrees. Lane shots without an entry get it at the end of the street they look down
-MOON = dict(S00=(-14, 20, 15), S25=(-38, 21, 11), S39=(-14, 23, 15), S40=(10, 44, 13), S41=(-17, 9, 10), S42=(5, 15, 15), S43=(0, 45, 11), S44=(33, 4, 9), S45=(7, 6, 12), S08=(4, 36, 17), S16=(3, 15, 14), S14=(-9, 15, 12))
+MOON = dict(S00=(-14, 20, 15), S25=(-38, 21, 11), S39=(-14, 23, 15), S40=(10, 44, 13), S41=(-17, 9, 10), S42=(5, 15, 15), S43=(0, 45, 11), S44=(33, 4, 9), S45=(7, 6, 12), S49=(6, 15, 15), S56=(4, 16, 15), S58=(-6, 19, 15), S08=(4, 36, 17), S16=(3, 15, 14), S14=(-9, 15, 12))
 def luna(E, s, fr, t):
     if "luna" not in E: return
     v = Vector(fr["at"])-Vector(fr["cam"]); az, el, deg = MOON.get(s["id"], (0 if v.y > 0 else 176, 23, 15)); W.aim_moon(E["luna"], fr["cam"], az, el, deg); n = sc.world.node_tree.nodes.get("twinkle")

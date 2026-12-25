@@ -71,6 +71,7 @@ class Actor:
     def look(s, at, head=.8, eyes_=1., roll=0, gaze=None):
         """turn neck+head part of the way to a world point, eyes make up the rest"""
         P = s.P; e = (P.head("eye.L")+P.head("eye.R"))/2; c = s.I@Vector(at); base = -(P.M("head").to_3x3()@s.P.rest["head"].to_3x3().inverted()@Vector((0, 1, 0))); d = (c-e).normalized(); yaw = lambda v: math.degrees(math.atan2(v.x, -v.y)); pit = lambda v: -math.degrees(math.asin(max(-1, min(1, v.normalized().z)))); dy, dp = yaw(d)-yaw(base), pit(d)-pit(base)
+        if "Meher" in s.rig.name: dp = max(dp, -15/max(head, .1))      # her long front lock is carried by the head: past this it would lift off the shoulder, so the eyes do the rest
         for n, q in (("neck01", .2), ("neck02", .2), ("neck03", .15), ("head", .45)): P.rot(n, x=dp*head*q, z=dy*head*q, y=roll*q)
         c = s.I@Vector(gaze) if gaze is not None else c
         for E in "LR":

@@ -105,7 +105,7 @@ const Finish: React.FC = () => {
     <>
       <AbsoluteFill style={{background: "radial-gradient(ellipse at 50% 48%, transparent 58%, rgba(10,4,12,.34) 100%)"}} />
       <svg width="100%" height="100%" style={{position: "absolute", opacity: 0.055, mixBlendMode: "overlay"}}><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={2} seed={seed} /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#grain)" /></svg>
-      <AbsoluteFill style={{background: "#120a0c", opacity: interpolate(f, [d - 0.6 * fps, d - 1], [0, 1], clamp)}} />
+      <AbsoluteFill style={{background: "#120a0c", opacity: interpolate(f, [d - 1.2 * fps, d - 1], [0, 1], clamp)}} />
     </>
   );
 };
@@ -139,7 +139,7 @@ export const Film: React.FC<Props> = (p) => {
       })}
       <Finish />
       {p.slate ? <Slate /> : null}
-      <Audio src={staticFile("song_cut.wav")} volume={(f) => interpolate(f, [d - 0.8 * fps, d - 1], [1, 0], clamp)} />
+      <Audio src={staticFile("song_cut.wav")} />
     </AbsoluteFill>
   );
 };

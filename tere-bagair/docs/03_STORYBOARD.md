@@ -431,7 +431,238 @@
 - **Light:** Sun behind her, skirt as a crimson sail  
 - **Out:** Petal blows to lens, 115.38
 
-### S47 · 1:31.73–1:33.73 · The petal comes home
+### S49 · 1:31.73–1:34.13 · He searches the old stepwell
+
+![S49](../review/frames/S49.jpg)
+
+- **Place:** Royal stepwell  
+- **Song:** My search  
+- **Frame:** Close to extreme wide. Over the green water, rising. 32 to 20 mm  
+- **Camera move:** Pulls back from him until the zigzag stairs fill the frame; she is already there, higher up  
+- **Light:** Morning sun on carved sandstone, lamps on the ledges  
+- **Out:** Push on
+
+### S62 · 1:34.13–1:36.56 · He looks up, and there she is
+
+![S62](../review/frames/S62.jpg)
+
+- **Place:** Royal stepwell  
+- **Song:** Your charm  
+- **Frame:** Medium two-shot in height. Low behind his shoulder, looking up the steps. 35 mm  
+- **Camera move:** Rises over his shoulder towards her  
+- **Light:** Sun on her from above, flames at her feet  
+- **Out:** Flare to flame
+
+### S50 · 1:36.56–1:39.06 · She turns to him
+
+![S50](../review/frames/S50.jpg)
+
+- **Place:** Mirror palace  
+- **Song:** Your charm  
+- **Frame:** Close-up. Eye level. 65 mm  
+- **Camera move:** Her turn finishes on the lens, hair and dupatta arrive a beat later  
+- **Light:** A thousand small mirrors, each holding a flame  
+- **Out:** Curtain whip
+
+### S63 · 1:39.06–1:41.52 · The still centre
+
+![S63](../review/frames/S63.jpg)
+
+- **Place:** Mirror palace  
+- **Song:** Your charm  
+- **Frame:** Top-down full figure. From the dome, straight down. 20 mm  
+- **Camera move:** Slow turn against her turn; rings of flame around the skirt  
+- **Light:** Two rings of oil lamps  
+- **Out:** Rotation carries over
+
+### S51 · 1:41.52–1:44.27 · Found
+
+![S51](../review/frames/S51.jpg)
+
+- **Place:** Mirror palace  
+- **Song:** Let it remain  
+- **Frame:** Close two-shot. Eye level. 60 mm  
+- **Camera move:** Slow half orbit, foreheads almost touching, the mirrors turning behind them  
+- **Light:** Warm flames near and far  
+- **Out:** Flare to flame
+
+### S52 · 1:44.27–1:47.65 · One flame, two pairs of hands
+
+![S52](../review/frames/S52.jpg)
+
+- **Place:** Lake and ghat, sunset  
+- **Song:** God grant that this madness remains  
+- **Frame:** Medium two-shot. From the water, just below the eyes. 45 mm  
+- **Camera move:** Slow push as they lift one lamp together  
+- **Light:** Dusk behind, flame on both faces  
+- **Out:** Tilt down to the water
+
+### S64 · 1:47.65–1:50.09 · First snow
+
+![S64](../review/frames/S64.jpg)
+
+- **Place:** Snow valley  
+- **Song:** God grant  
+- **Frame:** Close-up. Eye level. 60 mm  
+- **Camera move:** Drifts in as she catches the snow in her palms and looks up  
+- **Light:** Blue dusk, warm house light behind  
+- **Out:** Breath of white
+
+### S65 · 1:50.09–1:53.41 · The whole valley
+
+![S65](../review/frames/S65.jpg)
+
+- **Place:** Snow valley  
+- **Song:** This madness  
+- **Frame:** Medium two-shot to extreme wide. From beside them to high over the pines. 35 to 20 mm  
+- **Camera move:** Explosive pull-back on the hit: two figures, clearing, forest, mountains  
+- **Light:** Last pink light on the peaks, one lit house  
+- **Out:** Push back in
+
+### S66 · 1:53.41–1:56.29 · Warm in the snow
+
+![S66](../review/frames/S66.jpg)
+
+- **Place:** Snow valley  
+- **Song:** May it remain  
+- **Frame:** Close two-shot. Eye level. 55 mm  
+- **Camera move:** Slow arc, snow in their hair, the lit house behind  
+- **Light:** Cold blue air, warm window light  
+- **Out:** Flower wipe
+
+### S53 · 1:56.29–1:58.31 · Hand in hand
+
+![S53](../review/frames/S53.jpg)
+
+- **Place:** Mustard field  
+- **Song:** Your faithfulness  
+- **Frame:** Close on their hands. Hip height, following. 45 mm  
+- **Camera move:** Follows their joined hands along the path through the mustard  
+- **Light:** Sun between them  
+- **Out:** Flower wipe
+
+### S67 · 1:58.31–2:00.29 · Into the yellow
+
+![S67](../review/frames/S67.jpg)
+
+- **Place:** Mustard field  
+- **Song:** All my happiness  
+- **Frame:** Low wide. Flower height, moving back. 22 mm  
+- **Camera move:** They run at the lens, the field streaming past  
+- **Light:** Low sun behind them  
+- **Out:** Spin
+
+### S55 · 2:00.29–2:02.71 · Round and round
+
+![S55](../review/frames/S55.jpg)
+
+- **Place:** Mustard field  
+- **Song:** You are the reason  
+- **Frame:** Full figure. Low, circling against them. 24 mm  
+- **Camera move:** They lean back and spin, holding both hands  
+- **Light:** Sun crosses between them  
+- **Out:** Carries the spin on
+
+### S68 · 2:02.71–2:04.93 · The same walk: desert
+
+![S68](../review/frames/S68.jpg)
+
+- **Place:** Desert, sunset  
+- **Song:** Wherever I go  
+- **Frame:** Medium two-shot. Chest height, moving back with them. 32 mm  
+- **Camera move:** One stride carried through four places, same framing  
+- **Light:** Huge sun sinking behind the dunes  
+- **Out:** Match cut on their stride
+
+### S69 · 2:04.93–2:06.44 · The same walk: snow
+
+![S69](../review/frames/S69.jpg)
+
+- **Place:** Snow valley  
+- **Song:** It feels like  
+- **Frame:** Medium two-shot. Chest height, moving back with them. 32 mm  
+- **Camera move:** Same framing and stride  
+- **Light:** Blue dusk  
+- **Out:** Match cut on their stride
+
+### S70 · 2:06.44–2:07.68 · The same walk: mustard
+
+![S70](../review/frames/S70.jpg)
+
+- **Place:** Mustard field  
+- **Song:** Your gathering  
+- **Frame:** Medium two-shot. Chest height, moving back with them. 32 mm  
+- **Camera move:** Same framing and stride  
+- **Light:** Low gold sun  
+- **Out:** Match cut on their stride
+
+### S71 · 2:07.68–2:09.35 · The same walk: mirrors
+
+![S71](../review/frames/S71.jpg)
+
+- **Place:** Mirror palace  
+- **Song:** Your gathering  
+- **Frame:** Medium two-shot. Chest height, moving back with them. 32 mm  
+- **Camera move:** Same framing and stride  
+- **Light:** Flames repeated without end  
+- **Out:** Match cut on their stride
+
+### S72 · 2:09.35–2:11.91 · Inside the sun
+
+![S72](../review/frames/S72.jpg)
+
+- **Place:** Desert, sunset  
+- **Song:** Your gathering  
+- **Frame:** Full figures, silhouette. Low on the sand. 75 mm  
+- **Camera move:** Long lens, slow sideways drift; the sun is bigger than the two of them  
+- **Light:** Backlight only  
+- **Out:** Sun flares to lantern
+
+### S58 · 2:11.91–2:15.00 · Waltz in the desert camp
+
+![S58](../review/frames/S58.jpg)
+
+- **Place:** Desert camp, night  
+- **Song:** Your gathering  
+- **Frame:** Full figure. Knee height. 24 mm  
+- **Camera move:** Orbits against their turn inside a ring of lanterns  
+- **Light:** Moon, lit tents, lanterns on the sand  
+- **Out:** Lantern glow
+
+### S59 · 2:15.00–2:17.94 · Held, with the whole lake behind
+
+![S59](../review/frames/S59.jpg)
+
+- **Place:** Lake and ghat, sunset  
+- **Song:** You, in such a way, in my life  
+- **Frame:** Medium two-shot. From the steps above, over the water. 40 mm  
+- **Camera move:** Quarter orbit around the embrace  
+- **Light:** Last sun over the water palace  
+- **Out:** Pull back
+
+### S60 · 2:17.94–2:21.96 · SHAAMIL, in floating lamps
+
+![S60](../review/frames/S60.jpg)
+
+- **Place:** Lake and ghat, sunset  
+- **Song:** Part of me  
+- **Frame:** Wide with word. High over the steps, looking down on the water. 24 mm  
+- **Camera move:** Rises from one floating lamp until the word can be read, the two of them at the water's edge  
+- **Light:** Evening. The word is made only of small flames on black water  
+- **Out:** Dissolve on the last word
+
+### S54 · 2:21.96–2:24.40 · Higher
+
+![S54](../review/frames/S54.jpg)
+
+- **Place:** Courtyard, in bloom  
+- **Song:** Closing music  
+- **Frame:** Medium, on the swing's arc. Seat height, moving with her. 28 mm  
+- **Camera move:** She swings into the lens, laughing; he pushes from behind  
+- **Light:** Golden court, petals in the air  
+- **Out:** Petal wipe
+
+### S47 · 2:24.40–2:26.82 · The petal comes home
 
 ![S47](../review/frames/S47.jpg)
 
@@ -440,9 +671,9 @@
 - **Frame:** Extreme close-up. Seat level, same as shot one. 60 mm  
 - **Camera move:** Exact reverse of the opening frame; her hand settles over the petal, his over hers  
 - **Light:** Golden instead of blue  
-- **Out:** Match on action, 117.38
+- **Out:** Match on action
 
-### S48 · 1:33.73–1:36.35 · Nothing missing
+### S48 · 2:26.82–2:30.00 · Nothing missing
 
 ![S48](../review/frames/S48.jpg)
 

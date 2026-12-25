@@ -1,4 +1,4 @@
-"""TERE BAGAIR - the 51 shots. One source for camera, acting, light, cut points, storyboard text and the edit.
+"""TERE BAGAIR - the shots. One source for camera, acting, light, cut points, storyboard text and the edit.
 
 f(E, I, H, t, u) poses Ishaan (I) and Meher (H) at t seconds into the shot (u = t/duration) and returns the camera.
 Actors face -Y at rz=0. Times are film seconds; every cut sits on a measured accent or phrase of the supplied song.
@@ -234,15 +234,88 @@ def _(E, I, H, t, u):
 def _(E, I, H, t, u):
     a = 60+62*ease(u); c = V((1.65, -18, 0)); put(I, c, a); I.stand(); up = .34*math.sin(math.pi*min(1, u*1.05))**.7; f = V((math.sin(R(a)), -math.cos(R(a)), 0)); put(H, c+f*.47+V((0, 0, up)), a+180); H.stand(); H.P.rot("spine02", x=8); s = V((f.y, -f.x, 0)); [I.hand(S_, H.w("spine04")+s*x-f*.05, (f+V((0, 0, .5))), s*(1 if x > 0 else -1), 16) for S_, x in (("R", .15), ("L", -.15))]; [H.hand(S_, I.w("clavicle."+("L" if S_ == "R" else "R"))+f*-.02+V((0, 0, .06))+s*x, -f, (0, 0, 1), 16) for S_, x in (("R", -.10), ("L", .10))]; I.look(H.eyes(), .8); H.look(I.eyes(), .8); alive(I, t, dict(joy=.8), 1); alive(H, t, dict(joy=1), 2); H.dr = dict(turn=R(28)*math.sin(math.pi*u), lift=.02, wind=V((.5, 0, .1))); rain(E, t, ((-1, 4.5), (-21, -15), (.2, 5)), 130, 12, .4, key="r46"); return dict(cam=orb((c.x, c.y), 2.7, lp(-62, -12, u), .62), at=c+V((0, 0, 1.24)), lens=27, f=4, focus=H.w("head"))
 # ================================================================ IX. The seat is no longer empty
-@shot("S47", 115.38, 117.38, "haveli", "The petal comes home", "'My search...'", "Extreme close-up", "Seat level, same as shot one", "Exact reverse of the opening frame; her hand settles over the petal, his over hers", "60 mm", "Golden instead of blue", "Match on action, 117.38")
+@shot("S47", 115.38, 117.80, "haveli", "The petal comes home", "'My search...'", "Extreme close-up", "Seat level, same as shot one", "Exact reverse of the opening frame; her hand settles over the petal, his over hers", "60 mm", "Golden instead of blue", "Match on action")
 def _(E, I, H, t, u):
     s = swing(E, t, 2.2); couple_seat(I, H, s, t, u); petal(E, s+V((.0, -.17, .012+.25*(1-ease(u*2.4)))), (R(4)+3*(1-ease(u*2.4)), .05, .7), 1.); p = s+V((.0, -.15, .02)); return dict(cam=p+V((lp(.03, .0, u), lp(-.42, -.60, u), lp(.20, .27, u))), at=p+V((0, 0, .025)), lens=52, f=2.6, focus=p+V((0, .0, .02)))
-@shot("S48", 117.38, 120.00, "haveli", "Nothing missing", "Final phrase and last note", "Medium to extreme wide", "Eye level rising to the opening height", "The opening pull-back repeated, now with two people and all the colour", "40 to 21 mm", "Golden hour, petals falling", "Soft fade on the last 0.6 s with the audio")
+@shot("S48", 117.80, 120.98, "haveli", "Nothing missing", "Final phrase and last note", "Medium to extreme wide", "Eye level rising to the opening height", "The opening pull-back repeated, now with two people and all the colour", "40 to 21 mm", "Golden hour, petals falling", "Soft fade on the last 0.6 s with the audio")
 def _(E, I, H, t, u):
-    s = swing(E, t+2., 2.2); couple_seat(I, H, s, t+2., 1.); petal(E, s, (0, 0, 0), 0); rain(E, t, ((-5, 5), (-6, 5), (.0, 7)), 420, 3); k = ease(u*1.02); q = k**1.6; return dict(cam=s+V((lp(.1, 0, q), lp(-1.9, -6.1, q), lp(.75, 4.0, q))), at=mv(s+V((0, .05, .72)), (0, .2, 1.05), q), lens=lp(38, 20, q**.7), f=lp(3, 8, q), focus=I.w("head").lerp(H.w("head"), .5))
+    s = swing(E, t+2.42, 2.2); couple_seat(I, H, s, t+2.42, 1.); petal(E, s, (0, 0, 0), 0); rain(E, t, ((-5, 5), (-6, 5), (.0, 7)), 420, 3); k = ease(u*1.02); q = k**1.6; return dict(cam=s+V((lp(.1, 0, q), lp(-1.9, -6.1, q), lp(.75, 4.0, q))), at=mv(s+V((0, .05, .72)), (0, .2, 1.05), q), lens=lp(38, 20, q**.7), f=lp(3, 8, q), focus=I.w("head").lerp(H.w("head"), .5))
+# ================================================================ X. THE LAST VERSE - what I searched for stays
+@shot("S49", 121.00, 123.40, "baoli", "He searches the old stepwell", "My search", "Close to extreme wide", "Over the green water, rising", "Pulls back from him until the zigzag stairs fill the frame; she is already there, higher up", "32 to 20 mm", "Morning sun on carved sandstone, lamps on the ledges", "Push on")
+def _(E, I, H, t, u):
+    walk(I, (-1.9, 5.48, .16), 90, t+.2, .62, .52, 2, look=(22*math.sin(1+t*2.2), -8)); alive(I, t, dict(longing=.4, wonder=.5), 1); walk(H, (2.7, 7.58, 2.76), -90, t+.4, .62, .46, 0, .12); H.look(I.w("head"), .5); alive(H, t, dict(smile=1), 2); H.dr["wind"] = V((.7, -.3, .2)); rain(E, t, ((-7, 7), (-6, 6), (0, 9)), 160, 9, .4, key="r49"); h = I.w("head"); k = ease(u*1.02); return dict(cam=mv((h.x+.7, 2.7, 1.75), (0, -8.2, 4.6), k), at=mv(h+V((0, 0, -.1)), (0, 6.4, 4.3), k), lens=lp(30, 21, k), f=lp(2.8, 8, k), focus=h)
+@shot("S62", 123.40, 125.83, "baoli", "He looks up, and there she is", "Your charm", "Medium two-shot in height", "Low behind his shoulder, looking up the steps", "Rises over his shoulder towards her", "35 mm", "Sun on her from above, flames at her feet", "Flare to flame")
+def _(E, I, H, t, u):
+    stand(I, (-.46, 5.42, .16), 176); stand(H, (.05, 6.42, 1.46), -6); I.look(H.eyes(), .8*ss(.1, .4, u)); H.look(I.eyes(), .7); H.P.rot("spine02", x=5); alive(I, t, dict(wonder=1), 1); alive(H, t, dict(smile=1, soft=.3), 2, (1.,)); H.dr = dict(wind=V((.8, -.3, .15))); rain(E, t, ((-3, 3), (3, 7), (0, 6)), 110, 9, .4, key="r62"); k = ease(u); return dict(cam=V((lp(.75, .45, k), lp(3.3, 4.0, k), lp(1.25, 1.75, k))), at=mv((-.15, 6., 1.95), (.02, 6.4, 2.65), k), lens=lp(27, 33, k), f=2.8, focus=H.eyes())
+@shot("S50", 123.40, 125.90, "sheesh", "She turns to him", "Your charm", "Close-up", "Eye level", "Her turn finishes on the lens, hair and dupatta arrive a beat later", "65 mm", "A thousand small mirrors, each holding a flame", "Curtain whip", "M")
+def _(E, I, H, t, u):
+    stand(H, (0, 0, 0), lp(-165, 8, snap(u*1.15, 2.6))); H.look(V((.1, -3, 1.60)), .7*ss(.25, .6, u)); alive(H, t, dict(smile=ss(.35, .7, u), joy=.12*ss(.55, .9, u), soft=.4), 2, (.5,)); H.dr = dict(turn=2.0*(1-ss(.35, .8, u)), wind=V((.8, .3, .2))); h = H.w("head"); return dict(cam=V((lp(.45, .07, u), lp(-2.1, -1.75, u), 1.50)), at=h+V((0, 0, -.07)), lens=46, f=2.2, focus=H.eyes())
+@shot("S51", 125.90, 128.65, "sheesh", "Found", "Let it remain", "Close two-shot", "Eye level", "Slow half orbit, foreheads almost touching, the mirrors turning behind them", "60 mm", "Warm flames near and far", "Flare to flame")
+def _(E, I, H, t, u):
+    d = pair(I, H, t, .44, (0, 0, 0), 90, 5); hold(I, H, d, 1.12); I.look(H.eyes()-V((0, 0, .03)), .8); H.look(I.eyes(), .7); alive(I, t, dict(tender=1, smile=.3*u), 1, (1.1,), None, ss(.65, .85, u)); alive(H, t, dict(tender=.7, smile=.6*u), 2, (.7,), None, ss(.55, .75, u)); H.dr = dict(wind=V((.5, .2, .1))); c = (I.w("head")+H.w("head"))/2; return dict(cam=orb((0, 0), 1.75, lp(-34, 16, ease(u)), 1.50), at=c+V((0, 0, -.08)), lens=42, f=2.2, focus=H.eyes())
+@shot("S52", 128.65, 132.03, "lake", "One flame, two pairs of hands", "God grant that this madness remains", "Medium two-shot", "From the water, just below the eyes", "Slow push as they lift one lamp together", "45 mm", "Dusk behind, flame on both faces", "Tilt down to the water")
+def _(E, I, H, t, u):
+    boat(E, t, (3.6, -8, 0), 60); stand(I, (.27, 3.9, 1.02), -22); stand(H, (-.27, 3.9, 1.02), 22); p = V((0, 3.52, 1.02+lp(1.10, 1.22, ease(u)))); I.hand("R", p+V((.02, .03, -.075)), (-.8, -.5, .1), (0, .1, 1), 14); I.hand("L", p+V((.12, .05, -.045)), (-.75, -.6, .1), (0, .1, 1), 20); H.hand("L", p+V((-.02, .03, -.060)), (.8, -.5, .1), (0, .1, 1), 14); H.hand("R", p+V((-.12, .05, -.045)), (.75, -.6, .1), (0, .1, 1), 20)
+    diya1(E, p); k = ss(.3, .55, u); I.look(p, .7*(1-.4*k)); H.look(p, .7*(1-.4*k)); alive(I, t, dict(tender=1), 1, (), None, k); alive(H, t, dict(soft=1), 2, (), None, k); H.dr = dict(wind=V((.7, .3, .1))); return dict(cam=V((lp(-.35, .15, ease(u)), lp(1.5, 1.95, ease(u)), 2.42)), at=V((0, 3.9, 2.42)), lens=33, f=2.6, focus=H.eyes(), sun=(82, 176, 2.6), light=(p+V((0, -.05, .10)), V((0, 3.9, 2.6)), 9, "#ffb060"))
+@shot("S53", 132.03, 134.05, "mustard", "Hand in hand", "Your faithfulness", "Close on their hands", "Hip height, following", "Follows their joined hands along the path through the mustard", "45 mm", "Sun between them", "Flower wipe")
+def _(E, I, H, t, u):
+    walk(I, (.33, -8.0, .0), 180, t+.2, .62, .50, 0, .02); walk(H, (-.33, -8.0, .0), 180, t+.2, .62, .50, 0, .02); alive(I, t, dict(smile=1), 1); alive(H, t, dict(smile=1), 2); y = I.w("spine02").y; m = V((0, y+.06+.05*math.sin(t*5), .90)); I.hand("L", m+V((.022, 0, .035)), (-.18, .12, -1), (-1, 0, -.1), 30); H.hand("R", m+V((-.022, 0, .035)), (.18, .12, -1), (1, 0, -.1), 30); H.dr["wind"] = V((.2, -.4, .1)); return dict(cam=V((lp(-.22, .02, u), y-lp(.95, 1.25, u), lp(.84, .95, u))), at=V((0, y+.3, lp(.88, .97, u))), lens=40, f=2.6, focus=m)
+@shot("S54", 134.05, 136.49, "haveli", "Higher", "Closing music", "Medium, on the swing's arc", "Seat height, moving with her", "She swings into the lens, laughing; he pushes from behind", "28 mm", "Golden court, petals in the air", "Petal wipe")
+def _(E, I, H, t, u):
+    a = R(20*math.sin(2.55*t-1.35)); E["pivot"].rotation_euler[0] = a; q = V((0, 2.38*math.sin(a), 2.96-2.38*math.cos(a))); s = q; sit(H, s+V((0, -.15, -.56)), 0); H.P.rot("spine02", x=-4); alive(H, t, dict(joy=1), 2); H.look(V((.3, -4.5, 1.4)), .6); H.dr = dict(wind=V((.2, 2.2*math.cos(2.55*t-1.35), .3))); b = max(0, s.y); stand(I, (0, 1.25, 0), 0); I.P.rot("spine02", x=8); [I.hand(S_, V((x, lp(.72, .86, min(1, b*2)), 1.22)), (0, -1, .5), (0, -.4, -1), 8) for S_, x in (("L", .17), ("R", -.17))]; I.look(H.w("head"), .6); alive(I, t, dict(smile=1), 1); rain(E, t, ((-4, 4), (-5, 4), (0, 6)), 260, 3, key="rn54"); return dict(cam=V((lp(.75, .30, ease(u)), s.y*.35-2.35, .92)), at=V((0, s.y*.5, 1.12)), lens=26, f=3.5, focus=H.w("head"), roll=lp(-4, 3, u))
+@shot("S55", 136.03, 138.45, "mustard", "Round and round", "You are the reason", "Full figure", "Low, circling against them", "They lean back and spin, holding both hands", "24 mm", "Sun crosses between them", "Carries the spin on")
+def _(E, I, H, t, u):
+    a = -100+250*u; d = pair(I, H, t, .98, (0, -12, 0), a, -9); m = (I.w("spine03")+H.w("spine03"))/2; s = V((d.y, -d.x, 0)); m.z = 1.20; [I.hand(S_, m+s*.12*q+d*.075, -d+V((0, 0, .1)), (0, 0, 1), 36) for S_, q in (("R", -1), ("L", 1))]; [H.hand(S_, m+s*.12*q-d*.085-V((0, 0, .03)), d, (0, 0, -1), 30) for S_, q in (("R", 1), ("L", -1))]; I.look(H.eyes(), .8); H.look(I.eyes(), .8); alive(I, t, dict(joy=1), 1); alive(H, t, dict(joy=1), 2); H.dr = dict(turn=1.9, lift=.05); return dict(cam=orb((0, -12), 2.55, lp(16, -40, u), 1.35), at=V((0, -12, 1.18)), lens=24, f=4, focus=(0, -12, 1.4), roll=lp(-4, 4, u))
+@shot("S58", 142.09, 145.18, "camp", "Waltz in the desert camp", "Your gathering", "Full figure", "Knee height", "Orbits against their turn inside a ring of lanterns", "24 mm", "Moon, lit tents, lanterns on the sand", "Lantern glow")
+def _(E, I, H, t, u):
+    a = lp(-50, 120, u); d = pair(I, H, t, .46, (0, .1, 0), a, 2); s = V((d.y, -d.x, 0)); hb = H.w("spine02"); I.hand("R", hb+s*.10-d*.135, (s*-.9+V((0, 0, .25))), d, 12, elbow=(-1, .2, -.4)); H.hand("L", I.w("clavicle.R")+s*-.06-d*.03+V((0, 0, .04)), d+V((0, 0, .2)), (0, 0, -1), 14); w = (I.w("spine04")+H.w("spine04"))/2+s*.50; w.z = 1.42; I.hand("L", w+d*.02, s-d*.2+V((0, 0, .4)), -d+V((0, 0, .3)), 34); H.hand("R", w-d*.03+V((0, 0, .02)), s+d*.2+V((0, 0, .4)), d, 34); I.look(H.eyes(), .8); H.look(I.eyes(), .8); alive(I, t, dict(smile=1), 1); alive(H, t, dict(joy=.6, smile=.4), 2); H.dr = dict(turn=.9, lift=.06, wind=V((.4, .1, .05))); return dict(cam=orb((0, .1), 2.75, lp(26, -18, ease(u)), .50), at=V((0, .1, 1.18)), lens=23, f=3.5, focus=H.w("head"), light=((-1.6, -2.6, 2.0), (0, 0, 1.2), 34, "#ffd6ae"))
+@shot("S59", 144.65, 147.59, "lake", "Held, with the whole lake behind", "You, in such a way, in my life", "Medium two-shot", "From the steps above, over the water", "Quarter orbit around the embrace", "40 mm", "Last sun over the water palace", "Pull back")
+def _(E, I, H, t, u):
+    boat(E, t, (2.2, -14, 0), 70); d = pair(I, H, t, .40, (0, 3.9, 1.02), 90, 5); embrace(I, H, d); I.look(H.eyes()+V((0, 0, -.02)), .5); H.look(I.eyes()-V((0, 0, .15)), .6); alive(I, t, dict(tender=1), 1, (), None, ss(.3, .5, u)); alive(H, t, dict(tender=1, smile=.5), 2, (), None, ss(.2, .4, u)); H.dr = dict(wind=V((1.0, -.3, .1))); return dict(cam=orb((0, 3.9), lp(2.0, 2.4, u), lp(150, 196, ease(u)), 2.62), at=V((0, 3.9, 2.32)), lens=33, f=3.2, focus=H.w("head"))
+@shot("S60", 147.59, 151.61, "lake", "SHAAMIL, in floating lamps", "Part of me", "Wide with word", "High over the steps, looking down on the water", "Rises from one floating lamp until the word can be read, the two of them at the water's edge", "24 mm", "Evening. The word is made only of small flames on black water", "Dissolve on the last word")
+def _(E, I, H, t, u):
+    SHOWN.update(("sh", "shb"))
+    if "sh" not in E:
+        P = W.inside("शामिल", 4.3, .21, jit=.08); P = np.c_[-P[:, 0], -7.4-P[:, 1]*1.75, np.full(len(P), .0)]; E["shP"] = P; c, f = W.diya(); c.scale = f.scale = (1, 1, 1); E["shb"] = W.scatter("shb", P, W.protos("shbp", [c]), np.full(len(P), 1.5), tilt=0.); E["sh"] = W.scatter("sh", P, W.protos("shfp", [f]), np.full(len(P), 2.1), tilt=.0)
+    P = E["shP"]+np.c_[.03*np.sin(t*.9+E["shP"][:, 1]*2), .03*np.cos(t*.8+E["shP"][:, 0]*2), .012*np.sin(t*2+E["shP"][:, 0]*3)]; [W.move_points(E[k], P) for k in ("sh", "shb")]
+    boat(E, t, (0, -34, 0), 90); stand(I, (.27, 3.05, .69), 0); stand(H, (-.25, 3.05, .69), 0); H.P.rot("neck01", y=12); H.look(V((0, -7, 0)), .4); I.look(V((0, -7, 0)), .4); alive(I, t, dict(smile=1), 1); alive(H, t, dict(smile=1), 2); H.dr = dict(wind=V((.6, .2, .1))); k = ease(min(1, u*1.35)); return dict(cam=V((0, lp(-2.6, 6.2, k), lp(.9, 10.2, k))), at=V((0, lp(-6.0, -4.6, k), lp(.0, .0, k))), lens=lp(30, 25, k), f=lp(3.5, 9, k), focus=(0, lp(-5.4, -6.5, k), 0), sun=(86, 170, .5))
+@shot("S63", 160.00, 162.46, "sheesh", "The still centre", "Your charm", "Top-down full figure", "From the dome, straight down", "Slow turn against her turn; rings of flame around the skirt", "20 mm", "Two rings of oil lamps", "Rotation carries over", "M")
+def _(E, I, H, t, u):
+    a = 40+330*u; put(H, (0, 0, 0), a); H.stand(); arms_out(H, .9); alive(H, t, dict(joy=1), 2); H.dr = dict(turn=3.0, lift=.10); b = lp(10, -22, u); return dict(cam=V((0, .02, lp(4.1, 3.55, ease(u)))), at=V((0, 0, 0)), up=(math.sin(R(b)), math.cos(R(b)), 0), lens=22, f=6, focus=(0, 0, 1.2), light=((.6, -.8, 3.0), (0, 0, .9), 60, "#ffe0bc"))
+def flakes(E, t, box, n=500, seed=3):
+    SHOWN.add("snowfall"+str(n)); k = "snowfall"+str(n); P, Q = W.fall(t+20, n, box, seed, .55, (.35, -.1, 0))
+    if k not in E: E[k] = W.scatter(k, P, E["flakes"], (.6, 1.5), tilt=0)
+    W.move_points(E[k], P)
+@shot("S64", 163.00, 165.45, "snow", "First snow", "God grant", "Close-up", "Eye level", "Drifts in as she catches the snow in her palms and looks up", "60 mm", "Blue dusk, warm house light behind", "Breath of white", "M")
+def _(E, I, H, t, u):
+    stand(H, (0, -4, 0), lp(-26, -6, ease(u))); p = V((-.02, -4.36, lp(1.10, 1.20, ease(u)))); H.hand("R", p+V((-.07, .10, -.03)), (.55, -.75, .1), (0, .1, -1), 16); H.hand("L", p+V((.07, .10, -.03)), (-.55, -.75, .1), (0, .1, -1), 16); k = ss(.35, .7, u); H.look(p.lerp(V((.3, -6.5, 2.6)), k), .75); alive(H, t, dict(wonder=.7*k, smile=.5+.4*k, soft=.4), 2, (.6,)); H.dr = dict(wind=V((.5, .1, .05))); flakes(E, t, ((-3, 3), (-6.4, 1), (0, 4)), 420); e = H.eyes(); return dict(cam=e+V((lp(.45, .15, ease(u)), lp(-1.45, -1.25, u), -.10)), at=e+V((0, 0, -.13)), lens=lp(42, 47, u), f=2.2, focus=e)
+@shot("S65", 166.00, 169.32, "snow", "The whole valley", "This madness", "Medium two-shot to extreme wide", "From beside them to high over the pines", "Explosive pull-back on the hit: two figures, clearing, forest, mountains", "35 to 20 mm", "Last pink light on the peaks, one lit house", "Push back in")
+def _(E, I, H, t, u):
+    a = 40*u; d = pair(I, H, t, .95, (0, -3, 0), 60+230*u, -7); m = (I.w("spine03")+H.w("spine03"))/2; s = V((d.y, -d.x, 0)); m.z = 1.18; [I.hand(S_, m+s*.12*q+d*.075, -d+V((0, 0, .1)), (0, 0, 1), 36) for S_, q in (("R", -1), ("L", 1))]; [H.hand(S_, m+s*.12*q-d*.085-V((0, 0, .03)), d, (0, 0, -1), 30) for S_, q in (("R", 1), ("L", -1))]; I.look(H.eyes(), .8); H.look(I.eyes(), .8); alive(I, t, dict(joy=1), 1); alive(H, t, dict(joy=1), 2); H.dr = dict(turn=1.6, lift=.05); flakes(E, t, ((-7, 7), (-16, 6), (0, 12)), 900, 5); k = snap(u*1.02, 3.); return dict(cam=V((lp(.5, 2.0, k), lp(-6.2, -25, k), lp(1.2, 15.5, k))), at=V((0, lp(-3, 14, k), lp(1.25, 7.0, k))), lens=lp(28, 20, k), f=8, focus=(0, -3, 1.4))
+@shot("S66", 170.00, 172.90, "snow", "Warm in the snow", "May it remain", "Close two-shot", "Eye level", "Slow arc, snow in their hair, the lit house behind", "55 mm", "Cold blue air, warm window light", "Flower wipe")
+def _(E, I, H, t, u):
+    d = pair(I, H, t, .40, (0, -4, 0), 80, 5); embrace(I, H, d); I.look(H.eyes()+V((0, 0, -.02)), .5); H.look(I.eyes()-V((0, 0, .10)), .6); alive(I, t, dict(tender=1, smile=.4), 1, (), None, ss(.5, .7, u)); alive(H, t, dict(tender=.6, smile=.7), 2, (), None, ss(.35, .55, u)); H.dr = dict(wind=V((.5, .2, .05))); flakes(E, t, ((-3, 3), (-7, 1), (0, 4)), 420); return dict(cam=orb((0, -4), lp(1.9, 1.7, u), lp(-34, 14, ease(u)), 1.52), at=V((0, -4, 1.47)), lens=42, f=2.3, focus=H.w("head"))
+@shot("S67", 173.00, 174.98, "mustard", "Into the yellow", "All my happiness", "Low wide", "Flower height, moving back", "They run at the lens, the field streaming past", "22 mm", "Low sun behind them", "Spin")
+def _(E, I, H, t, u):
+    run(I, (.34, 5.0, 0), 0, t+.1); alive(I, t, dict(joy=1), 1); walk(H, (-.30, 4.5, 0), 0, t+.27, .27, .62, 5, .2); alive(H, t, dict(joy=1), 2); H.dr["wind"] = V((.1, 1.2, .3)); y = H.w("head").y; return dict(cam=V((lp(-.45, .30, u), y-2.5, lp(.95, 1.15, u))), at=V((.02, y+.2, 1.22)), lens=24, f=4, focus=H.w("head"), roll=lp(-3, 3, u), light=(V((-.9, y-2.0, 2.1)), V((0, y, 1.2)), 70, "#ffe8c8"))
+@shot("S68", 175.00, 177.22, "desert", "The same walk: desert", "Wherever I go", "Medium two-shot", "Chest height, moving back with them", "One stride carried through four places, same framing", "32 mm", "Huge sun sinking behind the dunes", "Match cut on their stride")
+def _(E, I, H, t, u): return stroll(E, I, H, t, u, 0, -1.5, 0, "desert")
+@shot("S69", 177.22, 178.73, "snow", "The same walk: snow", "It feels like", "Medium two-shot", "Chest height, moving back with them", "Same framing and stride", "32 mm", "Blue dusk", "Match cut on their stride")
+def _(E, I, H, t, u): flakes(E, t, ((-3, 3), (-8, 1), (0, 4)), 420); return stroll(E, I, H, t, u, 0, -2.0, 0, "snow")
+@shot("S70", 178.73, 179.97, "mustard", "The same walk: mustard", "Your gathering", "Medium two-shot", "Chest height, moving back with them", "Same framing and stride", "32 mm", "Low gold sun", "Match cut on their stride")
+def _(E, I, H, t, u): return stroll(E, I, H, t, u, 0, 2.0, 0, "mustard")
+@shot("S71", 179.97, 181.64, "sheesh", "The same walk: mirrors", "Your gathering", "Medium two-shot", "Chest height, moving back with them", "Same framing and stride", "32 mm", "Flames repeated without end", "Match cut on their stride")
+def _(E, I, H, t, u): return stroll(E, I, H, t, u, 0, 1.3, 0, "sheesh")
+@shot("S72", 182.00, 184.56, "desert", "Inside the sun", "Your gathering", "Full figures, silhouette", "Low on the sand", "Long lens, slow sideways drift; the sun is bigger than the two of them", "75 mm", "Backlight only", "Sun flares to lantern")
+def _(E, I, H, t, u):
+    d = pair(I, H, t, .56, (0, -1.0, 0), 90, 4); hold(I, H, d, 1.10); I.look(H.eyes(), .8); H.look(I.eyes(), .8); alive(I, t, dict(tender=1), 1); alive(H, t, dict(tender=1), 2); H.dr = dict(wind=V((1.5, .1, .25))); return dict(cam=V((lp(-1.25, -.55, u), -11.0, .34)), at=V((0, -1.0, 1.12)), lens=62, f=5.6, focus=(0, -1, 1.4), light=((0, 0, -9), (0, 0, -20), .01, "#ff9f58"))
 # ---------------------------------------------------------------- shared set pieces
 def couple_seat(I, H, s, t, u):
     sit(I, s+V((-.30, 0, -.58)), 0); sit(H, s+V((.36, 0, -.58)), 0); k = ease(u*1.5); H.hand("R", s+V((.02, -.13, .050+.16*(1-k))), (.05, -1, -.12), (0, 0, 1), 8); I.hand("L", s+V((-.02, -.12, .085+.22*(1-ease(u*1.5-.4)))), (.12, -1, -.12), (0, 0, 1), 10); H.P.rot("neck01", y=12); I.P.rot("neck01", y=-6); I.look(H.eyes(), .6); H.look(s+V((-.6, -2.0, .75)), .4); alive(I, t, dict(smile=1), 1, (1.6,)); alive(H, t, dict(smile=1), 2, (.9,)); H.dr = dict(wind=V((.5, .2, .1)))
+def stroll(E, I, H, t, u, x, y, z, st):
+    """walking side by side towards the lens, hand in hand; the same framing in every place so the cuts match on the stride"""
+    if st == "lane": lamps(E, -99)
+    walk(I, (x+.31, y, z), 0, t+.2, .62, .55, 0, .02); walk(H, (x-.31, y, z), 0, t+.2, .4735, .42, 0, .02); h = I.w("spine02"); m = V((x, h.y-.05, .90+z)); I.hand("R", m+V((.022, 0, .035)), (-.18, -.12, -1), (-1, 0, -.1), 30); H.hand("L", m+V((-.022, 0, .035)), (.18, -.12, -1), (1, 0, -.1), 30); I.look(H.eyes()+V((0, -.5, 0)), .5); H.look(I.eyes()+V((0, -.6, 0)), .4); alive(I, t, dict(smile=1), 1); alive(H, t, dict(joy=.5, smile=.5), 2); H.dr["wind"] = V((.4, .6, .2)); return dict(cam=V((x+lp(-.16, .16, u), h.y-2.2, 1.22+z)), at=V((x, h.y, 1.24+z)), lens=29, f=3.2, focus=h+V((0, -.05, .3)))
 def arms_out(A, k=1.):
     for S_, sg in (("L", 1), ("R", -1)): h = A.w("upperarm01."+S_); f = A.T.to_3x3(); A.hand(S_, h+f@V((sg*.50*k, -.10, .02)), f@V((sg, -.15, .12)), f@V((0, -.2, 1)), 12, elbow=f@V((0, .6, -1)))
 def bob(t): return V((0, 0, .035*math.sin(1.7*t)))
@@ -257,14 +330,17 @@ def diya1(E, p):
     if "dy1" not in E: E["dy1"] = W.diya()
     [o.__setattr__("location", p) for o in E["dy1"]]; E["kd"] = 1
 def wave(E, r): [(m.inputs[1].__setattr__("default_value", r), m.inputs[2].__setattr__("default_value", r+14)) for m in E["wave"]]; E["kw"] = 1
-assert all(abs(p["b"]-q["a"]) < 1e-6 for p, q in zip(S, S[1:])) and S[0]["a"] == 0 and S[-1]["b"] == 120
 # ================================================================ THE EDIT
-# Shots are staged on the clock of the full recording. The film uses a shorter song: the instrumental plays its tune once, 73.165 s joins 96.815 s (tools/song_edit.py).
-GAP = 23.65; OUT = {"S31", "S32", "S34", "S35", "S36", "S37", "S38", "S40"}; ENDS = dict(S30=68.37, S39=94.40); PLACED = dict(S33=68.37, S39=70.77); DUR = 96.35
+# Every shot is staged on its own clock (its place in the first recording, or after 121 s). The film is the list below: shot, start in film seconds, seconds skipped at the head of the shot.
+# Song: tools/song_edit.py - the instrumental plays its tune once, then the full recording runs on to the end of the verse. 150 s.
+DUR = 150.0; GAP = 23.65
+CUT = [(s["id"], s["a"], 0) for s in S if s["a"] < 67.3]+[("S33", 68.37, 0), ("S39", 70.77, 0)]+[(s["id"], round(s["a"]-GAP, 2), 0) for s in S if 97 < s["a"] < 115]+[
+    ("S49", 91.73, 0), ("S62", 94.13, 0), ("S50", 96.56, 0), ("S63", 99.06, 0), ("S51", 101.52, 0), ("S52", 104.27, 0), ("S64", 107.65, 0), ("S65", 110.09, 0), ("S66", 113.41, 0), ("S53", 116.29, 0), ("S67", 118.31, 0), ("S55", 120.29, 0),
+    ("S68", 122.71, 0), ("S69", 124.93, 0), ("S70", 126.44, 0), ("S71", 127.68, 0), ("S72", 129.35, 0), ("S58", 131.91, 0), ("S59", 135.00, 0), ("S60", 137.94, 0), ("S54", 141.96, 0), ("S47", 144.40, 0), ("S48", 146.82, 0)]
 def edit():
-    """shots in the film, with src = their place in the recording and a, b = their place in the film"""
-    R = []
-    for s in S:
-        if s["id"] in OUT: continue
-        a = PLACED.get(s["id"], s["a"] if s["a"] < 73 else s["a"]-GAP); e = ENDS.get(s["id"], s["b"]); R.append(dict(s, src=s["a"], a=round(a, 3), b=round(a+e-s["a"], 3)))
-    assert all(abs(p["b"]-q["a"]) < .002 for p, q in zip(R, R[1:])) and abs(R[-1]["b"]-DUR) < .002, [(p["id"], p["b"], q["a"]) for p, q in zip(R, R[1:]) if abs(p["b"]-q["a"]) >= .002]; return R
+    """shots in film order: src = where the cut enters the shot's own clock, a and b = its place in the film"""
+    D = {s["id"]: s for s in S}; R = []
+    for (i, a, skip), b in zip(CUT, [c[1] for c in CUT[1:]]+[DUR]):
+        s = D[i]; assert s["a"]+skip+b-a <= s["b"]+.012, (i, "needs", b-a, "has", s["b"]-s["a"]-skip); R.append(dict(s, src=round(s["a"]+skip, 3), a=a, b=b))
+    return R
+USE = {r["id"]: (r["src"], r["src"]+r["b"]-r["a"]) for r in edit()}; OUT = {s["id"] for s in S}-set(USE)
