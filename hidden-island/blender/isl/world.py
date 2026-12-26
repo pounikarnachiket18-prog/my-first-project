@@ -82,8 +82,14 @@ def wet(k=1.):
         if l and l[0].from_node.name != 'wet': h = t.node('ShaderNodeHueSaturation'); h.name = 'wet'; s = l[0].from_socket; t.l.new(s, h.inputs['Color']); t.l.new(h.outputs[0], b.inputs['Base Color']); h.inputs['Value'].default_value = 1-.42*k; h.inputs['Saturation'].default_value = 1+.1*k
 from isl.act import *
 BLUR = not os.environ.get('NOBLUR')
+# Widescreen. The shots were first framed for a tall screen; on a wide one the lens is opened by k (1 = same lens across the width, 1.78 = same height as the tall version) and the picture may be lifted by sh.
+WIDE = dict(diary=(1.55, 0), ots=(1.1, 0), deck=(1.15, 0), trail=(1.12, .015), face=(1.5, 0), north=(1.0, 0), swing_west=(1.0, 0), crack=(1.0, 0), torn=(1.1, 0))
+def frame_wide(shot, w, h):
+    d = bpy.context.scene.camera.data
+    if w <= h: return
+    k, sh = WIDE.get(shot.__qualname__.split('.')[0], (1.3, 0)); k = float(os.environ.get('WK', k)); d.sensor_fit = 'HORIZONTAL'; d.sensor_width = 36*k; d.shift_y = sh
 def run(shot, out, frames, w=648, h=1152, spp=5, threads=4, dn=True):
-    import time; sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = dn; c.use_light_tree = False; c.auto_scrambling_distance = True
+    import time; frame_wide(shot, w, h); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = dn; c.use_light_tree = False; c.auto_scrambling_distance = True
     c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 48; c.seed = 7; c.caustics_reflective = c.caustics_refractive = False; sc.world.cycles.sampling_method = 'MANUAL'; sc.world.cycles.sample_map_resolution = 256; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; os.makedirs(out, exist_ok=True)
     r.use_motion_blur = BLUR; r.motion_blur_shutter = .5; r.fps = 30
     for f in frames:

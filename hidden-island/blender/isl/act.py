@@ -26,9 +26,9 @@ def talk(t, spans, rate=3.6):
 def lids(t, at):
     """Eyelid closure 0..1: 3 frames down, 1 shut, 4 up."""
     return max([sm(t, a, .09)*(1-sm(t, a+.12, .15)) for a in at] or [0])
-def act(s, t, K, look=((0, (0, 0)),), blink=(), say=(), d=.28):
+def act(s, t, K, look=((0, (0, 0)),), blink=(), say=(), d=.28, shut=0.):
     """K = [(time, expression), ...]. Same features and sizes as Person.expr, but every value is continuous."""
-    size, tilt, lift, mw, mc, mo, rd = keys(t, [(a, FACE[e]) for a, e in K], d); lx, lz = keys(t, list(look), .16); lid = lids(t, blink); jaw = talk(t, say)
+    size, tilt, lift, mw, mc, mo, rd = keys(t, [(a, FACE[e]) for a, e in K], d); lx, lz = keys(t, list(look), .16); lid = max(lids(t, blink), shut); jaw = talk(t, say)
     if jaw: mo = mo*.45+.046*jaw; mw = max(mw, .050)+.010*jaw
     for o in s.face: bpy.data.objects.remove(o)
     s.face = []; H = s.head; S = s.hs; add = s.face.append; k = s.k; ik = mat('inkface', INK, flat=True); wh = mat('eyew', '#ffffff', flat=True); dx = k.get('eyex', .105); ez = k.get('eyez', .285); my = k.get('mouthz', .095); rx = .025*size; rz = .037*size; op = 1-lid

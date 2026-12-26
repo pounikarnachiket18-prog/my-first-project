@@ -1,6 +1,6 @@
 """Scene 3: the landing. Eight metres of boat, a beach nobody has mapped, and somebody else's feet. usage: landing.py <shot> <outdir> <f0> <f1> <step> [w h spp threads]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dawn import *; from isl.shore import *
+from dawn import *; from isl.shore import *; from isl.gash import gash
 from lib.people import cast
 Hidden.CLEAR = Hidden.CLEAR+[(*bp(193.2, .1), 9), (*bp(194, .3), 7)]
 class Free: root = None
@@ -12,7 +12,7 @@ def coast(ship=None, amp=.07, ph=0., **k):
 def world(t, sea, h, E, c): sea.sw[0] = t+sea.ph; (E.sail(t, *E.ps, .2, .3), E.co.at(t)) if E else None; sea.at(t, c); h.at(t); h.fall.at(t)
 HEAD = lambda sh: math.degrees(math.atan2(sh.u.y, sh.u.x))
 def rowing():   # the captain in the bow, six oars, and the ship they are leaving
-    A, sea, h, sh, E = coast((34, 212, 97)); L = Longboat(sea); P0 = V3(-6, 250, 0); d = V3(-.66, .75, 0).normalized(); yw = math.degrees(math.atan2(d.y, d.x)); pos = lambda t: tuple((P0+d*(1.75*t-.10*math.sin(2*math.pi*(t/L.T-.12))))[:2]); X = V3(d.y, -d.x, 0)
+    A, sea, h, sh, E = coast((34, 212, 97)); gash(E); L = Longboat(sea); P0 = V3(-6, 250, 0); d = V3(-.66, .75, 0).normalized(); yw = math.degrees(math.atan2(d.y, d.x)); pos = lambda t: tuple((P0+d*(1.75*t-.10*math.sin(2*math.pi*(t/L.T-.12))))[:2]); X = V3(d.y, -d.x, 0)
     cp = aboard(cast('captain'), L, 2.95, 0, .02, 90); be = aboard(cast('sailor_ben'), L, 2.0, .30, 0, 90); sn = aboard(cast('senior'), L, -3.0, 0, 0, 90); c = camera((0, 0, 3), (0, 1, 3), 30); b = Birds(5, (0, 0, 0), (12, 30), 1.4, seed=5); fill = area((0, 0, 0), (1, 0, 0), 2.4, 150, '#cfe3e8')
     def f(t):
         world(t, sea, h, E, (-10, 256)); L.at(t, pos, yw); b.at(t, (20, 235, 24)); g = osc(t, 1, 1.7); k = sm(t, 1.7, .7)*(1-sm(t, 3.9, .6)); surge = math.sin(2*math.pi*(t/L.T-.2))

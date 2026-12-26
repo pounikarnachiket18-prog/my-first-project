@@ -66,5 +66,6 @@ def company():   # the size of her: along the waist from the forecastle, every m
         s.sail(t, 0, 3.4*t, 84, 1.8, 2.2); sea.at(t, (0, 6)); co.at(t); k = swing(t, .7, .9); cp.pose(hl=(-.38, -.12, .80), hr=mixv((.36, -.10, .80), (.55, -.40, 1.36), k), bob=-.03+.01*math.sin(t*2), lean=(3, -s.att[0]*.6, 6*k)); act(cp, t, [(0, 'stern')], blink=(1.6,), say=((1., 3.),))
         q = ease(t, .5, 5.2); a = s.w(lerp((5.6, -5.6, 6.3), (24, -17, 12.5), q)); b_ = s.w(lerp((-5, 1.2, 4.2), (0, 0, 9.), q)); fly(c, a, b_, 23, .8*math.sin(t*.8)); ra.at(t, c)
     return f
-what, out = sys.argv[1:3]; a, b, st = [int(x) for x in sys.argv[3:6]]; w, h, spp, th = [int(x) for x in (sys.argv[6:10] or (648, 1152, 4, 4))]
-import time; t0 = time.time(); reset(); shot = globals()[what](); print('built', round(time.time()-t0, 1), 'inks', split_ink(), flush=True); print('crew aboard', sum(type(p).__name__ == 'Person' for p in PERSONS)+sum(o.name.startswith('mate_root') for o in bpy.data.objects), 'objects', len(bpy.data.objects), flush=True); run(shot, out, range(a, b, st), w, h, spp, th)
+if __name__ == '__main__':
+    what, out = sys.argv[1:3]; a, b, st = [int(x) for x in sys.argv[3:6]]; w, h, spp, th = [int(x) for x in (sys.argv[6:10] or (648, 1152, 4, 4))]
+    import time; t0 = time.time(); reset(); shot = globals()[what](); print('built', round(time.time()-t0, 1), 'inks', split_ink(), flush=True); print('crew aboard', sum(type(p).__name__ == 'Person' for p in PERSONS)+sum(o.name.startswith('mate_root') for o in bpy.data.objects), 'objects', len(bpy.data.objects), flush=True); run(shot, out, range(a, b, st), w, h, spp, th)
