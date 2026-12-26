@@ -8,6 +8,25 @@ def sheet(name, folder, frm, end):
     g['finish'] = lambda loud=(), beds=(), target=0: (globals()['loud'].update(loud), globals()['beds'].update(beds)); code = open(f'{HERE}/{name}.py').read().replace('from mixlib import *', ''); g['END'] = end; exec(compile(code, name, 'exec'), g); M.FROM = None; M.END = END
 def c(k, *a, **q): f, n = k.split('/'); M.src = f'{root}/{f}/dl'; M.cue(n, *a, **q)
 S, D, L, H, J = 'snd2/', 'snd3/', 'snd4/', 'snd5/', 'snd6/'
+def part0():
+    C, U, V, SU, EV, GO, Nn, GA, BR, FR, RO, E = 4.5, 8.0, 11.5, 15.5, 21.0, 25.5, 29.0, 32.2, 38.87, 44.37, 49.03, 53.7
+    # a busy ship on a bright morning
+    c(D+'lap', 0, 40, 4.7, -22, .6, .3); c(D+'gulls', 0, 0, 5.8, -24, .4, .8, .3); c(D+'gulls', 11.2, 14, 4., -25, .5, .6, -.3); c(D+'wind', 0, 20, 15.6, -33, .8, .5, hi=2200); c(D+'creak', 1.2, 1.7, 1.2, -27, .1, .4, .2, 90, 5000, peak=True); c('snd7/men', 0, 0, 4.6, -38, .8, .3, .2, 200, 1800)
+    c(D+'lap', C-.1, 60, 11.2, -30, .3, .5); c('snd7/men', C-.1, 1, 3.7, -32, .2, .3, -.2, 180, 2600); c('snd7/men', U-.1, 13, 3.7, -27, .2, .3, .2, 180, 3500); c('snd7/men', V-.1, 20, 4.3, -33, .2, .5, .3, 180, 2600); c('snd7/sail', C, 20, 11., -34, .4, .6, .3, 70, 3500)
+    c('snd7/pen', C+.3, 7., 2.4, -21, .03, .1, .1, 500, peak=True); c(H+'paper', C+2.75, 2., .6, -27, .05, .3, -.1, 300, peak=True)
+    for i in range(5): c(L+'wood', U+.25+.6*i*1.21, (2.45, 4.05)[i % 2], .3, -20, .01, .2, .25, 60, 3500, peak=True)
+    c('snd7/scrub', U, 2, 3.5, -26, .1, .2, -.4, 250); c(S+'wheel', U+.5, .3, 1.4, -24, .05, .3, .2, 150, peak=True); c(D+'creak', U+1.9, 8.3, 1.4, -23, .1, .4, .3, 90, peak=True); [c(L+'steps', U+.2+.5*i, (1.25, 1.85, 2.35)[i % 3]-.06, .4, -25, .01, .15, -.3+.1*i, 70, 6000, peak=True) for i in range(7)]
+    c(J+'lantern', V+.15, 1.05, .4, -28, .02, .2, .1, 900, peak=True); [c(D+'creak', V+1.5+.8*i, (1.7, 3.6, 8.3)[i], .8, -24, .06, .3, .3, 120, peak=True) for i in range(3)]; c('snd7/sail', V+1.4, 46.6, 1.6, -19, .1, .5, .3, 60, peak=True)
+    # nobody has anything to do for five minutes
+    c(D+'lap', SU-.3, 90, 14., -25, 1., .8, 0, None, 3500); c(D+'gulls', SU+.4, 4, 5, -32, .8, 1.2, -.4, None, 3000); c(D+'wind', SU, 60, 13.6, -37, 1., .8, hi=1200); c(D+'creak', SU+3.1, 8.3, 1.5, -28, .1, .5, .2, 90, 3000, peak=True); c(D+'creak', EV+2.4, 1.7, 1.2, -26, .1, .4, -.3, 90, 4000, peak=True); c('snd7/men', EV, 27, 4.0, -38, .8, .8, -.4, 200, 1500); c(H+'breath', GO+1.2, 0, 1.0, -26, .1, .4, 0, 150, peak=True)
+    # the next day. it comes a little at a time
+    c(D+'lap', Nn, 40, 10., -25, .5, .6, env=([Nn, GA, BR], [1, 1, .6])); c(D+'gulls', Nn, 20, 4.6, -27, .4, 1.5, -.3); c(D+'creak', Nn+.8, 8.3, 1.5, -23, .1, .5, -.2, 90, 6000, peak=True); c('snd7/men', GA-.2, 1, 4., -37, .5, 1.5, .2, 200, 1500)
+    c(D+'wind', Nn, 80, E-Nn, -27, 1., .1, 0, None, 3000, env=([Nn, GA, BR, FR, E], [.35, .5, 1.1, 1.6, 1.8])); c(S+'wind', GA+3, 20, E-GA-3, -23, 3., .1, 0, 60, env=([GA+3, BR, FR, RO, E], [.05, .3, .8, 1.15, 1.6])); c(S+'sea', GA+1, 14, E-GA-1, -22, 3., .1, 0, 35, env=([GA+1, BR, FR, RO, E], [.08, .28, .8, 1.2, 1.6]))
+    c('snd7/sail', GA+2.2, 6.6, 1.8, -23, .1, .6, .2, 60, peak=True); c('snd7/sail', BR-.8, 46.6, 1.9, -18, .1, .6, .3, 60, peak=True); c(S+'thunder', GA+4.3, 1.2, 4, -28, .8, 1.6, .3, 26, 220, peak=True)
+    c(S+'wheel', BR+.8, .3, 1.4, -23, .05, .3, 0, 150, peak=True); c(D+'gasp', BR+1.8, 5.52, .7, -26, .03, .3, -.3, 150, peak=True); c('snd7/drops', BR+3.5, 3, 2.3, -27, .8, .3, 0, 300); c(S+'thunder', BR+3.6, 1.2, 4, -20, .3, 1.6, -.3, 26, 500, peak=True); c('snd7/sail', BR+2.5, 22, 3., -24, .2, .5, .3, 60)
+    c(S+'rain', FR-.1, 50, E-FR+.1, -25, .4, .1, 0, 120, env=([FR, RO, E], [.55, 1., 1.4])); c('snd7/sail', FR, 40, 5., -18, .1, .3, .2, 55); c(S+'creak', FR+2., 81.4, 1.6, -21, .1, .5, -.2, 80, peak=True); [c(S+'slosh', FR+a, 26.8, 2.0, -13, .05, .7, p, 60, peak=True) for a, p in ((.9, -.4), (3.3, -.3))]
+    c(S+'hull', RO-.1, 140, 4.8, -23, .2, .1); c(S+'thunder', RO+3.35, 1.2, 1.3, -10, .02, .1, .3, peak=True); c(S+'slosh', RO+.6, 26.8, 2.2, -13, .1, .7, .3, 50, peak=True); c(S+'panic', RO+1.2, 3., 3.4, -31, .5, .1, -.2, 250); c(S+'creak', RO+1.9, 81.4, 1.6, -18, .1, .5, .2, 80, peak=True)
+    loud.add('thunder')
 def part1():
     sheet('storm', 'snd2', [(0, 19, 7.7)], 19.0); T_, G, W, R, F, H_, K, O = 26.7, 29.5, 34.5, 37.5, 41.5, 44.1, 46.7, 48.9
     # a fair morning
@@ -50,4 +69,4 @@ def part3():
     for i in range(7): c(J+'growl', L_+3.3+.16*i, (1.35, 2.6, 5.0, 7.85)[i % 4], .28, -29+.4*i, .01, .12, (-.7, .6)[i % 2], 300, 5000, peak=True)
     c(J+'growl', L_+4.0, 4.6, 1.5, -21, .4, .4, 0, 40, 900, peak=True)
 def part4(): sheet('hut', 'snd5', [(0, 99, 0)], 21.13)
-STEPS = eval(os.environ.get('PRINTS', '[.35, .95, 1.55, 2.15, 2.75]')); globals()[part](); M.finish(loud=tuple(k for k in loud if k in M.ST), beds=tuple(k for k in beds if k in M.ST), target=dict(part1=-15, part2=-16.5, part3=-17, part4=-17)[part])
+STEPS = eval(os.environ.get('PRINTS', '[.35, .95, 1.55, 2.15, 2.75]')); globals()[part](); M.finish(loud=tuple(k for k in loud if k in M.ST), beds=tuple(k for k in beds if k in M.ST), target=dict(part0=-17, part1=-15, part2=-16.5, part3=-17, part4=-17)[part])

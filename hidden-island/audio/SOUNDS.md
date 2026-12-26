@@ -68,3 +68,7 @@ Epidemic Sound, one fresh download per delivered version.
 
 ## Music
 Original, composed in `score.py`; instruments: FluidR3 GM by Frank Wen (MIT licence, Ubuntu package fluid-soundfont-gm).
+
+## The opening (folder snd7) and the journey (snd6)
+Opening: men talking 95f5389d, pen on paper 94b33f4d, sail flapping 018083fc, brush scrubbing 72496666, first drops on wood 899240da.
+Journey: day 01740bfa, night d4cfd1d9, fire 951f2f06, stew cc9d020d, howl e303a981, troll 39b75d3e, rain d308deb2, gust 46310c34, thunder 0063b70b, tree 486051e6, river 4b70d9b6, scream bcf845c9, thrash 7b0babd8, mud a1e52d83, leaves eb6175fc, growl c424410c, lantern c3542b7c.

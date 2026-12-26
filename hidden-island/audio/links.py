@@ -10,6 +10,29 @@ def drive(t0, e, bars, ev, full=True, db=0):      # seven beats, never eight
             a = i in (0, 3, 6); lw(t1+i*e, P(r)+12+k, e*.7, 118 if a else 84); ce(t1+i*e, [P(r)+k, P(r)+12+k], e*.6, 116 if a else 82); full and [ru(t1+(i+h/2)*e, c[(i+h) % 4]+12, e*.45, 104 if a else 86) for h in (0, 1)]
         for i in (0, 3, 6): dk(t1+i*e, 36, 1.2, 124 if i == 0 else 106); dl(t1+i*e, 42, .9, 112 if i == 0 else 94); cs(t1+i*e, c, e*1.8, 120 if i == 0 else 104); hb(t1+i*e, [x-12 for x in c[:3]], e*1.5, 114)
         braam(t1, 8*e, P(r)-12, -14.5+db, .6)
+def part0():
+    """calm 0 | the chart 4.5 | the guns 8 | the long glass 11.5 | sunset 15.5 | at the rail 21 | their faces 25.5 | north 29 | clouds 32.2 | the first breath 38.87 | hard wind 44.37 | heavy sea 49.03 - 53.7"""
+    # a ship at work: the tune with its sleeves rolled up
+    b = 15.5/32; ev = [(0, 0), (.4, .9), (4.4, 1.1), (11, 1.), (14.6, 1.), (15.6, .5), (15.9, 0), (END, 0)]; st = Part(48, -18, 0, wet=.5, env=ev); pz = Part(45, -19, .15, wet=.45); hn = Part(60, -16.5, -.2, wet=.5); fl = Part(73, -21, .25, wet=.5); vi = Part(49, -20, .2, wet=.5, env=ev); hp = Part(46, -23, .35, wet=.5); tm = Part(47, -20, 0, wet=.5); bs = Part(43, -21, 0, env=ev); sn = Part(115, -27, .1, wet=.4)
+    for i, c in enumerate(('D3 A3 D4 F#4', 'G2 B3 D4 G4', 'E3 B3 E4 G4', 'A2 A3 C#4 E4', 'D3 A3 D4 F#4', 'B2 F#3 B3 D4', 'G2 B3 D4 G4', 'A2 A3 C#4 E4')):
+        c = c.split(); t = i*4*b; st(t, c, 4*b, 92); bs(t, P(c[0])-12, 4*b, 96); i % 2 == 0 and tm(t, c[0], 1, 92); [hp(t+k*b/2, P(sorted(c, key=P)[k % 4])+12, 1.2, 72) for k in range(8)]
+        if 2 <= i < 7: [pz(t+k*b/2, P(sorted(c, key=P)[(0, 2, 1, 3, 2, 1, 3, 2)[k]]), .2, 96 if k % 4 == 0 else 74) for k in range(8)]; [sn(t+k*b, 76, .1, 70) for k in (1, 3)]
+    hn.line(0, b, BRIGHT, 108); vi.line(0, b, BRIGHT, 100, tr=12); fl.line(16*b, b, [(0, 1, 'F#5'), (1, .5, 'G5'), (1.5, .5, 'F#5'), (2, 1, 'E5'), (3, 1, 'D5'), (4, 1.5, 'F#5'), (5.5, .5, 'E5'), (6, 2, 'B4'), (8, 1, 'D5'), (9, 1, 'G5'), (10, 1.5, 'B5'), (11.5, .5, 'A5'), (12, 3, 'E5')], 96); hn.line(24*b, b, [(0, 3, 'G4'), (3, 1, 'B4'), (4, 3.4, 'A4')], 100)
+    # the sun goes down: the same tune, slowly, and everyone lets it finish
+    t = 15.5; b = 13.0/16; e2 = [(t-.6, 0), (t+.8, .75), (t+5.5, 1.1), (t+9.8, 1.45), (t+12.2, .8), (t+13.5, 0), (END, 0)]; s2 = Part(49, -16, 0, wet=.7, env=e2); lo = Part(43, -21, 0, wet=.5, env=e2); so = Part(48, -17, .15, wet=.7, env=e2); ce = Part(42, -17, -.15, wet=.6); h2 = Part(46, -20, .35, wet=.7); ch = Part(52, -23, 0, wet=.8, env=e2); ob = Part(68, -21, .2, wet=.6); h3 = Part(60, -21, -.3, wet=.7)
+    for i, c in enumerate(('D2 A3 D4 F#4 E4', 'B2 A3 D4 F#4', 'G2 B3 D4 F#4 A4', 'A2 A3 D4 E4', 'G2 B3 D4 G4', 'F#2 A3 D4 F#4', 'E2 G3 B3 E4', 'A2 G3 C#4 E4')): c = c.split(); a = t+i*2*b; s2(a, c[1:], 2*b, 88); lo(a, c[0], 2*b, 92); i > 1 and ch(a, c[1:4], 2*b, 84); [h2(a+k*b/3, P(sorted(c, key=P)[k % len(c)])+12, 1.6, 66) for k in range(6)]
+    ce.line(t, b, BRIGHT, 104); so.line(t+8*b, b, [(0, 2, 'B5'), (2, 1, 'A5'), (3, 1, 'F#5'), (4, 1.5, 'E5'), (5.5, .5, 'F#5'), (6, 2.6, 'D5')], 100); ob.line(t+4*b, b, [(2, 1, 'F#5'), (3, 1, 'E5'), (4, 1.6, 'D5')], 80); h3.line(t+12*b, b, [(0, 4, 'A3')], 84)
+    # morning: due north. it is still the bright tune, but the ground under it has begun to move
+    t = 29.; b = .4; e3 = [(t-.1, 0), (t+.5, .8), (t+3.2, 1.), (t+9.8, .9), (t+15.4, 0), (END, 0)]; s3 = Part(48, -19, 0, wet=.55, env=e3); h4 = Part(60, -17, -.2, wet=.6); h4.line(t+.1, b, [(0, 3, 'D4'), (3, 1, 'F#4'), (4, 3, 'A4'), (7, 1.6, 'G4')], 104)
+    for a, d, c in ((0, 1.6, 'D3 A3 D4 F#4'), (1.6, 1.6, 'G2 B3 D4 G4'), (3.2, 2.2, 'D3 A3 D4 F#4'), (5.4, 2.2, 'D3 Bb3 D4 F4'), (7.6, 2.3, 'D3 G3 Bb3 E4')): s3(t+a, c.split(), d, 92)
+    h4.line(33.0, .55, [(0, 3, 'D4'), (3, 1, 'F4'), (4, 3, 'A4'), (7, 1, 'G#4'), (8, 2.4, 'A4')], 92); pd = Part(43, -21, 0, env=swell(33, 53.6, .1, 1.5, 1.6)+[(53.69, 0), (END, 0)]); [pd(33+i*3.45, ['D2', 'D3'], 3.5, 96) for i in range(6)]
+    # the pulse finds them: slow, then twice as fast, then faster than a heart
+    lw = Part(48, -19, -.1, hi=4200, env=swell(38.8, 53.6, .3, 1.5, 1.3)+[(53.69, 0), (END, 0)]); dk = Part(116, -16, 0, wet=.5, env=lw.env); cl = Part(44, -23, 0, lo=300, wet=.5, env=lw.env)
+    for i in range(14): a = i % 4 == 0; lw(38.87+i*.393, P('D2')+(0, 0, 7, 0, 8, 0, 7, 0)[i % 8]+12, .3, 108 if a else 80); a and dk(38.87+i*.393, 36, 1, 92+3*i)
+    cl(40.6, ['A4', 'Bb4'], 3.7, 90); br = Part(61, -17, 0, wet=.5); hn2 = Part(60, -16, -.2, wet=.5); boom(44.37, -12)
+    for i in range(24): a = i % 3 == 0; r = P('D2') if i < 12 else P('Bb1'); lw(44.37+i*.1945, r+12+(0, 7, 12)[i % 3], .16, 116 if a else 88); i % 6 == 0 and dk(44.37+i*.1945, 36, 1, 108+i//2)
+    hn2.line(44.4, .29, [(0, 3, 'D4'), (3, 1, 'F4'), (4, 3, 'A4'), (7, 1, 'G4'), (8, 4, 'Bb4'), (12, 3.6, 'A4')], 114); cl(44.4, ['D5', 'Eb5'], 4.6, 100)
+    boom(49.03, -9); braam(49.03, 2.4, 'G1', -14, .5); braam(51.4, 2.2, 'A1', -11.5, .8); [lw(49.03+i*.1556, (P('G2') if i < 15 else P('A2'))+(0, 12, 7, 12)[i % 4], .13, 120 if i % 4 == 0 else 96) for i in range(30)]; [dk(49.03+i*.311, 36 if i % 2 else 38, .8, 104+i) for i in range(15)]; hn2.line(49.1, .29, [(0, 3, 'D4'), (3, 1, 'G4'), (4, 4, 'Bb4'), (8, 3, 'C#5'), (11, 4.6, 'D5')], 120); br(49.03, ['G2', 'D3', 'Bb3'], 2.2, 108); br(51.4, ['A2', 'E3', 'C#4', 'G4'], 2.2, 118); cl(49.1, ['A5', 'Bb5'], 4.5, 112); riser(50.9, 53.66, -13)
 def part1():
     # the last fair morning: the tune as they remember it
     b = 7.45/16; st = Part(48, -18, 0, wet=.5, env=[(0, 0), (.5, .8), (4.5, 1.1), (6.6, .9), (7.62, .2), (7.7, 0), (END, 0)]); hn = Part(60, -16.5, -.2, wet=.5); vi = Part(49, -20, .2, wet=.5, env=st.env); fl = Part(73, -24, .25, wet=.5); hp = Part(46, -23, .35, wet=.5); tm = Part(47, -19, 0, wet=.5); bs = Part(43, -21, 0, env=st.env)
@@ -48,7 +71,8 @@ def part3():
     t = 64.; lp = Part(43, -23, 0, env=[(t-.2, 0), (t+.8, 1), (t+5.4, 1.2), (t+6.2, 0), (END, 0)]); lp(t, ['D2', 'Ab2'], 6, 88); mb = Part(10, -19, .15, wet=.8); mb.line(t+.25, .30, [(0, 2, 'D4'), (3, 1, 'F4'), (4, 2, 'A4'), (6, 1, 'G#4')], 100, tr=12); ce = Part(8, -17, -.2, wet=.8); vo = Part(52, -18, 0, wet=.7, env=swell(t+2, t+5.3, .15, 1.4)+[(t+5.5, 0), (END, 0)])
     for i, p in enumerate(('D5', 'F5', 'Ab5', 'B5', 'D6')): ce(t+2.2+.36*i, [p, P(p)-12], 1.6, 100+5*i); boom(t+2.2+.36*i, -19+i, 58, 34, .7)
     vo(t+2.2, ['D3', 'F3', 'Ab3'], 1.5, 104); vo(t+3.65, ['D3', 'Ab3', 'B3', 'F4'], 1.8, 114); cl = Part(44, -20, 0, lo=300, wet=.5, env=swell(t+3.3, t+5.3, .1, 1.4)+[(t+5.48, 0), (END, 0)]); cl(t+3.3, ['G#5', 'A5', 'D6'], 2.1, 112); riser(t+4.2, t+5.48, -20)
-PARTS = dict(      # older piece, [(from, to, moved by)], its own length, new music, riding levels for the new scenes
+PARTS = dict(
+    part0=('film', [(-9, -8, 0)], 82., part0, [(0, -3), (4.4, -4), (4.6, -6), (15, -6), (15.8, -4), (20, -6), (25, -8), (28.5, -7), (30, -4), (33, -4.5), (37.5, -3), (39, 0), (43, -1), (44.4, -4), (49, -3), (53.7, -1.5)]),      # older piece, [(from, to, moved by)], its own length, new music, riding levels for the new scenes
     part1=('film', [(0, 19.3, 7.7)], 82., part1, [(0, -2), (6.8, -3), (26.62, -4), (28, -7), (29.5, -11.5), (34.4, -10.5), (34.6, -5), (37.5, -9), (41.4, -7), (41.6, -1), (44.1, -5), (45.3, -4), (47, -4), (49, 0), (53.4, 0)]),
     part2=('film', [(19.73, 52.75, -15.13), (52.75, 82.1, -5.37)], 82., part2, [(0, 0), (4.4, 0), (38.3, -5), (38.5, -2), (42.9, -3), (47.4, -4), (76.7, -2), (81.4, -2)]),
     part3=('journey', [(0, 59, 0), (59, 65.1, 10.5)], 65., part3, [(59.1, -5), (63.8, -5), (64.2, -4), (69, -4)]),

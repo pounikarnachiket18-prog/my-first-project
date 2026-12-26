@@ -163,3 +163,16 @@ Original, in `audio/score.py`, played by the FluidR3 GM sample library (MIT). On
 
 ### 17b. Score, second version: more dramatic
 A second orchestra (`film_big`, `hut_big` in `audio/score.py`) plays with the first: synthesised low horn blasts (`braam`), massed drums, hammered choir, organ, running strings. The storm starts lower and grows; the sound is cut to nothing just before the black cut, the island reveal, the mark and the skeleton, so each blow lands harder. The landing builds with each oar pull, the beach has a quickening heartbeat, and the storm's rhythm returns, speeding up, under the diary. In the storm the music stays about 5 dB above the effects so the screams and water are still heard.
+
+## Widescreen rebuild (1920x1080)
+Every shot is rendered again in 16:9. Order of the film:
+
+| Part | Shots | Story |
+|---|---|---|
+| 0 | calm, chart, guns, glass_, sunset, evening, golden, north, gather, breeze, freshen, roughen | A bright day on a crowded ship where everyone has a job. The crew enjoys the sunset. Next day they steer north and the sky, wind and sea change a little at a time (`shots/weather.py`, one number from fair to storm). |
+| 1 | tornado, ots, helm, deck, torn, drag, swing_west, rise, faces, smash, crack, out | The tornado drags the ship west; the compass shows it before it breaks; a giant wave knocks everyone out. |
+| 2 | wake ... falls, hole, lower, rowing ... prints | They wake at an island. The ship has a great hole, so they lower the small boat to fetch wood. Old boot prints fit the captain's boot. |
+| 3 | trail ... again, gone, lights, hut | Five days of trouble; the ship is gone; lights lead to a hut. |
+| 4 | found, face, diary, PART 2 card | Their own skeletons, the note, the diary that already knows. |
+
+Crowd jobs are in `blender/isl/chores.py`; the captain's chart is drawn by `art/make_chart.py`.
