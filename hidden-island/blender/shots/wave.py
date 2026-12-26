@@ -61,10 +61,20 @@ def ship(yaw=90, waves=CROSS, amp=1.2, k=1.):
     storm_sky(k); sea = Sea(waves, (0, 0), 'storm'); s = Evergreen(sea, (0, 0), yaw); helm_station(s); s.voy = Free(amp); s.speed = 1.2; [setattr(o, 'hide_render', True) for o in s.root.children if o.type == 'MESH' and (o.location-Vector((-9.95, .95, S.deckz(-11)))).length < .05]; return sea, s
 def steady(s, t, a, whl):      # the wheel and what the captain's hands need from the ship
     s.wheel = whl; s.K['wheel'].rotation_euler = (R(whl), 0, 0)
+def noglare():      # lamps light the scene but never show up as white patches in wet wood or water
+    for o in bpy.context.scene.objects:
+        if o.type == 'LIGHT': o.visible_glossy = False
+def dull(r=.55):      # wet planks glow softly instead of mirroring the lamp
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.node_tree and m.name.startswith(('deck', 'plank')) else ()):
+            if n.bl_idname == 'ShaderNodeBsdfPrincipled':
+                for q in ('Roughness', 'Coat Roughness'): [m.node_tree.links.remove(l) for l in list(n.inputs[q].links)]; n.inputs[q].default_value = r
+                n.inputs['Coat Weight'].default_value = 0; print('dull', m.name)
 def compass_shot(yawf, whlf, crackt=None, spin=None, calm=False):
     if calm: sky('#3f86cc', '#bfe0ea', .55, 1., seed=3); sun(43, -52, 5.0, '#fff0cc', .6); set_haze(1150, '#a9d6e0'); sea = Sea(CALM, (0, 0), 'calm', foam=.3); s = Evergreen(sea, (0, 0), 90); helm_station(s); s.voy = Free(.1); [setattr(o, 'hide_render', True) for o in s.root.children if o.type == 'MESH' and (o.location-Vector((-9.95, .95, S.deckz(-11)))).length < .05]
     else: sea, s = ship(); wet(); furl(s)
     cmp_ = Compass(s, -10.72, .86, .20); cp = crew(s, 'captain', -11.17, 0, 90, 'calm' if calm else 'stern'); co = Company(s, 'calm' if calm else 'panic', clear=((-11.17, 0, .8), (-10.7, .86, .9), (-9.4, .3, 1.1)), keep=lambda x, y: x > -9.6); dc = DeckCam(s, 30, .15); fill = area((-11.5, 1.6, D(-11)+2.6), (-10.72, .86, D(-10.7)+.6), 1.2, 60 if calm else 110, '#fff0d8' if calm else '#cfe0e6'); fill.parent = s.root; ra = None if calm else Rain(500, .8, op=.28); li = None if calm else Lightning([.5], (-40, 330, 160), power=4)
+    calm or dull()
     n = 1500; q = np.random.RandomState(4).rand(n, 6); dr = Droplets(n, '#e8f4f5', .4, 4, s.root)
     def f(t):
         y = yawf(t); s.sail(t, 0, 5*t, 90 if calm else y, 1. if calm else 1.9, 1.); sea.at(t, (0, 5*t)); steady(s, t, 0, whlf(t)); steer(cp, s, t); act(cp, t, [(0, 'calm' if calm else 'strain')]); co.at(t); cmp_.turn(y)
@@ -96,6 +106,7 @@ def torn():      # the captain hauls for the north; the wheel is stronger
     return f
 def drag():      # from the air: the track runs north, bends, and runs away to the west; the tornado is behind it
     sea, s = ship(92); furl(s); T_ = Turn(); path = twister((82, 120), (58, 92), 5.); sp = Spout(path(0)); cl = Clouds((70, 190)); sea.extra += [None, None]; co = Company(s, 'panic'); ra = Rain(900, 7., op=.12); li = Lightning([1.1, 3.2], (-10, 380, 230)); c = camera((0, 0, 10), (0, 1, 10), 30)
+    noglare()
     def f(t):
         y = T_.yaw(t); p = T_.at(t); s.sail(t, *p, y, 1.9, 2.4); k = math.sin(math.pi*min(1, max(0, (t-.5)/3.6))); s.root.rotation_euler[0] += R(11*k); s.att = (s.att[0]+11*k, *s.att[1:]); bpy.context.view_layer.update(); sp.b = path(t); sea.extra[0] = sp.dimple(t); sea.extra[1] = T_.foam(t); sea.at(t, p); sp.at(t); cl.at(t); co.at(t); li.at(t); q = ease(t, -.5, 5.2); fly(c, lerp((30, -92, 58), (8, -84, 47), q)+V3(.5*p[0], .5*p[1], 0), (p[0]*.75+8-6*q, p[1]*.75+16, 6), 27, .9*math.sin(t*.8)); ra.at(t, c)
     return f
