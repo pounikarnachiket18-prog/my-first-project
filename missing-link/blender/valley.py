@@ -28,10 +28,10 @@ class Valley:
         w.stage = stage      # None: finished; n: every pylon has cast n deck segments each way
         bpy.ops.wm.read_factory_settings(use_empty=True); w.sc = bpy.context.scene; w.cut = None; w.village = False
         build_materials(); w.mats(); dam.World.lights_env(w); w.light(); w.terrain(); w.river(); w.bridge(); w.portals(); w.forest(trees)
-    def light(w, el=44, az=-40):
+    def light(w, el=54, az=-38):
         el, az = math.radians(el), math.radians(az); d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); w.sun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
-        w.sun.data.energy = 4.4; w.sun.data.color = (1., .92, .80); w.wmix.inputs[0].default_value = 0; w.bg.inputs[1].default_value = 1; w.amb.inputs[0].default_value = (.50, .66, .95, 1); w.amb.inputs[1].default_value = 1.05
-        set_haze(250, 3400, (.52, .67, .84), 1.)
+        w.sun.data.energy = 5.6; w.sun.data.color = (1., .95, .86); w.wmix.inputs[0].default_value = 0; w.bg.inputs[1].default_value = 1.15; w.amb.inputs[0].default_value = (.60, .74, .95, 1); w.amb.inputs[1].default_value = 1.75
+        set_haze(300, 4200, (.62, .78, .96), 1.05)
     def mats(w):
         def simple(name, col, rough=.6, metal=0., emit=None, es=0., nz=.0, sc=1.):
             s = Sh(name); c = col

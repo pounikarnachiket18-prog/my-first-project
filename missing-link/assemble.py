@@ -8,7 +8,7 @@ def load(k, f):
     if a.step > 1: f = min(max(round(f / a.step) * a.step, 0), (N[k] + 4) // a.step * a.step)
     p = f'{a.src}/{k}_{f + 100:04d}.png'; I = cv2.imread(p); assert I is not None, p; I = cv2.resize(I, (W, H), interpolation=cv2.INTER_LANCZOS4)
     if a.step == 1: I = cv2.addWeighted(I, 1.35, cv2.GaussianBlur(I, (0, 0), 1.6), -.35, 0)
-    return I.astype(np.float32)
+    I = I.astype(np.float32); g = I @ np.float32([.0722, .7152, .2126]); return g[..., None] + (I - g[..., None]) * 1.10
 ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', a.size, '-r', str(S.OF), '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', a.out], stdin=subprocess.PIPE)
 for i, k in enumerate(names):
     pv, nx = names[i - 1], names[(i + 1) % len(names)]
