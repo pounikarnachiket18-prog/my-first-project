@@ -197,7 +197,7 @@ class _:
 if __name__ == "__main__":
     a = sys.argv; out = a[1]; os.makedirs(out, exist_ok=True); w, h, spp, st, th = map(int, a[3:8]); f = Film(w, h, spp, th)
     for n in (list(SH) if a[2] == "all" else a[2].split(",")):
-        A, B, step, c = SH[n]; N = round((B - A) * 30); fr = [i for i in (range(int(a[8]), int(a[9]) + 1) if len(a) > 9 else range(0, N + 1)) if i % (step if st == 2 else st) == 0 or len(a) > 9]; fr = [i for i in fr if not os.path.exists(f"{out}/{n}_{i:04d}.json") and not os.path.exists(f"{out}/../done/{n}_{i:04d}.png")]
+        A, B, step, c = SH[n]; N = round((B - A) * 30); fr = [i for i in (range(int(a[8]), int(a[9]) + 1) if len(a) > 9 else range(0, N + 2)) if i % (step if st == 2 else st) == 0 or len(a) > 9]; fr = [i for i in fr if not os.path.exists(f"{out}/{n}_{i:04d}.json") and not os.path.exists(f"{out}/../done/{n}_{i:04d}.png")]
         if not fr: continue
         t0 = time.time(); f.start(); c.setup(f); print(n, "set up", round(time.time() - t0, 1), flush=True)
         for i in fr:
