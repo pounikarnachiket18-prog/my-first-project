@@ -8,9 +8,22 @@ def paint_mat(n, side):
 def inside(x, y, z):
     if x > 32.3: return False
     q = surf(np.array([x]), np.array([math.atan2(y, z - float((fb[1](x) + fb[2](x)) / 2))]))[0]; zc = float((fb[1](x) + fb[2](x)) / 2); return math.hypot(y, z - zc) < math.hypot(q[1], q[2] - zc)
+SK = [None]
+def _table():
+    """Reach of the skin from x = 25 for every bearing and height, solved once for all and kept on disk."""
+    f = G + "skin.npz"; P = np.radians(np.arange(-125, 125.01, .5)); Zs = np.arange(2.5, 4.62, .015); key = np.array([fh(26.), fb[0](27.), 1.])
+    if os.path.exists(f):
+        q = np.load(f)
+        if np.allclose(q["key"], key): return q["R"], P, Zs
+    p, z = (v.ravel() for v in np.meshgrid(P, Zs, indexing='ij')); lo = np.zeros(p.size); hi = np.full(p.size, 8.)
+    for _ in range(24): m = (lo + hi) / 2; x = 25. + m * np.cos(p); y = m * np.sin(p); X = np.minimum(x, 32.3); zc = (fb[1](X) + fb[2](X)) / 2; q = surf(X, np.arctan2(y, z - zc)); ok = (x <= 32.3) & (np.hypot(y, z - zc) < np.hypot(q[:, 1], q[:, 2] - zc)); lo = np.where(ok, m, lo); hi = np.where(ok, hi, m)
+    R = lo.reshape(len(P), len(Zs)); np.savez(f, R=R, key=key); return R, P, Zs
 def skin(phi, z, off=0., x0=25.):
     """Point where a level ray from inside the flight deck leaves the skin."""
-    c, s = math.cos(phi), math.sin(phi); lo, hi = 0., 8.
+    if SK[0] is None: SK[0] = _table()
+    R, P, Zs = SK[0]; phi = (phi + math.pi) % (2 * math.pi) - math.pi; u = (phi - P[0]) / (P[1] - P[0]); v = (z - Zs[0]) / (Zs[1] - Zs[0]); c, s = math.cos(phi), math.sin(phi)
+    if x0 == 25. and 0 <= u < len(P) - 1 and 0 <= v < len(Zs) - 1: i, j = int(u), int(v); u -= i; v -= j; r = (R[i, j] * (1 - v) + R[i, j + 1] * v) * (1 - u) + (R[i + 1, j] * (1 - v) + R[i + 1, j + 1] * v) * u; return (x0 + (r + off) * c, (r + off) * s, z)
+    lo, hi = 0., 8.
     for _ in range(26): m = (lo + hi) / 2; lo, hi = (m, hi) if inside(x0 + m * c, m * s, z) else (lo, m)
     return (x0 + (lo + off) * c, (lo + off) * s, z)
 def patch(B, f, nu=6, nv=4): V = [f(i / nu, j / nv) for j in range(nv + 1) for i in range(nu + 1)]; B.add(V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)])
@@ -62,6 +75,14 @@ def landing_lights(C, root, e=2.2e4):
     for x, y, z in ((9.6, 3.9, -1.72), (9.6, -3.9, -1.72), (24.75, .28, -3.7), (24.75, -.28, -3.7)):
         B.ball((x, y, z), .15, 14, 8, (.4, 1, 1)); l = bpy.data.lights.new("land", 'SPOT'); l.energy = e; l.color = (1, .92, .78); l.spot_size = .5; l.spot_blend = .8; l.shadow_soft_size = .15; o = bpy.data.objects.new("land", l); C.objects.link(o); o.parent = root; o.location = (x + .4, y, z); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector((-1, 0, .10)).to_track_quat('Z', 'Y')
     B.done().parent = root
+def exhaust(C, E, i):
+    """Flame tongue behind a core and light inside the intake; returns set(flame 0..1, glow 0..1, t)."""
+    k = M(f"flame{i}", (0, 0, 0), 1., Specular_IOR_Level=0.); P = k.coord("Object"); mp = k.node("Mapping", {0: P}); mp.inputs["Scale"].default_value = (.35, 1.6, 1.6); n = k.noise(1.5, 5, mp.outputs[0], .6); s = k.node("SeparateXYZ", {0: P}); u = k.math('DIVIDE', k.math('MULTIPLY', s.outputs[0], -1.), 9.); fc = k.node("LayerWeight", {"Blend": .5}).outputs["Facing"]; v = k.node("Value"); a = k.math('MULTIPLY', k.math('SUBTRACT', 1., u), k.math('POWER', k.math('SUBTRACT', 1., fc), 1.6)); a = k.math('MULTIPLY', a, mapr(k, n, .34, .62)); a = k.math('MULTIPLY', a, v.outputs[0]); k.link(k.mix(u, (1, .62, .22, 1), (1, .16, .02, 1)), k.b.inputs["Emission Color"]); k.link(k.math('MULTIPLY', a, 26.), k.b.inputs["Emission Strength"]); k.link(k.math('MINIMUM', a, .9), k.b.inputs["Alpha"])
+    o = lathe(f"flame{i}", [(0, .30), (-.8, .52), (-2.2, .66), (-4.2, .60), (-6.4, .40), (-8.2, .18), (-9., .02)], k.m, C, 40); o.parent = E; o.location = (-5.5, 0, 0); o.visible_shadow = False
+    L = []
+    for n_, x, c, sz in (("in", -.75, (.50, .62, 1), .5), ("out", -8.2, (1, .38, .08), .5)): l = bpy.data.lights.new(n_, 'POINT'); l.color = c; l.shadow_soft_size = sz; q = bpy.data.objects.new(n_, l); q.location = (x, 0, 0); C.objects.link(q); q.parent = E; L.append(l)
+    def set_(flame, glow, t): f = .72 + .28 * math.sin(t * 23 + i * 2) * math.sin(t * 14.3 + i); v.outputs[0].default_value = max(flame, 0) * 2.1 * f; mp.inputs["Location"].default_value = (t * 9, i * 3.3, t * 1.2); L[0].energy = glow * 230 * (.7 + .3 * f); L[1].energy = max(flame, 0) * 2600 * f; o.hide_render = flame <= .01
+    return set_
 def build(C=None):
     C = C or coll("JUMBO"); root = empty("JUMBO_ROOT", C); m = {}
     P = lambda n, c, r=.3, me=0., **kw: M(n, c, r, me, **kw).m

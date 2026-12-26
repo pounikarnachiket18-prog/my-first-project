@@ -55,7 +55,7 @@ def shade(B, cell, L):
                 r[i, j, k] = s
     return r
 @njit(fastmath=True, parallel=True)
-def march(V, VI, dep, cam, R, tx, ty, B, H, O, cell, TM, TF, TB, flash, N, C, z0, th, ext, moon, mcol, sky, lift, fire, haze, hcol, hole, seed):
+def march(V, VI, dep, cam, R, tx, ty, B, H, O, cell, TM, TF, TB, flash, N, C, z0, th, ext, moon, mcol, sky, lift, fire, haze, hcol, hole, seed, cdens, ctint):
     h, w = dep.shape; A = np.ones((h, w), np.float32); out = np.zeros((h, w, 3), np.float32); _, bx, by, bz = B.shape; nv = len(VI)
     for r in prange(h):
         for c in range(w):
@@ -82,7 +82,7 @@ def march(V, VI, dep, cam, R, tx, ty, B, H, O, cell, TM, TF, TB, flash, N, C, z0
                     t = max(n, t) + st * (.05 + j); continue
                 if hit >= 0: vi = VI[hit]; sc = V[hit, 3]; s = ash(B[vi], N, lx, ly, lz, O, cell, lift, True) / sc; st = st if tri(B[vi], gx, gy, gz) > .015 else max(st, cell * .8 * sc)
                 if inc:
-                    k = cloud(C, N, x, y, z, z0, th, ext, True)
+                    k = cdens * cloud(C, N, x, y, z, z0, th, ext, True)
                     if k > 0:
                         p = 900 * (wrap(N, x * .012, y * .012, 3.) - .5)
                         for i in range(nv): q = hole * V[i, 3] * (1. if i == 0 else .72); k *= ss(q, q * 1.5, np.sqrt((x - V[i, 0]) ** 2 + (y - V[i, 1]) ** 2) + p)
@@ -96,10 +96,10 @@ def march(V, VI, dep, cam, R, tx, ty, B, H, O, cell, TM, TF, TB, flash, N, C, z0
                         hot = tri(H[vi], gx, gy, gz); g = ss(.16, .85, hot - .30 * wrap(N, lx * .16, ly * .16, (lz - lift) * .16) + .08); f = fire * 3.6 * g * g; l0 += f; l1 += f * (.13 + .17 * g); l2 += f * (.008 + .03 * g); q = tri(flash, hx, hy, hz) if hit == 0 else 0.; l0 += q * .62; l1 += q * .74; l2 += q
                     if k > 0:
                         q = 0.; g = 14.; a = 16.
-                        for i in range(6): q += cloud(C, N, x + moon[0] * g, y + moon[1] * g, z + moon[2] * g, z0, th, ext, i < 2) * a; a *= 1.7; g += a
+                        for i in range(6): q += cloud(C, N, x + moon[0] * g, y + moon[1] * g, z + moon[2] * g, z0, th, ext, i < 2) * a * cdens; a *= 1.7; g += a
                         lm = (.72 * np.exp(-q) + .20 * np.exp(-q * .25) + .05 * np.exp(-q * .06)) * ph * (1 - .45 * np.exp(-k * 160)); am = .10 + .75 * ss(-.1, .9, (z - z0) / th) ** 1.5; f = 0.
                         for i in range(nv): f += V[i, 3] / ((x - V[i, 0]) ** 2 + (y - V[i, 1]) ** 2 + 2e6 + (z - 2700.) ** 2)
-                        f *= fire * 1.1e6 * (.4 + .6 * np.exp(-q * .3)); w1 = k / (s + k); w0 = 1 - w1; l0 = l0 * w0 + w1 * .54 * (mcol[0] * lm + sky[0] * am + f); l1 = l1 * w0 + w1 * .62 * (mcol[1] * lm + sky[1] * am + f * .30); l2 = l2 * w0 + w1 * .62 * (mcol[2] * lm + sky[2] * am + f * .06)
+                        f *= fire * 1.1e6 * (.4 + .6 * np.exp(-q * .3)); w1 = k / (s + k); w0 = 1 - w1; l0 = l0 * w0 + w1 * .54 * ctint[0] * (mcol[0] * lm + sky[0] * am + f); l1 = l1 * w0 + w1 * .62 * ctint[1] * (mcol[1] * lm + sky[1] * am + f * .30); l2 = l2 * w0 + w1 * .62 * ctint[2] * (mcol[2] * lm + sky[2] * am + f * .06)
                     fg = np.exp(-t / haze); l0 = l0 * fg + hcol[0] * (1 - fg); l1 = l1 * fg + hcol[1] * (1 - fg); l2 = l2 * fg + hcol[2] * (1 - fg); a = 1 - np.exp(-(s + k) * st); e0 += T * a * l0; e1 += T * a * l1; e2 += T * a * l2; T *= 1 - a
                     if T < .012: T = 0.; break
                 t += st
@@ -138,7 +138,7 @@ def render(base, depth, cam, target, fov, plume, noise, lights, exposure=.75, cl
     if clouds: C, z0, th, ext, hole = np.asarray(clouds['map'], f4), clouds['z0'], clouds['th'], clouds['ext'], clouds['hole']
     else: C, z0, th, ext, hole = np.zeros((4, 4), f4), -9e5, 1., 1e4, 1.
     ty = np.tan(np.radians(fov) / 2); tx = ty * w / h; R = look(cam, target); o = 0; A = 0
-    for i in range(spp): a, b = march(VV, VI, dp, np.array(cam, float), R, tx, ty, BB, T, O, cell, TM, TF, TB, FL, N, C, z0, th, ext, moon, mc, sk, lift, fire, lights.get('haze', 30000.), np.array(lights['hcol'], float), hole, seed + i); o = o + a / spp; A = A + b / spp
+    for i in range(spp): a, b = march(VV, VI, dp, np.array(cam, float), R, tx, ty, BB, T, O, cell, TM, TF, TB, FL, N, C, z0, th, ext, moon, mc, sk, lift, fire, lights.get('haze', 30000.), np.array(lights['hcol'], float), hole, seed + i, 1., np.ones(3)); o = o + a / spp; A = A + b / spp
     k = np.array([[1, 2, 1], [2, 5, 2], [1, 2, 1]], f4) / 17; o = cv2.filter2D(o, -1, k); A = cv2.filter2D(A.astype(f4), -1, k); o = cv2.resize(o, (w, h), interpolation=cv2.INTER_CUBIC); A = np.clip(cv2.resize(A, (w, h), interpolation=cv2.INTER_CUBIC), 0, 1); x = base * A[..., None] + np.maximum(o, 0)
     if S and flash > 0:                                   # the stroke itself, hidden by whatever ash is in front
         ly = np.zeros((h, w), f4); f = h / 2 / ty
