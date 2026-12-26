@@ -21,6 +21,7 @@ def load(name):
                 for at in o.data.attributes:
                     if at.name == "radius": v = np.empty(len(at.data), np.float32); at.data.foreach_get("value", v); at.data.foreach_set("value", v*1.7)
             if o.name.split("_")[0] in ("Ishaan", "Meher"): [setattr(m, "render_levels", 0) for m in o.modifiers if m.type == 'SUBSURF']
+    from lib import drape; drape.neat_brows(bpy.data.objects["Meher_brows"])
     k = bpy.data.objects.get("Meher_kurta")      # her sleeve ends sit a little proud of the arm, so skin never shows through
     if k:
         me = k.data; co = np.empty(len(me.vertices)*3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); ti = [i for i, m in enumerate(me.materials) if m.name == "Meher_trim"]; tv = np.array(sorted({v for p in me.polygons if p.material_index in ti for v in p.vertices if abs(co[v, 0]) > .2}))

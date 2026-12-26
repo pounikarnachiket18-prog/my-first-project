@@ -89,3 +89,20 @@ def update(actor, t, vel=(0, 0, 0), turn=0., wind=(0, 0, 0), lift=0.):
         A = M_("spine01"); u = np.linspace(-1, 1, NL)[None]; w = np.linspace(-1, 1, NW)[:, None]; LF, LB = .62, 1.05; sx, sy, sz = d["sx"], d["sy"], d["sz"]; ln = np.where(u < 0, -u*LF, u*LB); zs = np.linspace(d["nz"]-.02, d["hz"], 8); zz = sz+.052-np.maximum(0, ln-.055); fy = np.interp(-zz, -zs, d["front"]); by = np.interp(-zz, -zs, d["back"]); on = sm(0, .075, ln)
         x = sx*.62+w*.050+.0*ln+w*.03*sm(.1, .5, ln); y = np.where(u < 0, sy*(1-on)+(fy-.016)*on, sy*(1-on)+(by+.080)*on); z = np.where(ln < .055, sz+.062-.10*ln**1.0*(ln/.055), zz)+.0*w; ples = np.sin(w*9+2*np.sin(ln*4))*(.006+.012*ln); y = y+np.where(u < 0, -1, 1)*np.abs(ples); X = np.stack([x*np.ones_like(u), y*np.ones_like(w), z*np.ones_like(w)], -1); X = X@A[:3, :3].T+A[:3, 3]
         fr = np.where(u < 0, .35, 1.)*sm(.12, .95, ln)**1.2; sp = min(2.5, float(np.linalg.norm(drag))/.1); X += fr[..., None]*drag*2.6; X[..., 2] += fr*(.20*min(1.4, sp))+fr*np.sin(5.2*t-ln*6+w*.5)*.035*sp; X[..., 0] += fr*np.sin(3.9*t-ln*5+w*1.0)*(.012+.045*sp); X[..., 1] += fr*np.sin(4.6*t-ln*7+w*1.4)*(.006+.03*sp); X[..., 2] = np.maximum(X[..., 2], .03); _put(d, X.reshape(-1, 3))
+
+def neat_brows(o, n=760, seed=7):
+    """rebuild sparse eyebrows for close-ups: more hairs, combed along the brow, both sides matching, thin at the ends"""
+    import bpy
+    from mathutils.kdtree import KDTree
+    c = o.data; m = len(c.curves); p = np.empty(len(c.points)*3, np.float32); c.attributes["position"].data.foreach_get("vector", p); r = p.reshape(m, -1, 3)[:, 0].astype(float); uv = np.empty(m*2, np.float32); c.attributes["surface_uv_coordinate"].data.foreach_get("vector", uv); uv = uv.reshape(m, 2)
+    a = np.abs(r[:, 0]); x0, x1 = a.min(), a.max(); U = lambda x: (x-x0)/(x1-x0); mid = np.polyfit(U(a), r[:, 2], 3); zm = r[:, 2].mean()
+    F = lambda x, z: np.stack([np.ones_like(x), U(x), U(x)**2, U(x)**3, (z-zm)*100, (z-zm)*100*U(x)], -1); fit = np.linalg.lstsq(F(a, r[:, 2]), r[:, 1], rcond=None)[0]; surf = lambda x, z: F(x, z)@fit
+    g = np.random.default_rng(seed); u = g.random(n)**.80; w = .0021*np.clip(.55+2.2*u, 0, 1)*np.clip((1.06-u)*1.9, .16, 1); x = x0+u*(x1-x0); z = np.polyval(mid, u)+w*np.clip(g.normal(0, .52, n), -1, 1)
+    slope = np.polyval(np.polyder(mid), u)/(x1-x0); ang = np.arctan(slope)+np.radians(np.interp(u, [0, .15, .5, .8, 1], [48, 30, 13, 2, -6]))-(z-np.polyval(mid, u))/.0021*.16+g.normal(0, .07, n); L = np.interp(u, [0, .2, .7, 1], [.0046, .0066, .0062, .0042])*g.uniform(.85, 1.1, n); s = np.linspace(0, 1, 5)
+    P, W = [], []
+    for q in (1, -1):
+        k = np.flatnonzero(r[:, 0]*q > 0); kd = KDTree(len(k)); [kd.insert((a[i], 0, r[i, 2]), i) for i in k]; kd.balance()
+        X = x[:, None]+L[:, None]*s*np.cos(ang)[:, None]; Z = z[:, None]+L[:, None]*(s*np.sin(ang)[:, None]-.10*s*s); Y = surf(X.ravel(), Z.ravel()).reshape(X.shape)-(.00025+.0011*np.clip(u-.62, 0, .3)/.3)[:, None]-.0005*np.sin(s*math.pi*.6); P.append(np.stack([X*q, Y, Z], -1))
+        for i in range(n): h = kd.find_n((x[i], 0, z[i]), 4); v = np.array([1/(d+1e-5) for _, _, d in h]); W.append((uv[[j for _, j, _ in h]]*v[:, None]).sum(0)/v.sum())
+    P = np.concatenate(P); N = len(P); d = bpy.data.hair_curves.new(c.name+"_neat"); d.add_curves([5]*N); d.attributes["position"].data.foreach_set("vector", P.astype(np.float32).ravel()); R_ = d.attributes.get("radius") or d.attributes.new("radius", 'FLOAT', 'POINT'); R_.data.foreach_set("value", np.tile(.00013*(1-.8*s**2), N).astype(np.float32))
+    d.attributes.new("surface_uv_coordinate", 'FLOAT2', 'CURVE').data.foreach_set("vector", np.array(W, np.float32).ravel()); [d.materials.append(t) for t in c.materials]; d.surface = c.surface; d.surface_uv_map = c.surface_uv_map; o.data = d
