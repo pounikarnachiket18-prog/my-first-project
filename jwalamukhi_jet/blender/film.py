@@ -149,10 +149,10 @@ def ridges(f, key=1., side=-1): moon(MOON, 2.6); mountain(f.S, os.environ["MTN"]
 class _:
     def setup(f): ridges(f); f.jet(-1, 1.05)
     def pose(f, t): P = Vector((6300, -6400, 3900)) + Fw * 125 * t - Vector((0, 0, 150 * t)); f.fly(P, HD, -15 - 1.5 * t, -16 + 9 * t + wob(t, 1, 1.5)); f.power([0] * 4, [0] * 4, t, t * .3); f.look(lerp((-88, 40, 40), (-76, -16, 34), ss(0, 3, t)), (42, 0, -4), 56, 1, wob(t, 2, 1.5)); f.fx["streak"] = dict(v=list(f.M.to_3x3() @ Vector((-150, 0, 0))), n=500, c=[.5, .6, .8])
-@shot("alt", 29.0, 30.6)
+@shot("alt", 29.0, 30.6, 1)
 class _:
     def setup(f): cockpit(f, None, None, 1.1, .7); f.alt = sets.altimeter(f.dk, f.root, (27.40, .50, 3.20)); f.fx.update(exposure=.85)
-    def pose(f, t): f.fly((0, 0, 0), HD, -8, wob(t, 1, 1.4)); f.alt(17900 - 3100 * t); f.look(lerp((27.02, .44, 3.27), (27.09, .47, 3.235), t / 1.6), (27.40, .50 + wob(t, 2, .003), 3.20 + wob(t, 3, .003)), 34, 2, wob(t, 4, 2))
+    def pose(f, t): f.fly((0, 0, 0), HD, -8, wob(t, 1, 1.4)); f.alt(17900 - 1000 * t); f.look(lerp((27.02, .44, 3.27), (27.09, .47, 3.235), t / 1.6), (27.40, .50 + wob(t, 2, .003), 3.20 + wob(t, 3, .003)), 34, 2, wob(t, 4, 2))
 @shot("ridge", 30.6, 32.0)
 class _:
     def setup(f): cockpit(f); ridges(f)
