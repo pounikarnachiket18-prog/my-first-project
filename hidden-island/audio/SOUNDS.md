@@ -53,3 +53,15 @@ Epidemic Sound, one fresh download per delivered version.
 | gasp | Male, Gasp, Shock 01 | 7e174dd0 |
 | palms | Palm Trees, Rustle, Beach | d61b5c7c |
 | bamboo | Windchime, Bamboo, Coconut | 241b3d7b |
+
+## The hut (`hut.py`)
+| cue | title | id |
+|---|---|---|
+| door | Doors, Wood, Old, Open, Creak 02 | 26779d7f |
+| drone | Designed, Drone, Deep, Dark, Scary, Horror, Suspense | 806254fa |
+| wind | Wind, Interior, Cottage, Whistling Through Cracks, Creak | 16d96bf1 |
+| sting | Designed, Stinger, Jump Scare, Horror, Cinematic, Creepy, Bell Hit | 153e7fc9 |
+| book | Objects, Book, Cover, Page Turn | 2bf7c873 |
+| heart | Human, Heartbeat, Designed, Evil Heartbeat, Fat Bass | 44f4869f |
+| breath | Human, Breath, Male Scared | 096dbeb9 |
+| paper | Paper, Handle, Thick, Rustling | 0f240d37 |
