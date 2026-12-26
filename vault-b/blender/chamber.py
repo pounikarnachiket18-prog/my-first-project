@@ -1,12 +1,12 @@
 """The passage and the sealed iron door of Vault B. x: into the wall (door face at x = 0, camera at -x), y: sideways, z: up"""
 from kit import *
-W, HT, L = 3.3, 3.45, 9.6; DW, DH, SILL = 1.50, 2.36, .16
+W, HT, L = 3.3, 3.45, 18.; DW, DH, SILL = 1.50, 2.36, .16
 def door(open_=0.):
     out = []
     for s in (1, -1): R = RL.door_leaf(s); out.append(relief(f'leaf{s}', R, 'iron', (.02, s * .744, SILL), (0, -s if False else 1, 0), (0, 0, 1), (-1, 0, 0), .05)); out[-1].location = (0, -0 if True else 0, 0)
     for o, s in zip(out, (1, -1)): o.data.transform(Matrix.Translation((0, -s * .372, 0)))
     return out
-def build():
+def build(passage=False):
     materials(); X = (0, 1, 0); Z = (0, 0, 1); F = (-1, 0, 0); door()
     c = lathe('stile', [(.0, 0), (.022, 0), (.022, DH), (0, DH)], 'strap', (-.012, 0, SILL), 24, 60); r = .10
     for z in (.95, 1.42): R = RL.Relief(.44, .085, .002); e = R.edge(); R.top(.014, e > 0); R.fillet(e - .010, .008, .008, .010); R.beads([(x, .0425) for x in (-.18, -.09, .09, .18)], .013, .012, .012); relief('hasp', R, 'strap', (-.030, 0, SILL + z), X, Z, F, .02)
@@ -21,8 +21,8 @@ def build():
     for s in (-1, 1): relief('side', RL.blocks(L, HT + .1, .008, .43, 1.1, 8 + s), 'granite', (-L / 2 + .1, s * W / 2, 0), (1, 0, 0), Z, (0, -s, 0))
     relief('floor', RL.blocks(W + .2, L, .008, .80, 1.12, 21, .004), 'floor', (.1, 0, 0), X, (-1, 0, 0), Z); relief('ceil', RL.blocks(W + .2, L, .010, .62, 3.6, 31, .010), 'granite', (.1, 0, HT), X, (-1, 0, 0), (0, 0, -1))
     # pillars in pairs along the passage
-    for i in range(3):
-        x = -1.55 - 2.55 * i
+    for i in range(6):
+        x = -1.55 - 2.62 * i
         for s in (-1, 1):
             y = s * (W / 2 - .17)
             for a, (ux, un) in enumerate((((1, 0, 0), (0, -s, 0)), ((0, 1, 0), (-1, 0, 0)), ((0, 1, 0), (1, 0, 0)))): o = np.array([x, y, 0]) + np.array(un) * .17; relief('pil', RL.jamb(.34, HT - .34, .004), 'carved', o, ux, Z, un, .02)

@@ -49,11 +49,11 @@ def cobra(R, cx, y0, S=1., m=1., b=0.):
     R.H = np.where(ins, np.maximum(R.H, b + h * S), R.H)
     # head, brow, eyes, mouth, forked tongue
     f = lambda x, y, rx, ry, z, z0, pw=.5: R.dome(cx + m * x * S, y0 + y * S, rx * S, z * S, b + z0 * S, pw, ry / rx)
-    V = (R.Y - y0) / S; U = (R.X - cx) / S; v = (V - .972) / .175; hw = np.interp(v, [0, .06, .20, .45, .70, .88, 1.], [0, .020, .034, .055, .058, .044, 0]); q = np.abs(U) / (hw + 1e-6); k = (v > 0) & (v < 1) & (q < 1); z = np.interp(v, [0, .1, .35, .7, 1.], [.112, .134, .150, .150, .118]); h = z - .062 * (1 - np.sqrt(np.clip(1 - q**2.6, 0, 1))); h += .007 * np.exp(-(U / .008)**2) * ((v > .25) & (v < .85)); au = np.abs(U)
-    br = V - 1.082 - .42 * (au - .030); h += .011 * np.exp(-(br / .0065)**2) * np.clip((au - .008) / .010, 0, 1) * (au < .056)                                  # slanted brows
-    er = np.hypot((au - .0365) / .0105, (V - 1.0745 - .35 * (au - .0365)) / .0062); h = np.where(er < 1.25, h - .007, h); h = np.where(er < 1, h + .010 * np.sqrt(np.clip(1 - er**2, 0, 1)) - .005 * np.exp(-((au - .0365) / .0018)**2), h)
-    h -= .006 * np.exp(-(((au - .013) / .0035)**2 + ((V - 1.008) / .0028)**2)); h -= .010 * np.exp(-((V - (1.000 - 7. * au**2 + 0)) / .0026)**2) * (au < .034)                       # nostrils, closed mouth turned down
-    c = (np.abs(((U / .011 + V / .011) * .7) % 1 - .5) + np.abs(((U / .011 - V / .011) * .7) % 1 - .5)); h += .0016 * (1 - c) * (V > 1.09)
+    V = (R.Y - y0) / S; U = (R.X - cx) / S; v = (V - .972) / .175; hw = np.sqrt(np.clip(np.interp(np.clip(v, 0, 1), np.linspace(0, 1, 60), gf(np.interp(np.linspace(0, 1, 60), [0, .06, .20, .45, .70, .88, 1.], [0, .027, .040, .060, .080, .072, .045])**2, 3)), 0, 1)) * np.clip(np.minimum(v / .05, (1 - v) / .10), 0, 1)**.5; q = np.abs(U) / (hw + 1e-6); k = (v > 0) & (v < 1) & (q < 1); z = np.interp(v, [0, .1, .35, .7, 1.], [.112, .134, .150, .150, .118]); h = z - .062 * (1 - np.sqrt(np.clip(1 - q**2.6, 0, 1))); h -= .004 * np.exp(-(U / .004)**2) * (v > .55); au = np.abs(U)
+    br = V - 1.066 - .60 * (au - .040); h += .011 * np.exp(-(br / .0065)**2) * np.clip((au - .020) / .010, 0, 1) * (au < .070)                                  # slanted brows
+    er = np.hypot((au - .047) / .0110, (V - 1.0560 - .5 * (au - .047)) / .0085); h = np.where(er < 1.25, h - .007, h); h = np.where(er < 1, h + .010 * np.sqrt(np.clip(1 - er**2, 0, 1)) - .005 * np.exp(-((au - .047) / .0022)**2), h)
+    h -= .006 * np.exp(-(((au - .013) / .0035)**2 + ((V - 1.008) / .0028)**2)); h -= .010 * np.exp(-((V - (.990 + 12. * au**2 + 0)) / .0030)**2) * (au < .048)                       # nostrils, closed mouth turned down
+    c = (np.abs(((U / .011 + V / .011) * .7) % 1 - .5) + np.abs(((U / .011 - V / .011) * .7) % 1 - .5)); h += .0016 * (1 - c) * (V > 1.03)
     R.H = np.where(k, np.maximum(R.H, b + h * S), R.H); return R
 def wear(H, st):
     """edge wear (+) and grime in the hollows (-), -1..1"""

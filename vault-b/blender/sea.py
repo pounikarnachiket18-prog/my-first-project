@@ -1,0 +1,10 @@
+"""Night sea off the Kerala coast: ocean simulation with foam under a cloudy dusk sky"""
+from kit import *
+def build():
+    s = N('sea'); f = s.attr('foam'); q = s.pos(); n = s.noise(q, 3.5, 6, .7); k = s.ma('MULTIPLY', s.ramp(f, .15, .75), s.ramp(n, .30, .60)); w = s.bsdf((.006, .022, .030), .16, nrm=s.bump(s.noise(s.pos((1, 1, 1)), 4.5, 5, .6), .22, .05), **{'IOR': 1.33}); d = s.bsdf((.62, .68, .70), .8); s.out(s.n('MixShader', {0: k, 1: w, 2: d}))
+    O = []
+    for r, sz, rep in ((14, 42, 3),): me = bpy.data.meshes.new('sea'); me.from_pydata([(0, 0, 0)], [], []); o = bpy.data.objects.new('sea', me); bpy.context.scene.collection.objects.link(o); m = o.modifiers.new('o', 'OCEAN'); m.geometry_mode = 'GENERATE'; m.repeat_x, m.repeat_y = 5, 5; m.resolution = m.viewport_resolution = r; m.spatial_size = sz; m.wave_scale = 3.1; m.choppiness = 1.15; m.wind_velocity = 16; m.wave_alignment = .55; m.wave_direction = math.radians(200); m.use_normals = False; m.use_foam = True; m.foam_layer_name = 'foam'; m.foam_coverage = .22; m.random_seed = 4; o.data.materials.append(M['sea']); o.location = (-20, -90, 0); O.append((o, m))
+    w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; g = t.nodes['Background']; i = t.nodes.new('ShaderNodeTexEnvironment'); i.image = bpy.data.images.load(f'{PH}/kloofendal_48d_partly_cloudy_puresky.hdr'); mp = t.nodes.new('ShaderNodeMapping'); tc = t.nodes.new('ShaderNodeTexCoord'); t.links.new(tc.outputs[0], mp.inputs[0]); mp.inputs[2].default_value = (0, 0, 1.2); t.links.new(mp.outputs[0], i.inputs[0]); mx = t.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1; mx.inputs[7].default_value = (.50, .55, .66, 1); t.links.new(i.outputs[0], mx.inputs[6]); t.links.new(mx.outputs[2], g.inputs[0]); g.inputs[1].default_value = .30; o = light((0, 0, 60), .030, col=(.70, .82, 1.), kind='SUN', angle=.01); o.rotation_euler = Vector((.86, .10, .40)).to_track_quat('Z', 'Y').to_euler()
+    def f(t):
+        for o, m in O: m.time = 6 + t * 1.25
+    return f

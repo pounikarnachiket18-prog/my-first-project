@@ -113,7 +113,7 @@ def street():
     mb = MB(); pv, lm, wd = M['paving'], M['lime'], M['woodd']; mb.box((0, 0, -.2), (46, 60, .4), pv)
     for k in range(13): mb.box((-23.2 - .36 * k, -1.5, -.17 * (k + 1) - .4), (.36, 24, .8), M['steps'])
     for y in (-1.6, 1.6): [mb.cyl((-23 - .36 * k, y, -.17 * k - .1), (-23 - .36 * k, y, -.17 * k + .95), .025, M['strap'], 7) for k in range(0, 14, 3)]; mb.tube([(-22.6, y, .97), (-23, y, .95), (-27.4, y, -1.25), (-27.7, y, -1.3)], .03, M['strap'], 7)
-    x = np.linspace(-150, -27, 460); y = np.linspace(-26, 24, 240); X, Y = np.meshgrid(x, y, indexing='ij'); r = RS(5); Q = RL.gf(r.normal(size=X.shape), 9) * 1.2 + RL.gf(r.normal(size=X.shape), 2) * .05; grid('ground', np.stack([X, Y, G + .03 * Q + .05 * np.exp(-((np.abs(Y + 1.5) - 8) / 1.5)**2) - .0], -1), np.clip((np.abs(Y + 1.5 + Q * 3) - 6.6) / 1.2, -1, 1), 'road')
+    mb2 = MB(); mb2.box((60, 0, G - .35), (700, 900, .4), M['leafd']); mb2.obj('far'); x = np.linspace(-150, -27, 460); y = np.linspace(-26, 24, 240); X, Y = np.meshgrid(x, y, indexing='ij'); r = RS(5); Q = RL.gf(r.normal(size=X.shape), 9) * 1.2 + RL.gf(r.normal(size=X.shape), 2) * .05; grid('ground', np.stack([X, Y, G + .03 * Q + .05 * np.exp(-((np.abs(Y + 1.5) - 8) / 1.5)**2) - .0], -1), np.clip((np.abs(Y + 1.5 + Q * 3) - 6.6) / 1.2, -1, 1), 'road')
     # left: long timbered hall with a lean-to in front, two gabled porches
     yl = 9.6; mb.box((-62, yl + 4.6, G + 1.7), (78, 8, 3.4), lm); gable(mb, -101, -23, yl - .9, yl + 11, G + 6.9, 5.2, 'x', 2); mb.box((-62, yl + 4.9, G + 5.2), (77, 8.4, 3.5), wd)
     for k in range(5): mb.box((-62, yl + .6 - .11 * k, G + 4.0 + .62 * k), (77.4, .14, .10), wd)
@@ -148,17 +148,27 @@ def crowd():
         m = M2.get(f'skin{i}')
         for n in (m.node_tree.nodes if m else ()):
             if n.type == 'BSDF_PRINCIPLED': n.inputs['Subsurface Weight'].default_value = 0; l = n.inputs['Base Color'].links[0].from_socket; g = m.node_tree.nodes.new('ShaderNodeMix'); g.data_type = 'RGBA'; g.blend_type = 'MULTIPLY'; g.inputs[0].default_value = 1; g.inputs[7].default_value = (.62, .50, .40, 1); m.node_tree.links.new(l, g.inputs[6]); m.node_tree.links.new(g.outputs[2], n.inputs['Base Color'])
-    me = [PP.mesh(f'man{l}{i}', [p for p in H.carrier(i, l, False) if not p[0].startswith('turban')]) for l in range(3) for i in (1, 4)]; qm = PP.mesh('lady', H.queen(0)); r = RS(8)
-    def at(m, x, y, z, rz, s=1.): o = bpy.data.objects.new('per', m); o.location = (x, y, z); o.rotation_euler = (0, 0, rz); o.scale = (s,) * 3; bpy.context.scene.collection.objects.link(o)
-    for k, (x, y, rz) in enumerate(((-66, 2.6, .05), (-65.2, 3.6, -.05), (-58, -5.2, .1), (-49, .6, 0), (-48.2, 1.6, .1), (-44, -4.4, .2), (-38, 3.8, -.2), (-35, -2.6, .0), (-31, 1.2, .1), (-41, -7.2, 3.0), (-54, 5.2, 3.2), (-88, 2.3, .05), (-86.8, 3.3, -.05), (-80, -4.6, .1), (-73, -5.6, 3.1), (-76, 4.9, .0))): at(me[k % 6], x, y, G, rz, r.uniform(.96, 1.03))
-    for x, y in ((-24.6, -3.4), (-26.0, 2.4)): k = int(round((-23.2 - x) / .36)); at(me[k % 6], -23.2 - .36 * k, y, -.17 * (k + 1), 0)
-    for x, y, rz in ((-59, -4.1, .1), (-37.2, 4.9, -.2), (-45, -5.6, .2), (-52.5, 5.9, 3.), (-81.2, -3.6, .05)): at(qm, x, y, G, rz)
+    NW = H.NW; r = RS(8)
+    def pose(i, l):
+        a = 2 * math.pi * i / NW; p = H.carrier_p(i, False); z = p['hip'][2]; c = math.cos(a); p.update(hr=(-.20 * c + .05, -.215, z - .055 + .05 * abs(c)), hl=(.20 * c + .05, .215, z - .055 + .05 * abs(c)), er=(-1., -.25, 0), el=(-1., .25, 0), curl=(.45, .45)); s = H.man(l); C, F = H.carrier_cloth(l); s.pose(**p); return [q for q in H.dress(s, l, .016, (C[i], F)) if not q[0].startswith('turban')]
+    me = [[PP.mesh(f'man{l}_{i}', pose(i, l)) for i in range(NW)] for l in range(3)]; qm = PP.mesh('lady', H.queen(0)); W = []
+    def at(m, x, y, z, rz, s=1.): o = bpy.data.objects.new('per', m); o.location = (x, y, z); o.rotation_euler = (0, 0, rz); o.scale = (s,) * 3; bpy.context.scene.collection.objects.link(o); return o
+    for k, (x, y, rz) in enumerate(((-66, 2.6, .02), (-65.2, 3.6, -.02), (-58, -5.2, .04), (-52, .6, 0), (-51.2, 1.6, .03), (-46, -4.4, .05), (-47, 3.8, -.04), (-44, -2.6, .0), (-39.5, 1.2, .02), (-41, -7.2, 3.1), (-54, 5.4, 3.16), (-88, 2.3, .02), (-86.8, 3.3, -.02), (-82, -5.0, .02), (-73, -5.9, 3.12), (-76, 5.2, .0))): sc = r.uniform(.96, 1.03); W.append((at(me[k % 3][0], x, y, G, rz, sc), k % 3, x, y, rz, sc, r.randint(NW), r.uniform(1.10, 1.25)))
+    for x, y, rz in ((-59, -7.0, .5), (-37.2, 6.0, -.9), (-45, -8.0, .9), (-52.5, 6.4, 2.4), (-79.2, -7.2, .7)): at(qm, x, y, G, rz)
     M.update(keep)
+    def walk(t):
+        for o, l, x, y, rz, sc, p0, cy in W: ph = t / cy * NW + p0; i = int(ph) % NW; d = 1.36 * sc * t / cy; o.data = me[l][i]; o.location = (x + d * math.cos(rz), y + d * math.sin(rz), G)
+    return walk
+def board():
+    """the channel's street board, like the lodge boards in the photograph"""
+    import branding as BR, materials as MT; m = N('sd'); m.out(m.bsdf((.05, .05, .055), .5, .6)); M['steel_dark'] = M['sd']; m = N('br'); m.out(m.bsdf((.5, .5, .5), .3, 1.)); M['bright'] = M['br']; n0 = set(bpy.data.objects); BR.sign('jk', (0, 0, 0), 1.9, M, posts=2.6); e = bpy.data.objects.new('bd', None); bpy.context.scene.collection.objects.link(e)
+    for o in set(bpy.data.objects) - n0 - {e}: o.parent = e; o.color = (0, 0, 0, 1)
+    e.location = (-64, 5.9, G + 3.3); e.rotation_euler = (0, 0, -math.pi / 2 - .12)
 def sky(sun=(13, 24), e=5.2):
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; g = t.nodes['Background']; i = t.nodes.new('ShaderNodeTexEnvironment'); i.image = bpy.data.images.load(f'{PH}/kloofendal_48d_partly_cloudy_puresky.hdr'); mp = t.nodes.new('ShaderNodeMapping'); tc = t.nodes.new('ShaderNodeTexCoord'); mp.inputs[2].default_value = (0, 0, 2.2); t.links.new(tc.outputs[0], mp.inputs[0]); t.links.new(mp.outputs[0], i.inputs[0]); m = t.nodes.new('ShaderNodeMix'); m.data_type = 'RGBA'; m.blend_type = 'MULTIPLY'; m.inputs[0].default_value = 1; m.inputs[7].default_value = (1.12, .95, .84, 1); t.links.new(i.outputs[0], m.inputs[6]); t.links.new(m.outputs[2], g.inputs[0]); g.inputs[1].default_value = 1.0
     el, az = (math.radians(v) for v in sun); d = Vector((-math.cos(az) * math.cos(el), -math.sin(az) * math.cos(el), math.sin(el))); o = light((0, 0, 50), e, col=(1., .70, .42), kind='SUN', angle=.012); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
 CAM = dict(P=(-118, -1.6, -.35), T=(0, -.6, 14.6), fov=39.5)
 def build(people=True):
-    mats(); tower(); street(); people and crowd(); sky((30, 47), 6.0)
+    mats(); tower(); street(); board(); people and crowd(); sky((30, 47), 6.0)
 if __name__ == '__main__':
     import time; t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); build(len(sys.argv) < 5); print('built', time.time() - t, flush=True); camera(**CAM); render(sys.argv[1], int(sys.argv[2]), int(sys.argv[3])); print('done', time.time() - t)
