@@ -65,3 +65,6 @@ Epidemic Sound, one fresh download per delivered version.
 | heart | Human, Heartbeat, Designed, Evil Heartbeat, Fat Bass | 44f4869f |
 | breath | Human, Breath, Male Scared | 096dbeb9 |
 | paper | Paper, Handle, Thick, Rustling | 0f240d37 |
+
+## Music
+Original, composed in `score.py`; instruments: FluidR3 GM by Frank Wen (MIT licence, Ubuntu package fluid-soundfont-gm).

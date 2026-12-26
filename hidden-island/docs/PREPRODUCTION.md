@@ -149,6 +149,14 @@ All in `shots/journey.py`; forest, creatures and camp in `isl/jungle.py`. Order 
 4. `camp` 7 s, night. Fire, pot, fish on sticks; warm, a little laughter.
 5. `eyes` 6 s. The horror sound. Every head turns, the fire sinks, and dozens of single eyes open in the dark.
 6. `nightwalk` 5 s, another night. One lantern; more eyes open beside the path.
-7. `hut` 6 s, a foggy morning. No birds. A hut with the eye mark, the door ajar, candlelight inside. Leads straight into section 15.
+7. `gale` 6 s. Rain and wind; bent double, and a giant tree falls across the path.
+8. `flood` 6 s. A river in flood, seven people on one rope. Ben is swept off his feet; the captain catches him.
+9. `escape` 5 s, night. They run for the ship. Behind them the eyes go out one after another.
+10. `again` 6 s. They burst out of the trees on to the same beach, at the same sign. It had three marks; now a fourth, freshly cut, dust still falling. (The diary in section 15 also has four.)
+11. `hut` 6 s, a foggy morning. No birds. A hut with the eye mark, the door ajar, candlelight inside. Leads straight into section 15.
 Continuity: seven crew in every shot (story count). The watchers' eye is the mark on the sign, the hut and the note. The door has the light of the one candle in `found`.
 Not decided: what makes the sound. Keep it unseen in Part 1.
+Shots 7 to 10 asked for the same day: "they should also face some problems like rains and winds ... difficult position ... they will try to escape but they eventually find themselves in the same place where they started."
+
+## 17. Score (26 December 2026, asked for by the client: "add some of the dramatic music")
+Original, in `audio/score.py`, played by the FluidR3 GM sample library (MIT). One tune, the captain's theme: storm in 7/8 with low strings, drums and horns; fog, two notes that clash; the island turns the tune major; oars, a low pulse; the beach, tiptoe; the hut, the tune on a music box. Silence is written: the black after the storm, the birds leaving, the candle going out.

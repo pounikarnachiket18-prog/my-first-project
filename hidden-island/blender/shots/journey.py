@@ -1,6 +1,6 @@
 """Between the beach and the hut: into the forest, the walkers in the valley, the camp, what listens to the camp, days, and the hut in the fog. usage as landing.py"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from landing import *; from isl.jungle import *
+from landing import *; from isl.jungle import *; from isl.storm import Rain
 def crew7(): return [cast('captain'), cast('sailor_ben'), cast('senior'), cast('sailor_joe'), mate(6), mate(4, 'worry'), mate(0, 'worry')]
 FOREST = dict(el=52, az=28, power=8.0, key='#ffe2a6', warm='#d9c878', cool='#7fa08a', top='#6f9a86', strength=.75, dist=70, glow=.4, low=1., hs=80, cap=.90, soft=1.2)
 def trail():      # single file under the giant trees; something on the trunk is not a stone
@@ -76,6 +76,68 @@ def nightwalk():      # nights: one lantern, and what steps back out of its ligh
         for i, e_ in enumerate((((0, 'stern'),), ((0, 'worry'), (2.2, 'shock')), ((0, 'stern'),), ((0, 'worry'),))): act(W[i][0], t, list(e_), look=((0, (.4, 0)), (1.6, (-.4, .2))), blink=(1.1+.3*i, 3.))
         bpy.context.view_layer.update(); h = W[0][0].root.matrix_world@Vector(W[0][0].hands['r']); lp.location = h+V3(.015*math.sin(t*4), 0, -.24); L.location = h+V3(0, -.05, -.14); L.data.energy = 62*(.93+.05*math.sin(t*11)+.03*math.sin(t*17)); [w.at(t, sm(t, a, .2), (0, 0)) for w, a in E]; k = t/5; fly(c, (.5-.3*k, -5.0+.3*k, 1.4), (.05, 0, 1.75), 26, .4*math.sin(t)); focus(c, (0, -1.4, 1.4), 4.)
     return f
+def river(tr, x0, x1, y0, y1, z, step=.09):      # brown flood water, running from left to right
+    X, Y = np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step), indexing='ij'); n, k = X.shape; i, j = np.meshgrid(np.arange(n-1), np.arange(k-1), indexing='ij'); a = (i*k+j).ravel(); m, t = newmat('flood'); h = t.node('ShaderNodeAttribute', attribute_name='foam').outputs['Fac']; b = t.node('ShaderNodeBsdfPrincipled'); t.set(b.inputs['Base Color'], t.ramp(h, [(.0, hx('#2f3a30')), (.45, hx('#5d6450')), (.75, hx('#aeb7a6')), (1., hx('#e6ebe2'))])); b.inputs['Roughness'].default_value = .16; o_ = t.node('ShaderNodeOutputMaterial'); t.l.new(b.outputs[0], o_.inputs[0]); V = np.stack([X, Y, 0*X+z], -1).reshape(-1, 3); o = mesh('flood', V, np.stack([a, a+k, a+k+1, a+1], 1), m, smooth=True); at = o.data.attributes.new('foam', 'FLOAT', 'POINT')
+    def f(t, P):
+        u = X-3.4*t; Z = .10*nfbm(u, Y*1.6, .55, 3, 3)+.05*np.sin(u*2.1+1.3*np.sin(Y*1.1+t))+.035*nfbm(u-1.2*t, Y*2.2, 1.7, 8, 2); F = np.clip(1.5*nfbm(u*.55, Y*2.4, 1.1, 12, 4)+.12, 0, 1)*.7
+        for x, y in P: d = np.hypot(X-x, (Y-y)*1.1); w = (X > x)*np.exp(-((Y-y)/(.20+.13*np.maximum(0, X-x)))**2)*np.exp(-np.maximum(0, X-x)/1.1); Z += .13*np.exp(-((X-x+.22)**2+(Y-y)**2)/.05)-.07*w; F += .85*np.exp(-(d/.36)**4)+.65*w*(.6+.8*nfbm(u, Y*3, 2.2, 5, 2))
+        q = V.copy(); q[:, 2] += Z.ravel(); o.data.vertices.foreach_set('co', q.astype(np.float32).ravel()); at.data.foreach_set('value', np.clip(F, 0, 1).astype(np.float32).ravel()); o.data.update()
+    return f
+WET = dict(el=48, az=150, power=3.4, key='#cfdde2', warm='#a9bab8', cool='#7f959c', top='#6a7f8a', strength=.95, dist=48, glow=.1, low=1., hs=60, cap=.95, soft=8, cloud=.9)
+class Flash:      # lightning: two beats, and the forest is a drawing for an instant
+    def __init__(s, L, p=(4, 9, 13)): s.T = L; s.l = area(p, (0, 0, 1), 5, 0, '#d8e8ff')
+    def at(s, t): s.l.data.energy = 5200*sum(max(0, 1-abs(t-a-.03)/.05)+.7*max(0, 1-abs(t-a-.17)/.09) for a in s.T)
+def blown(n=90, col='#7f8f36', seed=2):      # leaves torn off and carried through the picture
+    d = Droplets(n, col, 0., seed); q = np.random.RandomState(seed).rand(n, 6)
+    def f(t, c=(0, -1, 1.6), v=7.): u = (q[:, 0]*16-v*t*(.7+.6*q[:, 1])) % 16; d.set(np.stack([8-u+c[0], c[1]+(q[:, 2]-.12)*7+.4*np.sin(t*5+q[:, 3]*6), c[2]+(q[:, 4]-.45)*4+.35*np.sin(t*6.5+q[:, 5]*6)], 1), .018+.025*q[:, 5], np.stack([-0*u-v, 1.5*np.sin(t*7+q[:, 3]*6), 2*np.cos(t*8+q[:, 5]*6)], 1), .16, 1.6)
+    return f
+def gale():      # the storm finds them again on land: bent double, and then the forest falls across the path
+    dawn(**WET); SUN[0] = Vector((0, -1, 0)); tr = Trail(seed=2); floor(tr, -14, 14, -9, 26); woods(tr, -3, 24, 21, clear=lambda x, y: y < .5 and abs(x) < 5); W = []; rn = Rain(900, 1., (-9, -2)); lv = blown(); fl = Flash((.55, 2.75)); c = camera((0, -6, 1.6), (0, 0, 1.4), 27); fill = area((1.5, -6, 3.5), (0, 0, 1), 2.5, 230, '#cfe0e6'); hv = empty('fallen', (5.4, -2.55, .15)); tk = ink(tube([(0, 0, z) for z in np.linspace(0, 13, 14)], [.52-.022*i for i in range(14)], barkmat(), 24, hv), .016); p = RF.Plant(6); [p.put((.3*math.cos(i*2.1), .3*math.sin(i*2.1), 7.6+i*.42), [RF.FERN, 6, 7, 8], .75, (1.4*math.cos(i), 1.4*math.sin(i), i)) for i in range(12)]; p.done(parent=hv); mud = Droplets(110, '#4d4030', 0., 5); q = np.random.RandomState(7).rand(110, 5)
+    d = lambda a0: lambda t: a0+.62*min(t, 2.9)-.30*sm(t, 2.95, .5)
+    for i, p_ in enumerate(crew7()): W.append((p_, Gait(p_, tr, (lambda i: lambda s: (s, float(tr.mid(-s))+.5*math.sin(i*2.4)))(i), d(-.75-.95*i), .46, .37*i % 1, .02)))
+    TF = 3.5
+    def f(t):
+        u = max(0, min(1, (t-2.65)/(TF-2.65))); an = 88*u**2.4-(2.2*math.sin(math.pi*min(1, max(0, (t-TF)/.35))) if t > TF else 0); hv.rotation_euler = (0, R(-2-an), R(4)); sh_ = math.exp(-(t-TF)*5)*.09 if t > TF else 0
+        for i, (p_, g) in enumerate(W): gu = .6+.4*math.sin(t*2.3+i); k = sm(t, 2.95+.05*i, .3); g.at(t, look=-16+10*math.sin(t*1.3+i), lean=(17+5*gu)*(1-k)-14*k, **(dict(hr=(.16+.1*k, -.40, 1.22+.12*k+.02*gu), hl=(-.42, -.05-.2*k, .80+.35*k)) if i % 2 == 0 else dict(hl=(-.14-.2*k, -.40, 1.20+.1*k), hr=(.40, -.1-.2*k, .72+.4*k))))
+        for i, (p_, _) in enumerate(W[:4]): act(p_, t, [(0, 'strain'), (2.75+.06*i, 'shock'), (3.3, ('shout', 'scream', 'shock', 'scream')[i])], look=((0, (0, -.2)), (2.75, (.6, .5))), blink=(.5+.3*i, 1.7))
+        fl.at(t); lv(t); s_ = t-TF
+        if s_ > 0: v = np.stack([(q[:, 0]-.5)*1.5, (q[:, 1]-.6)*3.5, 1.2+3.4*q[:, 2]], 1); P = np.stack([(q[:, 3]-.5)*6, -2.5+0*q[:, 0], .15+0*q[:, 0]], 1)+v*s_+np.array([0, 0, -4.9])*s_*s_; mud.set(P, (.015+.035*q[:, 4])*(P[:, 2] > 0), v+np.array([0, 0, -9.8])*s_, .04)
+        else: mud.set(np.zeros((110, 3))-50, np.zeros(110))
+        k = t/6; fly(c, (.3+sh_*math.sin(t*61), -5.7-.35*sm(t, 3., .5), 1.6+sh_*math.sin(t*47)), (0, 0, 1.45), 27, 1.4*math.sin(t*1.7)); focus(c, (0, -.6, 1.4), 4.5); rn.at(t, c)
+    return f
+def flood():      # no way but through: a rope, seven people, and the river wants the youngest
+    dawn(**{**WET, 'dist': 26}); SUN[0] = Vector((0, -1, 0)); tr = Trail(.8, .1, 5.2, 3); tr.mid = lambda y: 1.5+0*np.asarray(y, float); woods(tr, 3.4, 20, 23, 16, lambda x, y: y < 4.2, 620, 16); floor(tr, -16, 16, 2.6, 24); wt = river(tr, -9, 9, -6.5, 5.2, .62); P = crew7(); X = (1.55, .55, -.45, -1.40, 2.55, -2.35, 3.5); rn = Rain(1000, 1., (9, -2), seed=4); lv = blown(60, '#6f7f30', 5); fl = Flash((.3, 3.4), (-4, 9, 12)); fill = area((-1.5, -6, 4), (0, 0, 1), 3, 210, '#c3d6dc'); c = camera((0, -6, 2), (0, 0, 1), 30); ro = mat('ropew', '#a58c60', .3, .9, scale=20); spr = Droplets(160, '#dfe9e8', .1, 7); q = np.random.RandomState(9).rand(160, 5); RP = tube([(x, 0, 0) for x in np.linspace(-9, 9, 73)], .028, ro, 7); v0 = np.empty(len(RP.data.vertices)*3, np.float32); RP.data.vertices.foreach_get('co', v0); v0 = v0.reshape(-1, 3)
+    def f(t):
+        sl = sm(t, 2.0, .55); gr = sm(t, 3.05, .35); bk = sm(t, 4.4, 1.0); lost = sl*(1-.72*bk); rz = lambda x: 1.33+.05*np.sin(x*1.3+t*3.2)+.03*np.sin(x*3+t*7)-.16*lost*np.exp(-((x-.75)/.9)**2); ry = lambda x: -.30-.10*np.sin(x*.7+t*1.7)-.12*lost*np.exp(-((x-.75)/.9)**2); V = v0.copy(); V[:, 1] += ry(v0[:, 0]); V[:, 2] += rz(v0[:, 0]); RP.data.vertices.foreach_set('co', V.ravel()); RP.data.update(); B = []
+        for i, (p, x) in enumerate(zip(P, X)):
+            b_ = math.sin(t*2.4+i*1.7); x_ = x+.10*t+.03*b_; y_ = .06*math.sin(i*2.); z_ = .02+.03*math.sin(t*3.1+i); s_ = p.scale; hz = lambda xx: ((rz(xx)-z_)/s_)
+            if i == 1:      # Ben loses the bed of the river
+                x_ += .55*lost; y_ -= .30*lost; z_ -= .34*lost; p.place((x_, y_, z_), 18*math.sin(t*2)*lost+10); p.pose(hl=lerp(V3(-.2, -.40, hz(x_)), V3(-.36, -.30, 1.42+.10*math.sin(t*9)*(1-gr)), lost), hr=lerp(V3(.2, -.40, hz(x_)), V3(.52, -.10, 1.50+.12*math.sin(t*8+1)*(1-gr)), lost), lean=(4+9*lost, 0, -14*lost+5*b_*lost), head=(-14*lost, 0, 18*lost))
+            else:
+                cap = i == 0; p.place((x_, y_, z_), 14*b_*.3-8); g_ = gr*(1-.0*bk) if cap else 0; bt = V3(-.28, -.62, .92); p.pose(hl=lerp(V3(-.2, -.40, hz(x_)), bt, g_), hr=(.2, -.40, hz(x_+.15)), lean=(6+3*b_+7*g_, 0, -7+2*b_-7*g_), head=(-2, 0, (-34 if i in (0, 4, 6) else 34)*sl+6*b_))
+            B.append((x_, y_))
+        act(P[0], t, [(0, 'strain'), (2.1, 'shock'), (3.0, 'shout')], look=((0, (.2, 0)), (2.1, (-.6, -.2))), blink=(1.1,)); act(P[1], t, [(0, 'worry'), (1.95, 'scream'), (4.6, 'terror')], look=((0, (0, 0)), (2.2, (.5, .5))), blink=(.8,)); act(P[2], t, [(0, 'strain'), (2.2, 'shout')], blink=(1.5,)); act(P[3], t, [(0, 'strain'), (2.3, 'scream')], blink=(1.2,))
+        wt(t, B); fl.at(t); lv(t, (0, -.5, 2.2), -7.); m = len(B); w = (np.arange(160) % m); a = (t*(1.3+q[:, 0])+q[:, 1]) % 1; T_ = a*.55; bp_ = np.array(B)[w]; v = np.stack([.4+1.6*q[:, 2], (q[:, 3]-.5)*1.6, 1.0+1.5*q[:, 4]], 1); S_ = np.stack([bp_[:, 0]-.18, bp_[:, 1]-.05+(q[:, 1]-.5)*.3, np.full(160, .74)], 1)+v*T_[:, None]; S_[:, 2] -= 4.9*T_**2; spr.set(S_, (.006+.014*q[:, 4])*(1-a), v, .05)
+        k = t/6; fly(c, (.75, -5.5+.4*k, 1.85+.05*math.sin(t*1.9)), (.80, 0, 1.22), 28, 1.6*math.sin(t*1.5)); focus(c, (.6, 0, 1.2), 4.5); rn.at(t, c)
+    return f
+def escape():      # they run. behind them the eyes go out, one after another, as something passes in front
+    night(3.2); tr = Trail(seed=5); floor(tr, -14, 14, -10, 34); T_ = woods(tr, -3, 32, 31, clear=lambda x, y: y < -.5 and abs(x) < 4.2); rn = Rain(700, 1., (-5, 3), seed=6); fl = Flash((.9, 3.1), (1, 15, 11)); lv = blown(50, '#5d6a30', 8); rim = area((0, 9, 6), (0, 0, 1), 4, 900, '#86a9e0'); fill = area((1, -7, 3), (0, -1, 1), 2.5, 260, '#a9c0d8'); c = camera((0, -6, 1.6), (0, 0, 1.4), 27); W = []; r = random.Random(3); E = [(Watcher((r.uniform(1.9, 4.2)*(-1)**i, 3+1.5*i, r.uniform(.7, 3.6)), 0, r.uniform(.9, 1.3), 1.6, 40+i, arms=False), 4.6-.32*i) for i in range(12)]
+    for i, p in enumerate(crew7()): W.append((p, Gait(p, tr, (lambda i: lambda d: (d, float(tr.mid(-d))+.62*math.sin(i*2.6+.4)))(i), (lambda a0: lambda t: a0+2.7*t)(-11.6-.95*((3, 0, 4, 1, 2, 5, 6)[i])), .82, .37*i % 1, .02)))
+    def f(t):
+        for i, (p, g) in enumerate(W): u = g.d(t)/(2*g.st)+g.ph; s_ = math.sin(2*math.pi*u); bk = max(0, math.sin(t*1.4+i*2.1))**6; g.at(t, look=70*bk*(-1)**i, lean=13, hl=(-.30, -.12+.30*s_, .84+.10*s_), hr=(.30, -.12-.30*s_, .84-.10*s_)); act(p, t, [(0, ('strain', 'scream', 'strain', 'terror', 'scream', 'terror', 'terror')[i])], look=((0, (.2*(-1)**i, 0)),), blink=(.7+.2*i,)) if i < 4 else None
+        [w.at(t, 1-sm(t, a, .12), (0, 0)) for w, a in E]; fl.at(t); lv(t); k = t/5; a = min(1.4, max(g.d(t) for _, g in W)); fly(c, (.35+.05*math.sin(t*9), -3.6-1.5*k, 1.35+.04*math.sin(t*11)), (0, 3-2.*k, 1.45), 26, 1.8*math.sin(t*3.1)); focus(c, (0, max(-2.2, 10.6-2.7*t), 1.3), 4.5); rn.at(t, c)
+    return f
+def again():      # out of the trees, on to sand, and it is this sand. the sign had three marks
+    A, sea, h, sh, E = coast(el=24, power=2.6, key='#dfe4e2', warm='#c4cbc8', cool='#8fa3a8', top='#7d929c', strength=.85, soft=5, cloud=.8, dist=240); sa = Sand(sh, 0, 13, -4, 9, .05); litter(sh, 3, 10, -2, 7, 130, keep=lambda a, b: math.hypot(a-8.1, b-2.2) < .5); bpy.context.view_layer.update(); M = h.sg.matrix_world.copy(); X = (M.to_3x3()@V3(1, 0, 0)).normalized(); n = (M.to_3x3()@V3(0, -1, 0)).normalized(); s0 = M.translation; q0 = s0-sh.e; sa_, sb_ = q0.dot(sh.u), q0.dot(sh.v); na, nb = n.dot(sh.u), n.dot(sh.v); L_ = math.hypot(na, nb); na /= L_; nb /= L_; ta, tb = -nb, na; fr = mat('freshcut', '#f0cd8e', .3, .8, scale=14); dk = MATS['carve']
+    box((.098, .010, .192), (.345, -.068, .62), fr, .008, (0, R(-10), 0), h.sg); box((.064, .012, .160), (.342, -.071, .622), dk, .003, (0, R(-10), 0), h.sg); [box((.012, .008, .05), (.345+dx, -.069, .62+dz), fr, .002, (0, R(a_), 0), h.sg) for dx, dz, a_ in ((.058, .07, 35), (-.056, -.08, -40), (.05, -.10, 20))]; C = crew7(); W = []; c = camera((0, 0, 3), (0, 1, 3), 34); sd = Droplets(26, '#f3d9a4', .1, 3); q = np.random.RandomState(4).rand(26, 4); fill = area(s0+n*2.8-X*1.6+V3(0, 0, 2.3), M@V3(0, 0, 1), 2, 70, '#dce6e8')
+    for i, (p, o, b0) in enumerate(zip(C, (.86, -.98, 1.75, -1.75, 2.6, -2.6, 3.4), (.95, .85, .7, .55, .4, .3, .2))): W.append((p, Gait(p, sh, (lambda o, b0: lambda d: (sa_-na*(b0+2.6-d)+ta*o, sb_-nb*(b0+2.6-d)+tb*o))(o, b0), (lambda i: lambda t: 2.6*ease(t, .1*i-.6, 2.1+.12*i))(i), .50, .37*i % 1, .045)))
+    def f(t):
+        world(t, sea, h, E, (-56, 316)); sa.at(t)
+        for i, (p, g) in enumerate(W): b_ = math.sin(t*5.2+i*1.3); dn = sm(t, 2.1+.15*i, .6); g.at(t, lean=8+3*b_*.5+7*dn, tired=.8, head=(5*dn, 0, (-16 if o_[i] > 0 else 16)*dn), hl=(-.27, -.22, .56+.02*b_), hr=(.27, -.22, .56+.02*b_))
+        for i, e in enumerate((('strain', 'shock'), ('strain', 'terror'), ('strain', 'shock'), ('strain', 'scream'))): act(C[i], t, [(0, e[0]), (2.6+.35*i, e[1])], look=((0, (0, 0)), (2.3, (-.4 if o_[i] > 0 else .4, -.5))), blink=(1.0+.2*i, 2.2))
+        a = (t*.45+q[:, 0]) % 1; D = np.stack([.35+(q[:, 1]-.5)*.06+.05*a*(q[:, 2]-.5), -.11-.05*q[:, 3], .54-.55*a-.3*a*a], 1); sd.set(np.array([M@Vector(v) for v in D]), .0035+.004*q[:, 2]); k = ease(t, 2.4, 4.8); fly(c, M@lerp(V3(-.25, -4.3, 1.75), V3(.30, -2.35, 1.12), k), M@lerp(V3(.1, 0, 1.22), V3(.20, 0, 1.03), k), 30, .3*math.sin(t*.7)); focus(c, M@V3(0, lerp(V3(.5, 0, 0), V3(-.07, 0, 0), k).x, 1), 2.8)
+    return f
+o_ = (.86, -.98, 1.75, -1.75, 2.6, -2.6, 3.4)
 def hutout(tr, x, y, yaw=0, glow=True):
     r = random.Random(7); z = tr.z(x, y); g = empty('hutx', (x, y, z)); g.rotation_euler = (0, 0, R(yaw)); W = mat('hutw', '#7a6148', .45, .9, scale=2.6, rnd=.4); D = mat('hutd', '#4c3a2b', .45, .92, scale=2.6, rnd=.35); th = mat('hutth', '#6f5f3b', .5, .95, scale=2.4, rnd=.3); mo = mat('hutmoss', '#6b8236', .5, .95, scale=6, rnd=.3)
     for i in range(20):
