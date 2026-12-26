@@ -2,7 +2,7 @@
 Everything is laid on a circular timeline, so the end runs into the start without a jump."""
 import os, sys, argparse, subprocess, json, numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [D + '/blender', D + '/../village-dam/blender']; import mlshots as S, retime, title
-ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--seconds', type=float, default=50.); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--seconds', type=float, default=50.); ap.add_argument('--edl', help='shot times from voicecut.py; leaves the title sounds out'); a = ap.parse_args()
 SR = 48000; N = round(a.seconds * SR); rng = np.random.RandomState(5)
 def load(n):
     x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'{D}/assets/sfx/{n}.flac', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32); return x * (.1 / np.sqrt(np.mean(x**2)))
@@ -16,6 +16,7 @@ def bed(x, xf=1.2):
 st = lambda x: np.stack([bed(x), bed(x)])          # left and right start at different places: wide, natural
 #  shot ends on the finished timeline
 names = list(S.SH); n = np.array([round(S.SH[k][0] * S.OF) for k in names], float); e = retime.maps(a.seconds)[1](np.r_[0, np.cumsum(n)] / S.OF); T0 = dict(zip(names, e)); LEN = dict(zip(names, np.diff(e)))
+if a.edl: E = json.load(open(a.edl)); T0 = {x['shot']: x['t0'] for x in E}; LEN = {x['shot']: x['t1'] - x['t0'] for x in E}
 def curve(g, xf=.45):
     """level per shot with soft changes, circular"""
     c = np.zeros(N, np.float32)
@@ -37,7 +38,7 @@ hit(V, 'semi1', 'O', .5, 1.0, -.5, .5); hit(V, 'car1', 'R', .2, 1.0, -.7, .7); h
 hit(V, 'horn', 'Q', .30, .55, -.1, .1); hit(V, 'carhwy', 'Q', .45, 1.0, .6, -.5); hit(V, 'semi1', 'Q', .8, 1.0, -.4, .4)
 hit(M, 'thunder', 'G', .25, .7, -.3, .2); hit(M, 'thunder', 'S', .15, .5, .4, -.1)
 ua = lambda t: (t - T0['A']) / LEN['A']
-if a.seconds < retime.FILM - 1: hit(M, 'whoosh', 'A', ua(title.T_IN + .22), .8, -.5, .5); hit(M, 'boom', 'A', ua(title.T_JOIN + .06), 1.3)
+if a.seconds < retime.FILM - 1 and not a.edl: hit(M, 'whoosh', 'A', ua(title.T_IN + .22), .8, -.5, .5); hit(M, 'boom', 'A', ua(title.T_JOIN + .06), 1.3)
 #  tunnel echo on the vehicles while the camera is inside
 q = int(1.6 * SR); ir = rng.randn(2, q).astype(np.float32) * np.exp(-np.arange(q) / (.38 * SR)); k = np.ones(24) / 24; ir = np.stack([np.convolve(r, k, 'same') for r in ir]); ir /= np.sqrt((ir**2).sum(1, keepdims=True))
 wet = np.fft.irfft(np.fft.rfft(V, axis=1) * np.fft.rfft(ir, N, axis=1), N, axis=1).astype(np.float32); t = np.arange(N) / SR; tun = np.clip((t - T0['Q'] - .70 * LEN['Q']) / (.12 * LEN['Q']), 0, 1) + np.clip(1 - (t - T0['A'] - .22 * LEN['A']) / (.12 * LEN['A']), 0, 1); V = V * (1 - .25 * tun) + wet * .9 * tun
