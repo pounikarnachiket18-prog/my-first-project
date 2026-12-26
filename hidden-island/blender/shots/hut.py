@@ -53,6 +53,9 @@ def room(sunk=2.6):
     for y in (-1.1, 2.6): K += [ink(box((1.2, .10, .10), (0, y, .72), D, .01), .008)]+[ink(box((.12, .12, .72), (x, y, .36), D, .01), .008) for x in (-.5, .5)]
     for sd in (-1, 1): K += [ink(box((.36, 3.7, .06), (sd*1.12, .7, .44), D, .012), .008)]+[box((.3, .08, .42), (sd*1.12, y, .21), D, .01) for y in (-.9, 2.3)]
     return A, g
+ART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/art/'
+def sheet(w, h, img, parent, curl=0., n=12, flip=False):      # a sheet lying in x/y, picture upwards
+    V = [(w*(i/n-.5), h*(j/n-.5), curl*((abs(2*i/n-1))**3+.6*(abs(2*j/n-1))**4*(1 if i > j else .3))) for i in range(n+1) for j in range(n+1)]; F = [(i*(n+1)+j, (i+1)*(n+1)+j, (i+1)*(n+1)+j+1, i*(n+1)+j+1) for i in range(n) for j in range(n)]; return mesh('sheet', V, F, image_mat('im_'+img, ART+img+'.png', .8), uv=[(i/n, j/n) for i in range(n+1) for j in range(n+1)], smooth=True, parent=parent)
 def supper(g):
     """The seven of them, where they sat down."""
     r = random.Random(3); L = []; seat = .47; pw = mat('pewter', '#6d6c66', .3, .45, .6, scale=6); wx = mat('wax', '#d9cda6', .2, .5); T = .83
@@ -62,19 +65,19 @@ def supper(g):
     c = bones('captain', 8, .115); K = [ink(box((.72, .10, 1.55), (0, 3.62, .95), g.D, .03), .010), ink(box((.72, .56, .07), (0, 3.34, .47), g.D, .012), .008)]; seated(c, 0, 3.28, .50, 0, hl=(-.17, -.46, .95), hr=(.20, -.50, .95), lean=(4, 0, 0), head=(-7, 7, 0)); bare(c); L.append(c)
     for i, (nm, sd, y, *_) in enumerate(SE):
         x = sd*.44; lathe([(.001, .008), (.10, .010), (.135, .030), (.14, .026), (.10, 0)], pw, 24, None, (x, y+.05, T)); z = lathe([(.001, .01), (.045, .01), (.05, .11), (.056, .112), (.052, 0), (.001, 0)], pw, 18, None, (x-sd*.10, y+.30, T))
+        if i in (2, 5): z.hide_render = True
         if i in (1, 4): z.rotation_euler = (R(90), 0, R(40)); z.location.z = T+.055
     cn = []
-    for x, y, h, on in ((-.05, .15, .16, 1), (.09, .30, .07, 0), (-.13, 1.5, .10, 0), (.06, 1.62, .20, 0), (.0, 2.35, .06, 0)):
+    for x, y, h, on in ((-.05, .15, .16, 1), (.09, .30, .07, 0), (-.13, 1.5, .10, 0), (.06, 1.62, .20, 0), (.37, 2.46, .06, 0)):
         lathe([(.001, 0), (.075, 0), (.06, .012), (.036, .03), (.032, h*.6), (.030, h), (.012, h-.008), (.001, h-.01)], wx, 16, None, (x, y, T)); tube([(x, y, T+h-.01), (x+.004, y, T+h+.018)], .004, mat('wick', '#17110e', .1, 1), 5)
         for k in range(4): a = k*1.7+x*9; tube([(x+.031*math.cos(a), y+.031*math.sin(a), T+h-.005), (x+.036*math.cos(a), y+.036*math.sin(a), T+h*.55), (x+.037*math.cos(a), y+.037*math.sin(a), T+h*(.2+.1*k))], [.006, .008, .010], wx, 6)
         if on: cn.append((x, y, T+h+.01))
     fm, t = newmat('flame'); e = t.node('ShaderNodeEmission'); lw = t.node('ShaderNodeLayerWeight'); t.set(e.inputs[0], t.ramp(lw.outputs['Facing'], [(.0, hx('#fff3c4')), (.5, hx('#ffc35a')), (.9, hx('#ff7a1e'))])); e.inputs[1].default_value = 5.; o = t.node('ShaderNodeOutputMaterial'); t.l.new(e.outputs[0], o.inputs[0]); fl = []
     for x, y, z in cn: q = lathe([(.001, 0), (.012, .012), (.014, .026), (.008, .050), (.001, .072)], fm, 14, None, (x, y, z)); q.visible_shadow = False; l = link(bpy.data.objects.new('cl', bpy.data.lights.new('cl', 'POINT'))); l.location = (x, y, z+.06); l.data.color = hx('#ffab52')[:3]; l.data.shadow_soft_size = .03; l.data.energy = 16; fl.append((q, l))
-    # the diary, open under the captain's hand
-    lea = mat('leather', '#5b2f1c', .4, .6, scale=8); pg = mat('page', '#e4d5ad', .25, .85, scale=9); ik = mat('inkl', '#2b2030', .1, 1); bk = empty('diary', (.02, 2.62, T+.005)); bk.rotation_euler = (0, 0, R(-6)); ink(box((.44, .30, .016), (0, 0, .008), lea, .005, parent=bk), .004)
-    for sd in (-1, 1): n = 9; V = [(sd*.205*i/(n-1), y, .018+.022*math.sin(math.pi*min(1, .12+i/(n-1)*.88))) for i in range(n) for y in (-.135, .135)]; mesh('pg', V, [(2*i, 2*i+2, 2*i+3, 2*i+1) if sd > 0 else (2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(n-1)], pg, smooth=True, parent=bk)
-    for sd in (-1, 1):
-        for k in range(7): w = r.uniform(.09, .15); tube([(sd*.105-w/2+w*u, .10-.030*k+.003*math.sin(u*40+k), .0435) for u in np.linspace(0, 1, 16)], .0016, ik, 4, bk)
+    # the note pinned to the captain, and the diary shut in front of them
+    nt = empty('note', (.004, -.180, .285), c.torso); nt.rotation_euler = (R(84), R(0), R(-5)); sheet(.215, .186, 'note', nt, .012); sphere(.0085, (0, .076, .006), mat('nailhead', '#3a2a22', .3, .5, .7), 12, parent=nt)
+    lea = mat('leather', '#5b2f1c', .4, .6, scale=8); pe = mat('pagedge', '#cdb98a', .5, .9, scale=60); bk = empty('diary', (.0, 2.50, T+.003)); bk.rotation_euler = (0, 0, R(-3)); ink(box((.31, .41, .010), (0, 0, .005), lea, .004, parent=bk), .003); box((.288, .388, .040), (.002, 0, .031), pe, .004, parent=bk); q = sheet(.286, .386, 'page', bk, .0); q.location = (.002, 0, .0516); tube([(-.155, -.205, .028), (-.155, .205, .028)], .027, lea, 10, bk)
+    cv = empty('cover', (-.155, 0, .056), bk); ink(box((.315, .41, .010), (.1575, 0, .005), lea, .004, parent=cv), .003); q = sheet(.311, .406, 'cover', cv, 0); q.location = (.1575, 0, .0105); q = sheet(.29, .39, 'blank', cv, 0); q.location = (.1575, 0, -.0006); q.rotation_euler = (0, R(180), 0); bk['cover'] = cv.name
     gm = mat('gouge', '#1a0f0a', .2, 1)
     for x, y, a in ((-.42, .02, .5), (.36, -.55, -.5), (-.30, 1.2, .3), (.30, 1.5, -.4), (.22, -1.0, -.2)):      # they held on to the table
         for k in range(4): tube([(x+(k-1.5)*.030+math.sin(a)*u*.38*(1+.12*k)+.004*math.sin(u*9+k), y-math.cos(a)*u*.38*(1+.12*k), T+.001) for u in np.linspace(0, 1, 7)], [.002, .006, .007, .006, .005, .004, .001], gm, 5)
@@ -91,15 +94,31 @@ def beams():      # light with dust in it
         a, b = V3(*a), V3(*b)
         for s_ in (V3(1, 0, 0), V3(0, 1, 0), V3(.7, -.7, 0)): o = mesh('shaft', [a-s_*w*.4, a+s_*w*.4, b+s_*w, b-s_*w], [(0, 1, 2, 3)], m, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = False
     d = Droplets(260, '#ffe2b0', 1.2, 4); q = np.random.RandomState(6).rand(260, 5); return lambda t: d.set(np.stack([(q[:, 0]-.5)*4.4+.12*np.sin(t*.4+q[:, 3]*6), q[:, 1]*7-3.2, (q[:, 2]*3+t*.03*(q[:, 4]-.6)) % 3.1+.2], 1), .0012+.0022*q[:, 3]**3)
-def face():       # the one at the head of the table
-    A, g = room(); L, fl, bk = supper(g); du = beams(); c = camera((0, 1, 1.5), (0, 3, 1.5), 45); area((-1.3, 2.2, 1.9), (0, 3.2, 1.4), .3, 5, '#86b0dc'); l = area((.10, 2.45, .92), (0, 3.2, 1.45), .10, 2.6, '#ffa04a')
-    def f(t): du(t); l.data.energy = 2.6+.4*math.sin(t*11)+.25*math.sin(t*17); k = sm(t, 0, 4); fly(c, (.10, 1.75+.22*k, 1.36), (0, 3.2, 1.50), 42); focus(c, (0, 2.95, 1.45), 3.)
+def fire(fl, t, k=1.):
+    for i, (q, l) in enumerate(fl): w = .85+.12*math.sin(t*11+i*2)+.07*math.sin(t*17.3+i); l.data.energy = 24*w*k; q.scale = (max(.01, k), max(.01, k), max(.01, (.85+.25*w)*k)); q.rotation_euler = (R(4*math.sin(t*5+i)), R(5*math.sin(t*3.7+i*2)), 0)
+def face():       # the captain, and what is pinned to them
+    A, g = room(); L, fl, bk = supper(g); du = beams(); c = camera((0, 1, 1.5), (0, 3, 1.5), 45); area((-1.3, 2.2, 1.9), (0, 3.2, 1.4), .3, 5, '#86b0dc'); l = area((.10, 2.45, .92), (0, 3.2, 1.45), .10, 2.6, '#ffa04a'); n = area((-.30, 2.45, 1.35), (0, 3.1, .90), .12, 0, '#ffb870')
+    def f(t):
+        du(t); fire(fl, t); k = sm(t, 0, 2.6); d = sm(t, 2.1, 3.7); h = sm(t, 3.4, 6.4); fk = .4*math.sin(t*11)+.25*math.sin(t*17); l.data.energy = (2.6+fk)*(1-.45*d); n.data.energy = (2.3+.5*fk)*d
+        a = Vector((.10, 1.75+.22*k, 1.36)); b = Vector((.03, 2.30+.12*h, 1.015)); q = Vector((0, 3.2, 1.50)).lerp(Vector((0, 3.10, .885)), d); fly(c, a.lerp(b, d)+Vector((.003*math.sin(t*2.1), 0, .003*math.sin(t*3.3))), q, 42+2*d); focus(c, Vector((0, 2.95, 1.45)).lerp(Vector((0, 3.09, .92)), d), 3.)
+    return f
+def hand():       # a living hand and arm, fingers along +z
+    m = mat('limb', '#17121c', .15, .55); e = empty('hand'); k = 1.06; sphere(.046*k, (0, 0, .025), m, 16, (1, .72, 1), e); tube([(-.03, 0, .02), (-.050, .022, .055), (-.040, .040, .085)], .0135, m, 8, e); tube([(0, 0, .0), (0, 0, -1.4)], .022, m, 12, e)
+    for i in range(4): x = -.030+i*.02; tube([(x, 0, .045), (x*1.15, -.006, .085), (x*1.2, .006, .112)], [.0130, .0125, .0105], m, 8, e)
+    return e
+def diary():      # the captain opens it
+    A, g = room(); L, fl, bk = supper(g); du = beams(); cv = bpy.data.objects[bk['cover']]; h = hand(); c = camera((0, 2, 1.5), (0, 2.5, .85), 35); w1 = area((-.55, 2.0, 1.45), (0, 2.5, .85), .15, 5, '#ffad5c'); w2 = area((.8, 3.0, 1.9), (0, 2.5, .85), .4, 4, '#7fa8d8')
+    def f(t):
+        out = 1-sm(t, 5.35, 5.6); du(t); fire(fl, t, out); fk = .10*math.sin(t*11)+.06*math.sin(t*17.3); w1.data.energy = 7*(1+fk)*out; w2.data.energy = 6*(.12+.88*out)
+        a = math.radians(4*sm(t, 1.25, 1.6)+168*sm(t, 1.65, 3.35)); cv.rotation_euler = (0, -a, 0); bpy.context.view_layer.update(); ah = min(a, math.radians(58)); e = bk.matrix_world@Vector((-.155+.322*math.cos(ah), -.05, .056+.322*math.sin(ah)))
+        inn = sm(t, .15, 1.2); go = sm(t, 2.18, 3.0); d = Vector((-.52, .74, -.42+.30*sm(t, 1.6, 2.6))).normalized(); p = e-d*.095+Vector((.55, -.60, .22))*(1-inn)+Vector((.75, -.62, .06))*go+Vector((.002*math.sin(t*31), .002*math.sin(t*27), 0))*(inn-go); h.matrix_world = Matrix.LocRotScale(p, d.to_track_quat('Z', 'Y'), None)
+        k = sm(t, 0, 3.2); z = sm(t, 3.0, 5.6); fly(c, (.03-.03*k, 1.98+.10*k+.10*z, 1.56-.06*k-.16*z), (.0, 2.475+.02*z, .85), 37+3*z); focus(c, (0, 2.5, .88), 4.)
     return f
 def found():      # what Ben sees
     A, g = room(); L, fl, bk = supper(g); du = beams(); c = camera((0, -3, 1.6), (0, 1, 1.4), 26); d1 = area((.5, -2.2, 3.0), (0, 1.8, .9), .7, 34, '#8fb4d6'); f1 = area((-2.6, 1.2, 2.5), (.2, 1.4, 1.1), .8, 11, '#5f8fc0'); k1 = area((0, 2.6, .95), (0, 3.2, 1.5), .15, 2.2, '#ffa850')
     def f(t):
         du(t); o = sm(t, .3, 2.6); d1.data.energy = 34*o; f1.data.energy = 11*(.15+.85*o)      # the door swings open and the daylight finds them
-        for i, (q, l) in enumerate(fl): w = .85+.12*math.sin(t*11+i*2)+.07*math.sin(t*17.3+i); l.data.energy = 24*w; q.scale = (1, 1, .85+.25*w); q.rotation_euler = (R(4*math.sin(t*5+i)), R(5*math.sin(t*3.7+i*2)), 0)
+        fire(fl, t)
         k = sm(t, .2, 6.5); fly(c, (.08-.08*k+.012*math.sin(t*1.9), -3.45+1.75*k, 1.84-.10*k+.012*math.sin(t*3.8)), (.0, 1.6+.6*k, 1.20+.10*k), 24+3*k); focus(c, (0, 2.6, 1.2), 4.)
     return f
 if __name__ == '__main__':

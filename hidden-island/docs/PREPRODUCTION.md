@@ -123,7 +123,7 @@ A is good, B is bad, C is unknown. The sign's eye belongs to C. The barefoot pri
 
 Models: A `Guardian` 60 m and B `Drowned` 58 m in `blender/isl/giants.py`; C `Masked` 84 m in `blender/isl/masked.py`. Pictures and shots: `blender/shots/ending.py` (`hero`, `deep`, `through`, and turntables `turn`, `turnb`, `turnc`).
 
-## 14. Ending agreed with the client, 25 December 2026: "They have been here before" (about 50 s; current)
+## 14. Superseded by section 15 the same day: "They have been here before", first version
 Rule: the audience is always one step ahead of the crew. No fight. A is redesigned (temple stone) and approved; B and C are held for Part 2.
 1. **Silence, 5 s.** The captain's hand leaves the sign. The birds stop together. The crew walks up between the huts.
 2. **The hut, 9 s.** Ben pushes a door; a blade of light crosses the floor and climbs a table. Seven skeletons sit round it as if at supper. Ben counts them, then counts the crew: seven.
@@ -134,3 +134,8 @@ Rule: the audience is always one step ahead of the crew. No fight. A is redesign
 7. Cut to black on the breath in. "PART 2".
 
 Continuity: the carved sign (landing scene) already shows the eye and exactly three strokes.
+
+## 15. Ending in the client's own words, 25 December 2026 (current)
+"They go into a hut and they find their own skeleton, and there is a captain sitting, and ... there is a sticky note on that captain's skeleton that read this diary, and then the diary is opened. Then we cut to the part 2."
+Scarier skeletons were asked for (sculpted skulls, `isl/skulls.py`). Shots in `shots/hut.py`: `found` 5.6 s (the door opens, light along the table), `face` 6.5 s (the captain's skull, down to the note READ THE DIARY and the eye mark), `diary` 5.7 s (a living hand lifts the cover, it falls open by itself: "Welcome back, Captain.", seven figures at a table, the mark with FOUR strokes; the candle goes out), card PART 2.
+The stone guardian, the sea hunter and the masked one are held for Part 2.
