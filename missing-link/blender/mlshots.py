@@ -45,7 +45,7 @@ def state(s, u, t):
     if s == 'H': return dict(stage=lerp(4.02, 5.90, l(.0, 1.)), jib=.2 * u, hook=40.)
     if s == 'I': return dict(stage=lerp(2.02, 7.5, l(0, 1)), jib=.5 * u)
     if s == 'J': return dict(stage=lerp(5.5, 8.98, l(0, 1)), jib=.35 * u, hook=36.)
-    if s == 'K': return dict(stage=9., glow=max(0, (u - .08) * 1.9), gon=e(.08, .16), leg=max(0, u - .42) * 2.2, legf=e(.42, .62) * .8, truck=-X - 86 + 60 * u, jib=.15 * u)
+    if s == 'K': return dict(stage=9., glow=max(0, (u - .08) * 1.9), gon=e(.08, .16), leg=max(0, u - .42) * 2.2, legf=e(.42, .62) * .8, truck=-X - 50 + 84 * u, jib=.15 * u)
     if s == 'L': return dict(stage=lerp(8.5, 14.98, l(0, 1)), cranes=1, close=0., fin=0, jib=.4 * u)
     if s == 'M': return dict(stage=15., close=e(.16, .72), cranes=1, fin=0, trav=0, jib=.2 * u)
     if s == 'N': return dict(pave=lerp(-44., -12., u))

@@ -134,7 +134,7 @@ class Valley:
                     for q in (-1, 1): mb.box((s * (HALF + x), yc + q * 6.2, DECK + 9.2), (3.4, .5, .16), M['lamp'])
             mb.box(((f + b) / 2, 0, DECK + H - 2), (abs(b - f), 2 * 17 + WD, 2.2), M['pcon']); mb.box((f - s * .5, 0, DECK + H - 1.2), (2.4, 2 * 17 + WD + 1.6, 3.2), M['concrete'])
             for q in (-1, 1): mb.box(((f + b) / 2 + s * .4, q * (17 + WD / 2 + .1), DECK + H / 2 - 8), (abs(b - f), 1.4, H + 12), M['pcon'])
-            mb.box((f + s * 2.1, 0, DECK - 5.95), (4, 2 * 17 + WD, 11.1), M['pcon']); mb.obj('portal'); [w.board(f - s * .35, DECK + H - 7.0, -s, 14.5, yc) for yc in YC]
+            mb.box((f + s * 2.1, 0, DECK - 5.95), (4, 2 * 17 + WD, 11.1), M['pcon']); mb.obj('portal'); w.board(f - s * .35, DECK + H - 7.0, -s, 14.5, s * 17.)
     def board(w, x, z, face, wd, y=0.):
         """JUST KNOW IT board above the tunnel gate, facing along x"""
         h = wd * 480 / 1032; mb = MB(); mb.box((x - face * .25, y, z), (.5, wd + .7, h + .7), M['steel_dark']); mb.obj('board'); X = x + face * .03; a = -face * wd / 2

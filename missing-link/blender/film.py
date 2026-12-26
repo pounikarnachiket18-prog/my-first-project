@@ -99,10 +99,10 @@ class Film(Valley):
             for x in (-.785, -.26, .26, .785): [mb.box((x, y, z + .6), (.016, .02, 1.2), Y) for y in (-.875, .875)]
         for x in (-.72, .72): [mb.box((x, y, -3.4), (.025, .035, 9.6), Y) for y in (-.8, .8)]
         for s in (-1, 1): [mb.box((x, s * .60, -1.7), (.035, .05, 5.2), Y) for x in np.linspace(-.5, .5, 6)]
-        return K.join([mb.obj('form'), K.logo((0, -.90, -1.7), (1, 0, 0), (0, 0, 7.1), .92), K.logo((0, .90, -1.7), (-1, 0, 0), (0, 0, 7.1), .92), K.logo((.80, 0, -1.7), (0, 1, 0), (0, 0, 6.), 1.1)], 'form')
+        return mb.obj('form')
     def trav(w):
         n = len(bpy.data.objects); w.traveller(0, 0, 1); o = bpy.data.objects['traveller']; h = DW / 2 + 2.45
-        return K.join([o, K.logo((5, -h, DECK - 1.5), (1, 0, 0), (0, 0, 1), 7.2), K.logo((5, h, DECK - 1.5), (-1, 0, 0), (0, 0, 1), 7.2), K.logo((10.98, 0, DECK + 3.1), (0, 1, 0), (0, 0, 1), 6.6)], 'trav')
+        return o
     def tcrane(w, x, y):
         C, D = M['m_yel'], M['steel_dark']; mb = MB(); z0, z1 = PADZ, TOP + 16; r = 1.1; mb.box((x, y, z0 + .6), (6, 6, 1.6), M['pcon']); n = 48
         for a in (-r, r):
@@ -115,7 +115,7 @@ class Film(Valley):
         j.box((L / 2, 0, 2.6), (L, .22, .22), C)
         for i in range(25): a = i * 2.; j.cyl((a, -.8, 1), (a + 1, 0, 2.6), .07, C, 4, caps=False); j.cyl((a + 1, 0, 2.6), (a + 2, .8, 1), .07, C, 4, caps=False)
         j.box((-12, 0, -.6), (4, 2, 3), M['pcon']); j.box((2, -1.9, -.4), (2, 1.7, 2.2), M['white']); j.cyl((0, 0, 0), (0, 0, 9), .3, C, 8); j.cyl((0, 0, 9), (36, 0, 2.6), .07, D, 5); j.cyl((0, 0, 9), (-12, 0, 1), .07, D, 5)
-        j = K.join([j.obj('jib'), K.logo((-12, -1.05, -.6), (1, 0, 0), (0, 0, 1), 3.6), K.logo((-12, 1.05, -.6), (-1, 0, 0), (0, 0, 1), 3.6)], 'jib'); j.location = (x, y, z1)
+        j = j.obj('jib'); j.location = (x, y, z1)
         c = MB(); c.cyl((0, 0, 0), (0, 0, -1), .06, D, 5); c = c.obj('rope'); b = MB(); b.lathe((0, 0, -2.2), (0, 0, .2), [(0, .45), (.6, 1.05), (2.2, 1.05)], M['m_or'], 14); b.cyl((0, 0, 0), (0, 0, .9), .05, D, 5); b = b.obj('skip'); return dict(m=m, m0=base(m), j=j, r=c, b=b, p=(x, y))
     def finish(w):
         """barriers, asphalt strips and lane marks: revealed left to right by clipping x"""
@@ -138,7 +138,7 @@ class Film(Valley):
         for o in W_: o.location = (0, 0, -800)
         w.man = man
         if shot in 'ABCPQ' or shot == 'O':
-            pk = K.pack(); J = [K.box_truck('m_red'), K.box_truck('m_blue', 9.6), K.tipper('m_or')]; [setattr(o, 'location', (0, 0, -800)) for o in list(pk.values()) + J]
+            pk = K.pack(); J = [K.box_truck('m_red', brand=False), K.box_truck('m_blue', 9.6, brand=False), K.tipper('m_or'), K.box_truck('m_red')]; [setattr(o, 'location', (0, 0, -800)) for o in list(pk.values()) + J]
         if shot in 'ABCPQ':
             light = [pk['sedan'], pk['terra'], pk['cubara'], pk['sedan'], pk['terra'], pk['liga']]; heavy = [J[0], pk['citybus'], J[2], J[1], J[2]]; w.tf = []
             for yc in YC:
@@ -149,7 +149,7 @@ class Film(Valley):
                         src = heavy[q.randint(len(heavy))] if (li == 0 or (li == 1 and q.rand() < .3)) else light[q.randint(len(light))]
                         w.tf.append([dup(src, rz=0 if dr > 0 else math.pi), x, yc + dr * l, dr * v, dr]); x += q.uniform(34, 78)
             if shot == 'Q':     # keep the camera's own lane clear and give it a Just KnowIt truck to follow
-                w.tf = [r for r in w.tf if not (r[2] == YC[1] + 2.4)]; w.tf.append([dup(J[0]), 0, YC[1] + 2.4, 0, 1]); w.lead = w.tf[-1]
+                w.tf = [r for r in w.tf if not (r[2] == YC[1] + 2.4)]; w.tf.append([dup(J[3]), 0, YC[1] + 2.4, 0, 1]); w.lead = w.tf[-1]
             if shot == 'A': w.tf = [r for r in w.tf if not (r[2] == YC[1] + 2.4 or r[2] == YC[1] - 2.4)] 
             def tr(t, S):
                 for r in w.tf: x = (r[1] + r[3] * t + 520) % 1040 - 520; r[0].location = (x, r[2], DECK + .11); vis(r[0], S.get('traffic', 1) > .5)
@@ -186,7 +186,7 @@ class Film(Valley):
                 for g, a, b, dl in P: k = (u * 1.9 - dl) % 1.; on = 0 < u * 1.9 - dl and S['gon'] > .02; g.location = a.lerp(b, k); r = .34 * S['gon'] * min(1, 6 * k, 6 * (1 - k)); g.scale = (r, r, 9 * min(1, 6 * k, 6 * (1 - k)) + .01); vis(g, on)
                 for g, s, k in Q_:
                     v = (S['leg'] + k / 12); on = S['leg'] > 0 and v % 1 < S['legf']; v = v % 1; z = lerp(190, 19, v); yy = np.interp(z, LZ, LY); y2 = np.interp(z - 1, LZ, LY); D = Vector((0, s * (y2 - yy), -1)); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = D.to_track_quat('Z', 'Y'); g.location = (PYL[0][0] + np.interp(z, LZ, LX) / 2 + .05, PYL[0][1] + s * yy, z); g.scale = (.5, .5, 7.); vis(g, on)
-            w.up.append(gl); T = K.box_truck(); w.up.append(lambda t, S: setattr(T, 'location', (S['truck'], YC[0] - 5, DECK + .02)))
+            w.up.append(gl); T = K.box_truck(brand=False); w.up.append(lambda t, S: setattr(T, 'location', (S['truck'], YC[0] - 5, DECK + .02)))
         if shot in 'M':
             for yc in YC:
                 mb = MB(); mb.box((0, yc, DECK - 4.05), (9, 20, .5), M['m_yel']); mb.box((0, yc, DECK - 3.7), (6.4, 14, .16), M['m_dark']); [mb.box((x, yc, DECK - 4.45), (.4, 22, .5), M['m_yel']) for x in (-3.9, 0, 3.9)]; [mb.cyl((x, yc + y, DECK - 4.4), (x, yc + y, DECK + .5), .09, M['m_dark'], 6) for x in (-3.9, 3.9) for y in (-7, 7)]; [mb.box((x, yc, DECK + .5), (.35, 16, .4), M['m_yel']) for x in (-3.9, 3.9)]; mb.obj('closeform')
@@ -208,7 +208,7 @@ class Film(Valley):
     def hoarding(w, x, y, z, L):
         mb = MB(); mb.box((x, y, z + 2.3), (.15, L, 4.2), M['m_white'])
         for a in np.linspace(-L / 2, L / 2, 9): mb.box((x - .2, y + a, z + 2.2), (.2, .2, 4.6), M['m_dark'])
-        mb.obj('hoarding'); [K.logo((x + .1, y + a, z + 2.4), (0, 1, 0), (0, 0, 1), 7.4) for a in (-10, 0, 10)]
+        mb.obj('hoarding'); [K.logo((x + .1, y + a, z + 2.4), (0, 1, 0), (0, 0, 1), 7.4) for a in (0,)]
     def mist(w):
         """soft cloud banks drifting through the gorge below the deck"""
         s = Sh('mistm'); u = s.n('ShaderNodeSeparateXYZ', {0: s.objco()}); tm = s.n('ShaderNodeObjectInfo').outputs['Color']; p = s.n('ShaderNodeVectorMath', {0: s.scale(s.pos(), (.010, .018, .02)), 1: tm}, operation='ADD').outputs[0]; r = s.math('SQRT', s.math('ADD', s.math('MULTIPLY', u.outputs[0], u.outputs[0]), s.math('MULTIPLY', u.outputs[1], u.outputs[1])))

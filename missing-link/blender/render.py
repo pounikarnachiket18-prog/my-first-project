@@ -9,7 +9,7 @@ y = sc.cycles; y.samples = a.spp; y.use_adaptive_sampling = False; y.use_denoisi
 y.max_bounces = 3; y.diffuse_bounces = 1; y.glossy_bounces = 2; y.transmission_bounces = 2; y.transparent_max_bounces = 6; y.caustics_reflective = y.caustics_refractive = False; y.sample_clamp_indirect = 3; y.sample_clamp_direct = 12; y.pixel_filter_type = 'BLACKMAN_HARRIS'; y.filter_width = 1.5
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .42
 L = shots.SH[a.shot][0]; N = round(L * shots.OF); os.makedirs(a.out, exist_ok=True); print('built', round(time.time() - t0, 1), flush=True)
-fr = [round(float(u) * N) for u in a.us.split(',')] if a.us else list(range(*[int(v) for v in a.frames.split(':')])) if a.frames else list(range(-5, N + 5)); T1 = time.time()
+fr = [round(float(u) * N) for u in a.us.split(',')] if a.us else [f for f in range(*[int(v) for v in a.frames.split(':')]) if f < N + 5] if a.frames else list(range(-5, N + 5)); T1 = time.time()
 for f in fr:
     p = f'{a.out}/{a.shot}_{f + 100:04d}.png'
     if os.path.exists(p) and not a.us: continue

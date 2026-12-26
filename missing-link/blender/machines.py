@@ -39,7 +39,7 @@ def cab(mb, x, col, w=2.45, h=2.5, l=1.95, z=.75):
         mb.box((x + l * .55, s * (w / 2 + .006), z + h * .68), (l * .52, .02, h * .32), M['m_glass']); mb.box((x + l + .02, s * w * .37, z + .38), (.06, .34, .22), M['m_head']); mb.box((x + l - .1, s * (w / 2 + .22), z + h * .66), (.08, .22, .5), M['m_dark'])
     mb.box((x + l + .03, 0, z + .02), (.16, w, .34), M['m_dark']); mb.box((x + l + .02, 0, z + .52), (.05, w * .5, .3), M['m_dark'])
 
-def box_truck(col='m_red', L=9.6, body='m_white'):
+def box_truck(col='m_red', L=9.6, body='m_white', brand=True):
     """goods truck with Just KnowIt panels on both sides and the rear door"""
     mb = MB(); x0 = -L / 2; bl = L - 2.35; h = 2.75; mb.box((x0 + bl / 2, 0, 1.28 + h / 2), (bl, 2.55, h), M[body]); mb.box((0, 0, .85), (L - .4, 1., .3), M['m_dark']); cab(mb, x0 + bl + .2, col)
     for y in (-1.28, 1.28):
@@ -49,6 +49,7 @@ def box_truck(col='m_red', L=9.6, body='m_white'):
         for x in (x0 + 1.5, x0 + 2.75, x0 + L - 1.5): wheel(mb, x, y)
         mb.box((x0 - .02, y, 1.02), (.06, .34, .18), M['m_tail'])
     mb.box((x0 - .02, 0, .8), (.08, 2.4, .16), M['m_dark']); w = min(bl * .8, 2.35 * AR); z = 1.28 + h / 2
+    if not brand: return mb.obj('truck')
     return join([mb.obj('t'), logo((x0 + bl / 2, -1.30, z), (1, 0, 0), (0, 0, 1), w), logo((x0 + bl / 2, 1.30, z), (-1, 0, 0), (0, 0, 1), w), logo((x0 - .02, 0, z + .1), (0, -1, 0), (0, 0, 1), 2.35)], 'jkitruck')
 
 def tipper(col='m_or'):
@@ -95,7 +96,7 @@ def paver():
     mb.box((2.6, 0, .95), (1.7, 3.3, .55), M['hotmix']); mb.box((-2.3, 0, .72), (.9, 7.2, .1), Y); mb.box((-2.95, 0, .55), (.5, 7.2, .08), M['steel'])
     for x in (-1.6, 1.): 
         for y in (-1.1, 1.1): mb.cyl((x, y, 2.), (x, y, 3.5), .05, D, 6)
-    mb.box((-.3, 0, 3.55), (3.3, 2.7, .12), Y); mb.box((-.6, .5, 2.2), (.5, .5, .6), D); o = [mb.obj('p')] + [logo((-.2, s * 1.265, 1.5), (-s, 0, 0), (0, 0, 1), 2.) for s in (-1, 1)]; return join(o, 'paver')
+    mb.box((-.3, 0, 3.55), (3.3, 2.7, .12), Y); mb.box((-.6, .5, 2.2), (.5, .5, .6), D); return mb.obj('paver')
 
 def roller():
     mb = MB(); Y, D = M['m_yel'], M['m_dark']
