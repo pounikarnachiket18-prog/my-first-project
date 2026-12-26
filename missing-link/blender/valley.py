@@ -133,8 +133,8 @@ class Valley:
                 for x in np.arange(6, 205, 9.):
                     for q in (-1, 1): mb.box((s * (HALF + x), yc + q * 6.2, DECK + 9.2), (3.4, .5, .16), M['lamp'])
             mb.box(((f + b) / 2, 0, DECK + H - 2), (abs(b - f), 2 * 17 + WD, 2.2), M['pcon']); mb.box((f - s * .5, 0, DECK + H - 1.2), (2.4, 2 * 17 + WD + 1.6, 3.2), M['concrete'])
-            for q in (-1, 1): mb.box(((f + b) / 2, q * (17 + WD / 2 - .5), DECK + H / 2 - 8), (abs(b - f), 1.4, H + 12), M['pcon'])
-            mb.box((f + s * 2, 0, DECK - 7), (4, 2 * 17 + WD, 9), M['pcon']); mb.obj('portal'); w.board(f - s * .35, DECK + H - 8.4, -s, 15.5)
+            for q in (-1, 1): mb.box(((f + b) / 2 + s * .4, q * (17 + WD / 2 + .1), DECK + H / 2 - 8), (abs(b - f), 1.4, H + 12), M['pcon'])
+            mb.box((f + s * 2.1, 0, DECK - 5.95), (4, 2 * 17 + WD, 11.1), M['pcon']); mb.obj('portal'); [w.board(f - s * .35, DECK + H - 7.0, -s, 14.5, yc) for yc in YC]
     def board(w, x, z, face, wd, y=0.):
         """JUST KNOW IT board above the tunnel gate, facing along x"""
         h = wd * 480 / 1032; mb = MB(); mb.box((x - face * .25, y, z), (.5, wd + .7, h + .7), M['steel_dark']); mb.obj('board'); X = x + face * .03; a = -face * wd / 2
@@ -145,6 +145,6 @@ class Valley:
         T = [props.tree(f'tree{i}', i + 1, H, W, M[m], M['bark'], k, lo, ls) for i, (H, W, m, k, lo, ls) in enumerate(((8., 7., 'leaf', 1500, 12, .56), (9.5, 6., 'leaf2', 1400, 11, .54), (7., 7.6, 'leaf2', 1500, 13, .56), (11., 6.6, 'leaf', 1600, 13, .58)))]
         for o in T: o.location = (0, 0, -900)
         q = np.random.RandomState(4); m = int(n * 4.5); y = -420 + 1500 * q.rand(m)**1.35; x = q.uniform(-560, 560, m); z = height(x, y); e = 2.; sl = np.hypot(height(x + e, y) - height(x - e, y), height(x, y + e) - height(x, y - e)) / (2 * e)
-        ok = (z > 4) & (sl < 1.25) & (fbm(x / 60, y / 60, 4, 77) * 1.1 + .62 > q.rand(m)); ok &= ~((np.abs(y) < 41) & (np.abs(x) > 226) & (np.abs(x) < 362)); ok &= ~((np.abs(np.abs(x) - PX) < 18) & (np.abs(y) < 36)) & ~((np.abs(np.abs(x) - 246) < 9) & (np.abs(y) < 28))
+        ok = (z > 4) & (sl < 1.25) & (fbm(x / 60, y / 60, 4, 77) * 1.1 + .62 > q.rand(m)); ok &= ~((np.abs(y) < 41) & (np.abs(x) > 226) & (np.abs(x) < 362)); ok &= ~((np.abs(np.abs(x) - PX) < 29) & (np.abs(y) < 52)) & ~((np.abs(np.abs(x) - 246) < 9) & (np.abs(y) < 32))
         i = np.flatnonzero(ok)[:n]; k = q.randint(0, 4, len(i)); s = q.uniform(.75, 1.7, len(i)); print('trees', len(i))
         for j, o in enumerate(T): a = i[k == j]; instancer(f'fo{j}', o, np.stack([x[a], y[a], z[a] - .4], 1), np.stack([0 * a, 0 * a, q.uniform(0, 6.28, len(a))], 1), s[k == j])
