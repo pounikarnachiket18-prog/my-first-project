@@ -2,7 +2,7 @@
 Light shafts from the real sun position, bloom, warm halation, a film shoulder so bright mist rolls off instead of clipping, split tone, vignette and fine grain."""
 import os, sys, json, glob, cv2, OpenEXR, numpy as np
 from concurrent.futures import ThreadPoolExecutor
-LOOK = dict(gold=dict(ray=.34, bloom=.10, sat=1.12, lo=(.985, 1.0, 1.03), hi=(1.03, 1.0, .955), con=1.10, exp=1.0), mist=dict(ray=.0, bloom=.12, sat=1.06, lo=(.97, 1.0, 1.05), hi=(1.02, 1.0, .97), con=1.10, exp=1.0))
+LOOK = dict(fog=dict(ray=.0, bloom=.16, sat=1.22, lo=(.94, .99, 1.05), hi=(1.05, 1.0, .93), con=1.24, exp=1.22), gold=dict(ray=.34, bloom=.10, sat=1.12, lo=(.985, 1.0, 1.03), hi=(1.03, 1.0, .955), con=1.10, exp=1.0), mist=dict(ray=.0, bloom=.12, sat=1.06, lo=(.97, 1.0, 1.05), hi=(1.02, 1.0, .97), con=1.10, exp=1.0))
 lum = lambda a: a@np.array([.0722, .7152, .2126], np.float32)      # BGR
 def shafts(b, x, y, n=36, ln=.55):
     h, w = b.shape[:2]; acc = np.zeros_like(b); s = 0.
