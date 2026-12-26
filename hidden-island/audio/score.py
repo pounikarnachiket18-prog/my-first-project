@@ -5,37 +5,59 @@ from scipy.signal import butter, sosfilt, fftconvolve
 SR = 48000; SF = '/usr/share/sounds/sf2/FluidR3_GM.sf2'; what, vid, out = sys.argv[1:4]
 END = float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', vid], capture_output=True, text=True).stdout); N = int(END*SR); T = np.arange(N)/SR; rnd = np.random.RandomState(3)
 _n = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+MAP = None      # pieces of an older score laid on a new timeline: [(from, to, offset), ...]
+def mp(t, strict=True):
+    if not MAP: return t
+    w = [o for a, b, o in MAP if a-.02 <= t < b]
+    if w: return t+w[-1]
+    return None if strict else t+(MAP[0][2] if t < MAP[0][0] else MAP[-1][2])
+def menv(e): return sorted((mp(t, False), v) for t, v in e) if e and MAP else e
 def P(s): return 12*(int(s[-1])+1)+_n[s[0]]+s.count('#')-s[1:].count('b') if isinstance(s, str) else s
 class Part:
     all = []
-    def __init__(s, prog, db, pan=0., drum=False, env=None, lo=None, hi=None, wet=.35): s.g = prog; s.db = db; s.pan = pan; s.drum = drum; s.env = env; s.lo = lo; s.hi = hi; s.wet = wet; s.n = []; Part.all.append(s)
+    def __init__(s, prog, db, pan=0., drum=False, env=None, lo=None, hi=None, wet=.35): s.g = prog; s.db = db; s.pan = pan; s.drum = drum; s.map = MAP; s.env = menv(env); s.lo = lo; s.hi = hi; s.wet = wet; s.n = []; Part.all.append(s)
     def __call__(s, t, p, d, v=90, hum=.008):
+        t = mp(t)
+        if t is None: return s
         for q in (p if isinstance(p, (list, tuple)) else [p]): s.n.append((max(0, t+rnd.uniform(-hum, hum)), P(q), d, int(np.clip(v+rnd.randint(-4, 5), 1, 127))))
         return s
     def line(s, t, beat, notes, v=95, leg=1.03, tr=0):
         for b, d, p in notes: s(t+b*beat, P(p)+tr, d*beat*leg, v)
     def audio(s, k):
+        s.n = [n for n in s.n if n[0] < END-.02]
+        if not s.n: return np.zeros((N, 2))
         m = mido.MidiFile(ticks_per_beat=480); tr = mido.MidiTrack(); m.tracks.append(tr); ch = 9 if s.drum else 0; tr.append(mido.MetaMessage('set_tempo', tempo=500000)); tr.append(mido.Message('program_change', channel=ch, program=s.g)); E = sorted([(t, 1, p, v) for t, p, d, v in s.n]+[(t+d, 0, p, 0) for t, p, d, v in s.n]); c = 0
         for t, on, p, v in E: x = int(t*960); tr.append(mido.Message('note_on' if on else 'note_off', channel=ch, note=p, velocity=v, time=x-c)); c = x
         f = f'{tmp}/{k}'; m.save(f+'.mid'); subprocess.run(['fluidsynth', '-ni', '-q', '-R', '0', '-C', '0', '-g', '.5', '-r', str(SR), '-O', 's16', '-F', f+'.wav', SF, f+'.mid'], capture_output=True); a = np.frombuffer(open(f+'.wav', 'rb').read()[44:], '<i2').reshape(-1, 2)/32768.; r = np.zeros((N, 2)); n = min(N, len(a)); r[:n] = a[:n]
         for c_, kind in ((s.lo, 'highpass'), (s.hi, 'lowpass')):
             if c_: r = sosfilt(butter(2, c_, kind, fs=SR, output='sos'), r, 0)
-        w = SR//10; l = np.sqrt((r[:N//w*w].reshape(-1, w, 2)**2).mean((1, 2))); r *= 10**(s.db/20)/(np.percentile(l[l > 1e-4], 92)+1e-9)      # db = level of its loud passages
+        w = SR//10; l = np.sqrt((r[:N//w*w].reshape(-1, w, 2)**2).mean((1, 2))); r *= 10**(s.db/20)/((np.percentile(l[l > 1e-4], 92) if (l > 1e-4).any() else 1)+1e-9)      # db = level of its loud passages
         if s.env: r *= np.interp(T, *zip(*s.env))[:, None]
         return r*np.array([min(1, 1-s.pan), min(1, 1+s.pan)])
 def boom(at, db, f0=62, f1=30, d=1.8, hiss=.12):      # a deep hit under the drums
+    at = mp(at)
+    if at is None: return
     n = int(d*SR); t = np.arange(n)/SR; a = np.sin(2*np.pi*(f1*t+(f0-f1)*.09*(1-np.exp(-t/.09))))*np.exp(-t/(d*.28))+hiss*sosfilt(butter(2, 900, 'lowpass', fs=SR, output='sos'), rnd.randn(n))*np.exp(-t/.09); i = int(at*SR); j = min(N, i+n)
     if i < N: SYN[i:j] += (a[:j-i]*10**(db/20)*np.minimum(1, t[:j-i]/.002))[:, None]
 def riser(a, b, db):      # air pulled in, cut dead at b
+    b_ = mp(b-.03)
+    if b_ is None: return
+    a, b = max(0, b_+.03-(b-a)), b_+.03
     n = int((b-a)*SR); u = np.linspace(0, 1, n); x = rnd.randn(n, 2); x = sosfilt(butter(2, [300, 2600], 'bandpass', fs=SR, output='sos'), x, 0); i = int(a*SR); j = min(N, i+n); SYN[i:j] += (x*(u**3)[:, None]*10**(db/20))[:j-i]
 def braam(at, d, root, db, open_=1.):      # the great low horn: detuned saws driven hard, the filter opening and closing like a jaw
+    at = mp(at)
+    if at is None: return
     n = int(d*SR); t = np.arange(n)/SR; f = 440*2**((P(root)-69)/12); k = np.zeros((n, 2)); u = np.minimum(1, t/.05)*np.exp(-np.maximum(0, t-d*.3)/(d*.2))*np.minimum(1, (d-t)/.08)
     for m, a in ((1, 1.), (2, .8), (3, .45), (4, .4)):
         for c in range(6): h = f*m*2**((c-2.5)*.055/12)*(1-.012*np.exp(-t/.06)); k[:, c % 2] += a*(2*((np.cumsum(h)/SR+rnd.rand()) % 1)-1)
     dark, lit = (sosfilt(butter(2, c, 'lowpass', fs=SR, output='sos'), k, 0) for c in (320, 1900)); w = (u**1.5*open_)[:, None]; x = np.tanh((dark*(1-w)+lit*w)*.55)*u[:, None]; x = sosfilt(butter(2, 34, 'highpass', fs=SR, output='sos'), x, 0); i = int(at*SR); j = min(N, i+n)
     if i < N: SYN[i:j] += x[:j-i]*10**(db/20)
 def swell(a, b, lo, hi, p=2.2): return [(a+(b-a)*u, lo+(hi-lo)*u**p) for u in np.linspace(0, 1, 9)]      # a crescendo for an envelope
-SYN = np.zeros((N, 2)); DRY = []
+SYN = np.zeros((N, 2))
+class Dry(list):
+    def append(s, x):
+        a = mp(x[0]); a is not None and list.append(s, (a, a+x[1]-x[0], *x[2:]))
+DRY = Dry()
 THEME = [(0, 3, 'D4'), (3, 1, 'F4'), (4, 3, 'A4'), (7, 1, 'G4'), (8, 2, 'Bb4'), (10, 1, 'A4'), (11, 1, 'G4'), (12, 4, 'A4')]
 BRIGHT = [(0, 3, 'D4'), (3, 1, 'F#4'), (4, 3, 'A4'), (7, 1, 'G4'), (8, 2, 'B4'), (10, 1, 'A4'), (11, 1, 'F#4'), (12, 4, 'A4')]
 def film():
@@ -177,7 +199,10 @@ def hut():      # the door 0 | the captain 5.6 | the note 9.3 | the diary 12.1, 
     for t in (.35, .8, 1.0, 1.2, 1.55): tk(17.8+t, 38, .5, 112); boom(17.8+t, -17, 60, 34, .5)
     boom(19.73, -7, 75, 26, 3); tk(19.73, 36, 2, 127); cy(19.73, 49, 3, 110); br(19.73, ['D2', 'A2', 'D3', 'F3', 'A3', 'D4'], 1.2, 124); stg(19.73, ['D4', 'F4', 'A4', 'D5'], 1.2, 118); ch2 = Part(52, -19, 0, wet=.6); ch2(19.73, ['D3', 'A3', 'D4', 'F4'], 1.3, 118)
 with tempfile.TemporaryDirectory() as tmp:
-    dict(film=film, hut=hut, journey=journey)[what](); dict(film=film_big, hut=hut_big).get(what, lambda: 0)()
+    RIDES = dict(journey=[(0, -4), (5.8, -4), (6.2, -8), (12.5, -7), (13, -5), (18.2, -6), (25.9, -6), (26, -4), (30.9, -4), (31.2, -7), (35.8, -6), (36, -11), (39.4, -10), (39.6, -4), (42, -10.5), (44, -7.5), (48, -10.5), (52.9, -7), (54, -3), (56.4, -2), (56.6, -4), (59, -2), (END, -2)], film=[(0, -10), (9, -9), (17, -7.5), (18.7, -6), (18.9, -2), (22, -2), (31, 0), (38, -4.5), (53, -5), (57, -4), (64.6, -4.5), (66, 0), (70, 3), (75, 1), (75.3, -2), (77.4, -5), (END, -4)], hut=[(0, -1), (5.5, -2.5), (8, 0), (12, -2), (15, -4), (17.4, -3.5), (END, -2)])
+    if what.startswith('part'):
+        from links import PARTS; import links; links.__dict__.update({k: v for k, v in globals().items() if k not in ('links', 'PARTS') and k[:2] != '__'}); old, m_, sec, extra, RIDE = PARTS[what]; new_end = END; MAP = m_; END = sec; dict(film=film, journey=journey, hut=hut)[old](); dict(film=film_big, hut=hut_big).get(old, lambda: 0)(); RIDE = menv([(min(t, sec), v) for t, v in RIDES[old] if any(a <= min(t, sec-.01) < b for a, b, o in m_)])+RIDE; RIDE.sort(); MAP = None; END = new_end; links.END = END; extra()
+    else: dict(film=film, hut=hut, journey=journey)[what](); dict(film=film_big, hut=hut_big).get(what, lambda: 0)(); RIDE = RIDES[what]
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(4) as X: A = list(X.map(lambda k: Part.all[k].audio(k), range(len(Part.all))))
     n = int(2.6*SR); t = np.arange(n)/SR; ir = np.random.RandomState(1).randn(n, 2)*np.exp(-t/.52)[:, None]*np.minimum(1, t/.018)[:, None]; ir = sosfilt(butter(1, [180, 4800], 'bandpass', fs=SR, output='sos'), ir, 0); ir /= np.sqrt((ir**2).sum(0)); send = sum(a*p.wet for a, p in zip(A, Part.all))+SYN*.22; wet = np.stack([fftconvolve(send[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
@@ -186,7 +211,7 @@ with tempfile.TemporaryDirectory() as tmp:
     m = (sum(A)+SYN+wet*.9)*g[:, None]
     fx = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', vid, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).astype(float); fx = np.pad(fx, ((0, max(0, N-len(fx))), (0, 0)))[:N]
     lv = lambda a, w=.15: np.interp(T, np.arange(N//480)/100, np.sqrt(np.convolve((a[:N//480*480]**2).mean(1).reshape(-1, 480).mean(1), np.ones(int(w*100))/int(w*100), 'same')))
-    M = float(os.environ.get('MUSIC', '0')); RIDE = dict(journey=[(0, -4), (5.8, -4), (6.2, -8), (12.5, -7), (13, -5), (18.2, -6), (25.9, -6), (26, -4), (30.9, -4), (31.2, -7), (35.8, -6), (36, -11), (39.4, -10), (39.6, -4), (42, -10.5), (44, -7.5), (48, -10.5), (52.9, -7), (54, -3), (56.4, -2), (56.6, -4), (59, -2), (END, -2)], film=[(0, -10), (9, -9), (17, -7.5), (18.7, -6), (18.9, -2), (22, -2), (31, 0), (38, -4.5), (53, -5), (57, -4), (64.6, -4.5), (66, 0), (70, 3), (75, 1), (75.3, -2), (77.4, -5), (END, -4)], hut=[(0, -1), (5.5, -2.5), (8, 0), (12, -2), (15, -4), (17.4, -3.5), (END, -2)])[what]; m *= 10**((M+np.interp(T, *zip(*RIDE)))/20)[:, None]; f = lv(fx); du = 1-.3*np.clip((f/(lv(m)+1e-4)-.9)/1.6, 0, 1); du = np.convolve(du[::480], np.ones(24)/24, 'same'); du = np.interp(T, np.arange(len(du))/100, du); du[:2*SR//10] = du[2*SR//10]
+    M = float(os.environ.get('MUSIC', '0')); m *= 10**((M+np.interp(T, *zip(*RIDE)))/20)[:, None]; f = lv(fx); du = 1-.3*np.clip((f/(lv(m)+1e-4)-.9)/1.6, 0, 1); du = np.convolve(du[::480], np.ones(24)/24, 'same'); du = np.interp(T, np.arange(len(du))/100, du); du[:2*SR//10] = du[2*SR//10]
     m *= du[:, None]*np.minimum(1, (END-T)/.35)[:, None]; mix = fx*10**(float(os.environ.get('FX', '-4.5'))/20)+m
     d = lambda a: np.round(20*np.log10(np.sqrt((a[:int(END)*SR]**2).reshape(int(END), -1).mean(1))+1e-5)).astype(int); print('music  ', *d(m)); print('effects', *d(fx)-4)
     w = out+'.f32'; mix.astype('<f4').tofile(w); I = ['ffmpeg', '-y', '-v', 'info', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w]; L = float([x for x in subprocess.run(I+['-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('\n') if 'I:' in x][-1].split()[1]); g = -14.8-L; print('measured', L, 'gain', round(g, 1))

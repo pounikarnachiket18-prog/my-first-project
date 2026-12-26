@@ -4,8 +4,10 @@ import sys, subprocess, numpy as np
 from scipy.signal import butter, sosfilt
 SR = 48000; src, vid, out = sys.argv[1:4]; END = float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', vid], capture_output=True, text=True).stdout); N = int(END*SR); T = np.arange(N)/SR
 _c = {}
+FROM = None      # set by film.py: (first second, end, offset) of the part of a sheet that is wanted; None: the sheet is the whole film
 def load(k):
-    if k not in _c: _c[k] = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{src}/{k}.mp3', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2)
+    k = f'{src}/{k}'
+    if k not in _c: _c[k] = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{k}.mp3', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2)
     return _c[k]
 def filt(a, lo=None, hi=None):
     if lo: a = sosfilt(butter(2, lo, 'highpass', fs=SR, output='sos'), a, 0)
@@ -14,8 +16,13 @@ def filt(a, lo=None, hi=None):
 ST = {}
 def cue(k, at, rec, dur, db, fi=.1, fo=.2, pan=0, lo=None, hi=None, env=None, peak=False):
     """Place dur seconds of recording k from rec at picture time at; db is the level of the clip itself (rms, or loudest tenth when peak)."""
+    off = 0
+    if FROM:
+        w_ = [o for a_, b_, o in FROM if a_-.15 <= at < b_]
+        if not w_: return
+        off = w_[-1]; at = max(0, at+off)
     a = load(k)[int(rec*SR):int((rec+dur)*SR)].astype(float).copy(); a = filt(a, lo, hi); n = len(a); r = np.sqrt((a**2).mean(1)); w = SR//10; b = np.sqrt((r[:n//w*w].reshape(-1, w)**2).mean(1)); a *= 10**(db/20)/((b.max() if peak else np.sqrt((r**2).mean()))+1e-9)
-    e = np.minimum(1, np.minimum(np.arange(n)/(fi*SR+1), np.arange(n)[::-1]/(fo*SR+1))); a *= np.sin(e*np.pi/2)[:, None]; a *= np.array([min(1, 1-pan), min(1, 1+pan)]); i = int(at*SR); j = min(N, i+n); s = ST.setdefault(k, np.zeros((N, 2))); s[i:j] += a[:j-i]*(1 if env is None else np.interp(T[i:j], *env)[:, None])
+    e = np.minimum(1, np.minimum(np.arange(n)/(fi*SR+1), np.arange(n)[::-1]/(fo*SR+1))); a *= np.sin(e*np.pi/2)[:, None]; a *= np.array([min(1, 1-pan), min(1, 1+pan)]); i = int(at*SR); j = min(N, i+n); s = ST.setdefault(k, np.zeros((N, 2))); s[i:j] += a[:j-i]*(1 if env is None else np.interp(T[i:j]-off, *env)[:, None])
 def finish(loud, beds, target=-15):
     # beds step back only while the thunder and the breaking wave are actually loud: follow the level of those two
     hit = np.sqrt(np.convolve((sum(ST[k] for k in loud)**2).mean(1)[::48], np.ones(120)/120, 'same')); hit = np.interp(T, np.arange(len(hit))/1000, hit/(hit.max()+1e-9)); duck = (.80*(1-.5*np.clip(hit*1.6, 0, 1)))[:, None]

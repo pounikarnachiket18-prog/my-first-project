@@ -4,7 +4,7 @@ from landing import *; from isl.jungle import *; from isl.storm import Rain
 def crew7(): return [cast('captain'), cast('sailor_ben'), cast('senior'), cast('sailor_joe'), mate(6), mate(4, 'worry'), mate(0, 'worry')]
 FOREST = dict(el=52, az=28, power=8.0, key='#ffe2a6', warm='#d9c878', cool='#7fa08a', top='#6f9a86', strength=.75, dist=70, glow=.4, low=1., hs=80, cap=.90, soft=1.2)
 def trail():      # single file under the giant trees; something on the trunk is not a stone
-    dawn(**FOREST); tr = Trail(); floor(tr, -16, 16, -9, 34); T = woods(tr, -3, 32, 4, clear=lambda x, y: y < -.8 and abs(x) < 4.2); W = []; ink(tube([(-4.2, -3.0, .30), (-2.0, -2.75, .40), (-.50, -2.55, .33), (-.12, -2.48, .30)], [.36, .34, .30, .27], barkmat(), 20), .014)
+    dawn(**FOREST); tr = Trail(); floor(tr, -16, 16, -9, 34); T = woods(tr, -3, 32, 4, clear=lambda x, y: y < -.8 and abs(x) < 4.2); W = []; ink(tube([(-4.2, -3.0, .30), (-2.0, -2.75, .40), (-.50, -2.55, .33), (-.12, -2.48, .30), (-.06, -2.47, .30), (-.02, -2.47, .30), (0, -2.47, .30)], [.36, .34, .30, .27, .235, .15, .01], barkmat(), 20), .014)
     for i, p in enumerate(crew7()): a0 = -1.9-1.1*i; W.append((p, Gait(p, tr, (lambda i: lambda d: (d, float(tr.mid(-d))+.62+.22*math.sin(i*2.1)))(i), (lambda a0: lambda t: a0+.80*t)(a0), .50, .37*i % 1, .02)))
     w = Watcher((-.60, -2.62, .63), -6, .92, .25, 3); w2 = Watcher((3.1, 2.2, tr.z(3.1, 2.2)+.05), -20, .9, .25, 5); c = camera((0, -6, 1.6), (0, 0, 1.4), 27); fill = area((1.6, -6, 3.2), (0, 2, 1), 2.6, 260, '#e6e8c0'); shafts([((6-3*i, 6+4*i, 19), (-1.5+2.2*math.sin(i*2), 3+4.2*i, 0), .5+.15*(i % 3)) for i in range(6)]); mi = [Mist((x, y, 1.), 5, .30, '#cfd8a8') for x, y in ((-5, 14), (5, 20), (0, 27))]
     def f(t):
