@@ -168,7 +168,7 @@ class _:
 @shot("glass", 37.0, 42.0)
 class _:
     def setup(f): cockpit(f, "peek", "peek", 1., .8); moon((-.5, -.7, .6), .3); airport.build(); f.fx.update(exposure=.85, lights=dict(NIGHT, hcol=[.02, .032, .062]))
-    def pose(f, t): f.fly((-3350 + 74 * t, wob(t * .5, 1, 2.), 104 - 4.2 * t), wob(t * .5, 4, .5), 1.2, wob(t * .6, 2, 1.8)); f.b1.energy = 14; f.look(lerp((24.95, .20, 3.80), (25.45, .22, 3.76), ss(0, 5, t)), (28.2, .21 + wob(t, 1, .01), 3.52 + wob(t, 2, .01)), 55, 2); f.fx["frost"] = 1.
+    def pose(f, t): f.fly((-3350 + 74 * t, wob(t * .5, 1, 2.), 104 - 4.2 * t), wob(t * .5, 4, .5), 1.2, wob(t * .6, 2, 1.8)); f.b1.energy = 14; u = ss(-.4, 3.6, t); f.look(lerp((25.15, .20, 3.80), (26.62, .25, 3.71), u), (28.2, .25 + wob(t, 1, .01), 3.52 + .09 * u + wob(t, 2, .01)), 55, 2); f.fx["frost"] = 1.
 @shot("touch", 42.0, 44.2)
 class _:
     def setup(f): field(f)
@@ -181,7 +181,7 @@ class _:
         f.fx["puffs"] = Q
 @shot("joy", 44.2, 46.4)
 class _:
-    def setup(f): aisle(f, ["cheer", "hug", "clap", "cheer", "hug"], seed=21, light=1.5, mask=True, skip=.04); f.fx.update(exposure=.65)
+    def setup(f): aisle(f, ["cheer", "clap"], seed=21, light=1.5, mask=True, skip=.04); f.fx.update(exposure=.65)
     def pose(f, t): f.fly((0, 0, 0), 0); f.mk(t + 9, .05); f.look((1.75 - .3 * t, 1.18 + wob(t, 1, .02), 1.02 + wob(t, 2, .02)), (-6, .72 + wob(t, 3, .05), .36), 54, 2)
 @shot("radar", 46.4, 48.0)
 class _:
@@ -193,7 +193,7 @@ class _:
 @shot("end", 48.0, 50.0)
 class _:
     def setup(f): range_(f, -1, 1.15)
-    def pose(f, t): c = Vector((9900, -7700, 5000)); P = c + Fw * (235 + 26 * t) - Rt * (86 - 92 * t) + Vector((0, 0, -34 + 8 * t)); f.fly(P, HD - 74, 3, -8); f.power([.05] * 4, [0] * 4, t, t * 1.1); f.look(c + Fw * 60 * t, Vector((0, 0, 3850)), 61, False); f.fx.update(plume=30 + 5.5 * t, flash=1.1 * max(0, 1 - abs(t - .55) / .13) + .7 * max(0, 1 - abs(t - .78) / .08) + 1.2 * max(0, 1 - abs(t - 1.5) / .18), bolt=11 if t < 1.1 else 41)
+    def pose(f, t): c = Vector((9900, -7700, 5000)); P = c + Fw * (235 + 26 * t) - Rt * (64 - 46 * t) + Vector((0, 0, -34 + 8 * t)); f.fly(P, HD - 74, 3, -8); f.power([.05] * 4, [0] * 4, t, t * 1.1); f.look(c + Fw * 60 * t, Vector((0, 0, 3850)), 61, False); f.fx.update(plume=30 + 5.5 * t, flash=1.1 * max(0, 1 - abs(t - .55) / .13) + .7 * max(0, 1 - abs(t - .78) / .08) + 1.2 * max(0, 1 - abs(t - 1.5) / .18), bolt=11 if t < 1.1 else 41)
 if __name__ == "__main__":
     a = sys.argv; out = a[1]; os.makedirs(out, exist_ok=True); w, h, spp, st, th = map(int, a[3:8]); f = Film(w, h, spp, th)
     for n in (list(SH) if a[2] == "all" else a[2].split(",")):
