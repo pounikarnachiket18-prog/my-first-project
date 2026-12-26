@@ -1,0 +1,10 @@
+import sys; from kit import *
+k=sys.argv[1]; reset(); S="/tmp/claude-0/s/074940700603/scratchpad/k_"+k; bg=sky(40,.9,"kloofendal_48d_partly_cloudy_puresky",False); light('SUN',3.5,(1,.86,.66),(-6,-9,7),(0,0,0),angle=.02)
+g=MB(); g.box((0,0,-.05),(900,900,.1),simple("g",(.25,.23,.2),.8))
+if k=='train': g.obj("g"); inst(train(2),(0,0,0)); camera((8.5,-9.5,3.0),(-4,0,1.7),30)
+if k=='tbm': g.obj("g"); r,h=tbm(); r.location.z=3.3; camera((9,-10,4),(-2.5,0,3.1),30)
+if k=='house': g.obj("g"); [setattr(house(i,floors=3+i%2),'location',(-11+i*7.3,0,0)) for i in range(4)]; camera((-8,-22,3),(0,0,6),26)
+if k=='bridge': g.obj("g"); howrah(); camera((-420,-330,45),(-60,0,40),30)
+if k=='boat': g.obj("g"); inst(nouka(0),(0,-3,.7)); inst(nouka(1),(4,2,.7),(0,0,.8)); inst(ferry(),(0,13,1.1)); camera((9,-12,5),(0,4,1.4),30)
+if k=='tunnel': [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type=='LIGHT']; bg.inputs[1].default_value=.0; rings(-60,8,services=True); inst(train(2),(-20,0,-1.57)); camera((5,-.9,-.2),(-20,0,.1),24)
+sc=cycles(720,1280,60,24); sc.render.threads_mode='FIXED'; sc.render.threads=2; sc.view_settings.view_transform='AgX'; sc.render.filepath=S+".png"; import time; t=time.time(); bpy.ops.render.render(write_still=True); print("OK",k,round(time.time()-t,1))
