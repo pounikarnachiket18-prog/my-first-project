@@ -1,6 +1,6 @@
 # Voice-over: Konkan Railway (silent film, 80 s)
 
-Lines 1-8, 13 and 14 are the original script. Lines 9-12 are **suggested** lines for the new hurdle shots.
+Lines 1-8 and 13-15 are the original script. Lines 9-12 are **suggested** lines for the new hurdle shots.
 
 | Time | Picture | Line |
 |---|---|---|
