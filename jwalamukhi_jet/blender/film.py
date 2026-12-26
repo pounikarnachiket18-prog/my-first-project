@@ -106,7 +106,7 @@ def cockpit(f, cp="tense", co="tense", amber=1., blue=1.):  # cp None leaves the
 @shot("deck", 10.8, 12.6)
 class _:
     def setup(f): cockpit(f); murk(f)
-    def pose(f, t): f.fly(Vector((9000, -9000, 3700)) + Fw * 120 * t, HD, 1, wob(t, 1, 2.)); a = .5 + .5 * abs(math.sin(t * 17) * math.sin(t * 7.3 + 1)); f.b1.energy = 60 * a; f.look(lerp((24.42, .10, 3.90), (24.95, -.02, 3.80), ss(0, 1.8, t)), (28 + wob(t, 3, .02), wob(t, 1, .03), 3.60 + wob(t, 2, .02)), 57, 2); f.fx["sparks"] = glass_arcs(f, t, -.01, 15, 1.15); rush(f, 150, 900)
+    def pose(f, t): f.fly(Vector((0, 0, 3700)) + Fw * 120 * t, HD, 1, wob(t, 1, 2.)); a = .5 + .5 * abs(math.sin(t * 17) * math.sin(t * 7.3 + 1)); f.b1.energy = 60 * a; f.look(lerp((24.42, .10, 3.90), (24.95, -.02, 3.80), ss(0, 1.8, t)), (28 + wob(t, 3, .02), wob(t, 1, .03), 3.60 + wob(t, 2, .02)), 57, 2); f.fx["sparks"] = glass_arcs(f, t, -.01, 15, 1.15); rush(f, 150, 900)
 @shot("glow", 12.6, 14.2)
 class _:
     def setup(f): moon(MOON, .8); f.jet(1, .7); murk(f)
@@ -139,7 +139,7 @@ class _:
 @shot("capt", 21.0, 24.2)
 class _:
     def setup(f): cockpit(f, "mic", "fly", 1.25, .9); murk(f)
-    def pose(f, t): f.fly(Vector((9000, -9000, 3500)) + Fw * 100 * t, HD, -2, wob(t, 1, 1.4)); f.b1.energy = 20 + 14 * max(0, math.sin(t * 3.1) * math.sin(t * 7)); f.look(lerp((27.76, .04, 3.73), (27.62, .16, 3.73), ss(0, 3.2, t)), (26.75, .53 + wob(t, 2, .006), 3.62 + wob(t, 3, .006)), 58, 2); f.fx["clouds"]["dens"] = .10
+    def pose(f, t): f.fly(Vector((0, 0, 3500)) + Fw * 100 * t, HD, -2, wob(t, 1, 1.4)); f.b1.energy = 20 + 14 * max(0, math.sin(t * 3.1) * math.sin(t * 7)); f.look(lerp((27.76, .04, 3.73), (27.62, .16, 3.73), ss(0, 3.2, t)), (26.75, .53 + wob(t, 2, .006), 3.62 + wob(t, 3, .006)), 58, 2); f.fx["clouds"]["dens"] = .10
 @shot("pax", 24.2, 26.0)
 class _:
     def setup(f): aisle(f, ["pray", "grip", "look", "pray"], seed=11, light=.9); f.fx.update(exposure=.6)
@@ -151,8 +151,8 @@ class _:
     def pose(f, t): P = Vector((6300, -6400, 3900)) + Fw * 125 * t - Vector((0, 0, 150 * t)); f.fly(P, HD, -15 - 1.5 * t, -16 + 9 * t + wob(t, 1, 1.5)); f.power([0] * 4, [0] * 4, t, t * .3); f.look(lerp((-88, 40, 40), (-76, -16, 34), ss(0, 3, t)), (42, 0, -4), 56, 1, wob(t, 2, 1.5)); f.fx["streak"] = dict(v=list(f.M.to_3x3() @ Vector((-150, 0, 0))), n=500, c=[.5, .6, .8])
 @shot("alt", 29.0, 30.6)
 class _:
-    def setup(f): cockpit(f, None, None, 1.1, .7); f.alt = sets.altimeter(f.dk, f.root, (27.40, .50, 3.20)); murk(f); f.fx["clouds"]["dens"] = .06
-    def pose(f, t): f.fly((9000, -9000, 3500), HD, -8, wob(t, 1, 1.4)); f.alt(17900 - 3100 * t); f.look(lerp((27.02, .44, 3.27), (27.09, .47, 3.235), t / 1.6), (27.40, .50 + wob(t, 2, .003), 3.20 + wob(t, 3, .003)), 34, 2, wob(t, 4, 2))
+    def setup(f): cockpit(f, None, None, 1.1, .7); f.alt = sets.altimeter(f.dk, f.root, (27.40, .50, 3.20)); f.fx.update(exposure=.85)
+    def pose(f, t): f.fly((0, 0, 0), HD, -8, wob(t, 1, 1.4)); f.alt(17900 - 3100 * t); f.look(lerp((27.02, .44, 3.27), (27.09, .47, 3.235), t / 1.6), (27.40, .50 + wob(t, 2, .003), 3.20 + wob(t, 3, .003)), 34, 2, wob(t, 4, 2))
 @shot("ridge", 30.6, 32.0)
 class _:
     def setup(f): cockpit(f); ridges(f)
