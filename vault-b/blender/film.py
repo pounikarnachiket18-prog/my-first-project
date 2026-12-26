@@ -70,8 +70,8 @@ class Film:
 def extra_mats():
     import treasure as TR; TR.extra()
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=6); ap.add_argument('--us'); ap.add_argument('--step', type=int, default=2); ap.add_argument('--part', default='0/1'); ap.add_argument('--threads', type=int, default=4); a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True); n = round(SH[a.shot] * FPS); p, q = (int(v) for v in a.part.split('/')); I = [round(float(u) * n) for u in a.us.split(',')] if a.us else list(range(0, n + a.step, a.step))[p::q]; F = None
+    ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=6); ap.add_argument('--us'); ap.add_argument('--step', type=int, default=2); ap.add_argument('--part', default='0/1'); ap.add_argument('--win', help='first-last frame'); ap.add_argument('--threads', type=int, default=4); a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True); n = round(SH[a.shot] * FPS); p, q = (int(v) for v in a.part.split('/')); I = [round(float(u) * n) for u in a.us.split(',')] if a.us else [i for i in range(0, n + a.step, a.step) if not a.win or int(a.win.split('-')[0]) <= i <= int(a.win.split('-')[1])][p::q]; F = None
     for i in I:
         o = f'{a.out}/{a.shot}_{i:04d}.png'
         if os.path.exists(o) and not a.us: continue
