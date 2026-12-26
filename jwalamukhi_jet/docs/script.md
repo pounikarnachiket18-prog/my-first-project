@@ -5,8 +5,8 @@ Airline name, livery and logos are not used; the film's jet is a Just KnowIt jum
 
 | Time | Voiceover |
 |---|---|
-| 0:00-0:04 | Charon engine band… aur plane jwalamukhi ke baadal mein tha! |
-| 0:04-0:09 | Saal 1982. Raat ka andhera. Jumbo jet mein 263 log. |
+| 0:00-0:05 | Saal 1982. Raat ka andhera. 263 logon ko lekar ek jumbo jet udaan bharta hai! |
+| 0:05-0:09 | Kisi ko nahi pata tha… aage ek jwalamukhi phat chuka hai! |
 | 0:09-0:16 | Achanak… cockpit ke sheeshe pe chingaariyan naachne lagi! Engine chamakne lage… aur cabin mein dhuaan bhar gaya! |
 | 0:16-0:21 | Phir ek engine band. Doosra… teesra… chautha! Aur sab khamosh. |
 | 0:21-0:26 | Captain bola: "Choti si problem hai. Charon engine band ho gaye hain." |
@@ -15,6 +15,9 @@ Airline name, livery and logos are not used; the film's jet is a Just KnowIt jum
 | 0:37-0:42 | Par sheeshe raakh se ghis chuke the. Runway mushkil se dikh raha tha! |
 | 0:42-0:46 | Phir bhi… safe landing. Sab ke sab zinda! |
 | 0:46-0:50 | Aur wajah? Ek jwalamukhi… jo radar pe dikha hi nahi! |
+
+Opening pictures: runway line-up and landing lights, side pass along the wet runway, lift-off over the camera,
+climb through the clouds, then the volcano comes into view.
 
 ## Facts checked
 - 37,000 ft, all four engines lost, about 13 minutes without power (Guinness World Records)
