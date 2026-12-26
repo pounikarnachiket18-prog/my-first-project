@@ -1,0 +1,1 @@
+All from the vidIQ sound effect library (free search, December 2026): wooden door 12897/12898, iron gate 15435, deep space pitch fall 3880, paper rustle 11698, book page 7070, rough ocean waves 6246, temple bell 12587, gold coin glint 14050, fire crackle 11757, stone hallway walk 1712, cave ambience 12255, match strike 11411. birds.flac: see missing-link/assets/sfx/SOURCES.md.
