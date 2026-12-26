@@ -6,13 +6,13 @@ from mathutils import Vector
 from common import ss, lerp, fbm
 from mesh import *
 from materials import build_materials, M
-import world as dam, props, sculpt as K, temple as TP
+import world as dam, props, sculpt as K, human as H, people, temple as TP
 X0, X1, YW = -66., 40., 24.4; BX0, BX1, BY = -44.5, 29.5, 15.2                 # the pit; the block left standing between the trenches
 PAL = np.array([-300., -30., 30.])                                             # palace balcony
 def hill(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); r = ss(26, 70, np.abs(y)); q = x + 26 * r * fbm(x / 90, y / 90, 3, 5) + 9 * r * np.sin(y / 47)
-    h = np.interp(q, [-86, -72, -62, -52, -44.5, -30, 0, 16, 40, 90, 200, 500, 900], [0, .6, 4.5, 14, 20, 26.5, 33, 35.5, 37, 39, 46, 90, 130])
-    h = h + 4.5 * np.exp(-((np.abs(y) - 60) / 17)**2) * ss(-50, -20, q) + ss(-60, -30, q) * (.9 * fbm(x / 17, y / 17, 3, 8) + (5 * ss(120, 260, np.abs(y)) + 5 * ss(90, 260, x)) * fbm(x / 70, y / 70, 3, 9))
+    h = np.interp(q, [-86, -72, -66, -60, -52, -44.5, -30, 0, 16, 40, 90, 200, 500, 900], [0, .0, .05, 5.5, 14, 20, 26.5, 33, 35.5, 37, 39, 46, 90, 130])
+    h = h + 4.5 * np.exp(-((np.abs(y) - 60) / 17)**2) * ss(-50, -20, q) + ss(-62, -34, q) * (.9 * fbm(x / 17, y / 17, 3, 8) + (5 * ss(120, 260, np.abs(y)) + 5 * ss(90, 260, x)) * fbm(x / 70, y / 70, 3, 9))
     h = h + .5 * fbm(x / 26, y / 26, 3, 3) * ss(-66, -90, x) + ss(500, 1300, np.hypot(x, y)) * (80 + 130 * fbm(x / 420, y / 420, 4, 61)) * ss(-300, 200, x + np.abs(y) * .6); return h
 def _axis(edges, step, lo, hi):
     """grid lines with tight triples at the vertical faces"""
@@ -21,7 +21,7 @@ def _axis(edges, step, lo, hi):
     return np.array(sorted(P + E))
 class Film:
     def __init__(w, shot, trees=5200):
-        w.shot = shot; w.cut = None; w.village = False; bpy.ops.wm.read_factory_settings(use_empty=True); w.sc = bpy.context.scene; build_materials(); w.mats(); dam.World.lights_env(w); w.light('day'); w.crew = []; w.masons = []; w.carr = []; w._z = None
+        w.shot = shot; w.cut = None; w.village = False; bpy.ops.wm.read_factory_settings(use_empty=True); w.sc = bpy.context.scene; build_materials(); w.mats(); people.mats(); dam.World.lights_env(w); w.light('day'); w.crew = []; w.masons = []; w.carr = []; w._z = None
         w.terrain(); w.forest(trees)
         if shot != 'C1' and shot != 'C2': w.temple = TP.Temple(M['stone'], M['carved']); w.court = [TP.big_elephant(w.temple, s * 12.4) for s in (-1, 1)]
         else: w.palace()
@@ -31,23 +31,24 @@ class Film:
         w.setup_crew()
     # ------------------------------------------------------ look
     def light(w, k):
-        el, az, e, col, bg, amb, a2, mix = dict(day=(50, -152, 5.2, (1., .93, .80), 1.1, (.62, .75, .95), 1.35, 0), gold=(38, -160, 5.6, (1., .83, .60), 1.05, (.66, .72, .86), 1.25, 0), trench=(57, -153, 8.5, (1., .92, .78), 1.1, (.70, .76, .90), 2.7, 0), rain=(58, -150, 3.4, (1., .95, .86), 1.1, (.66, .76, .90), 1.9, 0), dusk=(9, 12, 3.6, (1., .46, .18), 1.15, (.50, .36, .44), 1.0, 1))[k]
+        el, az, e, col, bg, amb, a2, mix = dict(day=(50, -152, 5.2, (1., .93, .80), 1.1, (.62, .75, .95), 1.35, 0), gold=(38, -160, 5.6, (1., .83, .60), 1.05, (.66, .72, .86), 1.25, 0), trench=(57, -153, 8.5, (1., .92, .78), 1.1, (.74, .76, .86), 3.5, 0), rain=(58, -150, 3.4, (1., .95, .86), 1.1, (.66, .76, .90), 1.9, 0), dusk=(9, 12, 3.6, (1., .46, .18), 1.15, (.50, .36, .44), 1.0, 1))[k]
         el, az = math.radians(el), math.radians(az); d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))); w.sun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); w.sun.data.energy = e; w.sun.data.color = col; w.sun.data.angle = math.radians(1.)
         w.wmix.inputs[0].default_value = mix; w.bg.inputs[1].default_value = bg; w.amb.inputs[0].default_value = (*amb, 1); w.amb.inputs[1].default_value = a2; set_haze(*dict(day=(120, 2600, (.66, .79, .94), 1.), trench=(120, 2600, (.66, .79, .94), 1.), gold=(110, 2200, (.86, .78, .72), .95), rain=(60, 750, (.72, .80, .86), 1.), dusk=(120, 2400, (.86, .42, .28), .8))[k])
     def mats(w):
-        def rock(name, base, dark, sc, age=0., chis=0., strata=0.):
+        def rock(name, base, dark, sc, age=0., chis=0., strata=0., ao=0.):
             s = Sh(name); p = s.pos(); a = s.img('worn_rock_natural_01', s.scale(p, .16 * sc), box=True); b = s.img('aerial_rocks_02', s.scale(p, .045 * sc), box=True); l = s.math('ADD', s.math('MULTIPLY', s.n('ShaderNodeRGBToBW', {0: a}).outputs[0], 1.7), s.math('MULTIPLY', s.n('ShaderNodeRGBToBW', {0: b}).outputs[0], 1.9)); n = s.noise(p, .22, 4, .62)
             c = s.mix(s.smooth(n, .36, .66), base, dark); z = s.n('ShaderNodeSeparateXYZ', {0: p}).outputs[2]
             if strata: c = s.mix(s.math('MULTIPLY', s.smooth(s.noise(s.scale(p, (.03, .03, .42)), 1., 4, .6, dist=.3), .45, .62), strata), c, tuple(v * .55 for v in dark))
             if age: st = s.noise(s.scale(p, (.9, .9, .10)), 1.1, 4, .65); c = s.mix(s.math('MULTIPLY', s.smooth(st, .50, .72), age), c, (.085, .072, .060)); c = s.mix(s.math('MULTIPLY', s.smooth(s.noise(p, .55, 3, .6), .58, .74), age * .45), c, (.16, .17, .085))
             c = s.mix(1., c, s.n('ShaderNodeCombineColor', {i: s.math('ADD', s.math('MULTIPLY', l, .72), .42) for i in range(3)}).outputs[0], 'MULTIPLY'); h = l
             if chis: q = s.n('ShaderNodeTexWave', {'Vector': s.scale(p, (1., 1., 1.)), 'Scale': 1.5, 'Distortion': 5., 'Detail': 2.}, bands_direction='DIAGONAL').outputs[1]; h = s.math('ADD', l, s.math('MULTIPLY', q, chis))
+            if ao: o = s.n('ShaderNodeAmbientOcclusion', samples=3, **{'only_local': False}); o.inputs['Distance'].default_value = ao; k = s.smooth(o.outputs['AO'], .92, .30); c = s.mix(s.math('MULTIPLY', k, .78), c, (.050, .034, .024)); c = s.mix(s.math('MULTIPLY', s.smooth(s.noise(p, 2.6, 5, .7), .52, .70), .30), c, (.50, .37, .25))
             wet = s.n('ShaderNodeValue'); wet.name = 'WET'; wet.outputs[0].default_value = 0.; c = s.mix(s.math('MULTIPLY', wet.outputs[0], .5), c, (.05, .045, .040)); rg = s.math('SUBTRACT', .86, s.math('MULTIPLY', wet.outputs[0], .5))
             return s, c, s.bump(h, .75, .05 / sc if sc > 1 else .07), rg, tuple((x + y) * .42 for x, y in zip(base, dark))
-        for n, a in (('stone', ((.36, .235, .145), (.235, .160, .108), 1., .55, .15, .12)), ('carved', ((.41, .27, .165), (.29, .195, .13), 2., .35))): s, c, b, rg, si = rock(n, *a); M[n] = s.out(s.bsdf(c, rg, nrm=b, spec=.3), simple=si)
-        s, c, b, rg, si = rock('cutrock', (.33, .215, .135), (.20, .140, .098), .8, .30, .5, .55); p = s.pos(); g = s.n('ShaderNodeVectorMath', {0: s.img('aerial_grass_rock', s.scale(p, .07)), 1: (1.0, 1.5, .55)}, operation='MULTIPLY').outputs[0]; g = s.mix(1., g, s.attr('gcol', 'Color'), 'MULTIPLY'); c = s.mix(s.smooth(s.math('ADD', s.attr('rock'), s.math('MULTIPLY', s.math('SUBTRACT', s.noise(p, .5, 4, .65), .5), .5)), .35, .6), g, c); M['cutrock'] = s.out(s.bsdf(c, rg, nrm=b, spec=.25), simple=si)
-        s = Sh('ehill'); p = s.pos(); n = s.noise(p, .35, 4, .65); r = s.tint(s.img('aerial_rocks_02', s.scale(p, (.04, .04, .05)), box=True), (1.35, 1.05, .80), .8); g = s.n('ShaderNodeVectorMath', {0: s.img('aerial_grass_rock', s.scale(p, .07)), 1: (1.0, 1.5, .55)}, operation='MULTIPLY').outputs[0]; g = s.mix(1., g, s.attr('gcol', 'Color'), 'MULTIPLY')
-        la = s.n('ShaderNodeVectorMath', {0: s.img('red_laterite_soil_stones', s.scale(p, .12)), 1: (1.05, 1.25, 1.25)}, operation='MULTIPLY').outputs[0]; c = s.mix(s.smooth(s.math('ADD', s.attr('rock'), s.math('MULTIPLY', s.math('SUBTRACT', n, .5), .9)), .38, .62), g, r); c = s.mix(s.smooth(s.math('ADD', s.attr('dirt'), s.math('MULTIPLY', s.math('SUBTRACT', n, .5), .8)), .4, .6), c, la); M['ehill'] = s.out(s.bsdf(c, .92, nrm=s.bump(n, .8, .5), spec=.2), simple=(.10, .115, .05))
+        for n, a in (('stone', ((.36, .235, .145), (.235, .160, .108), 1., .55, .15, .12, .55)), ('carved', ((.41, .27, .165), (.29, .195, .13), 2., .35, .10, 0., .22))): s, c, b, rg, si = rock(n, *a); M[n] = s.out(s.bsdf(c, rg, nrm=b, spec=.3), simple=si)
+        s, c, b, rg, si = rock('cutrock', (.33, .215, .135), (.20, .140, .098), .8, .30, .5, .55); p = s.pos(); g = s.n('ShaderNodeVectorMath', {0: s.img('aerial_grass_rock', s.scale(p, .07)), 1: (.80, 1.02, .46)}, operation='MULTIPLY').outputs[0]; g = s.mix(1., g, s.attr('gcol', 'Color'), 'MULTIPLY'); c = s.mix(s.smooth(s.math('ADD', s.attr('rock'), s.math('MULTIPLY', s.math('SUBTRACT', s.noise(p, .5, 4, .65), .5), .5)), .35, .6), g, c); M['cutrock'] = s.out(s.bsdf(c, rg, nrm=b, spec=.25), simple=si)
+        s = Sh('ehill'); p = s.pos(); n = s.noise(p, .35, 4, .65); r = s.tint(s.img('aerial_rocks_02', s.scale(p, (.04, .04, .05)), box=True), (1.35, 1.05, .80), .8); g = s.n('ShaderNodeVectorMath', {0: s.img('aerial_grass_rock', s.scale(p, .07)), 1: (.80, 1.02, .46)}, operation='MULTIPLY').outputs[0]; g = s.mix(1., g, s.attr('gcol', 'Color'), 'MULTIPLY')
+        la = s.n('ShaderNodeVectorMath', {0: s.img('red_laterite_soil_stones', s.scale(p, .12)), 1: (.95, 1.2, 1.1)}, operation='MULTIPLY').outputs[0]; la = s.mix(.45, la, (.36, .26, .17)); c = s.mix(s.smooth(s.math('ADD', s.attr('rock'), s.math('MULTIPLY', s.math('SUBTRACT', n, .5), .9)), .38, .62), g, r); c = s.mix(s.smooth(s.math('ADD', s.attr('dirt'), s.math('MULTIPLY', s.math('SUBTRACT', n, .5), .8)), .4, .6), c, la); M['ehill'] = s.out(s.bsdf(c, .92, nrm=s.bump(n, .8, .5), spec=.2), simple=(.10, .115, .05))
         s = Sh('people'); M['people'] = s.out(s.bsdf(s.attr('col', 'Color'), .62, spec=.35))
         def simple(name, col, rough=.6, metal=0., emit=None, es=0., haze=True): s = Sh(name); M[name] = s.out(s.bsdf(col, rough, metal, emit=emit, es=es), haze=haze)
         simple('silk', (.42, .015, .03), .45); simple('gold', (.80, .48, .12), .28, 1.); simple('brass', (.78, .50, .16), .22, 1.); simple('rice', (1., .86, .58), .8); simple('ladoo', (.80, .36, .03), .6); simple('dal', (.70, .34, .02), .3); simple('greens', (.10, .22, .03), .5); simple('roti', (.62, .42, .20), .8); simple('flame', (1, .6, .2), .5, emit=(1., .50, .14), es=26., haze=False); simple('crack', (.010, .008, .007), .9); simple('mari', (.85, .33, .01), .6)
@@ -80,7 +81,7 @@ class Film:
         if k == w._z: return
         w._z = k; from scipy.ndimage import maximum_filter
         p = np.array(tr)[w.zs]; tz = np.where(p > 0, (w.H0.max() + 1) * (1 - p) + (w.rough + .3) * np.clip(4 * (1 - p), 0, 1) * (p < 1) + w.rs * .5, 99.); tz = np.minimum(w.H0, tz); bz = np.minimum(w.H0, L + w.rough * rf * min(1, L / 5) + w.rs) if L > .02 else w.rs * .4
-        Z = np.where(w.blk, bz, tz); Z = np.where(w.rimg | w.rim2, w.H0, Z); d = (w.H0 - Z) > .35; rk = maximum_filter(d.astype(np.float32), 3) * ~w.rimg; w.Z = Z; w.co.data.vertices.foreach_set('co', np.stack([w.CX.ravel(), w.CY.ravel(), Z.ravel()], 1).astype(np.float32).ravel()); set_attr(w.co.data, 'rock', rk.ravel()); w.co.data.update()
+        Z = np.where(w.blk, bz, tz); Z = np.where(w.rimg | w.rim2, w.H0, Z); d = (w.H0 - Z) > .35; rk = maximum_filter(d.astype(np.float32), 3) * ~w.rimg; rk[(w.CX < X0 + .6) & (w.H0 < 2.5)] = 1.; w.Z = Z; w.co.data.vertices.foreach_set('co', np.stack([w.CX.ravel(), w.CY.ravel(), Z.ravel()], 1).astype(np.float32).ravel()); set_attr(w.co.data, 'rock', rk.ravel()); w.co.data.update()
     def ground(w, x, y):
         if X0 < x < X1 and abs(y) < YW: i = int(np.clip(np.searchsorted(w.cx, x), 1, len(w.cx) - 1)); j = int(np.clip(np.searchsorted(w.cy, y), 1, len(w.cy) - 1)); u = (x - w.cx[i - 1]) / (w.cx[i] - w.cx[i - 1]); v = (y - w.cy[j - 1]) / (w.cy[j] - w.cy[j - 1]); Z = w.Z; return float((Z[j - 1, i - 1] * (1 - u) + Z[j - 1, i] * u) * (1 - v) + (Z[j, i - 1] * (1 - u) + Z[j, i] * u) * v)
         return float(hill(x, y))
@@ -99,15 +100,14 @@ class Film:
         fl = MB(); [fl.lathe((.1 * math.cos(i * 2.1), .1 * math.sin(i * 2.1), .42 + .05 * (i % 3)), (.1 * math.cos(i * 2.1), .1 * math.sin(i * 2.1), 1), [(0, .012), (.03, .045), (.05, .02)], M['flower_y'], 7, False) for i in range(4)]; o = fl.obj('flw'); o.location = (0, 0, -900); m = 1500; y = -25 - 108 * q.rand(m); x = 6 + q.normal(size=m) * 10; b = fbm(x / 9, y / 9, 2, 14) > .05; x, y = x[b], y[b]; instancer('flowers', o, np.stack([x, y, hill(x, y)], 1), np.zeros((len(x), 3)), np.ones(len(x)) * 1.2)
     def sign(w):
         import branding
-        for o in branding.sign('board', (0, 0, 2.2), 2.6, M, posts=1.5): o.matrix_world = Matrix.Translation((-57, 5.6, 0)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z')
+        for o in branding.sign('board', (0, 0, 2.2), 2.6, M, posts=1.5): o.matrix_world = Matrix.Translation((-58, 4.7, 0)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z')
     # ------------------------------------------------------ people
     def person(w, key, meshes):
         o = bpy.data.objects.new(key, meshes[0]); w.sc.collection.objects.link(o); return o
     def poses(w, kind, look):
         k = f'{kind}{look}'; w._p = getattr(w, '_p', {})
         if k not in w._p:
-            f = dict(stand=lambda i: K.mason(i, look), floor=lambda i: K.mason(i, look, True), load=lambda i: K.carrier(i, look), free=lambda i: K.carrier(i, look, False))[kind]; h = .012 if w.shot == 'F' else .02; L = []
-            for i in range(K.NC_ if kind in ('stand', 'floor') else K.NW): V, F, C = f(i).mesh(h); o = raw_mesh(f'{k}_{i}', V, F, M['people'], True, {'col': (C, 'FLOAT_COLOR')}); L.append(o.data); bpy.data.objects.remove(o)
+            f = dict(stand=lambda i: H.mason(i, look), floor=lambda i: H.mason(i, look, True), load=lambda i: H.carrier(i, look), free=lambda i: H.carrier(i, look, False))[kind]; L = [people.mesh(f'{k}_{i}', f(i)) for i in ([0] if w.shot == 'F' else range(H.NC_ if kind in ('stand', 'floor') else H.NW))]
             w._p[k] = L
         return w._p[k]
     def add_mason(w, x, y, a, kind='floor', look=None, ph=None, per=.95): n = len(w.crew); look = n % 4 if look is None else look; P = w.poses(kind, look); w.crew.append(dict(o=w.person(f'mason{n}', P), P=P, x=x, y=y, a=a, ph=(n * .377) % 1 if ph is None else ph, per=per * (1 + .13 * math.sin(n * 5.1)), t='m'))
@@ -116,6 +116,7 @@ class Film:
         q = np.random.RandomState(12); s = w.shot
         if s == 'D':
             for i in range(54): side = i % 3; x, y = (q.uniform(-38, 27), -q.uniform(17, 23)) if side == 0 else (q.uniform(-38, 27), q.uniform(17, 23)) if side == 1 else (q.uniform(31, 38.5), q.uniform(-20, 20)); w.add_mason(x, y, q.uniform(0, 6.28))
+            for j, (p, m) in enumerate((([(-36, -27.5), (0, -27), (34, -27.5)], 9), ([(26, -9), (-34, -8)], 8), ([(-34, 6), (26, 7)], 8), ([(33, -24.9), (-38, -26)], 8))): [w.add_walk(p, i * 7.6 + j, bool(j % 2), (i + j) % 4) for i in range(m)]
         if s == 'E1':
             for i in range(30): a = q.uniform(math.pi * .75, math.pi * 1.85); r = q.uniform(9.6, 14.); x, y = 16 + r * math.cos(a), max(-14.2, r * math.sin(a)); w.add_mason(x, y, a + math.pi + q.uniform(-.5, .5))
         if s == 'E2':
@@ -198,7 +199,7 @@ class Film:
         for i, (a, b, z) in enumerate(((-.10, -.10, .032), (-.05, -.125, .032), (-.085, -.055, .032), (-.078, -.095, .078))): ell_(m, C + np.array([a, b, z]), .030, M['ladoo'])
         for i in range(3): q = C + np.array([.075 + .008 * i, -.105 + .006 * i, .014 + .005 * i]); m.lathe(q, q + [0, 0, 1], [(0, .055), (.003, .060), (.005, .055), (.006, 0)], M['roti'], 24, False)
         q = TB + np.array([.17, .30, .43]); m.lathe(q, q + [0, 0, 1], [(0, .03), (.01, .035), (.06, .05), (.10, .045), (.13, .025), (.15, .03), (.155, .038)], M['brass'], 24, False); m.obj('thali'); lamp((.36, -1.16, .43), 1.1); w.q = []
-        for i in range(8): V, F, C_ = K.queen(i).mesh(.007); o = raw_mesh(f'q{i}', V, F, M['people'], True, {'col': (C_, 'FLOAT_COLOR')}); w.q.append(o.data); bpy.data.objects.remove(o)
+        w.q = [people.mesh(f'q{i}', H.queen(i)) for i in range(8)]
         w.qo = bpy.data.objects.new('queen', w.q[0]); w.sc.collection.objects.link(w.qo); w.qo.location = P + [.90, .12, 0]
     # ------------------------------------------------------ per frame
     def update(w, t, st):
@@ -209,11 +210,11 @@ class Film:
                 if o.name.startswith(('court_el_t', 'cap_t')): o.hide_render = not (w.shot == 'F' and o in (w.court[0][1], w.court[0][3]))
         for c in w.crew:
             if c['t'] == 'm':
-                u = (t / c['per'] + c['ph']) % 1; d = c['P'][int(u * K.NC_) % K.NC_]; x, y, a = c['x'], c['y'], c['a']
-                if w.shot == 'F': d = c['P'][int(st['pose'] * K.NC_) % K.NC_]
+                u = (t / c['per'] + c['ph']) % 1; d = c['P'][int(u * H.NC_) % len(c['P'])]; x, y, a = c['x'], c['y'], c['a']
+                if w.shot == 'F': o = c['o'].data; d = people.mesh('hero', H.mason_raw(st['pose'] * H.NC_, 0, False, .008)); c['P'][0] = d; c['o'].data = d; bpy.data.meshes.remove(o)
                 z = .6 if w.shot == 'F' else w.ground(x, y)
             else:
-                s = (c['s0'] + 1.25 * t) % c['d'][-1]; x, y = (float(np.interp(s, c['d'], c['path'][:, i])) for i in (0, 1)); q = [float(np.interp(min(s + .8, c['d'][-1]), c['d'], c['path'][:, i])) - float(np.interp(max(s - .8, 0), c['d'], c['path'][:, i])) for i in (0, 1)]; a = math.atan2(q[1], q[0]); z = w.ground(x, y); d = c['P'][int(s / 1.32 * K.NW) % K.NW]
+                s = (c['s0'] + 1.25 * t) % c['d'][-1]; x, y = (float(np.interp(s, c['d'], c['path'][:, i])) for i in (0, 1)); q = [float(np.interp(min(s + .8, c['d'][-1]), c['d'], c['path'][:, i])) - float(np.interp(max(s - .8, 0), c['d'], c['path'][:, i])) for i in (0, 1)]; a = math.atan2(q[1], q[0]); z = w.ground(x, y); d = c['P'][int(s / 1.32 * H.NW) % H.NW]
             o = c['o']; o.location = (x, y, z); o.rotation_euler = (0, 0, a)
             if o.data != d: o.data = d
         if hasattr(w, 'rko'): z = np.array([w.ground(*p) for p in w.rk]); w.rko.data.vertices.foreach_set('co', np.c_[w.rk, z + .06].astype(np.float32).ravel()); w.rko.data.update()

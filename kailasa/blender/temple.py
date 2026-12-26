@@ -1,7 +1,7 @@
 """The Kailasa temple (Ellora, cave 16) as clean procedural geometry, about life size. Court floor z = 0, entrance towards -x, tower at x = 16."""
 import math, numpy as np
 from mesh import *
-import sculpt as K
+import sculpt as K, human as H
 VX = 16.                                                              # tower axis
 rect = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 def sweep(mb, poly, prof, mat, cap=True, smooth=False):
@@ -131,8 +131,8 @@ class Temple:
         def inst(n, clay, h, L, sz=(1, 1, 1)):
             V, F, _ = clay.mesh(h); o = raw_mesh('src_' + n, V, F, w.sm, True); o.location = (0, 0, -900); o.hide_render = False; L = np.array(L, float); return instancer('in_' + n, o, L[:, :3], np.stack([L[:, 3] * 0, L[:, 3] * 0, L[:, 3]], 1), L[:, 4:5] * np.array(sz))
         inst('el', K.elephant(), .06, w.el); inst('li', K.lion(), .04, w.li); inst('na', K.nandi(), .045, [(-25.4, 0, 8, 0, 1.25)])
-        for i in range(4): inst(f'de{i}', K.deity(i), .028, w.de[i], (.8, 1.12, 1.))
-        V, F, _ = K.ravana().mesh(.022); s = .60; Q = (V * s) @ K.rot('z', -math.pi / 2).T + (-2., -14.05, 1.22); w.rav = raw_mesh('ravana', Q, F, w.sm, True)
+        for i in range(4): inst(f'de{i}', H.Fig(H.deity, i), .028, w.de[i], (.8, 1.12, 1.))
+        V, F, _ = H.Fig(H.ravana).mesh(0); s = .60; Q = (V * s) @ K.rot('z', -math.pi / 2).T + (-2., -14.05, 1.22); w.rav = raw_mesh('ravana', Q, F, w.sm, True)
         mb = MB(); [mb.box((x, -14.1, 2.95), (.4, .9, 3.5), w.m) for x in (-4.9, .9)]; mb.box((-2, -14.3, 1.16), (6.2, 1.1, .16), w.m); mb.obj('ravframe')
 def big_elephant(w, y, whole=False):
     """free-standing court elephant facing the gate, trunk broken off at CUT (as on the real ones); returns body, fallen piece"""
@@ -141,7 +141,8 @@ def big_elephant(w, y, whole=False):
     for k, G in (('b', F[~lo]), ('t', F[lo])):
         i, G2 = np.unique(G, return_inverse=True); o = raw_mesh('court_el_' + k, T(V[i]), G2.reshape(-1, 3), w.sm, True); out.append(o)
     ring = V[(np.abs(V[:, 2] - CUT) < 1e-4) & (V[:, 0] > 1.8)]; m = ring.mean(0); ring = ring[np.argsort(np.arctan2(ring[:, 1] - m[1], ring[:, 0] - m[0]))]; n = len(ring)
-    for k, z in (('b', .02), ('t', -.015)): Q = np.vstack([ring, m + (ring - m) * .55 + np.c_[np.zeros((n, 2)), np.random.RandomState(3).uniform(-.02, .02, n)] + [0, 0, z], [m + [0, 0, z]]]); raw_mesh('cap_' + k, T(Q), [t for j in range(n) for t in ((j, (j + 1) % n, n + (j + 1) % n), (j, n + (j + 1) % n, n + j), (n + j, n + (j + 1) % n, 2 * n))], w.sm, False); out.append(bpy.data.objects['cap_' + k])
+    from common import fbm; rr = np.array([1., .96, .88, .76, .62, .48, .34, .20, .08, .002]); P = np.vstack([m + (ring - m) * q for q in rr]); d = (.075 * fbm(P[:, 0] * 7, P[:, 1] * 7, 4, 5) + .03 * (P[:, 0] - m[0]) / .25) * np.repeat(np.clip((1 - rr) * 9, 0, 1), n); P[:, 2] += d; k_ = len(rr)
+    for k in 'bt': raw_mesh('cap_' + k, T(P), np.array([(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(k_ - 1) for j in range(n)]), w.m, True); out.append(bpy.data.objects['cap_' + k])
     return out
 CUT = .92
 def M_blk():
