@@ -6,10 +6,12 @@ A,K=16.,math.tau/130; HW=3.6; XA,XB=-200,430
 yc=lambda x:A*np.sin(K*x); dyc=lambda x:A*K*np.cos(K*x); zr=lambda x:.045*x
 def P(x,d,h=0): return Vector((x,float(yc(x)+d*math.sqrt(1+dyc(x)**2)),float(zr(x)+h)))
 def fb(x,y,s,o=4,z=0): return N.fractal(Vector((x*s,y*s,z)),1.,2.,o)
+FALLS=[(36,2.6,8),(52,.7,0),(90,1.6,4),(112,2.6,9),(148,.9,1),(171,2.4,7),(205,1.4,4),(238,.8,0),(262,2.8,9)]
+VIS=lambda loc,R:True
 sm=lambda a,b,v:(lambda t:t*t*(3-2*t))(min(1,max(0,(v-a)/(b-a))))
 def H(x,d):
     if d>=3.7:
-        cut=5.5+3.2*fb(x,3,.03,3); e=4.9+.5*fb(x,0,.12,3); w=2.4+fb(x,9,.06,2)
+        cut=5.5+3.2*fb(x,3,.03,3)+sum(h*math.exp(-((x-c)/7)**2) for c,w,h in FALLS if abs(x-c)<24); e=4.9+.5*fb(x,0,.12,3); w=2.4+fb(x,9,.06,2)
         h=-.28*sm(3.7,4.15,d)+.28*sm(4.4,4.9,d)
         t=sm(e,e+w+1,d); h+=cut*t
         r=t*(1-sm(e+w,e+w+7,d)); h+=r*(1.5*fb(x*1.0,d*2.2,.33,6,h*.4)+.55*fb(x*2.2,d*3,.8,4,h)-.5*abs(fb(x,h*2.5,.5,3)))
@@ -49,7 +51,7 @@ def mats(ph):
     M['kb']=painted('kb',(.012,.012,.013),wear=.25,rough=.6); M['kw']=painted('kw',(.60,.57,.50),wear=.55,rough=.6); M['mile']=painted('mile',img='mile.png',wear=.25,rough=.6); M['yel']=painted('yel',(.72,.36,.03),wear=.4,rough=.6)
     M['tile']=plain('tile',(.36,.095,.04),.7,0,.35,2); M['wall']=plain('wall',(.62,.56,.45),.8)
     t=NT('fall'); m=t.n('Mapping'); t.l(t.n('TexCoord').outputs['UV'],m.inputs[0]); m.inputs['Scale'].default_value=(9,1.1,1); t.m['map']=m.name; n=t.noise(1.9,8,vec=m.outputs[0]); u=t.n('SeparateXYZ'); t.l(t.n('TexCoord').outputs['UV'],u.inputs[0])
-    ed=t.n('ValToRGB'); el=ed.color_ramp.elements; el[0].position=0;el[1].position=1;el[1].color=(0,0,0,1);x=el.new(.5);x.color=(1,1,1,1); t.l(u.outputs[0],ed.inputs[0]); al=t.mix(1.,t.ramp(n,.40,.62),ed.outputs[0],'MULTIPLY'); M['fall']=t.set(Base_Color=(.85,.88,.9),Roughness=.25,Alpha=al,Emission_Color=(.8,.85,.9),Emission_Strength=.06)
+    ed=t.n('ValToRGB'); el=ed.color_ramp.elements; el[0].position=0;el[1].position=1;el[1].color=(0,0,0,1);x=el.new(.5);x.color=(1,1,1,1); t.l(u.outputs[0],ed.inputs[0]); al=t.mix(1.,t.ramp(n,.34,.56),ed.outputs[0],'MULTIPLY'); M['fall']=t.set(Base_Color=(.85,.88,.9),Roughness=.25,Alpha=al,Emission_Color=(.8,.85,.9),Emission_Strength=.13)
     return M
 def leafclump(name,mat,M,sd,lobes=9,per=330,ls=.115,trunk=True):
     r=np.random.default_rng(sd); V=[];F=[]
@@ -88,6 +90,7 @@ def palm(name,M,sd):
     me=bpy.data.meshes.new(name); me.from_pydata(V,[],F); me.materials.append(M['bark']); me.materials.append(M['leaf1'])
     for p in me.polygons[nt:]: p.material_index=1
     return me
+RAD={}
 def scan(ph,m,pick,tint=None):
     f=f'{ph}/models/{m}/{m}.blend'
     with bpy.data.libraries.load(f) as(a,b): b.objects=[o for o in a.objects if pick(o)]
@@ -102,6 +105,7 @@ def scan(ph,m,pick,tint=None):
                     else: x=mt.node_tree.nodes.new('ShaderNodeMixRGB'); x.blend_type='MULTIPLY'; x.inputs[0].default_value=1; x.inputs[2].default_value=(*tint,1); s=i.links[0].from_socket; mt.node_tree.links.new(s,x.inputs[1]); mt.node_tree.links.new(x.outputs[0],i)
     return R
 def put(me,loc,s,rz,c,tilt=(0,0)):
+    if not VIS(loc,RAD.setdefault(me.name,max(v.co.length for v in me.vertices))*(max(s) if hasattr(s,'__len__') else s)): return
     o=bpy.data.objects.new(me.name,me); o.location=loc; o.scale=s if hasattr(s,'__len__') else(s,)*3; o.rotation_euler=(tilt[0],tilt[1],rz); c.objects.link(o); return o
 def far_h(x,y):
     v=abs(y+330-70*math.sin(x*.004)); a=sm(60,900,v); r=1-abs(N.fractal(Vector((x*.0013,y*.0013,3)),1,2,6))*1.5
@@ -144,6 +148,7 @@ def build(ph,keep=()):
     def scat(ms,n,d0,d1,s0,s1,cr=0,sink=.05,tilt=.12,x0=XA,x1=XB,pw=1,f=None):
         for _ in range(n):
             x=rnd.uniform(x0,x1); d=d0+(d1-d0)*rnd.random()**pw
+            if 4.3<d<16 and any(abs(x-c)<w*.75 for c,w,h in FALLS): continue
             if f and fb(x,d,f,3)<rnd.uniform(-.35,.25): continue
             p=P(x,d,H(x,d)-sink); s=rnd.uniform(s0,s1)
             if clear(p,cr+s*.6): continue
@@ -170,12 +175,13 @@ def build(ph,keep=()):
         x=rnd.uniform(-350,600); y=-330+70*math.sin(x*.004)+rnd.choice((-1,1))*rnd.uniform(72,170); z=far_h(x,y); e=empty('house',None,(x,y,z),'World'); e.rotation_euler[2]=rnd.uniform(0,3); w,l=rnd.uniform(4,6),rnd.uniform(6,10)
         box('hw',(0,0,1.6),(2*l*.5,w,3.6),M['wall'],e,0,col='World'); obj('hr',[(-l*.62,-w*.72,3),(l*.62,-w*.72,3),(l*.62,w*.72,3),(-l*.62,w*.72,3),(-l*.3,0,5.6),(l*.3,0,5.6)],[(0,1,5,4),(1,2,5),(2,3,4,5),(3,0,4)],M['tile'],e,c='World')
     # waterfalls on the laterite cutting
-    for x0,w in((36,1.0),(52,.55),(148,.9),(171,1.1),(238,.8)):
-        V=[];U=[];F=[]; D=np.arange(13,4.3,-.12); acc=0; pr=None
-        for i,d in enumerate(D):
-            c=P(x0+.25*math.sin(d),d,H(x0+.25*math.sin(d),d)); acc+=(c-pr).length if pr else 0; pr=c
-            for k in range(7): xx=x0+.25*math.sin(d)+(k/6-.5)*w*(1+.5*(13-d)/9); p=P(xx,d-.10,H(xx,d)+.10); V.append(tuple(p)); U.append((k/6,acc*.35))
-        F=[(i*7+j,i*7+j+1,i*7+j+8,i*7+j+7) for i in range(len(D)-1) for j in range(6)]; obj('fall',V,F,M['fall'],None,True,'World',U)
+    for x0,w,hh in FALLS:
+        for lay in range(3 if hh else 1):   # layered sheets, the outer ones falling free of the rock
+            V=[];U=[];F=[]; D=np.arange(14.5,4.35,-.10); acc=lay*3.7; pr=None; wl=w*(1,.62,.4)[lay]; off=(-.12,.35,-.4)[lay]*w*.6 if lay else 0; m=11
+            for d in D:
+                mx=x0+off+.22*math.sin(d*1.3+lay); c=P(mx,d,H(mx,d)); acc+=(c-pr).length if pr else 0; pr=c
+                for k in range(m): xx=mx+(k/(m-1)-.5)*wl*(1+.45*(14.5-d)/10); p=P(xx,d-.12-.16*lay,H(xx,d)+.08+.05*lay); V.append(tuple(p)); U.append((k/(m-1),acc*.35))
+            F=[(i*m+j,i*m+j+1,i*m+j+m+1,i*m+j+m) for i in range(len(D)-1) for j in range(m-1)]; obj('fall',V,F,M['fall'],None,True,'World',U)
     for x in(62,122,206):
         a=math.atan(dyc(x)); e=empty('mile',None,P(x,-4.75,-.05),'World'); e.rotation_euler[2]=a-math.pi/2 ; pr=[(-.23,0),(.23,0),(.23,.52)]+[(.23*math.cos(t*math.pi/12),.52+.2*math.sin(t*math.pi/12)) for t in range(1,12)]+[(-.23,.52)]
         for s in(-1,1): obj('mf',[(q[0],s*.09,q[1]) for q in pr],[tuple(range(len(pr)))[::(1 if s<0 else -1)]],M['mile'],e,c='World',uv=[((.5+(q[0])/.46*(1 if s<0 else -1)),q[1]/.72) for q in pr])

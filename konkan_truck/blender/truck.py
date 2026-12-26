@@ -61,6 +61,15 @@ def sack(par,loc,rot,M,sd):
         t=i/14; x=(t-.5)*.84; e=(math.sin(math.pi*min(1,max(0,t*1.0)))**.32) if 0<t<1 else .12
         R.append([(x,.27*e*math.cos(k*math.tau/20)*(1+.05*math.sin(5*k+sd+i)),.17*e*math.sin(k*math.tau/20)*(1+.07*math.sin(3*k+i*.8+sd))) for k in range(20)])
     o=loft('sack',R,M['jute'],par); o.location=loc; o.rotation_euler=rot; o.modifiers.new('ss','SUBSURF').render_levels=1; return o
+def grip(D,s,M):
+    """forearm, palm and four fingers closed round the steering wheel rim"""
+    c=Vector((.58,s*.2,.34)); t=Vector((.574,0,.819)); u=Vector((0,s,0)); w=t.cross(u)*(1 if s>0 else -1)
+    wr=c-t*.03-w*.0+u*.055+Vector((-.075,0,-.02)); tube('fore',[(.36,s*.235,.27),tuple(Vector((.36,s*.235,.27)).lerp(wr,.5)),tuple(wr)],[.043,.036,.028],M['skin'],D,14)
+    tube('palm',[tuple(wr-(c-wr)*.15),tuple(wr.lerp(c+u*.03,.45)),tuple(c+u*.034+t*.012)],[.027,.036,.030],M['skin'],D,14)
+    for f in range(4):
+        o=c+t*(-.030+f*.021); r=.026-(.002 if f in(0,3) else 0)
+        tube('finger',[tuple(o+(u*math.cos(a)+Vector((-.819,0,.574))*math.sin(a))*r) for a in [math.radians(10+k*24) for k in range(11)]],[.0105]*9+[.0095,.006],M['skin'],D,9)
+    tube('thumb',[tuple(c+u*.03-t*.035),tuple(c+Vector((-.026,0,.0))+u*.012-t*.010),tuple(c+Vector((-.028,0,0))-u*.006+t*.022)],[.013,.0115,.008],M['skin'],D,9)
 def materials():
     M=dict(orange=painted('orange',(.56,.105,.012)),teal=painted('teal',(.012,.14,.13)),cream=painted('cream',(.66,.55,.36)),
       yellow=painted('yellow',(.72,.36,.03)),red=painted('redp',(.38,.02,.018)),
@@ -98,6 +107,7 @@ def build():
     R=[plan(z,x0,x1-dx,w,.13,bow=.04) for z,w,dx in((.86,.98,0),(.92,1.03,0),(1.1,1.06,0),(1.55,1.07,0),(1.72,1.05,.02),(1.76,1.03,.03))]
     loft('cab',R,M['orange'],B,cap=True)
     loft('belt',[plan(z,x0-.012,x1+.0,w,.13,bow=.04) for z,w in((1.66,1.07),(1.675,1.085),(1.725,1.075),(1.735,1.055))],M['teal'],B,cap=False)
+    WIP=[];GF=[]
     # pillars, roof
     pil=[((x1-.10,.98),(x1-.36,.93)),((x0+.62,1.03),(x0+.62,.965)),((x0+.05,1.0),(x0+.07,.94))]
     for s in(-1,1):
@@ -118,7 +128,8 @@ def build():
         for xx in(.65,1.25): tube('stb',[(x0+xx,s*.98,.62),(x0+xx,s*.98,.9)],.014,M['dark'],B,6)
         tube('marm',[(x1-.14,s*1.0,1.80),(x1-.02,s*1.30,1.86),(x1-.02,s*1.32,2.30),(x1-.33,s*.98,2.42)],.011,M['dark'],B,8)
         box('mirror',(x1-.02,s*1.335,2.07),(.035,.17,.32),M['dark'],B,.015); quad('mglass',[(x1-.041,s*1.335-.07,1.93),(x1-.041,s*1.335+.07,1.93),(x1-.041,s*1.335+.07,2.21),(x1-.041,s*1.335-.07,2.21)],M['chrome'],B)
-        tube('wiper',[(x1-.05,s*.42,1.79),(x1-.10,s*.40,1.86),(x1-.19,s*.24,2.13)],.008,M['black'],B,6); tube('blade',[(x1-.115,s*.33,1.93),(x1-.245,s*.16,2.28)],.010,M['black'],B,6)
+        g=empty('glassframe%d'%s,B,(x1-.050,s*.44,1.80)); u=Vector((-.245,0,.67)).normalized(); g.rotation_euler=Matrix((Vector((0,1,0)),u,Vector((0,1,0)).cross(u))).transposed().to_euler()
+        piv=empty('wiper%d'%s,g,(0,0,.030)); piv['base']=(0.,0.); tube('warm',[(0,0,.0),(0,.18,.018),(0,.36,.006)],[.011,.008,.006],M['black'],piv,6); tube('blade',[(.012,.14,0),(.012,.36,.002),(.012,.60,0)],.0075,M['black'],piv,6); sph('wcap',(0,0,0),.02,M['chrome'],piv,seg=10); WIP.append(piv); GF.append(g)
     # ---- bonnet: rounded nose, lofted along x
     H=[(3.94,.80,.93),(4.2,.78,.915),(4.6,.735,.885),(5.0,.68,.84),(5.3,.62,.79),(5.46,.565,.735),(5.54,.49,.665),(5.57,.40,.58)]
     R=[]
@@ -170,12 +181,24 @@ def build():
     for i in range(5): sph('mk',(3.59,-.8+i*.4,3.09),(.03,.035,.035),M['amber' if i%2 else 'marigold2'],B,seg=12)
     gar=[garland(B,(x1-.27,-.93,2.45),(x1-.27,.93,2.45),.15,M),garland(ch,(5.65,-.40,1.60),(5.65,.40,1.60),.20,M,17,.034)]
     # ---- interior: driver on the right (Indian RHD => -Y)
-    box('dash',(3.72,0,1.70),(.30,1.8,.18),M['dark'],B,.04); box('bench',(2.85,0,1.38),(.5,1.8,.16),M['seat'],B,.05); box('benchb',(2.66,0,1.75),(.13,1.8,.62),M['seat'],B,.05,(0,-.12,0))
-    st=empty('steer',B,(3.50,-.45,1.80)); st.rotation_euler=(0,math.radians(-55),0); tube('sw',[(.2*math.cos(k*math.tau/32),.2*math.sin(k*math.tau/32),0) for k in range(32)],.014,M['black'],st,8,closed=True); tube('sws',[(-.2,0,0),(.2,0,0)],.01,M['black'],st,6); tube('swc',[(0,0,0),(0,0,-.35)],.02,M['dark'],st,8)
+    box('dash',(3.72,0,1.70),(.30,1.84,.20),M['orange'],B,.04); box('bench',(2.85,0,1.38),(.5,1.8,.16),M['seat'],B,.05); box('benchb',(2.66,0,1.75),(.13,1.8,.62),M['seat'],B,.05,(0,-.12,0))
+    # cab trim: dials, radio, headliner, fringe, nimbu-mirchi
+    dk=box('dashtop',(3.70,0,1.80),(.34,1.86,.035),M['teal'],B,.015); xf=3.545
+    for y,r in((-.62,.055),(-.45,.075),(-.28,.055)):
+        tube('dial',[(xf+.03,y,1.715),(xf-.02,y,1.715)],[r,r*.96],M['chrome'],B,28); sph('dface',(xf-.018,y,1.715),(.006,r*.86,r*.86),M['cream'],B); tube('dneed',[(xf-.026,y,1.715),(xf-.026,y+r*.5,1.715+r*.55)],.003,M['red'],B,6)
+    box('radio',(3.66,.27,1.875),(.15,.30,.12),M['wood'],B,.02); box('rface',(3.581,.31,1.875),(.012,.18,.085),M['cream'],B,.004); box('rdial',(3.573,.31,1.892),(.006,.15,.022),M['amber'],B,.002)
+    for y in(.155,.195): tube('rk',[(3.585,y,1.855),(3.565,y,1.855)],.014,M['chrome'],B,16)
+    tube('aer',[(3.72,.50,1.95),(3.80,.62,2.22)],.0035,M['chrome'],B,6)
+    loft('liner',[plan(z,x0+.05,x1-.40,.90,.1,bow=.05) for z in(2.452,2.45)],M['red'],B,smooth=False)
+    for i in range(61):
+        y=-.88+i*1.76/60; xq=x1-.415-.05*(y/.9)**2; tube('fr',[(xq,y,2.452),(xq,y,2.40-.012*(i%2))],[.007,.010],M['yellow' if i%4<2 else 'marigold'],B,6)
+    nm=empty('nimbu',B,(x1-.36,0,2.44)); tube('nms',[(0,0,0),(0,0,-.30)],.002,M['black'],nm,5); sph('lemon',(0,0,-.12),(.021,.021,.026),plain('lem',(.80,.58,.03),.4),nm,seg=16); chl=plain('chili',(.05,.16,.015),.3)
+    for i in range(6): a=i*2.4; tube('ch',[(0,0,-.15-i*.02),(.022*math.cos(a),.022*math.sin(a),-.16-i*.02),(.034*math.cos(a),.034*math.sin(a),-.20-i*.02)],[.006,.007,.002],chl,nm,7)
+    st=empty('steer',B,(3.50,-.45,1.80)); st.rotation_mode='ZYX'; st.rotation_euler=(0,math.radians(-55),0); tube('sw',[(.2*math.cos(k*math.tau/32),.2*math.sin(k*math.tau/32),0) for k in range(32)],.014,M['black'],st,8,closed=True); tube('sws',[(-.2,0,0),(.2,0,0)],.01,M['black'],st,6); tube('swc',[(0,0,0),(0,0,-.35)],.02,M['dark'],st,8)
     D=empty('driver',B,(2.92,-.45,1.46))
     loft('torso',[se(0,0,0,.17,.12,2.4,24)]and[[(p[1]*.62+x,p[2]*1.0 if 0 else y,z) for p,y in[((0,.17*math.cos(k*math.tau/24)*w,0),.21*w*math.sin(k*math.tau/24)) for k in range(24)]] for z,w,x in((0,.95,0),(.2,.95,0),(.42,1.08,.01),(.52,1.0,.01),(.58,.55,.02),(.61,.3,.03))],M['shirt'],D)
     tube('neck',[(.03,0,.56),(.045,0,.70)],.055,M['skin'],D); sph('head',(.06,0,.79),(.105,.085,.125),M['skin'],D); sph('hairo',(.035,0,.825),(.115,.094,.11),M['hair'],D); sph('nose',(.165,0,.775),(.02,.016,.026),M['skin'],D,seg=10); tube('mous',[(.158,-.035,.742),(.168,0,.75),(.158,.035,.742)],.010,M['hair'],D,6)
-    for s in(-1,1): tube('arm',[(.02,s*.22,.50),(.20,s*.27,.28),(.36,s*.235,.27)],[.062,.052,.046],M['shirt'],D); tube('fore',[(.36,s*.235,.27),(.55,s*.17,.36)],[.042,.032],M['skin'],D); sph('hand',(.57,s*.17,.37),.046,M['skin'],D,seg=12)
+    for s in(-1,1): tube('arm',[(.02,s*.22,.50),(.20,s*.27,.28),(.36,s*.235,.27)],[.062,.052,.046],M['shirt'],D); grip(D,s,M)
     # ---- cargo body
     L0,L1,W2,z0,z1=-2.0,2.40,1.17,1.10,2.34
     box('floor',((L0+L1)/2,0,z0),(L1-L0,2*W2,.10),M['wood'],B)
@@ -225,4 +248,25 @@ def build():
     k=ny+1; obj('tarpback',[(V[j][0]+.03,V[j][1]*.985,V[j][2]-.01) for j in range(k)],[tuple(range(k))],M['tarp'],B)
     for r in range(5):
         i=min(nx,max(0,int(round((.37+r*.74+.05)/(1.72-L0+.05)*nx)))); tube('rope',[(V[i*(ny+1)+j][0],V[i*(ny+1)+j][1]*1.008,V[i*(ny+1)+j][2]+.012) for j in range(ny+1)],.013,M['crate'],B,7)
-    return dict(root=root,body=B,chassis=ch,wheels=W,tassels=tas,garlands=gar,M=M,steer=st)
+    return dict(root=root,body=B,chassis=ch,wheels=W,tassels=tas,garlands=gar+[nm],M=M,steer=st,wipers=WIP,glass=GF)
+
+def wipe(t): return math.radians(6+50*math.sin(t*math.tau*.72))
+def drops(T,t,on):
+    """rebuild the raindrops on both windscreen halves; a drop returns a moment after the blade passes over it"""
+    import numpy as np
+    for q,g in enumerate(T['glass']):
+        o=T.setdefault('drops',{}).get(q)
+        if o is None:
+            m=NT('drop'); m.t.nodes.remove(m.p); r=m.n('BsdfTransparent',_Color=(.62,.65,.68,1)); gl=m.n('BsdfGlossy',_Roughness=.03); mx=m.n('MixShader'); mx.inputs[0].default_value=.16; m.l(r.outputs[0],mx.inputs[1]); m.l(gl.outputs[0],mx.inputs[2]); m.l(mx.outputs[0],m.t.nodes['Material Output'].inputs[0])
+            o=obj('drops%d'%q,[],[],m.m,g); T['drops'][q]=o
+        me=o.data; me.clear_geometry()
+        if not on: continue
+        r=np.random.default_rng(50+q); n=1500; s=1 if g.location.y>0 else -1; y0=abs(g.location.y)
+        a=r.uniform(-.39,.45,n)*s; b=r.uniform(.0,.66,n); sz=.0016+.0050*r.random(n)**3; de=r.uniform(.02,.95,n)
+        ph=np.arctan2(-a,b); rd=np.hypot(a,b); back=np.arange(0,1.6,1/96); th=np.array([wipe(t-k) for k in back]); age=np.full(n,9.)
+        cr=(th[:-1,None]-ph[None])*(th[1:,None]-ph[None])<=0; hit=cr.any(0)&(rd>.13)&(rd<.61); age[hit]=back[cr.argmax(0)][hit]
+        b=np.where(hit,b,(b-t*.035*(sz>.004))%.66); k=np.clip((age-de)/.12,0,1); ok=k>0; V=[];F=[]
+        for x,y,z in zip(a[ok],b[ok],(sz*k)[ok]):
+            i=len(V); V+=[(x+z*math.cos(j*math.tau/8),y+z*1.15*math.sin(j*math.tau/8),.006) for j in range(8)]+[(x+z*.62*math.cos(j*math.tau/8),y+z*.7*math.sin(j*math.tau/8),.006+z*.45) for j in range(8)]+[(x,y,.006+z*.6)]
+            for j in range(8): l=(j+1)%8; F+=[(i+j,i+l,i+8+l,i+8+j),(i+8+j,i+8+l,i+16)]
+        me.from_pydata(V,[],F); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.update()
