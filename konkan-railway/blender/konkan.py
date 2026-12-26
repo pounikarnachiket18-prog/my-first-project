@@ -45,7 +45,7 @@ def height(x, y, cut=1.):
     t = in_tunnel(x); c = lerp(c, np.maximum(c, TZ + 12.5 + 2 * fbm(x / 14, y / 14, 3, 44)), t * ss(20, 13, a))
     open_ = (1 - t) * ((x > 200) | (x < -200)); sh = ss(11.5, 6.0, a) * open_ * np.where((x > CUT[0] - 40) & (x < CUT[1] + 25), 0, 1); c = lerp(c, np.minimum(c, FZ), sh)
     g = ((x < -200) & (x > -1000)) | ((x > 200) & (x < 262)); c = np.where(g & (sh > 0), lerp(c, FZ, sh), c)
-    zc = np.maximum(c, FZ); w = np.where((x > CUT[0] - 40) & (x < CUT[1] + 25), 1., 0.) * cut                                  # the cutting: benched laterite walls
+    zc = np.maximum(c, FZ); w = np.where((x > CUT[0] - 40) & (x < CUT[1] + 25), 1., 0.) * cut * ss(70, 26, a)                                  # the cutting: benched laterite walls
     wall = FZ + np.where(a < 6.2, 0, np.where(a < 13.5, (a - 6.2) * 3.2, 9999)) ; wall = np.where((a >= 8.6) & (a < 10.6), FZ + 7.7, np.where((a >= 10.6) & (a < 16), FZ + 7.7 + (a - 10.6) * 3.4, wall)) + .8 * fbm(x / 3.5, y / 3.5, 3, 47) * ss(6.3, 7.4, a)
     return np.where(w > 0, lerp(c, np.minimum(zc, wall), w), c)
 
