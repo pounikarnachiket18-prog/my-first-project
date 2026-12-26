@@ -75,7 +75,7 @@ def masks(C, root, seats, n=60):
         if g.random() < .25: continue
         e = empty("mk", C); top = 1.16 if abs(y) > 1.2 else 1.26; e.location = (x + .32 + g.uniform(-.05, .05), y + g.uniform(-.08, .08), top); l = g.uniform(.24, .36); B = Batch("mc", yel, C); B.tube((0, 0, -l), (0, 0, -l - .055), .030, .046, 18); B.ball((0, 0, -l), .030, 14, 8, (1, 1, .6)); B.done().parent = e; B = Batch("mt", clr, C); [B.path([(s * .004, 0, 0), (s * .010, .004, -l * .5), (s * .004, 0, -l)], .0028, 6) for s in (1, -1)]; B.done().parent = e; E.append((e, g.random() * 6.28, g.uniform(1.5, 2.1), top, g.random() * .5)); e.parent = root; e.rotation_mode = 'XYZ'
     def set_(t, sway=.22, drop=1.):
-        for e, p, w, top, d in E: q = min(1, max(0, (drop - d) / .5)) if drop < 1. else 1.; e.rotation_euler = (sway * math.sin(w * 3 * t + p), sway * .8 * math.sin(w * 2.6 * t + p * 2) + .08, 0); e.location.z = top + (1 - q) * .75
+        for e, p, w, top, d in E: q = min(1, max(0, (drop - d) / .5)) if drop < 1. else 1.; e.rotation_euler = (sway * math.sin(w * 3 * t + p), sway * .8 * math.sin(w * 2.6 * t + p * 2) + .08, 0); e.location.z = top; e.scale = (max(q, .001),) * 3        # unrolls out of its panel
     return set_
 class People:
     def __init__(s, root, files=('crew', 'paxa', 'paxb')):
