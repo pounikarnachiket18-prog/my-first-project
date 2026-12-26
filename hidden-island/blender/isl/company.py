@@ -207,18 +207,25 @@ class Company:
         for _ in range(60): x = r.uniform(-7, 18.4); s.add((look_out, signal, watch)[r.randrange(3)], x, r.uniform(-1, 1)*max(.2, S.half(x)*.9-1.5), 90+r.uniform(-25, 25))
         for _ in range(16): s.add((look_out, watch)[r.randrange(2)], r.uniform(-19, -9.6), r.uniform(-2.6, 2.6), 90+r.uniform(-25, 25))
     def calm(s):
+        import isl.chores as C_; haul_ = watch
         for y, yaw, m, x0, x1 in ((1.45, 90, 2, 5.2, 8.6), (-1.45, -90, 0, -7.0, -3.4), (2.05, 90, 1, -2.6, 2.2)): s.team(x0, x1, y, yaw, 7, m)
         for x in (-5.6, 2.4, 6.2):
             for sy in (-1, 1): y = sy*(S.half(x)*.9-1.35-.85); [s.add(push, x+dx, y, 180 if sy > 0 else 0) for dx in (-.42, 0, .42)]
         for x, y, w in ((-2.0, 1.0, 90), (9.0, -1.05, -90), (3.5, -1.15, 90), (11.5, .4, -90)): s.add(run_, x, y, w, speed=1.15)
         r = s.r
         for _ in range(46): x = r.uniform(-19, 18); s.add((watch, signal, watch, look_out)[r.randrange(4)], x, r.uniform(-1, 1)*max(.2, S.half(x)*.9-.7), r.uniform(0, 360))
+        for sy in (-1, 1):      # a full ship: the rails are lined, and there is a crowd on every deck
+            for x in np.arange(-20, 18.8, .80):
+                if min(abs(x-g) for g in (-5.6, 2.4, 6.2)) > .7 and not (13.0 < x < 13.9 or -8.9 < x < -7.0): s.add((watch, C_.scope, brace, C_.polish, look_out)[int(abs(x)*10+sy) % 5], x, sy*(S.half(x)*.98-.92), (180 if sy > 0 else 0)+r.uniform(-28, 28))
+        for x0, x1, n in ((-7.4, 12.8, 190), (-20, -12.0, 60), (14.2, 18.4, 26)):
+            for _ in range(n): x = r.uniform(x0, x1); s.add((watch, C_.mop, signal, C_.mop, watch, haul_)[r.randrange(6)], x, r.uniform(-1, 1)*max(.2, S.half(x)*.9-1.1), 90+r.uniform(-95, 95))
+        for x, y, w in ((-6.6, 1.9, 90), (1.2, -1.9, -90), (7.4, 1.5, 90), (-3.4, -.3, -90)): s.add(C_.carry, x, y, w)
     def rig(s, mood):
-        hs = (1.2, 4.6, 8.2) if mood in ('storm', 'panic') else (2.5, 6.5)
+        hs = (1.2, 4.6, 8.2) if mood in ('storm', 'panic') else (1.8, 4.8, 8.)
         for m in range(3):
             for sy in (-1, 1): [s.add(climb, m, sy, h+.7*m*(sy > 0), v=.42 if mood != 'calm' else .3) for h in hs if h < (8 if m == 0 else 12)]
             for a in (20, 160): s.add(aloft, m, a)
-        for m, k, n in ((1, 1, 8), (2, 1, 8), (0, 1, 6), (1, 2, 6), (2, 2, 6)) if mood != 'calm' else ((1, 1, 6), (2, 1, 4)):
+        for m, k, n in ((1, 1, 8), (2, 1, 8), (0, 1, 6), (1, 2, 6), (2, 2, 6)) if mood != 'calm' else ((1, 1, 8), (2, 1, 7), (0, 1, 5), (1, 2, 5)):
             w = yard(m, k)[2]
             for i in range(n): y = w*.92*(2*(i+.5)/n-1); s.add(reef, m, k, y)
     def at(s, t):

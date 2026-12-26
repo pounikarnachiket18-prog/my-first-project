@@ -83,7 +83,7 @@ def wet(k=1.):
 from isl.act import *
 BLUR = not os.environ.get('NOBLUR')
 # Widescreen. The shots were first framed for a tall screen; on a wide one the lens is opened by k (1 = same lens across the width, 1.78 = same height as the tall version) and the picture may be lifted by sh.
-WIDE = dict(diary=(1.55, 0), ots=(1.1, 0), deck=(1.15, 0), trail=(1.12, .015), face=(1.5, 0), north=(1.0, 0), swing_west=(1.0, 0), crack=(1.0, 0), torn=(1.1, 0))
+WIDE = dict(gather=(1., 0), breeze=(1.1, 0), freshen=(1., 0), roughen=(1., 0), sunset=(1., 0), evening=(1.1, 0), golden=(1.05, 0), chart=(1.05, 0), guns=(1.05, 0), glass_=(1.05, 0), diary=(1.55, 0), ots=(1.1, 0), deck=(1.15, 0), trail=(1.12, .015), face=(1.5, 0), north=(1.0, 0), swing_west=(1.0, 0), crack=(1.0, 0), torn=(1.1, 0))
 def frame_wide(shot, w, h):
     d = bpy.context.scene.camera.data
     if w <= h: return
