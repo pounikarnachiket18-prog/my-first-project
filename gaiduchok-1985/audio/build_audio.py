@@ -1,9 +1,10 @@
 """Sound design only, no music (user request). Fully synthesised, no samples. Follows docs/shots.json and the camera cuts in blender/lib/moves.py.
-python3 audio/build_audio.py [narration.wav]  -> audio/stems/*.wav, audio/mix.wav"""
+python3 audio/build_audio.py [narration.wav]  -> audio/stems/*.wav, audio/mix.wav
+CUT=50 python3 audio/build_audio.py audio/cut50/vo_fit.wav  -> the 50 s cut, into audio/cut50/ (timing from docs/shots_50.json)"""
 import json, os, sys, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-SR = 48000; H = os.path.dirname(os.path.abspath(__file__)); R = {s['id']: s for s in json.load(open(H + '/../docs/shots.json'))}; S = {k: (s['t0'], s['t1']) for k, s in R.items()}; T = max(b for _, b in S.values()); N = int(T * SR); rng = np.random.default_rng(1985)
+SR = 48000; H = os.path.dirname(os.path.abspath(__file__)); CUT = os.environ.get('CUT') == '50'; O = H + ('/cut50' if CUT else ''); SP = 1.6 if CUT else 1.; R = {s['id']: s for s in json.load(open(H + ('/../docs/shots_50.json' if CUT else '/../docs/shots.json')))}; S = {k: (s['t0'], s['t1']) for k, s in R.items()}; T = max(b for _, b in S.values()); N = int(T * SR); rng = np.random.default_rng(1985)
 stems = {k: np.zeros((N, 2)) for k in ('03_environment', '04_foley', '05_vehicles', '06_transitions')}
 bp = lambda x, a, b, o=2: sosfilt(butter(o, [a, b], 'band', fs=SR, output='sos'), x)
 lp = lambda x, a, o=2: sosfilt(butter(o, a, 'low', fs=SR, output='sos'), x)
@@ -52,7 +53,7 @@ x = sum(np.sin(2 * np.pi * f * tm(Z('3B') - A('3A'))) for f in (55, 82.6, 110.3)
 F = '04_foley'
 def step(g=1., hard=1.): n = int(.16 * SR); t = np.arange(n) / SR; return (lp(noise(.16), 260) * np.exp(-t * 38) * 1.6 + bp(noise(.16), 1100, 4200) * np.exp(-t * 60) * .5 * hard + np.roll(bp(noise(.16), 1800, 6000) * np.exp(-t * 34), int(.05 * SR)) * .22) * g
 def walk(t0, t1, per, g, p0, p1, hard=1.):
-    t = t0
+    t = t0; per = per / SP                                                          # steps keep pace with the picture
     while t < t1: q = (t - t0) / max(.1, t1 - t0); add(F, t, step(rng.uniform(.8, 1.1), hard), g, p0 + (p1 - p0) * q); t += per * rng.uniform(.98, 1.02)
 def tick(t0, t1, g, per=.5): [add(F, t0 + i * per, bp(noise(.02), 2200 + 500 * (i % 2), 5200) * np.exp(-tm(.02) * 260), g, .3) for i in range(int((t1 - t0) / per))]
 def paper(t, d, g, p=0.): n = int(d * SR); x = bp(noise(d), 1500, 9000)[:n] * np.clip(slow(n, 28, -.7, 1), 0, 1) ** 1.6; add(F, t, x * env(n, d * .2, d * .5), g, p)
@@ -87,7 +88,7 @@ def heart(t0, t1, r0, r1, g):
     while t < t1: q = (t - t0) / (t1 - t0); [add(X, t + o, np.sin(2 * np.pi * np.cumsum(58 * np.exp(-tm(.22) * 9) + 38) / SR) * np.exp(-tm(.22) * 17) * np.clip(tm(.22) / .006, 0, 1), g * a * (.6 + .4 * q)) for o, a in ((0, 1), (.21, .65))]; t += r0 + (r1 - r0) * q
 rk = np.random.default_rng(3); CUR[0] = None; quiet = ('6D', '7A')                 # the emptied wall and the empty room keep their silence
 for r_ in R.values():                                                               # a soft breath of air under every dissolve
-    if r_['x']: CUR[0] = None; whoosh(r_['t1'] + r_['x'] / 48 + .25, 1.3, .05 * (.45 if r_['id'] in quiet else 1) * rk.uniform(.85, 1.15))
+    if r_['x']: CUR[0] = None; whoosh(r_['t1'] + r_['x'] / 48 / SP + .25 / SP, 1.3 / SP, .05 * (.45 if r_['id'] in quiet else 1) * rk.uniform(.85, 1.15))
 for k, g in (('H0', .30), ('5C', .24), ('Y1', .18), ('1A', .34), ('2A', .30), ('2C', .30), ('3A', .34), ('4A', .28), ('4B', .32), ('5A', .28), ('5E', .34), ('6A', .30), ('7A', .20), ('7B', .24)): add(X, A(k) + .10, hit, g * .5)
 suck(tx, 1.6, .22); add(X, tx, hit, .62); slam(tx, .5); suck(P('6D', .02), .9, .10); add(X, P('6D', .04), hit, .24); suck(P('7C', 2.12), 1.1, .12); add(X, P('7C', 2.12), hit, .38); slam(P('7C', 2.12), .3)
 heart(P('3A', 2.2), tx - .15, .92, .52, .62); heart(P('5E', .4), Z('5E'), .9, .8, .34); heart(P('6C', .5), P('6D', .7), .95, .85, .40); heart(P('7B', 2.4), P('7C', 2.0), .95, .62, .42)
@@ -95,7 +96,7 @@ heart(P('3A', 2.2), tx - .15, .92, .52, .62); heart(P('5E', .4), Z('5E'), .9, .8
 def flick(t, g, p):                                                                   # one calendar page: a papery snap and its flap
     n = int(.20 * SR); q = np.arange(n) / SR; x = bp(noise(.20), 1400, 9000)[:n] * (np.exp(-q * 60) + .55 * np.exp(-((q - .09) / .03) ** 2)) + lp(noise(.20), 500)[:n] * np.exp(-q * 45) * .9; add(F, t, x, g, p)
 sys.path.insert(0, H); from calendar_times import FLIPS
-for k, L_ in FLIPS.items(): A(k); [flick(S[k][0] + t + .10, .20, .35 * (-1) ** i) for i, t in enumerate(L_)]; e = S[k][0] + L_[-1] + .34; add(X, e, hit, .22); slam(e, .20)
+for k, L_ in FLIPS.items(): A(k); L_ = [q_ / R[k].get('rate', 1.) for q_ in L_]; [flick(S[k][0] + t + .10, .20, .35 * (-1) ** i) for i, t in enumerate(L_)]; e = S[k][0] + L_[-1] + .34; add(X, e, hit, .22); slam(e, .20)
 CUR[0] = None; heart(.2, P('H0', 3.2), .8, .5, .5)
 
 # ---- the machine: transformer hum, spinning rings, a rising whine, arcs when it fails
@@ -112,11 +113,11 @@ stems[F] = wet(stems[F], .05); stems[X] = wet(stems[X], .15); tl = np.arange(N) 
 duck = lambda a, b, lo, f=.12: 1 - (1 - lo) * np.clip((tl - a) / f, 0, 1) * np.clip((b - tl) / .5, 0, 1)
 stems[V] *= duck(tx + .1, tx + 1.9, .0, .03)[:, None]
 for k in (V,): stems[k] *= duck(P('6D', .8), Z('6D') - .1, .05, .8)[:, None]
-fade = np.clip((T - .15 - tl) / 2.2, 0, 1)[:, None]; os.makedirs(H + '/stems', exist_ok=True); vo = None
+fade = np.clip((T - .15 - tl) / 2.2, 0, 1)[:, None]; os.makedirs(O + '/stems', exist_ok=True); vo = None
 if len(sys.argv) > 1:
     r, v = wavfile.read(sys.argv[1]); v = v.astype('f8') / (32768 if v.dtype == np.int16 else 1); v = v if v.ndim == 1 else v.mean(1); assert r == SR, 'narration must be 48 kHz'; v = np.pad(v, (0, max(0, N - len(v))))[:N]; v = hp(v, 75); act = np.abs(v) > .02; v *= 10 ** (-19 / 20) / np.sqrt((v[act] ** 2).mean()); vo = np.repeat(v[:, None], 2, 1); e = lp(np.abs(v), 3); e = np.clip(e / (e.max() * .22), 0, 1)
 gain = {V: 1.25, F: 2.3, C: 1.1, X: 1.0}; mix = np.zeros((N, 2))
-for k, x in stems.items(): x = x * gain[k] * fade; x = x * (1 - .5 * e[:, None]) if vo is not None else x; mix += x; wavfile.write(f'{H}/stems/{k}.wav', SR, (np.clip(x, -1, 1) * 32767).astype('i2'))
+for k, x in stems.items(): x = x * gain[k] * fade; x = x * (1 - .5 * e[:, None]) if vo is not None else x; mix += x; wavfile.write(f'{O}/stems/{k}.wav', SR, (np.clip(x, -1, 1) * 32767).astype('i2'))
 if vo is not None: mix = mix * .36 + vo      # effects sit well under the voice
-mix = np.tanh(mix * 1.1) / 1.1; wavfile.write(H + '/mix_raw.wav', SR, (np.clip(mix, -1, 1) * 32767).astype('i2'))
+mix = np.tanh(mix * 1.1) / 1.1; wavfile.write(O + '/mix_raw.wav', SR, (np.clip(mix, -1, 1) * 32767).astype('i2'))
 print({k: round(20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9), 1) for k, x in stems.items()}, 'peak', round(np.abs(mix).max(), 2), 'len', T)

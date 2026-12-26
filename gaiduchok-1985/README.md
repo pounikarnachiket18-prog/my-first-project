@@ -2,7 +2,7 @@
 
 A JUST KNOW IT film. Vertical 1080x1920, 80 s, Hindi narration, Blender + Remotion.
 
-**Status: final render complete.** 34 shots at 24 fps, rendered at 720x1280 with 14 samples and upscaled to 1080x1920. The narration is the channel owner's own recording. There is no music, only quiet effects and silence. Calendars flip whenever the narration says a year, the camera glides slowly and every shot dissolves into the next. The JUST KNOW IT logo appears only as a shop signboard inside the town. The time machine is a picture of the claim, not evidence for it.
+**Status: final render complete.** 34 shots at 24 fps, rendered at 720x1280 with 14 samples and upscaled to 1080x1920. The narration is the channel owner's own recording. There is no music, only quiet effects and silence. Calendars flip whenever the narration says a year, the camera glides slowly and every shot dissolves into the next. The JUST KNOW IT logo appears only as a shop signboard inside the town. A 50 s version at 30 fps is made from the same frames (see docs/11). The time machine is a picture of the claim, not evidence for it.
 
 | # | Document |
 |---|---|

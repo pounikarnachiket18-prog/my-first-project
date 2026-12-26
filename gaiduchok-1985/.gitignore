@@ -13,3 +13,5 @@ renders/preview/
 renders/cut/
 audio/vo/*.wav
 renders/cut_fast/
+audio/cut50/*.wav
+audio/cut50/stems/

@@ -25,3 +25,11 @@ sh remotion/export_final.sh              # assemble and write the final upload f
 Copy `renders/draft` or `renders/frames` to `remotion/public/shots` and the mix to `remotion/public/audio/mix.wav`. Props: `step` 2 for the draft, 1 for the final.
 
 `audio/guide_voice.py` makes a temporary offline voice for checking timing. It must never be released: its voice model is licensed for non-commercial use only.
+
+## 50 s cut
+```
+python3 audio/fit_vo.py 50 && python3 audio/retime50.py          # voice at 1.78x, then shot timing from the same words
+CUT=50 python3 audio/build_audio.py audio/cut50/vo_fit.wav
+for i in 0 1 2 3; do python3 remotion/cut50.py renders/tmp/c50/$i.mp4 $((i*375)) $((i*375+375)) & done; wait   # 30 fps picture from renders/frames
+```
+Then join the four parts and add the mix at about -14.5 LUFS. No new Blender render is needed.
