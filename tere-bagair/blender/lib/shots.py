@@ -315,7 +315,7 @@ def couple_seat(I, H, s, t, u):
 def stroll(E, I, H, t, u, x, y, z, st):
     """walking side by side towards the lens, hand in hand; the same framing in every place so the cuts match on the stride"""
     if st == "lane": lamps(E, -99)
-    walk(I, (x+.31, y, z), 0, t+.2, .62, .55, 0, .02); walk(H, (x-.31, y, z), 0, t+.2, .4735, .42, 0, .02); h = I.w("spine02"); m = V((x, h.y-.05, .90+z)); I.hand("R", m+V((.022, 0, .035)), (-.18, -.12, -1), (-1, 0, -.1), 30); H.hand("L", m+V((-.022, 0, .035)), (.18, -.12, -1), (1, 0, -.1), 30); I.look(H.eyes()+V((0, -.5, 0)), .5); H.look(I.eyes()+V((0, -.6, 0)), .4); alive(I, t, dict(smile=1), 1); alive(H, t, dict(joy=.5, smile=.5), 2); H.dr["wind"] = V((.4, .6, .2)); return dict(cam=V((x+lp(-.16, .16, u), h.y-2.2, 1.22+z)), at=V((x, h.y, 1.24+z)), lens=29, f=3.2, focus=h+V((0, -.05, .3)))
+    walk(I, (x+.31, y, z), 0, t+.2, .62, .55, 0, .02); walk(H, (x-.31, y, z), 0, t+.2, .4735, .42, 0, .02); h = I.w("spine02"); m = V((x-.03, h.y-.03, .83+z)); I.hand("R", m+V((.022, 0, .035)), (-.18, -.12, -1), (-1, 0, -.1), 30, elbow=(-.1, 1, -.2)); H.hand("L", m+V((-.022, 0, .035)), (.18, -.12, -1), (1, 0, -.1), 30, elbow=(.1, 1, -.2)); I.look(H.eyes()+V((0, -.5, 0)), .5); H.look(I.eyes()+V((0, -.6, 0)), .4); alive(I, t, dict(smile=1), 1); alive(H, t, dict(joy=.5, smile=.5), 2); H.dr["wind"] = V((.4, .6, .2)); return dict(cam=V((x+lp(-.16, .16, u), h.y-2.2, 1.22+z)), at=V((x, h.y, 1.24+z)), lens=29, f=3.2, focus=h+V((0, -.05, .3)))
 def arms_out(A, k=1.):
     for S_, sg in (("L", 1), ("R", -1)): h = A.w("upperarm01."+S_); f = A.T.to_3x3(); A.hand(S_, h+f@V((sg*.50*k, -.10, .02)), f@V((sg, -.15, .12)), f@V((0, -.2, 1)), 12, elbow=f@V((0, .6, -1)))
 def bob(t): return V((0, 0, .035*math.sin(1.7*t)))
