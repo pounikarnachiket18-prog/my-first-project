@@ -1,16 +1,22 @@
-# Missing Link bridge: how does it hang on its cables? (Hindi, about 55-60 s)
+# Missing Link bridge: how it was built (user's own script, 26 Dec 2026)
 
-| Scene | Line |
-|---|---|
-| Two hills, the bridge between them | दो बड़ी पहाड़ियों के बीच... केबल पर लटका ये पुल, गिरता क्यों नहीं? चलिए जानते हैं! |
-| Fly along the 650 m deck | ये है मुंबई-पुणे मिसिंग लिंक का पुल। हज़ारों टन कंक्रीट... और नीचे गहरी खाई। |
-| Cables fade away, deck sags and cracks | सोचिए, अगर केबल हटा दें? सड़क बीच से झुकेगी... और टूट जाएगी। |
-| Cables return, deck lifts level | अब केबल वापस लगाइए। हर केबल, सड़क के एक हिस्से को ऊपर खींचकर पकड़ लेती है। |
-| Glow runs from deck up the cable to the pylon | गाड़ी का वज़न सड़क पर आता है... सड़क से केबल में... और केबल से सीधा खंभे में। |
-| Cables on one side only, pylon bends | लेकिन अगर केबल सिर्फ़ एक तरफ़ हों? तो खंभा उसी तरफ़ झुक जाएगा! |
-| Both sides pull, pylon stands straight | इसीलिए केबल दोनों तरफ़ हैं। बायाँ खिंचाव, दायाँ खिंचाव... और खंभा एकदम सीधा। |
-| Person with a bag in each hand, matching the pylon | बिल्कुल वैसे, जैसे आप दोनों हाथों में बराबर थैले उठाते हैं। |
-| Glow runs down the 182 m pylon into rock | फिर करीब 182 मीटर ऊँचा खंभा, सारा वज़न नीचे चट्टान में उतार देता है। |
-| Inside one cable: many steel strands | और हर केबल के अंदर? एक नहीं... स्टील के कई मज़बूत तार, एक साथ। |
-| Pull back, all cables glow, traffic flows | ऐसे 240 केबल, दिन-रात खींच रहे हैं... ताकि आप कुछ ही मिनट में खाई पार कर लें। |
-| Tunnel gate with the Just KnowIt board, into the dark | तो ये पुल हवा में नहीं लटका... ये संतुलन पर टिका है। |
+Two lines are changed for accuracy: the valley depth and the number of towers.
+
+ये पुल हवा में लटका हुआ नहीं... बल्कि 240 विशाल स्टील के केबल्स के सहारे खड़ा है! इसके ठीक नीचे है करीब 130 मीटर गहरी खाई। लेकिन आखिर इंजीनियर्स ने यहां इतना विशाल पुल बनाया कैसे?
+
+इस घाटी के दोनों किनारों पर सबसे पहले मजबूत नींव तैयार की गई। फिर सेल्फ-क्लाइम्बिंग फॉर्मवर्क की मदद से चार विशाल टावर बनाए गए, जिनकी ऊंचाई 182 मीटर तक पहुंचती है।
+
+लेकिन अब सबसे बड़ा सवाल था... इन टावरों के बीच सड़क बनेगी कैसे?
+
+यहां इस्तेमाल हुए आठ विशाल कैंटिलीवर फॉर्म ट्रैवलर्स। ये टावरों से आगे बढ़ते गए और करीब 9 मीटर लंबे कंक्रीट के हिस्से एक-एक करके बनाते गए। दोनों तरफ से सड़क धीरे-धीरे घाटी के ऊपर आगे बढ़ने लगी।
+
+और जैसे-जैसे सड़क आगे बढ़ती गई, वैसे-वैसे टावरों से मजबूत स्टील के केबल्स जोड़े जाते गए। ये केबल्स सड़क का भार टावरों तक पहुंचाते हैं और टावर उस भार को अपनी मजबूत नींव तक। इस तरह तैयार हुआ 240 केबल्स वाला विशाल पुल!
+
+दोनों तरफ से आगे बढ़ते हुए ये डेक आखिरकार बीच में आकर जुड़ गए। इसके बाद सड़क की फिनिशिंग और सुरक्षा जांच हुई... और तैयार हुआ 650 मीटर लंबा शानदार पुल!
+
+ये है मुंबई-पुणे मिसिंग लिंक... जहां पहाड़ों के अंदर टनल्स और घाटी के ऊपर यह विशाल पुल मिलकर सफर को एक नया रास्ता देते हैं!
+
+## Facts
+- 8 cantilever form travellers of 350 t, about 9 m deck segments, four 182 m pylons, 650 m length, 305 m main span: Afcons release and trade press.
+- Deck height above the valley: 132 m or 136 m depending on the source, so "about 130 m".
+- 240 cables: few sources. 180 m is a tunnel depth in one article, not the valley.

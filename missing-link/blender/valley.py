@@ -24,13 +24,14 @@ def height(x, y):
     c = ss(58, 40, np.abs(y)) * ss(334, 346, np.abs(x)) * ss(420, 360, np.abs(x)); return lerp(h, np.maximum(h, DECK + 26), c)                   # cover over the tunnel mouths
 
 class Valley:
-    def __init__(w, trees=30000):
+    def __init__(w, trees=30000, stage=None):
+        w.stage = stage      # None: finished; n: every pylon has cast n deck segments each way
         bpy.ops.wm.read_factory_settings(use_empty=True); w.sc = bpy.context.scene; w.cut = None; w.village = False
         build_materials(); w.mats(); dam.World.lights_env(w); w.light(); w.terrain(); w.river(); w.bridge(); w.portals(); w.forest(trees)
     def light(w, el=44, az=-40):
         el, az = math.radians(el), math.radians(az); d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))); w.sun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
         w.sun.data.energy = 4.4; w.sun.data.color = (1., .92, .80); w.wmix.inputs[0].default_value = 0; w.bg.inputs[1].default_value = 1; w.amb.inputs[0].default_value = (.50, .66, .95, 1); w.amb.inputs[1].default_value = 1.05
-        set_haze(120, 1900, (.52, .67, .84), 1.)
+        set_haze(250, 3400, (.52, .67, .84), 1.)
     def mats(w):
         def simple(name, col, rough=.6, metal=0., emit=None, es=0., nz=.0, sc=1.):
             s = Sh(name); c = col
@@ -51,10 +52,11 @@ class Valley:
         raw_mesh('hill', V, F, M['hill'], True, {'rock': (rock.ravel(), 'FLOAT'), 'gcol': (gc.reshape(-1, 3), 'FLOAT_COLOR'), 'rcol': (rc.reshape(-1, 3), 'FLOAT_COLOR')})
     def river(w): raw_mesh('stream', [(-60, -700, -.9), (60, -700, -.9), (60, 2300, -.9), (-60, 2300, -.9)], [(0, 1, 2, 3)], M['stream'], False)
     # ---------------------------------------------------------- bridge
-    def deck(w, x0, x1, yc, name='deck'):
+    def deck(w, x0, x1, yc, name='deck', road=True):
         mb = MB(); h = DW / 2; prof = [(-h, 0), (-h, -.7), (-h + 4.5, -1.5), (-h + 7.5, -3.6), (h - 7.5, -3.6), (h - 4.5, -1.5), (h, -.7), (h, 0)]; n = len(prof)
         xs = np.linspace(x0, x1, max(2, int(abs(x1 - x0) / 9.7) + 1)); V = [(x, yc + a, DECK + b) for x in xs for a, b in prof]; F = [(i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n) for i in range(len(xs) - 1) for j in range(n)]
         mb.add(V, F, M['pcon']); mb.add(V[:n], [tuple(range(n))], M['pcon']); mb.add(V[-n:], [tuple(range(n))[::-1]], M['pcon']); L = x1 - x0; c = (x0 + x1) / 2
+        if not road: return mb.obj(name)      # raw concrete while it is being cast
         mb.box((c, yc, DECK + .06), (L, DW - 5.4, .1), M['asphalt'])
         for s in (-1, 1):
             mb.box((c, yc + s * (h - 2.45), DECK + .5), (L, .42, 1.), M['pcon']); mb.box((c, yc + s * (h - .25), DECK + 1.25), (L, .12, .12), M['rail']); mb.box((c, yc + s * (h - .25), DECK + .75), (L, .08, .08), M['rail']); mb.box((c, yc + s * (h - 3.0), DECK + .13), (L, .22, .03), M['mark'])
@@ -70,16 +72,50 @@ class Valley:
         mb = MB(); z0 = float(height(x, yc)) - 4; o = DW / 2 + 1.8; mb.box((x, yc, z0 + 3.5), (21, 25, 7), M['pcon'])
         for s in (-1, 1): w.leg(mb, [(x, yc + s * 5., z0 + 5), (x, yc + s * o, DECK - 9), (x, yc + s * o, DECK + 3), (x, yc + s * 1.9, TOP - 34), (x, yc + s * 1.7, TOP)], [8.5, 7, 6.6, 5.6, 5], [5.5, 3.6, 3.4, 3.4, 3.2], M['pcon'])
         mb.box((x, yc, DECK - 6.6), (6.2, 2 * o, 4.2), M['pcon']); mb.box((x, yc, TOP - 17), (4.6, 3.6, 34), M['pcon']); mb.box((x, yc, TOP + .5), (6, 7.4, 1.4), M['pcon']); return mb.obj('pylon', .12)
-    def stays(w, x, yc):
+    def stays(w, x, yc, n=NC):
         mb = MB()
         for s in (-1, 1):
             for d in (-1, 1):
-                for i in range(NC): a = 11 + 9.75 * i; mb.cyl((x + d * a, yc + s * (DW / 2 - 1.2), DECK + .2), (x + d * 1.6, yc + s * 1.5, TOP - 32 + 30 * i / (NC - 1)), .15, M['stay'], 6, caps=False)
+                for i in range(n): a = 11 + 9.75 * i; mb.cyl((x + d * a, yc + s * (DW / 2 - 1.2), DECK + .2), (x + d * 1.6, yc + s * 1.5, TOP - 32 + 30 * i / (NC - 1)), .15, M['stay'], 6, caps=False)
         return mb.obj('stays')
     def bridge(w):
         for yc in YC:
-            w.deck(-HALF - 24, HALF + 24, yc)
-            for s in (-1, 1): w.pylon(s * PX, yc); w.stays(s * PX, yc); z = float(height(s * 246, yc)); mb = MB(); mb.box((s * 246, yc, (z - 5 + DECK - 3.4) / 2), (4.2, 9, DECK - 3.4 - z + 5), M['pcon']); mb.box((s * 246, yc, DECK - 4.6), (5, 13, 2.2), M['pcon']); mb.obj('pier', .1)
+            if w.stage is None: w.deck(-HALF - 24, HALF + 24, yc)
+            for s in (-1, 1):
+                x = s * PX; w.pylon(x, yc); z = float(height(s * 246, yc)); mb = MB(); mb.box((s * 246, yc, (z - 5 + DECK - 3.4) / 2), (4.2, 9, DECK - 3.4 - z + 5), M['pcon']); mb.box((s * 246, yc, DECK - 4.6), (5, 13, 2.2), M['pcon']); mb.obj('pier', .1)
+                if w.stage is None: w.stays(x, yc); continue
+                e = 13.5 + 9.75 * (w.stage - 1); w.deck(x - e, x + e, yc, road=False); w.stays(x, yc, w.stage); w.crane(x + 9, yc + (28 if yc > 0 else -28))
+                for d in (-1, 1): w.traveller(x + d * e, yc, d)
+    def traveller(w, x, yc, d):
+        """cantilever form traveller: two trusses clamped on the finished deck, holding the mould for the next 9 m segment"""
+        mb = MB(); Y, D = M['paint_yellow'], M['steel_dark']; X = lambda a: x + d * a; t = lambda p, q, r=.32: mb.cyl(p, q, r, Y, 8)
+        for q in (-6.5, 6.5):
+            y = yc + q; A, B, C, E, T = (X(-13), y, DECK + 1.2), (X(-1.5), y, DECK + 1.2), (X(10.5), y, DECK + 1.9), (X(-1.5), y, DECK + 8.5), (X(-13), y, DECK + 1.2)
+            mb.box((X(-7), y, DECK + .4), (15, .9, .6), D)
+            for p, r in ((A, B), (B, C), (A, E), (E, C), (B, E)): t(p, r, .42)
+            t((X(-7), y, DECK + 1.2), (X(-7), y, DECK + 4.9), .25); t((X(4.5), y, DECK + 1.5), (X(4.5), y, DECK + 5.2), .25)
+        for a, z in ((-1.5, 8.5), (10.5, 1.9), (-13, 1.2)): t((X(a), yc - 6.5, DECK + z), (X(a), yc + 6.5, DECK + z), .35)
+        mb.box((X(10.2), yc, DECK + 2.5), (1., DW + 3, 1.), Y); mb.box((X(4.9), yc, DECK - 5.), (11, DW - 6, .8), Y); mb.box((X(4.9), yc, DECK - 4.4), (9.7, DW - 9, .3), D)
+        for q in (-1, 1):
+            mb.box((X(4.9), yc + q * (DW / 2 + .5), DECK - .8), (9.8, .35, 2.6), D); mb.box((X(4.9), yc + q * (DW / 2 + 1.5), DECK - 2.2), (11, 1.7, .2), Y)
+            for a in (.3, 10.2): mb.cyl((X(a), yc + q * 9, DECK - 5), (X(a), yc + q * 9, DECK + 2.6), .12, D, 6)
+            for a in np.arange(-.4, 10.6, 1.8): mb.cyl((X(a), yc + q * (DW / 2 + 2.3), DECK - 2.2), (X(a), yc + q * (DW / 2 + 2.3), DECK - .9), .05, Y, 5)
+            mb.cyl((X(-.4), yc + q * (DW / 2 + 2.3), DECK - .9), (X(10.4), yc + q * (DW / 2 + 2.3), DECK - .9), .05, Y, 5)
+        mb.obj('traveller')
+    def crane(w, x, y):
+        """tower crane standing beside the pylon"""
+        mb = MB(); C = M['paint_red']; z0 = float(height(x, y)) - 2; z1 = TOP + 14; r = 1.1; n = int((z1 - z0) / 4); mb.box((x, y, z0 + 1), (7, 7, 3), M['pcon'])
+        for a in (-r, r):
+            for b in (-r, r): mb.box((x + a, y + b, (z0 + z1) / 2), (.26, .26, z1 - z0), C)
+        for i in range(n):
+            z = z0 + i * (z1 - z0) / n; h = (z1 - z0) / n; k = 1 if i % 2 else -1
+            for f in (-r, r): mb.cyl((x - r * k, y + f, z), (x + r * k, y + f, z + h), .09, C, 5); mb.cyl((x + f, y - r * k, z), (x + f, y + r * k, z + h), .09, C, 5)
+        s = -1 if x > 0 else 1; L = 52.
+        for b in (-.8, .8): mb.box((x + s * (L - 14) / 2, y + b, z1 + 1), (L + 14, .22, .22), C)
+        mb.box((x + s * L / 2, y, z1 + 2.6), (L, .22, .22), C)
+        for i in range(26): a = i * 2.; mb.cyl((x + s * a, y - .8, z1 + 1), (x + s * (a + 1), y, z1 + 2.6), .07, C, 5); mb.cyl((x + s * (a + 1), y, z1 + 2.6), (x + s * (a + 2), y + .8, z1 + 1), .07, C, 5)
+        mb.box((x - s * 12, y, z1 - .6), (4, 2, 3), M['pcon']); mb.box((x + s * 2, y - 1.9, z1 - .6), (2, 1.7, 2.2), M['white']); mb.cyl((x, y, z1), (x, y, z1 + 9), .3, C, 8); mb.cyl((x, y, z1 + 9), (x + s * 36, y, z1 + 2.6), .07, M['steel_dark'], 5); mb.cyl((x, y, z1 + 9), (x - s * 12, y, z1 + 1), .07, M['steel_dark'], 5)
+        mb.cyl((x + s * 30, y, z1 + 1), (x + s * 30, y, DECK + 26), .06, M['steel_dark'], 5); mb.box((x + s * 30, y, DECK + 25), (.7, .7, 1.4), M['paint_yellow']); mb.obj('crane')
     # --------------------------------------------------- tunnel portals
     def portals(w):
         R0, R1, n = 11.6, 12.9, 30; arch = lambda r, e=0.: [(-r, -.3 - e)] + [(r * math.cos(a), 1.6 + r * .82 * math.sin(a)) for a in np.linspace(math.pi, 0, n)] + [(r, -.3 - e)]; H, WD = 27., 34.6
