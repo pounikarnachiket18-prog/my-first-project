@@ -117,7 +117,13 @@ def set_H(w):
     w.up.append(lambda t, S: [K.dig(E, .27 * t + p) for E, p in ex]); T = K.tipper(); T.location = (-411.5, 3.0, FZ + .02); T2 = dup(T); w.up.append(lambda t, S: setattr(T2, 'location', (lerp(-398, -384, S['u']), 2.6, FZ + .02)))
     crew(w, [(3, 'm_white', -413, -4.2, FZ, 2.8), (0, 'm_yel', -407, -3., FZ, 2.6), (2, 'm_yel', -402, -4.6, FZ, 3.), (1, 'm_yel', -425.5, 4.4, FZ, 3.1), (0, 'm_red', -443, -3.4, FZ + 8.3, .4), (2, 'm_yel', -396, 5., FZ, .1)])
 def set_J(w): train(w, lambda u: lerp(600, 790, u), 13)
-def set_P(w): pass
+def set_P(w):
+    # rubble apron from the lip of each cave mouth down to the slope, either side of the track
+    for n, (x, s) in enumerate(w.logo_at):
+        for y in (-1, 1):
+            U, V = np.meshgrid(np.linspace(0, 1, 40), np.linspace(0, 1, 22)); Y = y * (3.5 + 13.5 * U); X = x + s * (1.6 - 8.5 * V); top = TZ + 1.6 - 7.6 * U; low = np.minimum(height(X, Y) - .6, top)
+            Z = lerp(top, low, V**.8) + 1.0 * fbm(X / 2.2 + n, Y / 2.2, 4, 71) * ss(0, .2, V) * ss(0, .06, U); Z = np.where(np.abs(Y) < 5, np.minimum(Z, TZ - .7), Z)
+            raw_mesh('apron', np.stack([X, Y, Z], -1).reshape(-1, 3), grid_faces(22, 40), M['caverock'], False)
 def set_K(w):
     w.clip_track(-1000); pr = [1, 1, 1, 1, 1, 1, .80, .52, .26]; ring = []
     f = MB(); f.box((0, 0, -1.4), (1.12, 1.08, 3.4), M['ply']); [f.box((0, 0, z), (1.75, 1.42, .16), M['m_dark']) for z in (.3, -3.2)]; [f.box((s * .87, 0, z + h), (.02, 1.42, .06), M['m_yel']) for s in (-1, 1) for z in (.3, -3.2) for h in (.6, 1.1)]; [f.box((0, s * .71, z + h), (1.75, .02, .06), M['m_yel']) for s in (-1, 1) for z in (.3, -3.2) for h in (.6, 1.1)]; f = f.obj('form'); f.location = (0, 0, -900)
@@ -284,4 +290,4 @@ def set_N(w):
         a = (P_[:, 0] + t * (.16 + .10 * P_[:, 1])) % 1; x = -690 + 44 * P_[:, 2]; y = -4.5 + 10.5 * P_[:, 3] + .3 * np.sin(3 * t + 9 * P_[:, 4]); z = TZ + 8.5 - 8.2 * a; c = np.stack([x, y, z], 1); r = 5 * t + 20 * P_[:, 5]; e1 = np.stack([np.cos(r), np.sin(r), .4 * np.sin(2 * r)], 1) * .055; e2 = np.stack([-np.sin(r) * .4, np.cos(r) * .4, np.cos(1.7 * r)], 1) * .055; setco(pt, np.stack([c - e1 - e2, c + e1 - e2, c + e1 + e2, c - e1 + e2], 1).reshape(-1, 3))
     w.up.append(pet); train(w, lambda u: -752 + 78 * (1 - (1 - min(u, 1.) * .86)**2) + (0 if u <= 1 else 3 * (u - 1)), 8, garland=True)
 def set_O(w):
-    w.light(24, 38, (1., .78, .52), 6.2, 1.7); w.bg.inputs[1].default_value = .8; set_haze(300, 4200, (.68, .65, .67), .66); train(w, lambda u: lerp(-108, 175, u), 13, 'electric')
+    w.light(30, 118, (1., .84, .64), 6.2, 1.6); w.bg.inputs[1].default_value = .8; set_haze(300, 4200, (.68, .65, .67), .66); train(w, lambda u: lerp(-108, 175, u), 13, 'electric')

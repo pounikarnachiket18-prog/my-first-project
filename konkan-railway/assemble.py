@@ -1,8 +1,9 @@
-"""usage: assemble.py framesdir out.mp4 [--step 1 --size 1080x1920 --crf 16 --dur 60 --fps 24]
-Joins the shots with 8-frame dissolves, adds the monsoon rain and a silent-video master. sound.py lays the ambience."""
+"""usage: assemble.py framesdir out.mp4 [--step 1 --size 1080x1920 --crf 16]
+Joins the shots with 8-frame dissolves, adds the monsoon rain and writes a silent master."""
 import sys, os, json, argparse, subprocess, numpy as np, cv2
 H_ = os.path.dirname(os.path.abspath(__file__)); ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--step', type=int, default=1); ap.add_argument('--size', default='1080x1920'); ap.add_argument('--crf', default='16'); a = ap.parse_args()
 T = json.load(open(H_ + '/timeline.json')); OF = T['fps']; names = [s[0] for s in T['shots']]; N = {k: round(l * OF) for k, l in T['shots']}; W, H = map(int, a.size.split('x')); X = 4
+LIFT = dict(B=.80)      # gamma per shot: the gorge sits in shade
 LAY = [(560, 1.5, .022, 1, 30), (240, 2.3, .040, 1, 36), (50, 3.4, .075, 2, 30)]      # drops, fall speed (frame heights/s), streak length, width, brightness
 def rain(img, t, amt):
     if amt <= 0: return img
@@ -16,7 +17,9 @@ def load(k, f, t):
     if a.step > 1: f = int(min(max(round(f / a.step) * a.step, 0), N[k] // a.step * a.step))
     p = f'{a.src}/{k}_{f + 100:04d}.png'; I = cv2.imread(p); assert I is not None, p; I = cv2.resize(I, (W, H), interpolation=cv2.INTER_LANCZOS4)
     if a.step == 1: I = cv2.addWeighted(I, 1.45, cv2.GaussianBlur(I, (0, 0), 1.5), -.45, 0)
-    I = I.astype(np.float32); g = I @ np.float32([.0722, .7152, .2126]); I = g[..., None] + (I - g[..., None]) * 1.06
+    I = I.astype(np.float32)
+    if k in LIFT: I = 255 * (I / 255) ** LIFT[k]
+    g = I @ np.float32([.0722, .7152, .2126]); I = g[..., None] + (I - g[..., None]) * 1.06
     return rain(I, t, 1.) if k in T['rain'] else I
 ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', a.size, '-r', str(OF), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-movflags', '+faststart', a.out], stdin=subprocess.PIPE); n = 0
 for i, k in enumerate(names):
