@@ -1,0 +1,5 @@
+"""Film finish: glow of the flames, gentle S-curve, vignette, fine grain.  grade.py in.png out.png [interior]"""
+import sys, cv2, numpy as np
+def grade(I, inside=False, seed=0):
+    I = I.astype(np.float32) / 255; h, w = I.shape[:2]; L = np.clip((I - (.62 if inside else .80)) / .3, 0, 1) * I; g = sum(cv2.GaussianBlur(L, (0, 0), w * k) * a for k, a in ((.008, .35), (.03, .30), (.09, .45))); I = 1 - (1 - I) * (1 - np.clip(g * (1. if inside else .35), 0, 1)); y, x = np.mgrid[0:h, 0:w].astype(np.float32); d = ((x / w - .5) * 1.1)**2 + ((y / h - .5) * 1.)**2; I *= (1 - (.75 if inside else .38) * d)[..., None]; s = I * I * (3 - 2 * I); I = I * .78 + s * .22; I = cv2.addWeighted(I, 1.25, cv2.GaussianBlur(I, (0, 0), 1.2), -.25, 0); n = cv2.GaussianBlur(np.random.RandomState(seed).normal(size=(h, w)).astype(np.float32), (0, 0), .7) * .011; return (np.clip(I + n[..., None], 0, 1) * 255 + .5).astype(np.uint8)
+if __name__ == '__main__': cv2.imwrite(sys.argv[2], grade(cv2.imread(sys.argv[1]), len(sys.argv) > 3))
