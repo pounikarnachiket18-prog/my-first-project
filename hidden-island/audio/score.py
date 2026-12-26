@@ -28,6 +28,13 @@ def boom(at, db, f0=62, f1=30, d=1.8, hiss=.12):      # a deep hit under the dru
     if i < N: SYN[i:j] += (a[:j-i]*10**(db/20)*np.minimum(1, t[:j-i]/.002))[:, None]
 def riser(a, b, db):      # air pulled in, cut dead at b
     n = int((b-a)*SR); u = np.linspace(0, 1, n); x = rnd.randn(n, 2); x = sosfilt(butter(2, [300, 2600], 'bandpass', fs=SR, output='sos'), x, 0); i = int(a*SR); j = min(N, i+n); SYN[i:j] += (x*(u**3)[:, None]*10**(db/20))[:j-i]
+def braam(at, d, root, db, open_=1.):      # the great low horn: detuned saws driven hard, the filter opening and closing like a jaw
+    n = int(d*SR); t = np.arange(n)/SR; f = 440*2**((P(root)-69)/12); k = np.zeros((n, 2)); u = np.minimum(1, t/.05)*np.exp(-np.maximum(0, t-d*.3)/(d*.2))*np.minimum(1, (d-t)/.08)
+    for m, a in ((1, 1.), (2, .8), (3, .45), (4, .4)):
+        for c in range(6): h = f*m*2**((c-2.5)*.055/12)*(1-.012*np.exp(-t/.06)); k[:, c % 2] += a*(2*((np.cumsum(h)/SR+rnd.rand()) % 1)-1)
+    dark, lit = (sosfilt(butter(2, c, 'lowpass', fs=SR, output='sos'), k, 0) for c in (320, 1900)); w = (u**1.5*open_)[:, None]; x = np.tanh((dark*(1-w)+lit*w)*.55)*u[:, None]; x = sosfilt(butter(2, 34, 'highpass', fs=SR, output='sos'), x, 0); i = int(at*SR); j = min(N, i+n)
+    if i < N: SYN[i:j] += x[:j-i]*10**(db/20)
+def swell(a, b, lo, hi, p=2.2): return [(a+(b-a)*u, lo+(hi-lo)*u**p) for u in np.linspace(0, 1, 9)]      # a crescendo for an envelope
 SYN = np.zeros((N, 2)); DRY = []
 THEME = [(0, 3, 'D4'), (3, 1, 'F4'), (4, 3, 'A4'), (7, 1, 'G4'), (8, 2, 'Bb4'), (10, 1, 'A4'), (11, 1, 'G4'), (12, 4, 'A4')]
 BRIGHT = [(0, 3, 'D4'), (3, 1, 'F#4'), (4, 3, 'A4'), (7, 1, 'G4'), (8, 2, 'B4'), (10, 1, 'A4'), (11, 1, 'F#4'), (12, 4, 'A4')]
@@ -43,7 +50,7 @@ def film():
         ch(t0, [P(x)+12 for x in mn], 8*e*1.02, 90)
         if bar in (0, 4, 7, 10): cy(t0, 49, 3, 100); boom(t0, -13)
     hn.line(4*8*e, 2*e, [(b, d, p) for b, d, p in THEME], 112); hn.line(8*8*e, 2*e, THEME, 118); tb.line(8*8*e, 2*e, THEME, 108, tr=-12); br(12*8*e, ['A3', 'C#4', 'E4', 'A4'], 8*e, 118); vio(12*8*e, ['A5', 'E5'], 8*e, 110); riser(16.6, 18.93, -15)
-    [tm(17.0+i*.075, 'A2', .1, 60+2*i) for i in range(25)]; boom(18.93, -8, 70, 26, 3.2); tk(18.93, 36, 2, 127); cy(18.93, 52, 4, 90); DRY.append((18.98, 19.6))
+    [tm(17.0+i*.075, 'A2', .1, 60+2*i) for i in range(23)]; boom(18.93, -8, 70, 26, 3.2); tk(18.93, 36, 2, 127); cy(18.93, 52, 4, 90); DRY.append((18.74, 18.9, .012))
     # ---------------------------------------------------------- fog, 20 to 31.6: two notes that do not agree, and the theme asked as a question
     dr = Part(43, -30, 0, env=[(19, 0), (22, 1), (30, 1), (32, 0), (53, 0), (57, .9), (END, 1.3)]); dr(20, ['D2', 'A2'], 12, 70); hi = Part(44, -34, .2, lo=400, env=[(19.5, 0), (23.5, .7), (31.5, 1.2), (31.7, 0), (72, 0), (74.5, .8), (75.3, 1.6), (75.45, .25), (END, 1.5)]); hi(20, ['A5', 'Bb5'], 11.6, 70)
     pn = Part(0, -27, .1, wet=.7); [pn(t, p, 3.5, v) for t, p, v in ((21.0, 'D5', 62), (22.3, 'A4', 55), (23.9, 'Bb4', 64), (24.0, 'D2', 60), (26.2, 'E5', 60), (28.1, 'F5', 66), (28.2, 'Bb1', 62), (29.6, 'E5', 56), (30.6, 'A4', 60))]
@@ -65,6 +72,57 @@ def film():
     for i in range(12): t = 66.55+i*.58; piz(t, ('D3', 'A3', 'F3', 'A3', 'D3', 'Bb3', 'F3', 'Bb3', 'C#3', 'A3', 'E3', 'A3')[i], .4, 78 if i % 4 == 0 else 58)
     mid(68.6, ['D3', 'F3'], 4.4, 74); pn(70.5, 'F5', 3, 56); pn(71.7, 'E5', 3, 56); hi(72.2, ['C#6', 'D6'], 3.2, 88); pn(73.1, 'D2', 4, 74); riser(73.6, 75.28, -25); tk(75.3, 38, 2, 104); boom(75.3, -15); pn(75.32, ['D1', 'Eb1'], 5, 84)
     dr(76.0, ['D2', 'Ab2'], 6, 80); bell = Part(14, -29, 0, wet=.8); bell(77.5, 'D4', 4, 80); bell(80.0, 'Ab3', 3, 78); hi(77.4, ['Eb6', 'D6'], 4.6, 80); ch(77.6, ['D3', 'Ab3', 'D4'], 4.4, 76); mid(77.6, ['D3', 'Eb3', 'Ab3'], 4.4, 80); ch(79.4, ['Eb4', 'A4'], 2.6, 84); riser(79.4, END-.05, -21); [tk(t, 38, 1, v) for t, v in ((78.3, 60), (78.55, 48), (79.7, 70), (79.95, 54), (81.0, 84), (81.25, 64))]
+def film_big():      # the second orchestra: everything that makes it larger than the picture
+    e = 18.93/104; tk = Part(116, -13.5, 0, wet=.5); lo = Part(117, -16, -.2, wet=.5); ch = Part(52, -16.5, 0, wet=.7); chl = Part(52, -18, .15, wet=.7); tp = Part(56, -18.5, .2, wet=.5); hn = Part(60, -17, -.25, wet=.5); br = Part(61, -17, 0, wet=.5); cy = Part(0, -21, 0, drum=True, wet=.5); org = Part(19, -21, 0, wet=.6); bell = Part(14, -23, 0, wet=.8); run = Part(48, -20, .3, lo=250); tm = Part(47, -17, 0, wet=.5)
+    roots = ['D2']*4+['Bb1']*3+['G1']*3+['A1']*3; C = {'D2': 'D4 F4 A4 D5', 'Bb1': 'D4 F4 Bb4 D5', 'G1': 'D4 G4 Bb4 D5', 'A1': 'C#4 E4 A4 E5'}
+    for bar, r in enumerate(roots):
+        t0 = bar*8*e; c = [P(x) for x in C[r].split()]
+        if bar in (0, 2, 4, 6, 7, 9, 10, 11, 12): braam(t0, 1.5 if bar < 10 else 1.35, r, -13 if bar < 7 else -11.5, .75+.03*bar); boom(t0, -10, 66, 28, 1.5)
+        for i in (0, 3, 6):
+            tk(t0+i*e, 36, 1.4, 127 if i == 0 else 108); lo(t0+i*e, 41, 1, 120 if i == 0 else 98)
+            if bar >= 4: ch(t0+i*e, c, e*1.7, 122 if i == 0 else 104); chl(t0+i*e, [x-12 for x in c[:3]], e*1.7, 112)      # the choir is hammered, not held
+            if bar >= 7: br(t0+i*e, [x-12 for x in c[:3]], e*1.5, 118)
+        if bar >= 6: org(t0, [P(r), P(r)+12, *c[:3]], 8*e*1.02, 100)
+        if bar >= 7:      # sixteenths climbing over it all
+            m = sorted([x+k for x in c[:3] for k in (0, 12)]); [run(t0+i*e/2, m[(i if i < 6 else 10-i) % 6 if i < 11 else i % 6], e*.48, 92+(12 if i % 6 == 0 else 0)+bar) for i in range(16)]; [tk(t0+(i+.5)*e, 55, .3, 74+3*i) for i in range(8)]
+        if bar in (2, 6, 9, 11, 12): cy(t0, 57, 3, 112)
+    tp.line(8*8*e, 2*e, THEME, 122, tr=12); hn.line(8*8*e, 2*e, THEME, 124); ch.line(8*8*e, 2*e, THEME, 118, tr=12)
+    braam(18.93, 4.2, 'D1', -7, 1.); boom(18.93, -5, 78, 24, 3.8); tk(18.93, 33, 3, 127); lo(18.93, 36, 3, 127); ch(18.93, ['D3', 'A3', 'D4', 'F4'], 1.3, 124); bell(18.95, 'D3', 5, 110)
+    # fog: something very large breathes, twice
+    braam(24.0, 3.4, 'D1', -21, .3); braam(28.15, 3.4, 'Bb0', -19, .4); fg = Part(53, -24, 0, wet=.8, env=swell(20.5, 31.4, .1, 1.3)+[(31.6, 0), (END, 0)]); fg(20.5, ['D3', 'A3'], 3.6, 90); fg(24, ['D3', 'A3', 'E4'], 4.1, 95); fg(28.1, ['Bb2', 'F3', 'A3', 'E4'], 3.4, 104); [tk(t, 34, 1.5, v) for t, v in ((24.0, 74), (26.1, 60), (28.15, 88), (29.3, 74), (30.3, 90), (30.85, 98))]
+    # the island: held breath, then the whole sky
+    sw = Part(48, -17, 0, wet=.5, env=[(31.6, 0)]+swell(33.2, 37.95, .1, 1.5)+[(37.97, 0), (END, 0)]); sw(33.27, ['D4', 'G4', 'B4'], 1.65, 100); sw(34.9, ['D4', 'F#4', 'B4'], 1.65, 105); sw(36.52, ['C#4', 'E4', 'A4', 'C#5', 'E5'], 1.5, 118); [tm(36.4+i*.07, 'A2', .1, min(127, 44+4*i)) for i in range(22)]; riser(35.6, 37.95, -16); DRY.append((37.95, 38.1, .012))
+    G = [(38.13, 1.25, 'D2 D3 A3 D4 F#4 A4'), (39.38, 1.25, 'A1 C#3 A3 E4 A4'), (40.63, 1.25, 'G1 B2 B3 D4 G4 B4'), (41.88, 1.25, 'A1 A2 A3 E4 A4 C#5'), (48.63, 1.05, 'D2 D3 A3 D4 F#4 A4'), (49.68, 1.05, 'Bb1 Bb2 Bb3 D4 F4 Bb4'), (50.73, 1.05, 'C2 C3 G3 E4 G4 C5'), (51.78, 2.0, 'D2 D3 A3 F#4 A4 D5')]
+    for t, d, c in G:
+        c = c.split(); org(t, c, d*1.03, 112); ch(t, c[2:], d*1.04, 122); chl(t, [P(x)-12 for x in c[2:]], d*1.04, 112); br(t, c[1:4], d*1.02, 118); tk(t, 36, 1.6, 122); lo(t, 41, 1.2, 112); tm(t, c[0], 1.1, 120); boom(t, -13, 60, 30, 1.2); [tk(t+d*k, 48, .5, v) for k, v in ((.5, 88), (.75, 98))]
+        m = sorted(P(x)+12 for x in c[2:]); w = max(8, round(d/.156)); [run(t+i*d/w, m[i % len(m)]+(12 if i % 8 > 3 else 0), d/w*.95, 98) for i in range(w)]
+    for t in (38.13, 48.63, 51.78): braam(t, 2.4, 'D1', -13, .8); cy(t, 57, 4, 118); bell(t, 'D4', 4, 112)
+    tp.line(38.13, .3125, BRIGHT, 122, tr=12); hn.line(38.13, .3125, BRIGHT, 124); [(tp(t, P(p)+12, d, 122), hn(t, p, d, 124)) for t, p, d in ((48.63, 'D4', 1), (49.68, 'F4', 1), (50.73, 'G4', 1), (51.78, 'A4', 2))]
+    # rowing: it closes in with every pull until the keel strikes
+    ev = [(52.8, 0)]+swell(53.1, 64.6, .22, 1.35, 1.6)+[(64.72, 0), (END, 0)]; ost = Part(48, -18, -.15, env=ev, hi=4000); oc = Part(42, -18, .2, env=ev); cr = Part(52, -18, 0, wet=.7, env=ev); dk = Part(116, -15, 0, env=ev, wet=.5); q = 2.3/8
+    for i, (r, c) in enumerate(zip(['D3', 'D3', 'Bb2', 'G2', 'A2'], ['D3 F3 A3', 'D3 A3 F4', 'D3 Bb3 F4', 'D4 G3 Bb4', 'E4 C#4 A4'])):
+        t = 53.1+2.3*i; cr(t, c.split(), 2.35, 100+4*i); dk(t, 36, 1.5, 118); dk(t+1.15, 38, 1, 98); i > 1 and [dk(t+q*k, 48, .4, 82) for k in (3, 5, 6, 7)]; [(ost(t+q*k, P(r)+(0, 0, 12, 0, 8 if r != 'A2' else 7, 7, 3 if r != 'A2' else 4, 7)[k] if r in ('D3', 'A2') else P(r)+(0, 0, 12, 0, 7, 0, 4 if r == 'Bb2' else 3, 7)[k], q*.7, 112 if k in (0, 3, 6) else 84), oc(t+q*k, P(r)-12, q*.6, 108 if k in (0, 3, 6) else 78)) for k in range(8)]
+    riser(62.4, 64.6, -17); braam(64.72, 2.6, 'D1', -13, .6); tk(64.72, 34, 2, 118); boom(64.72, -11, 66, 28, 2)
+    # the beach: a heart that quickens, a cluster that climbs, the blow on the mark, and the first drums of what is coming
+    t = 67.; g = 1.25; bt = Part(116, -20, 0, hi=500, env=swell(67, 75.1, .35, 1.4)+[(75.2, 0), (END, 0)])
+    while t < 75.0: bt(t, 36, .8, 118); bt(t+.2, 38, .6, 92); t += g; g = max(.52, g*.9)
+    cl = Part(44, -21, 0, lo=300, wet=.5, env=swell(71, 75.12, .1, 1.6)+[(75.16, 0), (END, 0)]); [cl(71.2+i*.5, [x+i for x in (74, 75, 80)], .52, 105) for i in range(8)]; DRY.append((75.14, 75.27, .012))
+    braam(75.3, 3.2, 'D1', -9.5, .9); boom(75.3, -7, 74, 26, 2.6); tk(75.3, 34, 2, 127); br(75.3, ['D3', 'Eb3', 'Ab3', 'A3'], 1.1, 122); bell(75.32, 'D3', 5, 104)
+    ev = swell(77.4, END-.1, .3, 1.5, 1.5); o2 = Part(48, -18, 0, env=ev, hi=4200); d2 = Part(116, -15, 0, env=ev, wet=.5); c3 = Part(52, -18, 0, env=ev, wet=.7); i = 0; t = 77.4
+    while t < END-.1: o2(t, [P('D3')+(0, 0, 1, 0, 6, 0, 1, 0)[i % 8]], .15, 114 if i % 3 == 0 else 84); i % 3 == 0 and d2(t, 38, .8, 112); t += .19; i += 1
+    c3(77.4, ['D3', 'Ab3', 'D4'], 2.1, 104); c3(79.5, ['D3', 'Ab3', 'Eb4', 'A4'], 2.7, 116); braam(77.45, 2., 'D1', -16, .5); braam(79.5, 2.6, 'Eb1', -13, .7)
+def hut_big():
+    t = .6; g = 1.; bt = Part(116, -18, 0, hi=600, env=swell(0, 5.4, .4, 1.4)+[(5.5, 0), (END, 0)]); 
+    while t < 5.3: bt(t, 36, .8, 118); bt(t+.19, 38, .6, 92); t += g; g = max(.46, g*.88)
+    cl = Part(44, -20, 0, lo=300, wet=.5, env=swell(3, 5.4, .1, 1.6)+[(5.44, 0), (END, 0)]); [cl(3+i*.4, [x+i for x in (74, 75, 80)], .42, 108) for i in range(6)]; DRY.append((5.43, 5.57, .012))
+    tk = Part(116, -12, 0, wet=.5); lo = Part(117, -14, 0, wet=.5); ch = Part(52, -15, 0, wet=.7); org = Part(19, -19, 0, wet=.6); bell = Part(14, -22, 0, wet=.8); tp = Part(56, -17, .1, wet=.5)
+    braam(5.6, 3.6, 'D1', -7.5, 1.); boom(5.6, -5, 78, 25, 3); lo(5.6, 36, 2.5, 127); tk(5.6, 33, 2.5, 127); ch(5.6, ['D4', 'Eb4', 'A4', 'Bb4', 'E5'], 1.6, 127); org(5.6, ['D2', 'Eb2', 'A2', 'Eb3'], 1.6, 118); bell(5.62, 'D3', 5, 110)
+    braam(9.3, 2.6, 'D1', -18, .4)
+    ev = swell(12.1, 17.4, .3, 1.5, 1.4)+[(17.43, 0), (END, 0)]; o = Part(48, -16, -.1, env=ev, hi=4500); o2 = Part(42, -17, .2, env=ev); c = Part(52, -16, 0, env=ev, wet=.7); d = Part(116, -13, 0, env=ev, wet=.5); u = Part(48, -20, .3, lo=300, env=ev); t = 12.1; q = .24; i = 0      # the diary: the storm's own rhythm comes back, faster on every page
+    while t < 17.38: r = P('D3' if t < 13.8 else 'G2' if t < 15.45 else 'A2'); a = i % 8 in (0, 3, 6); p = r+(0, 0, 7, 0, 3, 0, 7, 12)[i % 8]; o(t, p, q*.7, 120 if a else 88); o2(t, r-12, q*.6, 114 if a else 80); u(t, p+24, q*.6, 108 if a else 80); a and d(t, 36, .9, 120); t > 14.6 and d(t+q/2, 50, .3, 88); t += q; q = max(.135, q*.975); i += 1
+    c(12.1, ['D3', 'F3', 'Bb3', 'D4'], 1.75, 108); c(13.8, ['D3', 'G3', 'Bb3', 'G4'], 1.68, 116); c(15.45, ['C#4', 'E4', 'Bb4', 'Eb5'], 2, 124); braam(12.1, 1.7, 'Bb0', -15, .5); braam(13.8, 1.7, 'G1', -13, .65); braam(15.45, 2., 'A1', -10, .9); boom(15.45, -9)
+    for t in (.35, .8, 1.0, 1.2, 1.55): lo(17.8+t, 38, .5, 118); boom(17.8+t, -12, 66, 32, .6)
+    braam(19.73, max(1., END-19.73), 'D1', -6, 1.); boom(19.73, -4, 80, 24, 3); lo(19.73, 33, 2, 127); tk(19.73, 31, 2, 127); ch(19.73, ['D4', 'F4', 'A4', 'D5'], 1.4, 127); org(19.73, ['D2', 'D3', 'A3', 'D4', 'F4'], 1.4, 120); tp(19.73, ['D4', 'A4', 'D5'], 1.3, 124); bell(19.75, 'D3', 4, 112)
 def hut():      # the door 0 | the captain 5.6 | the note 9.3 | the diary 12.1, cover falls 15.45, candle out 17.45 | card 17.8, words 19.73
     dr = Part(43, -26, 0, env=[(0, 0), (2, 1), (17.42, 1.3), (17.47, 0), (END, 0)]); dr(0, ['D2', 'Ab2'], 9, 80); dr(9, ['D2', 'A2'], 8.6, 85); hi = Part(44, -31, .2, lo=400, env=[(0, 0), (4, .7), (5.5, 1.6), (5.62, 0), (8, .3), (14, .6), (17.42, 2.0), (17.47, 0), (END, 0)]); hi(.3, ['Eb6', 'D6', 'A5'], 5.4, 85); hi(7, ['A5', 'Bb5'], 10.5, 80); riser(3.8, 5.58, -19)
     bell = Part(14, -28, 0, wet=.8); bell(.9, 'D3', 5, 80); pn = Part(0, -24, 0, wet=.7); pn(2.5, ['D1', 'Eb1'], 3, 74)
@@ -75,17 +133,17 @@ def hut():      # the door 0 | the captain 5.6 | the note 9.3 | the diary 12.1, 
     for t in (.35, .8, 1.0, 1.2, 1.55): tk(17.8+t, 38, .5, 112); boom(17.8+t, -17, 60, 34, .5)
     boom(19.73, -7, 75, 26, 3); tk(19.73, 36, 2, 127); cy(19.73, 49, 3, 110); br(19.73, ['D2', 'A2', 'D3', 'F3', 'A3', 'D4'], 1.2, 124); stg(19.73, ['D4', 'F4', 'A4', 'D5'], 1.2, 118); ch2 = Part(52, -19, 0, wet=.6); ch2(19.73, ['D3', 'A3', 'D4', 'F4'], 1.3, 118)
 with tempfile.TemporaryDirectory() as tmp:
-    dict(film=film, hut=hut)[what]()
+    dict(film=film, hut=hut)[what](); dict(film=film_big, hut=hut_big)[what]()
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(4) as X: A = list(X.map(lambda k: Part.all[k].audio(k), range(len(Part.all))))
-    n = int(2.6*SR); t = np.arange(n)/SR; ir = np.random.RandomState(1).randn(n, 2)*np.exp(-t/.52)[:, None]*np.minimum(1, t/.018)[:, None]; ir = sosfilt(butter(1, [180, 4800], 'bandpass', fs=SR, output='sos'), ir, 0); ir /= np.sqrt((ir**2).sum(0)); send = sum(a*p.wet for a, p in zip(A, Part.all))+SYN*.15; wet = np.stack([fftconvolve(send[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
+    n = int(2.6*SR); t = np.arange(n)/SR; ir = np.random.RandomState(1).randn(n, 2)*np.exp(-t/.52)[:, None]*np.minimum(1, t/.018)[:, None]; ir = sosfilt(butter(1, [180, 4800], 'bandpass', fs=SR, output='sos'), ir, 0); ir /= np.sqrt((ir**2).sum(0)); send = sum(a*p.wet for a, p in zip(A, Part.all))+SYN*.22; wet = np.stack([fftconvolve(send[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
     g = np.ones(N)      # a written silence takes the tail away too
-    for a, b in DRY: g *= np.interp(T, [a, a+.04, b, b+.5], [1, .04, .04, 1])
+    for a, b, *r in DRY: g *= np.interp(T, [a, a+.04, b, b+(r[0] if r else .5)], [1, .02, .02, 1])
     m = (sum(A)+SYN+wet*.9)*g[:, None]
     fx = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', vid, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).astype(float); fx = np.pad(fx, ((0, max(0, N-len(fx))), (0, 0)))[:N]
     lv = lambda a, w=.15: np.interp(T, np.arange(N//480)/100, np.sqrt(np.convolve((a[:N//480*480]**2).mean(1).reshape(-1, 480).mean(1), np.ones(int(w*100))/int(w*100), 'same')))
-    M = float(os.environ.get('MUSIC', '0')); RIDE = dict(film=[(0, -4), (9, -5), (18.7, -4.5), (19, -2), (31, -1), (38, -3), (53, -2.5), (66, 0), (70, 3), (75, 1), (75.3, -3), (77.4, -5), (END, -4)], hut=[(0, -1), (5.5, -2), (8, -1), (15, -3), (END, -2)])[what]; m *= 10**((M+np.interp(T, *zip(*RIDE)))/20)[:, None]; f = lv(fx); du = 1-.42*np.clip((f/(lv(m)+1e-4)-.9)/1.6, 0, 1); du = np.convolve(du[::480], np.ones(24)/24, 'same'); du = np.interp(T, np.arange(len(du))/100, du); du[:2*SR//10] = du[2*SR//10]
-    m *= du[:, None]*np.minimum(1, (END-T)/.35)[:, None]; mix = fx*10**(float(os.environ.get('FX', '-3'))/20)+m
-    d = lambda a: np.round(20*np.log10(np.sqrt((a[:int(END)*SR]**2).reshape(int(END), -1).mean(1))+1e-5)).astype(int); print('music  ', *d(m)); print('effects', *d(fx)-3)
-    w = out+'.f32'; mix.astype('<f4').tofile(w); I = ['ffmpeg', '-y', '-v', 'info', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w]; L = float([x for x in subprocess.run(I+['-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('\n') if 'I:' in x][-1].split()[1]); g = -15.5-L; print('measured', L, 'gain', round(g, 1))
+    M = float(os.environ.get('MUSIC', '0')); RIDE = dict(film=[(0, -10), (9, -9), (17, -7.5), (18.7, -6), (18.9, -2), (22, -2), (31, 0), (38, -4.5), (53, -5), (57, -4), (64.6, -4.5), (66, 0), (70, 3), (75, 1), (75.3, -2), (77.4, -5), (END, -4)], hut=[(0, -1), (5.5, -2.5), (8, 0), (12, -2), (15, -4), (17.4, -3.5), (END, -2)])[what]; m *= 10**((M+np.interp(T, *zip(*RIDE)))/20)[:, None]; f = lv(fx); du = 1-.3*np.clip((f/(lv(m)+1e-4)-.9)/1.6, 0, 1); du = np.convolve(du[::480], np.ones(24)/24, 'same'); du = np.interp(T, np.arange(len(du))/100, du); du[:2*SR//10] = du[2*SR//10]
+    m *= du[:, None]*np.minimum(1, (END-T)/.35)[:, None]; mix = fx*10**(float(os.environ.get('FX', '-4.5'))/20)+m
+    d = lambda a: np.round(20*np.log10(np.sqrt((a[:int(END)*SR]**2).reshape(int(END), -1).mean(1))+1e-5)).astype(int); print('music  ', *d(m)); print('effects', *d(fx)-4)
+    w = out+'.f32'; mix.astype('<f4').tofile(w); I = ['ffmpeg', '-y', '-v', 'info', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w]; L = float([x for x in subprocess.run(I+['-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('\n') if 'I:' in x][-1].split()[1]); g = -14.8-L; print('measured', L, 'gain', round(g, 1))
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', vid]+I[4:]+['-filter_complex', f'[1:a]volume={g}dB,aresample=192000,alimiter=limit=.72:attack=3:release=80:level=0,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', out], check=True); os.remove(w)

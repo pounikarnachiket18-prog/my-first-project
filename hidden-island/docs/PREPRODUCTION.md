@@ -160,3 +160,6 @@ Shots 7 to 10 asked for the same day: "they should also face some problems like 
 
 ## 17. Score (26 December 2026, asked for by the client: "add some of the dramatic music")
 Original, in `audio/score.py`, played by the FluidR3 GM sample library (MIT). One tune, the captain's theme: storm in 7/8 with low strings, drums and horns; fog, two notes that clash; the island turns the tune major; oars, a low pulse; the beach, tiptoe; the hut, the tune on a music box. Silence is written: the black after the storm, the birds leaving, the candle going out.
+
+### 17b. Score, second version: more dramatic
+A second orchestra (`film_big`, `hut_big` in `audio/score.py`) plays with the first: synthesised low horn blasts (`braam`), massed drums, hammered choir, organ, running strings. The storm starts lower and grows; the sound is cut to nothing just before the black cut, the island reveal, the mark and the skeleton, so each blow lands harder. The landing builds with each oar pull, the beach has a quickening heartbeat, and the storm's rhythm returns, speeding up, under the diary. In the storm the music stays about 5 dB above the effects so the screams and water are still heard.
