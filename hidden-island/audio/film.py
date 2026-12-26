@@ -69,4 +69,4 @@ def part3():
     for i in range(7): c(J+'growl', L_+3.3+.16*i, (1.35, 2.6, 5.0, 7.85)[i % 4], .28, -29+.4*i, .01, .12, (-.7, .6)[i % 2], 300, 5000, peak=True)
     c(J+'growl', L_+4.0, 4.6, 1.5, -21, .4, .4, 0, 40, 900, peak=True)
 def part4(): sheet('hut', 'snd5', [(0, 99, 0)], 21.13)
-STEPS = eval(os.environ.get('PRINTS', '[.35, .95, 1.55, 2.15, 2.75]')); globals()[part](); M.finish(loud=tuple(k for k in loud if k in M.ST), beds=tuple(k for k in beds if k in M.ST), target=dict(part0=-17, part1=-15, part2=-16.5, part3=-17, part4=-17)[part])
+STEPS = eval(os.environ.get('PRINTS', '[.17, .82, 1.48, 2.12, 3.0]')); globals()[part](); M.finish(loud=tuple(k for k in loud if k in M.ST), beds=tuple(k for k in beds if k in M.ST), target=dict(part0=-17, part1=-15, part2=-16.5, part3=-17, part4=-17)[part])
