@@ -208,10 +208,10 @@ class Film(Valley):
         if shot in S_RAIN: w.monsoon(); w.falls()
         if mist: w.mist()
     def monsoon(w):
-        """overcast sky, soft weak sun, thick haze and wet surfaces"""
+        """sunlit monsoon shower: bright white clouds with blue gaps, warm sun, fresh haze and wet surfaces"""
         t = w.sc.world.node_tree; N = t.nodes.new; L = t.links.new; tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 1, 2.6); L(tc.outputs['Generated'], mp.inputs[0]); n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 2.3; n.inputs['Detail'].default_value = 6; n.inputs['Roughness'].default_value = .58; L(mp.outputs[0], n.inputs['Vector'])
-        r = N('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .34; e[0].color = (.27, .32, .37, 1); e[1].position = .68; e[1].color = (.62, .67, .71, 1); L(n.outputs[0], r.inputs[0]); L(r.outputs[0], w.bg.inputs[0]); w.bg.inputs[1].default_value = 1.
-        w.sun.data.energy = 2.0; w.sun.data.angle = math.radians(28); w.sun.data.color = (.92, .96, 1.); w.amb.inputs[0].default_value = (.66, .76, .86, 1); w.amb.inputs[1].default_value = 1.5; set_haze(170, 1900, (.55, .65, .73), 1.)
+        r = N('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .40; e[0].color = (.20, .44, .80, 1); e[1].position = .60; e[1].color = (.92, .96, 1., 1); k_ = e.new(.50); k_.color = (.62, .78, .95, 1); L(n.outputs[0], r.inputs[0]); L(r.outputs[0], w.bg.inputs[0]); w.bg.inputs[1].default_value = 1.
+        w.sun.data.energy = 5.2; w.sun.data.angle = math.radians(5); w.sun.data.color = (1., .95, .85); w.amb.inputs[0].default_value = (.66, .76, .86, 1); w.amb.inputs[1].default_value = 1.85; set_haze(260, 3000, (.68, .82, .96), 1.05)
         for k, ro in (('asphalt', .16), ('pcon', .34), ('mark', .2)):
             for q in M[k].node_tree.nodes:
                 if q.type == 'BSDF_PRINCIPLED': q.inputs['Roughness'].default_value = ro

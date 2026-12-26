@@ -9,7 +9,7 @@ def amount(f):
     if d1 <= 4: w = (4.5 - d1) / 8; return on(i) * (1 - w) + on(i + 1) * w
     return on(i)
 #  layers: drops, fall speed (frame heights/s), streak length (frame heights), width at 1080, brightness
-LAY = [(560, 1.5, .022, 1, 30), (240, 2.3, .040, 1, 36), (50, 3.4, .075, 2, 30)]
+LAY = [(700, 1.5, .024, 1, 58), (330, 2.3, .042, 2, 56), (70, 3.4, .080, 3, 44)]
 def rain(img, t, a):
     if a <= 0: return img
     H, W = img.shape[:2]; k = W / 1080; M = np.zeros((H, W), np.float32)
@@ -18,4 +18,5 @@ def rain(img, t, a):
         x = (x0 + .618034 * c) % 1.; x = (x * 1.12 - .02) - .09 * y; layer = np.zeros((H, W), np.uint8); sh = 4          # wind slant
         for X, Y, B in zip(x, y, br): cv2.line(layer, (int(X * W * 16), int((Y - L) * H * 16)), (int((X - .09 * L * H / W * 1.) * W * 16), int(Y * H * 16)), int(255 * B), max(1, round(wd * k)), cv2.LINE_AA, sh)
         M += cv2.GaussianBlur(layer, (0, 0), .7 * k + .35 * i * k + .2).astype(np.float32) * (b / 255.)
-    return np.clip(img + (M * a)[..., None] * np.float32([1.05, 1., .96]), 0, 255)
+    g = cv2.blur(img @ np.float32([.0722, .7152, .2126]), (9, 9)); h = np.clip((g - 165) / 45, 0, 1)          # drops glint against the hills and read slightly darker against bright cloud
+    return np.clip(img + (M * a * (1 - 1.5 * h))[..., None] * np.float32([1.05, 1., .96]), 0, 255)
