@@ -1,6 +1,6 @@
 """Mist + film look. usage: grade.py IN_DIR OUT_DIR [W H]"""
 import sys,os,glob,math; import numpy as np, OpenEXR
-from scipy.ndimage import gaussian_filter as G, zoom
+from scipy.ndimage import gaussian_filter as G, zoom, binary_closing, distance_transform_edt as EDT
 from PIL import Image, ImageDraw
 from concurrent.futures import ProcessPoolExecutor
 EL=.12
@@ -41,7 +41,13 @@ def one(a):
     p,out,W,H=a; rgb,pos,d=load(p); k,fr=os.path.basename(p)[:-4].split('_'); fr=int(fr); h,w=rgb.shape[:2]
     CZ=np.load(os.path.join(os.path.dirname(p),'cams.npz')); cam=CZ[f'{k}_{fr:04d}']; c=cam[:3]; Rm=cam[3:12].reshape(3,3); fx=cam[12]; az=cam[13]; SUN=np.array([math.cos(az)*math.cos(EL),math.sin(az)*math.cos(EL),math.sin(EL)])
     yy,xx=np.mgrid[0:h,0:w]; ray=np.stack([(xx+.5-w/2)/w/fx,-(yy+.5-h/2)/w/fx,-np.ones((h,w))],-1); ray/=np.linalg.norm(ray,axis=-1,keepdims=True); ray=(ray@Rm.T).astype(np.float32)
-    if k=='F': pos=load(os.path.join(os.path.dirname(p),f'pos_{fr:04d}.exr'))[1]   # positions without the glass
+    cov=None
+    if k=='F':   # clean positions without the glass; the moving wipers are lifted out of them and put back with their motion-blurred coverage
+        raw=pos; pos=load(os.path.join(os.path.dirname(p),f'pos_{fr:04d}.exr'))[1]; dist=lambda q:np.where(np.abs(q).sum(-1)<1e-6,9e3,np.linalg.norm(q-c,axis=-1))
+        far=np.pad(dist(pos)>1.9,24,'edge'); wip=(binary_closing(far,np.ones((3,3)),iterations=9)&~far)[24:-24,24:-24]; far=far[24:-24,24:-24]; wip[:int(h*.355)]=False
+        if wip.any():
+            ix=EDT(~far,return_distances=False,return_indices=True); fill=pos[tuple(ix)]; fill[np.abs(fill).sum(-1)<1e-6]=0; pos=np.where(wip[...,None],fill,pos)
+            cov=np.clip((G((dist(raw)<1.9).astype(np.float32),1.6)-.18)/.70,0,1)*np.clip(1.6-EDT(~wip)/12,0,1)*(far|wip)
     sky=(np.abs(pos).sum(-1)<1e-6)|(np.abs(pos).max(-1)>1e5); D=np.linalg.norm(pos-c,axis=-1); D[sky]=9000; pos[sky]=c+ray[sky]*9000
     mu=np.clip((ray*SUN).sum(-1),0,1); dz=ray[...,2]; hz=c[2]
     # exponential height fog integrated along the view ray, denser over the river valley
@@ -52,13 +58,14 @@ def one(a):
     for bx,by,bz,fw,fh in CZ['falls']:   # spray hanging at the foot of each waterfall
         for up,rad,den in((.5,.9,1.5),(1.8,1.3,.8)):
             q=np.array([bx,by-.5,bz+up])-c; tt=ray@q; mi=np.linalg.norm(ray*tt[...,None]-q,axis=-1); R_=rad*(.5+.42*fw)*(1+.10*math.sin(fr*.21+bx+up)); tau=tau+den*(.5+.2*fw)*np.exp(-(mi/R_)**2)*np.clip((D-tt)/R_*.5+.5,0,1)*(tt>0)
-    T=np.exp(-tau)[...,None]
+    T=G(np.exp(-tau),.75)[...,None]   # softened a touch so thin leaves do not alias
+    if cov is not None: T=T+(1-T)*cov[...,None]
     warm=np.array([1.0,.60,.30]); cool=np.array([.50,.52,.55]); fc=cool*.50+warm*(.42*mu**3+1.5*mu**16)[...,None]
     if sky.any():
         lum=rgb.mean(-1,keepdims=True); sk=(np.maximum(lum,0)/.62)**1.7*.62*(np.array([.62,.66,.74])*(1-mu[...,None]**2)+np.array([1.15,.74,.42])*mu[...,None]**2)*(1-.25*np.clip(dz,0,1)[...,None])
         up=np.clip(dz*1.5,0,1)[...,None]**.7; sk=sk*(np.array([1.22,.86,.56])*(1-up)+np.array([.80,.98,1.10])*up)
         cl=(.5*vn(pos*np.array([1,1,2.6]),.0011,5)+.3*vn(pos*np.array([1,1,2.6]),.0026,6)+.2*vn(pos*np.array([1,1,2.6]),.006,7))[...,None]; sk=sk*(1+.75*(cl-.5))
-        rgb=np.where(sky[...,None],sk,rgb)
+        rgb=np.where(sky[...,None],sk if cov is None else sk+(rgb-sk)*cov[...,None],rgb)
     im=rgb*T+fc*(1-T)
     s=w/720; bl=np.clip(im-.85,0,6); im=im+.10*G(bl,(5*s,5*s,0))*np.array([1.1,.8,.6])+.10*G(bl,(28*s,28*s,0))*np.array([1.2,.7,.42])
     # filmic curve, warm faded print
