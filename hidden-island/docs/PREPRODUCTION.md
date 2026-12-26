@@ -139,3 +139,16 @@ Continuity: the carved sign (landing scene) already shows the eye and exactly th
 "They go into a hut and they find their own skeleton, and there is a captain sitting, and ... there is a sticky note on that captain's skeleton that read this diary, and then the diary is opened. Then we cut to the part 2."
 Scarier skeletons were asked for (sculpted skulls, `isl/skulls.py`). Shots in `shots/hut.py`: `found` 5.6 s (the door opens, light along the table), `face` 6.5 s (the captain's skull, down to the note READ THE DIARY and the eye mark), `diary` 5.7 s (a living hand lifts the cover, it falls open by itself: "Welcome back, Captain.", seven figures at a table, the mark with FOUR strokes; the candle goes out), card PART 2.
 The stone guardian, the sea hunter and the masked one are held for Part 2.
+
+## 16. The journey: between the landing and the hut (26 December 2026, asked for by the client)
+"Add some scenes in between ... they come on the island and then they see the island, they see some unknown creatures; day and night they roam into that big island, cook food, hear some horror sounds and then one day after moving they see a hut."
+All in `shots/journey.py`; forest, creatures and camp in `isl/jungle.py`. Order and length:
+1. `trail` 6 s, day. Single file under giant trees. The mossy ball on the log opens its one eye when the crew is nearly past it (a watcher). The crew does not see it.
+2. `valley` 7 s, late afternoon. From a ridge: the island is far bigger than it looked, and walkers cross it, as tall as a mast, palm groves on their backs. They are gentle.
+3. `ridge` 5 s, sunset. Seven small silhouettes against the sun. Days are passing.
+4. `camp` 7 s, night. Fire, pot, fish on sticks; warm, a little laughter.
+5. `eyes` 6 s. The horror sound. Every head turns, the fire sinks, and dozens of single eyes open in the dark.
+6. `nightwalk` 5 s, another night. One lantern; more eyes open beside the path.
+7. `hut` 6 s, a foggy morning. No birds. A hut with the eye mark, the door ajar, candlelight inside. Leads straight into section 15.
+Continuity: seven crew in every shot (story count). The watchers' eye is the mark on the sign, the hut and the note. The door has the light of the one candle in `found`.
+Not decided: what makes the sound. Keep it unseen in Part 1.
