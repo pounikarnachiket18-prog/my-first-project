@@ -40,6 +40,7 @@ def chart():      # the captain rules the course: due north
         k = ease(t, -.3, 3.6); dc.at((tx+1.75-.25*k, ty-.75+.55*k, D(tx)+1.62-.10*k), (tx-.25, ty+.02, D(tx)+.66+.06*k), 32, .12, t)
     return f
 def guns():      # every man has a job: ram, haul, carry, scrub
+    Company.TRIM = True
     we = Weather(); gx = 6.2; gy = S.half(gx)*.9-1.35; s, co = under(we, 'calm', clear=((gx, gy, 1.75), (gx-1.4, gy-1.5, 1.5)), amp=.1); C = [(Mate(s, i, e), j, a) for i, e, j, a in ((3, 'stern', CH.sponge, (gx-.05, gy-2.06, 180)), (6, 'happy', CH.polish, (gx-.62, gy+.1, 270)), (1, 'stern', haul, (gx+.75, gy-.95, 170)), (8, 'smirk', haul, (gx-.80, gy-1.05, 190)), (5, 'happy', CH.carry, (gx-3.9, gy-1.75, 90)), (2, 'happy', CH.mop, (gx-2.35, gy-.35, 60)), (4, 'calm', CH.carry, (gx-5.2, gy-1.55, 90)))]; J = [j(p, *a, i*1.37) for i, (p, j, a) in enumerate(C)]; CH.shot_pile(s, gx+1.45, gy-1.25); rm = mat('falls', '#b58a55', .3, .9); [tube([(gx+sx*.30, gy-.15, D(gx)+.35), (gx+sx*.80, gy-1.35, D(gx)+.46)], .014, rm, 6, s.root) for sx in (-1, 1)]; dc = DeckCam(s, 30, .5); fill = area((gx-2, gy-4., D(gx)+2.8), (gx, gy-.8, D(gx)+.6), 2.5, 110, '#fff0d8'); fill.parent = s.root
     def f(t):
         we.at(t+4, 0); s.sail(t+4, 0, 5.5*t, 88, 1., 1.); we.sea.at(t+4, (0, 5.5*t)); co.at(t); [j(t, s.att[0]) for j in J]; k = ease(t, -.3, 3.6); dc.at((gx-3.1+1.5*k, gy-3.3+.2*k, D(gx)+1.45-.15*k), (gx-.45+.25*k, gy-.35, D(gx)+.62), 27, .15, t)
@@ -70,7 +71,7 @@ def freshen():      # the wind leans on her and the sea gets up to meet it
         w = .66+.17*sm(t, 0, 5); y = 6.5*t; we.at(t+13, w, 3.4); s.heel = -4-2*math.sin(t*1.1); s.sail(t+3, .3*t, y, 86, 1.9, 2.); we.sea.at(t+3, (0, y)); co.at(t); q = ease(t, -.3, 5.3); fly(c, lerp((-47, 30, 5.5), (-42, 40, 8.), q)+V3(0, y, .8*math.sin(t*1.2)), lerp((0, 6, 11), (0, 4, 12), q)+V3(0, y, 0), 25, 1.2*math.sin(t*.9)); [b.at(t, c) for b in Bu]; ra.at(t, c)
     return f
 def roughen():      # canvas off her, the last light going, and she has to climb for every length
-    we = Weather(foam=1.); s, co = under(we, 'storm', 82, True, amp=1.1); ra = Rain(900, 7., op=.12); li = Lightning([3.1], (-90, 420, 215)); c = camera((0, 0, 10), (0, 1, 10), 24)
+    we = Weather(foam=1.); s, co = under(we, 'storm', 82, True, amp=1.1); ra = Rain(900, 7., op=.12); li = Lightning([3.1], (-90, 420, 215), power=6); c = camera((0, 0, 10), (0, 1, 10), 24)
     def f(t):
         w = .84+.16*sm(t, 0, 4.6); y = 5*t; we.at(t+19, w, 4.); s.sail(t+8, 0, y, 82, 2., 2.4); we.sea.at(t+8, (0, y)); co.at(t); li.w = [(we.H['k'].node, 1-.28*w)]; li.at(t); q = ease(t, -.3, 5.3); fly(c, lerp((-40, -58, 9), (-46, -50, 12), q)+V3(0, y, 1.3*math.sin(t*1.1)), (6, y+12, 17), 23, 1.3*math.sin(t*.8)); ra.at(t, c)
     return f

@@ -115,7 +115,7 @@ def storm_sky(k=1., glow='#93a9a5', seed=11):
 class Lightning:
     """Forked bolt plus a flash that reaches the clouds, the sea and the faces. times = strike moments in seconds."""
     def __init__(s, times, p=(-60, 330, 215), az=170, power=9., seed=1):
-        s.t = times; s.l = sun(38, az, 0, '#cfe0ff', 1.); s.pw = power; rs = random.Random(seed); m = mat('bolt', '#f4f8ff', flat=True); s.o = []; s.g = []
+        s.t = times; s.l = sun(38, az, 0, '#cfe0ff', 1.); s.l.visible_glossy = False; s.pw = power; rs = random.Random(seed); m = mat('bolt', '#f4f8ff', flat=True); s.o = []; s.g = []
         for q, _ in enumerate(times):
             a = Vector(p)+Vector((rs.uniform(-60, 60), rs.uniform(-10, 40), 0)); pts = [a]; seg = []
             while pts[-1].z > 0: pts.append(pts[-1]+Vector((rs.uniform(-11, 11), rs.uniform(-4, 4), -rs.uniform(9, 17))))

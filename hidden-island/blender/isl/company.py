@@ -170,11 +170,12 @@ class Company:
             if job is not run_ and any(math.hypot(x-u, y-v) < .29 for u, v in s.used): return
             if job is not run_: s.used.append((x, y))
         i = s.n; p = s.mate = Mate(s.ship, (i*7+i//10*3) % len(LOOKS), s.ex[(i*3+i//7) % len(s.ex)], s.r.uniform(.94, 1.07)); lag = s.r.uniform(-.05, .22); amp = s.r.uniform(.6, 1.15)/BIG; p.slip = lambda t: s.ship.voy.slide(t-lag)*amp if getattr(s.ship, 'voy', None) else 0; s.M.append((p, i*1.37)); s.J.append(job(p, *a, i*1.37, **k)); s.n += 1
+    TRIM = False      # True: the rope's tail ends at the last man who is really there
     def team(s, x0, x1, y, yaw, n, mast):
         k0 = s.n
         for i in range(n): x = x0+(x1-x0)*i/(n-1); s.add(haul, x, y+(.045 if i % 2 else -.045), yaw)
         if s.n-k0 < 2: return
-        a, b = min(x0, x1)-.5, max(x0, x1)+.5; h = .70*1/BIG; m = S.MASTS[mast][0]; fw = math.cos(R(yaw-90)); e = b if fw > 0 else a; g = a if fw > 0 else b
+        xs = [u[0] for u in s.used[-(s.n-k0):]] if s.TRIM else (x0, x1); a, b = min(xs)-(.35 if s.TRIM else .5), max(xs)+(.35 if s.TRIM else .5); h = .70*1/BIG; m = S.MASTS[mast][0]; fw = math.cos(R(yaw-90)); e = b if fw > 0 else a; g = a if fw > 0 else b
         tube([(g, y, D(g)+.06), (g+.25*fw, y, D(g)+h), (e, y, D(e)+h), (m, math.copysign(.5, y), D(m)+3.6)], .018, S.mats()['ropel'], 6, s.ship.root)
     def storm(s):
         for y, yaw, m, x0, x1 in ((1.45, 90, 2, 5.2, 8.6), (-1.45, 90, 2, 5.2, 8.6), (1.45, -90, 0, -7.0, -3.4), (-1.45, -90, 0, -7.0, -3.4), (2.05, 90, 1, -2.6, -.0+2.2), (-2.05, 90, 1, -2.6, 2.2)): s.team(x0, x1, y, yaw, 7, m)
