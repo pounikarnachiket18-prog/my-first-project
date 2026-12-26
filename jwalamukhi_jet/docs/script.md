@@ -17,7 +17,7 @@ Airline name, livery and logos are not used; the film's jet is a Just KnowIt jum
 | 0:46-0:50 | Aur wajah? Ek jwalamukhi… jo radar pe dikha hi nahi! |
 
 Opening pictures: runway line-up and landing lights, side pass along the wet runway, lift-off over the camera,
-climb through the clouds, then the volcano comes into view.
+climb through the clouds, then a range of nine erupting volcanoes comes into view (dramatised: in 1982 one volcano, Galunggung, erupted).
 
 ## Facts checked
 - 37,000 ft, all four engines lost, about 13 minutes without power (Guinness World Records)

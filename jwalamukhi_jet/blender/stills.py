@@ -11,10 +11,10 @@ def key(P, side, e=1.):
         l = bpy.data.lights.new("key", 'AREA'); l.energy = en * e * .24; l.color = c; l.size = sz; o = bpy.data.objects.new("key", l); o.location = P + off; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = off.to_track_quat('Z', 'Y'); o.visible_camera = False; o.visible_glossy = False; S.objects.link(o); o.light_linking.receiver_collection = bpy.data.collections['JUMBO']      # the ground and clouds stay night
 MOON = (.62, -.72, .55); cam = None; N3 = dict(moon=MOON, mcol=[.62, .78, 1.05], sky=[.030, .048, .095], hcol=[.018, .030, .060])
 if shot in ("volcano", "hero", "peak"):
-    world(); moon(MOON, 1.5); mountain(S, os.environ["MTN"]); bombs(S); firelight(S)
-    if shot == "volcano": cam = ((9800, -6800, 3500), (650, 100, 3650), 50)
+    world(); moon(MOON, 1.5); mountain(S, os.environ["MTN"]); bombs(S); firelight(S); chain(S)
+    if shot == "volcano": cam = ((9900, -7700, 5000), (0, 0, 3750), 62)
     if shot == "peak": cam = ((3000, -3300, 2950), (120, 0, 3080), 42)
-    if shot == "hero": root, C, m, eng = jumbo.build(); P = Vector((8200, -5200, 3650)); place(root, P, -62, 1, 6); key(P, 1, .8); lamp(P + Vector((-120, 60, -60)), 9e5, (1, .36, .10), 30); cam = (P + Vector((66, -62, 13)), P + Vector((-9, 5, 11)), 50)
+    if shot == "hero": root, C, m, eng = jumbo.build(); P = Vector((8200, -5200, 3650)); place(root, P, -62, 1, 6); key(P, 1, .8); lamp(P + Vector((-120, 60, -60)), 9e5, (1, .36, .10), 30); cam = (P + Vector((66, -62, 13)), P + Vector((-9, 5, 10)), 58)
     look_cam(*cam); s.view_layers[0].use_pass_z = True; s.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; s.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; json.dump(dict(cam=[list(cam[0]), list(cam[1]), cam[2]], lights=N3), open(out + ".json", "w"))
 if shot == "nose":
     moon((.55, -.75, .6), 2.2); deck(S, 1500, (8000, -4700), 14000, 700); root, C, m, eng = jumbo.build(); P = Vector((8200, -4700, 3650)); place(root, P, -62, 1, 4); R = root.rotation_quaternion; look_cam(P + R @ Vector((52, 17, 5.5)), P + R @ Vector((25, 2, 1.6)), 42)

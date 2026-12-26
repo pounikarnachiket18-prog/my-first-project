@@ -55,39 +55,51 @@ def shade(B, cell, L):
                 r[i, j, k] = s
     return r
 @njit(fastmath=True, parallel=True)
-def march(img, dep, cam, R, tx, ty, B, H, O, cell, TM, TF, TB, flash, N, C, z0, th, ext, moon, mcol, sky, lift, fire, haze, hcol, hole, seed):
-    h, w = dep.shape; A = np.ones((h, w), np.float32); out = np.zeros((h, w, 3), np.float32); bx, by, bz = B.shape
+def march(V, VI, dep, cam, R, tx, ty, B, H, O, cell, TM, TF, TB, flash, N, C, z0, th, ext, moon, mcol, sky, lift, fire, haze, hcol, hole, seed):
+    h, w = dep.shape; A = np.ones((h, w), np.float32); out = np.zeros((h, w, 3), np.float32); _, bx, by, bz = B.shape; nv = len(VI)
     for r in prange(h):
         for c in range(w):
             u = ((c + .5) / w * 2 - 1) * tx; v = (1 - (r + .5) / h * 2) * ty; d0 = R[0, 0] * u + R[0, 1] * v - R[0, 2]; d1 = R[1, 0] * u + R[1, 1] * v - R[1, 2]; d2 = R[2, 0] * u + R[2, 1] * v - R[2, 2]; ln = np.sqrt(d0 * d0 + d1 * d1 + d2 * d2); d0 /= ln; d1 /= ln; d2 /= ln
-            far = min(dep[r, c] * ln, 26000.); T = 1.; e0 = e1 = e2 = 0.; j = ((c * 73 + r * 151 + (c * r) % 97 + seed * 37) * 0.61803398875) % 1.; ca = d0 * moon[0] + d1 * moon[1] + d2 * moon[2]; ph = .55 + .75 * max(ca, 0.) ** 6 + .25 * ca * ca; t = 6. + j * 20; zt = z0 + th
+            far = min(dep[r, c] * ln, 46000.); T = 1.; e0 = e1 = e2 = 0.; j = ((c * 73 + r * 151 + (c * r) % 97 + seed * 37) * 0.61803398875) % 1.; ca = d0 * moon[0] + d1 * moon[1] + d2 * moon[2]; ph = .55 + .75 * max(ca, 0.) ** 6 + .25 * ca * ca; t = 6. + j * 20; zt = z0 + th
             while t < far:
                 x = cam[0] + d0 * t; y = cam[1] + d1 * t; z = cam[2] + d2 * t; st = max(12., .0042 * t); s = 0.; k = 0.
-                gx = (x - O[0]) / cell - .5; gy = (y - O[1]) / cell - .5; gz = (z - O[2]) / cell - .5; inb = gx > 0 and gy > 0 and gz > 0 and gx < bx - 1 and gy < by - 1 and gz < bz - 1; inc = z < zt and z > z0 - 260
-                if not inb and not inc:                      # jump to whichever region comes next
-                    n = far
+                inc = z < zt and z > z0 - 260; hit = -1; lx = ly = lz = gx = gy = gz = 0.; near = far
+                for i in range(nv):                          # which column are we in, or how far to the next
+                    q = V[i, 3]; X = (x - V[i, 0]) / q; Y = (y - V[i, 1]) / q; Z = (z - V[i, 2]) / q; e = (X - O[0]) / cell - .5; f = (Y - O[1]) / cell - .5; g = (Z - O[2]) / cell - .5
+                    if e > 0 and f > 0 and g > 0 and e < bx - 1 and f < by - 1 and g < bz - 1:
+                        near = t; p = tri(B[VI[i]], e, f, g)
+                        if p > .015 or hit < 0: hit = i; lx = X; ly = Y; lz = Z; gx = e; gy = f; gz = g
+                        if p > .015: break
+                    else:
+                        a = -1e9; b = 1e9
+                        for (o, dd, lo, hi) in ((X, d0, O[0], O[0] + bx * cell), (Y, d1, O[1], O[1] + by * cell), (Z, d2, O[2], O[2] + bz * cell)):
+                            dd = dd if abs(dd) > 1e-7 else 1e-7; p = (lo - o) / dd * q; o2 = (hi - o) / dd * q; a = max(a, min(p, o2)); b = min(b, max(p, o2))
+                        if a < b and b > cell: near = min(near, t + max(a, 0.) + cell * .6 * q)
+                if hit < 0 and not inc:                      # jump to whichever region comes next
+                    n = min(far, near)
                     if d2 < 0 and z > zt: n = min(n, t + (zt - z) / d2)
                     if d2 > 0 and z < z0 - 260: n = min(n, t + (z0 - 260 - z) / d2)
-                    a = -1e9; b = 1e9
-                    for (o, dd, lo, hi) in ((cam[0], d0, O[0], O[0] + bx * cell), (cam[1], d1, O[1], O[1] + by * cell), (cam[2], d2, O[2], O[2] + bz * cell)):
-                        dd = dd if abs(dd) > 1e-7 else 1e-7; p = (lo - o) / dd; q = (hi - o) / dd; a = max(a, min(p, q)); b = min(b, max(p, q))
-                    if a < b and b > t + cell: n = min(n, max(a, t) + cell * .6)
                     t = max(n, t) + st * (.05 + j); continue
-                if inb: s = ash(B, N, x, y, z, O, cell, lift, True); st = st if tri(B, gx, gy, gz) > .015 else max(st, cell * .8)
+                if hit >= 0: vi = VI[hit]; sc = V[hit, 3]; s = ash(B[vi], N, lx, ly, lz, O, cell, lift, True) / sc; st = st if tri(B[vi], gx, gy, gz) > .015 else max(st, cell * .8 * sc)
                 if inc:
-                    q = np.sqrt(x * x + y * y); k = cloud(C, N, x, y, z, z0, th, ext, True) * ss(hole, hole * 1.5, q + 900 * (wrap(N, x * .012, y * .012, 3.) - .5))
+                    k = cloud(C, N, x, y, z, z0, th, ext, True)
+                    if k > 0:
+                        p = 900 * (wrap(N, x * .012, y * .012, 3.) - .5)
+                        for i in range(nv): q = hole * V[i, 3] * (1. if i == 0 else .72); k *= ss(q, q * 1.5, np.sqrt((x - V[i, 0]) ** 2 + (y - V[i, 1]) ** 2) + p)
                 if s + k > 1e-5:
                     l0 = l1 = l2 = 0.
                     if s > 0:
-                        hx = gx * .5; hy = gy * .5; hz = gz * .5; q = tri(TM, hx, hy, hz); m = 0.                         # fine self-shadow keeps every small lobe crisp
-                        for g in (16., 42.): m += ash(B, N, x + moon[0] * g, y + moon[1] * g, z + moon[2] * g, O, cell, lift, g < 20) * (24. if g < 20 else 30.)
-                        q += m * .8; lm = (.62 * np.exp(-q) + .30 * np.exp(-q * .22) + .08 * np.exp(-q * .05)) * ph; zz = z - O[2]; up = ss(-400., 5000., zz); am = .12 + .7 * np.exp(-tri(TB, hx, hy, hz) * .35); ab = .25
-                        l0 = ab * (mcol[0] * lm + sky[0] * am); l1 = ab * (mcol[1] * lm + sky[1] * am); l2 = ab * (mcol[2] * lm + sky[2] * am); rr = x * x + y * y + (zz + 60) ** 2; q = tri(TF, hx, hy, hz) + m * .35; f = fire * (.55 * np.exp(-q * .55) + .45 * np.exp(-q * .10)) * 8.5e5 / (rr + 2.2e5); l0 += f; l1 += f * .27; l2 += f * .035
-                        hot = tri(H, gx, gy, gz); g = ss(.16, .85, hot - .30 * wrap(N, x * .16, y * .16, (z - lift) * .16) + .08); f = fire * 3.6 * g * g; l0 += f; l1 += f * (.13 + .17 * g); l2 += f * (.008 + .03 * g); q = tri(flash, hx, hy, hz); l0 += q * .62; l1 += q * .74; l2 += q
+                        hx = gx * .5; hy = gy * .5; hz = gz * .5; q = tri(TM[vi], hx, hy, hz); m = 0.                         # fine self-shadow keeps every small lobe crisp
+                        for g in (16., 42.): m += ash(B[vi], N, lx + moon[0] * g, ly + moon[1] * g, lz + moon[2] * g, O, cell, lift, g < 20) * (24. if g < 20 else 30.)
+                        q += m * .8; lm = (.62 * np.exp(-q) + .30 * np.exp(-q * .22) + .08 * np.exp(-q * .05)) * ph; zz = lz - O[2]; up = ss(-400., 5000., zz); am = .12 + .7 * np.exp(-tri(TB[vi], hx, hy, hz) * .35); ab = .25
+                        l0 = ab * (mcol[0] * lm + sky[0] * am); l1 = ab * (mcol[1] * lm + sky[1] * am); l2 = ab * (mcol[2] * lm + sky[2] * am); rr = lx * lx + ly * ly + (zz + 60) ** 2; q = tri(TF[vi], hx, hy, hz) + m * .35; f = fire * (.55 * np.exp(-q * .55) + .45 * np.exp(-q * .10)) * 8.5e5 / (rr + 2.2e5); l0 += f; l1 += f * .27; l2 += f * .035
+                        hot = tri(H[vi], gx, gy, gz); g = ss(.16, .85, hot - .30 * wrap(N, lx * .16, ly * .16, (lz - lift) * .16) + .08); f = fire * 3.6 * g * g; l0 += f; l1 += f * (.13 + .17 * g); l2 += f * (.008 + .03 * g); q = tri(flash, hx, hy, hz) if hit == 0 else 0.; l0 += q * .62; l1 += q * .74; l2 += q
                     if k > 0:
                         q = 0.; g = 14.; a = 16.
                         for i in range(6): q += cloud(C, N, x + moon[0] * g, y + moon[1] * g, z + moon[2] * g, z0, th, ext, i < 2) * a; a *= 1.7; g += a
-                        lm = (.72 * np.exp(-q) + .20 * np.exp(-q * .25) + .05 * np.exp(-q * .06)) * ph * (1 - .45 * np.exp(-k * 160)); am = .10 + .75 * ss(-.1, .9, (z - z0) / th) ** 1.5; rr = x * x + y * y; f = fire * 1.1e6 / (rr + 2e6 + (z - 2700.) ** 2) * (.4 + .6 * np.exp(-q * .3)); w1 = k / (s + k); w0 = 1 - w1; l0 = l0 * w0 + w1 * .62 * (mcol[0] * lm + sky[0] * am + f); l1 = l1 * w0 + w1 * .62 * (mcol[1] * lm + sky[1] * am + f * .30); l2 = l2 * w0 + w1 * .62 * (mcol[2] * lm + sky[2] * am + f * .06)
+                        lm = (.72 * np.exp(-q) + .20 * np.exp(-q * .25) + .05 * np.exp(-q * .06)) * ph * (1 - .45 * np.exp(-k * 160)); am = .10 + .75 * ss(-.1, .9, (z - z0) / th) ** 1.5; f = 0.
+                        for i in range(nv): f += V[i, 3] / ((x - V[i, 0]) ** 2 + (y - V[i, 1]) ** 2 + 2e6 + (z - 2700.) ** 2)
+                        f *= fire * 1.1e6 * (.4 + .6 * np.exp(-q * .3)); w1 = k / (s + k); w0 = 1 - w1; l0 = l0 * w0 + w1 * .54 * (mcol[0] * lm + sky[0] * am + f); l1 = l1 * w0 + w1 * .62 * (mcol[1] * lm + sky[1] * am + f * .30); l2 = l2 * w0 + w1 * .62 * (mcol[2] * lm + sky[2] * am + f * .06)
                     fg = np.exp(-t / haze); l0 = l0 * fg + hcol[0] * (1 - fg); l1 = l1 * fg + hcol[1] * (1 - fg); l2 = l2 * fg + hcol[2] * (1 - fg); a = 1 - np.exp(-(s + k) * st); e0 += T * a * l0; e1 += T * a * l1; e2 += T * a * l2; T *= 1 - a
                     if T < .012: T = 0.; break
                 t += st
@@ -112,19 +124,21 @@ def bloom(x, amt=1.):
     import cv2; h = x.shape[0]; hi = np.minimum(np.maximum(x - .8, 0), 14.).astype(f4); r = 0
     for s, a in ((.004, .30), (.014, .16), (.045, .085), (.12, .05)): r = r + a * cv2.GaussianBlur(hi, (0, 0), s * h)
     return x + amt * r
-def render(base, depth, cam, target, fov, plume, noise, lights, exposure=.75, clouds=None, fire=1., flash=0., strike=None, lift=0., seed=0, spp=1, scale=1.):
+def even(d):
+    """Ash thins as it climbs; bring the upper column back to a solid body and fade the box edges."""
+    n = d.shape[2]; zz = np.arange(n) / n; B = np.minimum(np.clip(d / (.60 * np.exp(-3.2 * zz) + .035), 0, 1.6) ** .8, 1.).astype(f4); e = np.minimum(np.minimum.outer(np.minimum(np.arange(d.shape[0]), np.arange(d.shape[0])[::-1]), np.minimum(np.arange(d.shape[1]), np.arange(d.shape[1])[::-1])) / 9., 1.); B *= e[:, :, None].astype(f4); B[:, :, -14:] *= np.linspace(1, 0, 14, dtype=f4); return B
+def render(base, depth, cam, target, fov, plume, noise, lights, exposure=.75, clouds=None, fire=1., flash=0., strike=None, lift=0., seed=0, spp=1, scale=1., chain=((0, 0, 0, 1, 0, 0),)):
     """base: linear picture (h, w, 3); depth: metres along the view axis; fov: vertical degrees."""
-    import cv2; h, w = depth.shape; H_, W_ = int(h * scale), int(w * scale); dp = cv2.resize(depth, (W_, H_), interpolation=cv2.INTER_NEAREST).astype(f4); Z = np.load(plume); d = Z['d'].astype(f4); T = Z['T'].astype(f4); cell = float(Z['cell']); O = np.array([*Z['org'], 2700. - 210.]); n = d.shape[2]; zz = np.arange(n) / n
-    B = np.clip(d / (.60 * np.exp(-3.2 * zz) + .035), 0, 1.6) ** .8; B = np.minimum(B, 1.).astype(f4); e = np.minimum(np.minimum.outer(np.minimum(np.arange(d.shape[0]), np.arange(d.shape[0])[::-1]), np.minimum(np.arange(d.shape[1]), np.arange(d.shape[1])[::-1])) / 9., 1.); B *= e[:, :, None].astype(f4); B[:, :, -14:] *= np.linspace(1, 0, 14, dtype=f4)
+    import cv2; h, w = depth.shape; H_, W_ = int(h * scale), int(w * scale); dp = cv2.resize(depth, (W_, H_), interpolation=cv2.INTER_NEAREST).astype(f4); plume = [plume] if isinstance(plume, str) else plume; Z = np.load(plume[0]); cell = float(Z['cell']); O = np.array([*Z['org'], 2700. - 210.]); D = [even(np.load(p)['d'].astype(f4)) for p in plume]; T = np.stack([np.load(p)['T'].astype(f4) for p in plume]); BB = np.stack(D); B = D[0]; VV = np.array([c[:4] for c in chain], float); VI = np.array([c[5] % len(D) for c in chain])
     N = noise3(noise); moon = np.array(lights['moon'], float); moon /= np.linalg.norm(moon); mc = np.array(lights['mcol'], float); sk = np.array(lights['sky'], float); g = lambda p: (np.array(p) - O) / cell
-    TM = shade(B, cell, np.array([*moon, 0.])); TF = shade(B, cell, np.array([*g((0, 0, 2760.)), 1.])); TB = shade(B, cell, np.array([0., 0, 1., 0])); FL = np.zeros_like(TM); S = bolts(*strike) if strike else []
+    TM, TF, TB = (np.stack([shade(b, cell, np.array(l, float)) for b in D]) for l in ([*moon, 0.], [*g((0, 0, 2760.)), 1.], [0., 0, 1., 0])); FL = np.zeros_like(TM[0]); S = bolts(*strike) if strike else []
     if S and flash > 0:
-        P = S[0][0]; c = np.stack(np.meshgrid(*[2. * np.arange(s) + .5 for s in TM.shape], indexing='ij'), -1) * cell + O
+        P = S[0][0]; c = np.stack(np.meshgrid(*[2. * np.arange(s) + .5 for s in FL.shape], indexing='ij'), -1) * cell + O
         for q in (12, 40, 68, 96, 120): r2 = ((c - P[q]) ** 2).sum(-1); FL += (flash * 4.5e5 / (r2 + 3.5e4) * np.exp(-.42 * shade(B, cell, np.array([*g(P[q]), 1.])))).astype(f4)
     if clouds: C, z0, th, ext, hole = np.asarray(clouds['map'], f4), clouds['z0'], clouds['th'], clouds['ext'], clouds['hole']
     else: C, z0, th, ext, hole = np.zeros((4, 4), f4), -9e5, 1., 1e4, 1.
     ty = np.tan(np.radians(fov) / 2); tx = ty * w / h; R = look(cam, target); o = 0; A = 0
-    for i in range(spp): a, b = march(None, dp, np.array(cam, float), R, tx, ty, B, T, O, cell, TM, TF, TB, FL, N, C, z0, th, ext, moon, mc, sk, lift, fire, lights.get('haze', 30000.), np.array(lights['hcol'], float), hole, seed + i); o = o + a / spp; A = A + b / spp
+    for i in range(spp): a, b = march(VV, VI, dp, np.array(cam, float), R, tx, ty, BB, T, O, cell, TM, TF, TB, FL, N, C, z0, th, ext, moon, mc, sk, lift, fire, lights.get('haze', 30000.), np.array(lights['hcol'], float), hole, seed + i); o = o + a / spp; A = A + b / spp
     k = np.array([[1, 2, 1], [2, 5, 2], [1, 2, 1]], f4) / 17; o = cv2.filter2D(o, -1, k); A = cv2.filter2D(A.astype(f4), -1, k); o = cv2.resize(o, (w, h), interpolation=cv2.INTER_CUBIC); A = np.clip(cv2.resize(A, (w, h), interpolation=cv2.INTER_CUBIC), 0, 1); x = base * A[..., None] + np.maximum(o, 0)
     if S and flash > 0:                                   # the stroke itself, hidden by whatever ash is in front
         ly = np.zeros((h, w), f4); f = h / 2 / ty

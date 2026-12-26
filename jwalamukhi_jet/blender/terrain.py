@@ -1,5 +1,6 @@
 """The mountain from sim/mountain.py as a mesh, with cooling lava, incandescent rock and thrown bombs."""
 from night import *
+from chain import CHAIN
 def mountain(C, npz, crop=1.):
     Z = np.load(npz); h = Z['h'].astype(np.float32); lv = Z['lava']; wm = Z['warm']; L = float(Z['L']); n = h.shape[0]; c = np.linspace(-L / 2, L / 2, n, dtype=np.float32); X, Y = np.meshgrid(c, c, indexing='ij'); v = np.stack([X, Y, h], -1).reshape(-1, 3); i = np.arange(n * n, dtype=np.int32).reshape(n, n); f = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
     me = bpy.data.meshes.new("mountain"); me.vertices.add(len(v)); me.vertices.foreach_set("co", v.ravel()); me.loops.add(f.size); me.loops.foreach_set("vertex_index", f.ravel()); me.polygons.add(len(f)); me.polygons.foreach_set("loop_start", np.arange(0, f.size, 4, dtype=np.int32)); me.polygons.foreach_set("use_smooth", np.ones(len(f), bool))
@@ -18,3 +19,9 @@ def bombs(C, t=0., n=1500, seed=6, T=15., shutter=.10):
     [B.done() for B in Bs]
 def firelight(C, e=1.):
     for z, w, s in ((2820, 1.5e8, 150), (3150, 1.1e8, 260)): l = bpy.data.lights.new("fire", 'POINT'); l.energy = w * e; l.shadow_soft_size = s; l.color = (1, .27, .045); o = bpy.data.objects.new("fire", l); o.location = (0, 0, z); C.objects.link(o)
+def chain(C):
+    """Eight more mountains share the first one's mesh, each turned and sized differently."""
+    o = bpy.data.objects["mountain"]; bs = [b for b in C.objects if b.name.startswith("bombs")]
+    for x, y, z, s, a, v in CHAIN[1:]:
+        for q in [o] + bs: n = bpy.data.objects.new(q.name + "_i", q.data); n.location = (x, y, z); n.scale = (s, s, s); n.rotation_euler = (0, 0, a); C.objects.link(n)
+        l = bpy.data.lights.new("fire", 'POINT'); l.energy = 2e8 * s * s; l.shadow_soft_size = 250; l.color = (1, .27, .045); n = bpy.data.objects.new("fire", l); n.location = (x, y, z + 2950 * s); C.objects.link(n)
