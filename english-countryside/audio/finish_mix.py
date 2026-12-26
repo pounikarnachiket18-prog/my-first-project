@@ -4,8 +4,9 @@ Music, air and foley (stems of build_film_audio.py, 24 fps timeline) follow the 
 usage: python finish_mix.py STEMS_DIR OUT_DIR"""
 import sys, os, json, subprocess, numpy as np
 from scipy.io import wavfile
-src, out = sys.argv[1:3]; SR = 48000; root = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); F = json.load(open(f"{root}/remotion/src/film.json"))["film"]; SPEED = F["playFps"]/24; VS = 1.16; TAIL = F["tailFrames"]/F["playFps"]
+src, out = sys.argv[1:3]; SR = 48000; root = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); F = json.load(open(os.path.join(root, "remotion", "src", os.environ.get("FILM_JSON", "film.json"))))["film"]; SPEED = F["playFps"]/24; VS = 1.16; TAIL = F["tailFrames"]/F["playFps"]
 GAIN = dict(music=-9, ambience=-7, foley=-5); UNDER = dict(music=-6, ambience=-4, foley=-3)     # dB always / dB more while the voice speaks
+LIFT = dict(music=8, ambience=4, foley=4)      # wordless chapters of the two-minute cut (3.5, 4.5 ...): the bed may carry them
 def stretch(x, k, ch=2):
     p = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", str(ch), "-i", "-", "-af", f"rubberband=tempo={k}:formant=preserved:pitchq=quality", "-f", "f32le", "-"], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
     y = np.frombuffer(p, np.float32).astype(float); y = y.reshape(-1, ch) if ch > 1 else y; n = round(len(x)/k); return np.concatenate([y, np.zeros((max(0, n-len(y)),)+y.shape[1:])])[:n]
@@ -30,11 +31,12 @@ def cue(c, cap):       # trim the ends, shorten every pause above cap seconds, k
     lv = np.sqrt((y[np.abs(y) > .02]**2).mean()); return y*(.17/lv)**.65
 VO = np.zeros(N)
 for n in AT:
+    ROOM = LEN[n]+(1.0 if n+.5 in AT else 0)      # a line may finish over the wordless shot that follows it
     cs = [c for c in F["narration"]["cues"] if c["scene"] == n]
     for cap in (9, .45, .38, .32, .27, .22):
         ys = [cue(c, cap) for c in cs]; d = [len(y)/SR/VS for y in ys]
-        if sum(d)+.10+.22*(len(d)-1) <= LEN[n]+.02: break
-    at = [c["delay"]/SPEED for c in cs]; end = LEN[n]-.04
+        if sum(d)+.10+.22*(len(d)-1) <= ROOM+.02: break
+    at = [c["delay"]/SPEED for c in cs]; end = ROOM-.04
     for i in range(len(at)-1, -1, -1): at[i] = max(.06, min(at[i], end-d[i])); end = at[i]-.22
     for i, y in enumerate(ys): z = stretch(y, VS, 1); p = int((AT[n]+at[i])*SR); VO[p:p+len(z)] += z[:N-p]
     print("scene", n, "at", round(AT[n], 2), "len", round(LEN[n], 2), "pause cap", cap, "voice", [(round(a, 2), round(a+q, 2)) for a, q in zip(at, d)])
@@ -48,7 +50,8 @@ for n in GAIN:
     if n == "foley": z = stretch(x, SPEED)[:N]; y[:len(z)] = z
     else:
         f = int(.25*SR); i = int(T0*SR); A = stretch(x[:i+int(f*SPEED)], SPEED); j = int(AT[last]*SR); k = (len(x)-i)/(N-j); B = stretch(x[i:], k); A = A[:j+f]; A[-f:] *= np.cos(np.linspace(0, np.pi/2, f))[:, None]; B[:f] *= np.sin(np.linspace(0, np.pi/2, f))[:, None]; y[:len(A)] += A; B = B[:N-j]; y[j:j+len(B)] += B
-    st[n] = y*10**((GAIN[n]+UNDER[n]*d)/20)[:, None]
+    pts = [(-1, 0)]+[p for k in AT if k % 1 for p in ((AT[k]-.2, 0), (AT[k]+.7, 1), (AT[k]+LEN[k]-.5, 1), (AT[k]+LEN[k]+.25, 0))]+[(1e6, 0)]; lift = np.interp(np.arange(N)/SR, *zip(*pts))*(1-d)*LIFT[n]
+    st[n] = y*10**((GAIN[n]+UNDER[n]*d+lift)/20)[:, None]
 mix = sum(st.values()); g = min(1, .92/np.abs(mix).max()); st["mix"] = mix
 for n, x in st.items(): wavfile.write(f"{out}/{n}.wav", SR, (np.clip(x*g, -1, 1)*32767).astype(np.int16))
 db = lambda x: 20*np.log10(np.sqrt((x**2).mean())+1e-9); bed = (mix-st["narration"]).mean(1); w = np.convolve(np.abs(VO[::6]) > .02, np.ones(1600), "same") > 0; r = {}

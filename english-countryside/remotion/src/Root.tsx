@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Composition, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import film from "./film.json";
+import filmLong from "./film_long.json"; // the two-minute 16:9 cut: same scenes plus five new ones
 
 const { fps, width, height, grade } = film;
 type Shot = { id: string; dir: string; prefix: string; frames: number; fade: number; first?: number };
@@ -48,10 +49,14 @@ const TestScene: React.FC = () => {
 };
 
 // Full film: scenes switch from slate to picture as soon as film.json gives them a "shots" list.
-type Scene = { n: number; name: string; seconds: number; fadeOut: number; shots?: Shot[] };
-const scenes = film.film.scenes as Scene[];
-const filmFrames = Math.round(scenes.reduce((a, s) => a + s.seconds, 0) * fps);
-const Film: React.FC = () => {
+type Scene = { n: number; name: string; seconds: number; fadeOut: number; dip?: number; shots?: Shot[] };
+const length = (sc: Scene[]) => sc.reduce((a, s) => a + Math.round(s.seconds * fps), 0);
+const filmFrames = length(film.film.scenes as Scene[]);
+const longFrames = length(filmLong.film.scenes as Scene[]);
+const Dip: React.FC<{ d: number; n: number }> = ({ d, n }) => <AbsoluteFill style={{ backgroundColor: "black", opacity: interpolate(useCurrentFrame(), [d - n, d - 2], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }} />;
+const Film: React.FC<{ long?: boolean }> = ({ long }) => {
+  const scenes = (long ? filmLong : film).film.scenes as Scene[];
+  const filmFrames = length(scenes);
   let t = 0;
   const end = interpolate(useCurrentFrame(), [filmFrames - 21, filmFrames - 3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
@@ -66,6 +71,7 @@ const Film: React.FC = () => {
                 {s.n}. {s.name}
               </AbsoluteFill>
             )}
+            {s.dip ? <Dip d={d} n={s.dip} /> : null}
           </Sequence>
         );
       })}
@@ -73,10 +79,10 @@ const Film: React.FC = () => {
     </Grade>
   );
 };
-const FilmWithSound: React.FC = () => (
+const FilmWithSound: React.FC<{ long?: boolean }> = ({ long }) => (
   <>
-    <Film />
-    {film.film.audio.map((a) => <Audio key={a.file} src={staticFile(a.file)} volume={a.volume} />)}
+    <Film long={long} />
+    {(long ? filmLong : film).film.audio.map((a) => <Audio key={a.file} src={staticFile(a.file)} volume={a.volume} />)}
   </>
 );
 
@@ -84,6 +90,6 @@ export const Root: React.FC = () => (
   <>
     <Composition id="TestScene" component={TestScene} durationInFrames={total(testShots)} fps={fps} width={width} height={height} />
     <Composition id="Film" component={FilmWithSound} durationInFrames={filmFrames} fps={film.film.playFps /* every 24 fps frame, played a little quicker; the audio stems are already at this pace */} width={width} height={height} />
-    <Composition id="FilmWide" component={FilmWithSound} durationInFrames={filmFrames} fps={film.film.playFps} width={height} height={width} />
+    <Composition id="FilmWide" component={FilmWithSound} defaultProps={{ long: true }} durationInFrames={longFrames} fps={film.film.playFps} width={height} height={width} />
   </>
 );

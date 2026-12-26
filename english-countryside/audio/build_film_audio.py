@@ -5,7 +5,7 @@ import numpy as np, sys, os, json
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 SR = 48000; out = sys.argv[1]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(21)
-sc = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "remotion", "src", "film.json")))["film"]["scenes"]
+sc = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "remotion", "src", os.environ.get("FILM_JSON", "film.json"))))["film"]["scenes"]
 LEN = {s["n"]: s["seconds"] for s in sc}; AT = {}; D = 0
 for s in sc: AT[s["n"]] = D; D += s["seconds"]
 N = int(D*SR); T = np.arange(N)/SR
@@ -84,10 +84,30 @@ theme(h, bt, v=.62, g=.18); theme(h, bt, inst=strings, v=.34, tr=0, g=.13, pan=-
 theme(AT[13]+.3, LEN[13]/11.6, v=.46); chord(at(13, .03), (D3, A3, Fs4), .3); chord(at(13, .36), (B2, Fs3, D4), .3); chord(at(13, .70), (G2, D3, B3), .3); pad(at(13, .2), LEN[13]*.8+.4, (Fs3, D4), .24, .14)
 # 14 never empty: the last four notes come home
 pad(at(14, 0), LEN[14]*1.0, (D3-12, A2, D3, Fs4, A4), .28, .15, 1.6); theme(at(14, .10), LEN[14]/7.5, [(0, 81), (1, 78), (2, 76), (3.3, 74)], v=.46); put(mus, piano(38, 6, .4), at(14, .57), -.1, .15)
+# the five quiet chapters of the two-minute cut
+if 3.5 in AT:
+    # blossom walk: her theme at its happiest, flute and harp, the last note left hanging
+    b = 5.0/9; theme(at(3.5, .02), b, [(0, 81), (1, 78), (2, 76), (3, 78), (4, 74), (5, 76), (6, 78), (7.4, 76)], flute, .26, 0, .13, .2, .75); theme(at(3.5, .02), b, [(0, 66), (2, 62), (4, 59), (6, 57)], v=.42)
+    for i, ns in enumerate(((50, 57, 62, 66), (47, 54, 59, 62), (43, 50, 59, 62))): [put(mus, harp(q, .34), at(3.5, .02)+i*3*b+j*b/2, -.4+.25*j, .13) for j, q in enumerate(ns)]
+    pad(at(3.5, 0)-.2, 5.6, (50, 57, 66, 69), .27, .16, .9, 2600)
+if 4.5 in AT:
+    # first winter: two notes of the theme an octave low, and air
+    put(mus, piano(66, 5, .32), at(4.5, .10), .1, .15); put(mus, piano(64, 5, .27), at(4.5, .42), .1, .15); put(mus, piano(B2-12, 6, .34), at(4.5, .12), -.1, .15); pad(at(4.5, 0), LEN[4.5]+.4, (B2, Fs3), .20, .14, 1.6, 800)
+if 7.5 in AT:
+    # fireflies: harp climbing into the stars
+    pad(at(7.5, 0)-.1, LEN[7.5]+.7, (B2, Fs3, D4, A4), .27, .15, 1.4, 1900); [put(mus, harp(q, .22+.012*i), at(7.5, .16)+i*.215, .6*np.sin(i*1.7), .13) for i, q in enumerate((62, 66, 69, 73, 74, 78, 81, 85, 86, 90, 93, 97, 98, 102))]; theme(at(7.5, .10), .9, [(0, 66), (1, 69), (2.2, 74)], v=.36)
+if 10.5 in AT:
+    # something in the sky: the valley again, wide open
+    for i, ns in enumerate(((43, 50, 59, 62, 67), (45, 52, 61, 64, 69))): pad(at(10.5, i*.5)-.1, LEN[10.5]*.5+1.0, ns, .27, .13, .7, 2900)
+    theme(at(10.5, .04), .62, [(0, 71), (1, 74), (2, 79), (3.5, 78), (4.5, 76), (5.5, 81), (7, 85)], strings, .28, 0, .10, .1, 1.25); theme(at(10.5, .04), .62, [(0, 59), (2, 62), (4, 64), (6, 69)], v=.44)
+if 13.5 in AT:
+    # two shadows: his piano, and a flute that keeps him company a third above
+    b = 5.4/8.6; m_ = [(0, 78), (1, 76), (2, 74), (3, 69), (4.5, 71), (5.5, 74), (6.7, 73)]; theme(at(13.5, .02), b, m_, v=.46); theme(at(13.5, .02)+b*.04, b, [(q, {78: 81, 76: 79, 74: 78, 69: 74, 71: 74, 73: 76}[n_]) for q, n_ in m_], flute, .17, 0, .11, .35, .85); pad(at(13.5, 0)-.1, LEN[13.5]*.55+.8, (D3, A3, Fs4), .26, .15); pad(at(13.5, .5), LEN[13.5]*.5+.9, (G2, D3, B3), .26, .15)
 mus = reverb(mus, 3.0, .38)
 
 # ------------------------------------------------------------------ ambience: outdoors level per scene, indoors for 1995, height for the balloon and the heart
 OUT = {1: .9, 2: 1, 3: .8, 4: .10, 5: .9, 6: 1, 7: .7, 8: .8, 9: 1, 10: 1, 11: .7, 12: .65, 13: 1, 14: .9}; BIRD = {1: .9, 2: 1, 3: .9, 4: .10, 5: .5, 6: .6, 7: .35, 8: .7, 9: .8, 10: 1, 11: .12, 12: .15, 13: 1, 14: .5}
+OUT.update({3.5: 1, 4.5: .35, 7.5: .8, 10.5: .9, 13.5: 1}); BIRD.update({3.5: 1, 4.5: 0., 7.5: 0., 10.5: .9, 13.5: .9})
 def per(d, x=.35): return env([p for n in AT for p in ((AT[n]+(x if n > 1 else 0), d[n]), (AT[n]+LEN[n]-(x if n < 14 else 0), d[n]))])
 br = .55+.45*np.sin(2*np.pi*T/6.1-.8)*np.sin(2*np.pi*T/9.7+1); lv = per(OUT)
 amb = filt(rng.normal(size=(N, 2)), 110, 620)*(br*lv)[:, None]*.042+filt(rng.normal(size=(N, 2)), 2600, 8000)*(br**2*lv)[:, None]*.010
@@ -148,13 +168,23 @@ for a, dd in ((.04, 1.7),): put(fol, noise(dd, 90, 1300)*np.minimum(1, tt(dd)/.0
 [put(fol, filt(np.sign(np.sin(2*np.pi*(140+30*c_)*c_))*rng.uniform(.4, 1, len(c_)), 250, 1500)*bell(.4, 2), AT[11]+88/24+1.6, -.2, .010) for c_ in (tt(.4),)]          # wicker
 put(fol, noise(3.0, 150, 900)*bell(3.0, 1.5), pic(12, .52), 0, .035)
 walk(AT[13], pic(13, .30), .66, .35, .09); cloth(AT[14]+.90, .7, .014); wood(AT[14]+2.16, .030, 210); put(fol, noise(3.2, 500, 3200)*bell(3.2, 1.6), pic(14, .42), 0, .022)
+if 3.5 in AT:      # two people walking; later, one
+    walk(at(3.5, 0), at(3.5, .97), .64, .2, .060); walk(at(3.5, 0), at(3.5, .97), .64, .13, .042); cloth(at(3.5, .4), .7, .012)
+if 4.5 in AT:      # wind over snow, a gust, the cups touched by the cold
+    x = tt(LEN[4.5]+.4); put(fol, filt(rng.normal(size=len(x)), 260, 1100)*(.55+.45*np.sin(2*np.pi*x/3.1-.6))*np.minimum(1, x/.5)*np.minimum(1, (x[-1]-x)/.8), at(4.5, 0), 0, .055); put(fol, noise(2.0, 900, 2200)*bell(2.0, 1.8), at(4.5, .35), -.4, .012); cup(at(4.5, .30), .009)
+if 7.5 in AT:      # crickets, his boots in the soil, the lantern's handle
+    x = tt(LEN[7.5]); [put(fol, np.sin(2*np.pi*f_*x)*np.clip(np.sin(2*np.pi*r_*x), 0, 1)**2*(np.sin(2*np.pi*x*q_+p_) > -.1)*np.minimum(1, x/.6)*np.minimum(1, (x[-1]-x)/.6), at(7.5, 0), c_, .0042) for f_, r_, q_, p_, c_ in ((4250, 23, .9, 0, -.7), (4620, 27, .7, 2, .6), (3980, 21, 1.1, 4, .1))]
+    walk(at(7.5, 0), at(7.5, .98), .66, .3, .055); [put(fol, np.sin(2*np.pi*2700*tt(.12))*np.exp(-tt(.12)*45), at(7.5, 0)+k*1.32+.4, .15, .006) for k in range(4)]
+if 10.5 in AT:      # the falls, closer now, and one breath of the burner
+    x = tt(LEN[10.5]+.2); put(fol, noise(LEN[10.5]+.2, 160, 4200)*np.minimum(1, x/.4)*np.minimum(1, (x[-1]-x)/.6), at(10.5, 0), -.2, .050); put(fol, noise(1.8, 90, 1300)*np.minimum(1, tt(1.8)/.08)*np.minimum(1, (1.8-tt(1.8))/.35), at(10.5, 0)+1.0, .15, .055)
+if 13.5 in AT: walk(at(13.5, 0), at(13.5, .97), .72, .2, .065)
 fol = reverb(fol, .5, .12)
 
-edge = np.minimum(1, T/.35)*np.minimum(1, (D-T)/1.6); hush = env([(0, 1), (at(4, 0)-.3, 1), (at(4, .06), .8), (at(4, .95), .8), (at(5, .1), 1), (AT[12]-.25, 1), (AT[12]+.02, .22), (AT[12]+.36, .22), (AT[12]+.50, 1), (D, 1)])
+edge = np.minimum(1, T/.35)*np.minimum(1, (D-T)/1.6); hush = env([(0, 1), (at(4, 0)-.3, 1), (at(4, .06), .8), (at(4, .95), .8), (at(5, .1), 1), (AT[12]-.25, 1), (AT[12]+.02, .22), (AT[12]+.36, .22), (AT[12]+.50, 1), (D, 1)]+([(at(4.5, .1), .8), (at(4.5, .9), .8)] if 4.5 in AT else []))
 st = dict(music=mus*.85*edge[:, None], ambience=2.2*amb*(edge*hush)[:, None], foley=2.4*fol*edge[:, None])
 # ------------------------------------------------------------------ the recorded voice: each line starts on its scene; music, air and foley step back under it
 import subprocess
-root = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); F = json.load(open(os.path.join(root, "remotion", "src", "film.json")))["film"]; nar = F.get("narration"); VO = np.zeros(N)
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); F = json.load(open(os.path.join(root, "remotion", "src", os.environ.get("FILM_JSON", "film.json"))))["film"]; nar = F.get("narration"); VO = np.zeros(N)
 if nar:
     raw = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(root, nar["file"]), "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
     for c in nar["cues"]:

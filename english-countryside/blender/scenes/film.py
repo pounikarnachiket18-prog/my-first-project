@@ -1,13 +1,13 @@
 """The film, one function per scene (numbers match docs/02 and remotion/src/film.json).
 usage: film.py SCENE outdir rx ry spp start end [step]     finished frames are skipped, so a run can be resumed"""
-import sys, os, bpy, math, time, random, numpy as np
+import sys, os, bpy, bmesh, math, time, random, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from mathutils import Vector, Matrix
 from lib import sets as S, vegetation as V, materials as M, cast, characters as ch, anim as an, props as PR
 Z = lambda P, z=0: np.column_stack([P, np.full(len(P), z)])
 FPS = 24
 if os.environ.get('LITE'): V.scatter = lambda *a, **k: None; S.country = lambda *a, **k: None; S.cottage = lambda *a, **k: None     # quick pose checks without plants
-FRAMES = {"01w": 84, "01r": 250, "04g": 132, "11a": 88, "01": 168, "01a": 84, "01b": 84, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 124, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 160, "11": 172, "14": 216, "12": 252}
+FRAMES = {"n1": 120, "n2": 100, "n3": 120, "n4": 130, "n5": 130, "01w": 84, "01r": 250, "04g": 132, "11a": 88, "01": 168, "01a": 84, "01b": 84, "02": 144, "03": 96, "04": 144, "05": 168, "06": 120, "07": 192, "08a": 126, "08b": 124, "09a": 48, "09b": 48, "09c": 48, "09d": 48, "10": 160, "11": 172, "14": 216, "12": 252}
 EXT = {"01a": 22, "01b": 60, "02": 12, "03": 29, "04": 48, "07": 29, "14": 81}; X = 0      # frames added after the original end so a scene can hold its line of the voice-over; earlier frames stay identical
 
 
@@ -619,6 +619,126 @@ def s14(n):
         if cm: q = cm.node_tree.nodes["climb"].inputs[0]; q.default_value = ss(9, 62, z) if WIDE else ss(18, 125, z); q.keyframe_insert("default_value", frame=f)
         S.keycam(cam, f, tg+Vector((0, d*math.cos(el), d*math.sin(el))), tg, focus=max(.5, d-.05), lens=40-14*ss(.1, .9, u))
     S.country(); goldlight(-62, 27); return {}
+
+# ================================================================ five extra scenes of the two-minute 16:9 cut
+def dots(name, P, r, col, e):
+    """many small glowing points as one mesh (stars)"""
+    vv, ff = [], []
+    for p, q in zip(P, r):
+        o = len(vv); vv += [(p[0]+q*a, p[1]+q*b, p[2]+q*c) for a, b, c in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]; ff += [(o+a, o+b, o+c) for a, b, c in ((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5))]
+    o = PR.mesh(name, vv, ff, glow(name, col, e), smooth=False); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
+def glow(name, col, e):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*col, 1); em.inputs[1].default_value = e; o = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], o.inputs[0]); m["hz"] = 1; return m
+def skygrad(stops, strength=1.):
+    """painted night sky: stops = [(height 0..1, colour)]"""
+    w = bpy.data.worlds.new("Night"); bpy.context.scene.world = w; nt = w.node_tree; bg = nt.nodes["Background"]; tc = M.N(nt, 'ShaderNodeTexCoord'); sp = M.N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sp.inputs[0]); nt.links.new(M.ramp(nt, sp.outputs[2], stops), bg.inputs[0]); bg.inputs[1].default_value = strength
+def sunlamp(az, el, e, col, ang=1.): l = bpy.data.lights.new("Sun", 'SUN'); l.energy = e; l.color = col; l.angle = math.radians(ang); o = S.link(bpy.data.objects.new("Sun", l)); a, q = math.radians(az), math.radians(el); o.rotation_euler = Vector((math.sin(a)*math.cos(q), math.cos(a)*math.cos(q), math.sin(q))).to_track_quat('Z', 'Y').to_euler(); return o
+def petals(n, k, box, seed=5):
+    rng = np.random.default_rng(seed); pm = M.simple("blossom", (.95, .55, .66), .5); fa = [(j, (j+1) % 8, 8) for j in range(8)]
+    for i in range(k):
+        L = rng.uniform(.016, .028); o = PR.mesh("Petal", [(L*.6*math.cos(b), L*math.sin(b), .3*L*math.sin(b)**2) for b in np.linspace(0, 6.283, 8, endpoint=False)]+[(0, 0, 0)], fa, pm); p = np.array([rng.uniform(a, b) for a, b in box]); v = rng.uniform(.35, .7); w = rng.uniform(1, 3, 3); q = rng.uniform(0, 6, 3)
+        for f in range(1, n+1+X, 4): t = (f-1)/24; o.location = (p[0]+.25*t+.2*math.sin(w[0]*t+q[0]), p[1]+.2*math.sin(w[1]*t+q[1]), p[2]-v*t); o.rotation_euler = (w[0]*t*1.5+q[0], w[1]*t*1.5+q[1], w[2]*t); o.keyframe_insert("location", frame=f); o.keyframe_insert("rotation_euler", frame=f)
+def avenue(rng, first=-7):
+    """the blossom avenue: theirs in n1, his in n5"""
+    S.terrain(); m, nt, b = M.new("lane"); g = M.N(nt, 'ShaderNodeNewGeometry'); nt.links.new(M.mix(nt, M.image(nt, "stone_pathway_col.jpg", M.scaled(nt, g.outputs[0], .55)), (1.35, 1.26, 1.04), 1., 'MULTIPLY'), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .92; PR.mesh("Path", [(-1.45, -14, .012), (1.45, -14, .012), (1.45, 60, .012), (-1.45, 60, .012)], [(0, 1, 2, 3)], m, smooth=False)
+    y = np.arange(first, 58, 4.3); T = np.concatenate([np.stack([sg*(4.3+rng.uniform(-.3, .3, len(y))), y+rng.uniform(-.4, .4, len(y))], 1) for sg in (-1, 1)]); T2 = np.concatenate([np.stack([sg*(9.5+rng.uniform(-.8, .8, len(y))), y+2+rng.uniform(-.8, .8, len(y))], 1) for sg in (-1, 1)]); old, V.STATIC = V.STATIC, True; V.scatter("Cherries", [V.tree("cherry", 5+i) for i in range(3)], Z(np.concatenate([T, T2])), (1.25, 1.55), 3, amp=0, tilt=.03); V.STATIC = old
+    P = np.concatenate([rng.uniform((-9, -9), (9, 12), (52000, 2)), rng.uniform((-9, 12), (9, 45), (30000, 2))]); P = P[np.abs(P[:,0]) > 1.42+.08*rng.random(len(P))]; V.scatter("G", [V.grass(i, .14) for i in range(6)], Z(P), (.6, 1.2), 3); Pw = feather(rng, -9, 9, -9, 12, 90, 5, 12); V.scatter("Gw", [V.grass(i, .14) for i in range(6)], Z(Pw), (.6, 1.2), 4)
+    P = rng.uniform((-3.6, -8), (3.6, 34), (9000, 2)); P = P[(np.abs(P[:,0]) > 1.6) & (rng.random(len(P)) < np.exp(-(np.abs(P[:,0])-1.6)/.9))]; V.scatter("Daff", [V.daffodil(i, i < 4) for i in range(8)], Z(P), (.85, 1.2), 5, amp=.10); P = rng.uniform((-8, -8), (8, 30), (1800, 2)); P = P[np.abs(P[:,0]) > 1.6]; V.scatter("Bells", [V.bluebell(i) for i in range(4)]+[V.daisy(i, H=.16) for i in range(4)], Z(P), (.8, 1.25), 6)
+    pm = M.simple("fallen", (.93, .58, .68), .6); vv, ff = [], []      # petals already on the stones
+    for x, y_, a, r in zip(np.where(rng.random(5200) < .5, -1, 1)*(1.5-1.3*rng.random(5200)**1.5), rng.uniform(-9, 30, 5200), rng.uniform(0, 6.28, 5200), rng.uniform(.010, .019, 5200)): o = len(vv); vv += [(x+r*math.cos(a+q)*(1 if j % 2 else .6), y_+r*math.sin(a+q)*(1 if j % 2 else .6), .0165) for j, q in enumerate(np.linspace(0, 6.283, 6, endpoint=False))]; ff.append(tuple(range(o, o+6)))
+    PR.mesh("Fallen", vv, ff, pm, smooth=False)
+def avenuelight(el): sk = S.sky("golden"); S.aim_sun(sk, 4, el); sk['sun'].data.energy = 7.5; sk['sun'].data.color = (1, .82, .58); sk['bg'].inputs[1].default_value = 1.9; S.country(); S.haze(420, (.98, .84, .72), .80, start=14); return sk
+def shaft(who, el, k=1.):
+    """a clear ray of evening sun down the lane: only the walkers stand in its way"""
+    o = sunlamp(3, el, 5.5*k, (1, .76, .46), .8); a = bpy.data.collections.new("Lit"); b = bpy.data.collections.new("Block")
+    for q in [bpy.data.objects["Path"], bpy.data.objects["Fallen"]]+[w for w in who if w.type == 'MESH']: a.objects.link(q)
+    for q in who:
+        if q.type in ('MESH', 'CURVES'): b.objects.link(q)
+    o.light_linking.receiver_collection = a; o.light_linking.blocker_collection = b
+def fill(cam, e):
+    """soft bounce that travels with the camera, so faces against the sun can be read"""
+    l = bpy.data.lights.new("Fill", 'AREA'); l.shape = 'DISK'; l.size = 2.6; l.energy = e; l.color = (1, .90, .80); o = S.link(bpy.data.objects.new("Fill", l)); o.parent = cam; o.location = (-.9, 1.0, .3); o.visible_camera = False
+def pair(A, C, n, y0, step=.43, T=.64, look=1.):
+    """two walkers in step, hand in hand, coming down the path towards -Y; returns metres walked per second"""
+    PA, PC = an.Pose(A["rig"]), an.Pose(C["rig"]); WA, WC = an.Walk(PA, step=step, T=T, stoop=5), an.Walk(PC, step=step, T=T, stoop=3); MA, MC = Matrix.Translation((-.31, y0, 0)), Matrix.Translation((.31, y0, 0)); A["rig"].matrix_world = MA; C["rig"].matrix_world = MC; ss = an.ss
+    for f in range(1, n+1+X):
+        t = (f-1)/24; k = ss(.7, 1.5, t)*(1-ss(3.9, 4.8, t))*look; h = .82+.012*math.sin(2*math.pi*t/T)
+        d = WA.pose(t+.2, look=(34*k, 2*k), eyes=(8*k, 0)); an.hand(PA, "L", Vector((.298, -d+.035+.07*math.sin(math.pi*t/T), h+.02)), (.6, .8, -.3), (.18, -.25, -1), 30, thumb=20, twist=0); PA.key(f)
+        d = WC.pose(t+.2, look=(-40*k, -7*k), eyes=(-8*k, -4*k)); an.hand(PC, "R", Vector((-.298, -d+.005+.07*math.sin(math.pi*t/T), h+.02)), (-.6, .8, -.3), (-.18, -.25, -1), 30, thumb=20, twist=0); PC.key(f)
+    return step/T
+def sn1(n):
+    rng = np.random.default_rng(71); A, C = ch.build(cast.ARTHUR), ch.build(cast.CLARA); avenue(rng); v = pair(A, C, n, 3.2); smile(A, n, .9, ((1, .45), (30, 1), (n, 1))); smile(C, n, 1., ((1, .5), (26, 1), (n, 1))); [an.blink(c["body"].data.shape_keys.key_blocks, f) for c, f in ((A, 20), (C, 44), (A, 78), (C, 100))]; petals(n, 260, ((-4, 4), (-6, 12), (.6, 5.5)))
+    cam = S.camera((0, -4, 1.4), (0, 0, 1.2), 42, 2.8, 5)
+    for f in range(1, n+1+X): t = (f-1)/24; y = 3.2-v*(t+.2-.62*.64); u = an.ss(-.6, 5.4, t); c = Vector((.95-.75*u, y-4.9+1.2*u, .75+.62*u)); S.keycam(cam, f, c, (0, y, 1.10+.16*u), focus=(Vector((0, y, 1.4))-c).length)
+    avenuelight(20); shaft([o for o in bpy.data.objects if o.name.startswith(("Clara", "Arthur"))], 30, .7); fill(cam, 110); return dict(exposure=.35)
+def sn5(n):
+    rng = np.random.default_rng(71); A, C = ch.build(cast.ARTHUR_OLD), ch.build(cast.CLARA); avenue(rng, 1.8); v = pair(A, C, n, 3.2, step=.36, T=.72, look=.0)
+    her = [o for o in bpy.data.objects if o.name.startswith("Clara") and o.type != 'ARMATURE']
+    for o in her: o.visible_camera = o.visible_diffuse = o.visible_glossy = o.visible_transmission = False      # only her shadow walks with him
+    smile(A, n, .6, ((1, .4), (n, 1)), .2); [an.blink(A["body"].data.shape_keys.key_blocks, f, .05) for f in (22, 70)]; petals(n, 220, ((-4, 4), (-7, 11), (.6, 5.5)), 8)
+    cam = S.camera((0, -4, 1.4), (0, 0, 1.2), 34, 5.6, 5)
+    for f in range(1, n+1+X): t = (f-1)/24; y = 3.2-v*(t+.2-.62*.72); u = an.ease((t-.7)/3.6); c = Vector((.10, y-6.2-.5*u, 1.35+1.15*u)); S.keycam(cam, f, c, (.12, y-1.5*u, 1.12-.62*u), focus=(Vector((0, y-.8*u, 1.3-.6*u))-c).length)
+    avenuelight(24); shaft([o for o in bpy.data.objects if o.name.startswith(("Clara", "ArthurOld"))], 31); fill(cam, 100); return dict(exposure=.35)
+def snowcap(lo=.35, hi=.8, col=(.80, .85, .93)):
+    """snow lies on whatever faces the sky"""
+    for m in bpy.data.materials:
+        if not m.node_tree or m.get("hz") or m.get("nosnow"): continue
+        nt = m.node_tree; o = next((q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'), None)
+        if not o or not o.inputs[0].links: continue
+        src = o.inputs[0].links[0].from_socket; g = M.N(nt, 'ShaderNodeNewGeometry'); sp = M.N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(g.outputs['Normal'], sp.inputs[0]); mr = M.N(nt, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); nt.links.new(sp.outputs[2], mr.inputs[0]); mr.inputs[1].default_value = lo; mr.inputs[2].default_value = hi
+        d = M.N(nt, 'ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (*col, 1); mx = M.N(nt, 'ShaderNodeMixShader'); nt.links.new(mr.outputs[0], mx.inputs[0]); nt.links.new(src, mx.inputs[1]); nt.links.new(d.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs[0])
+WINTER = {"n": (13, 5, 4), "start": (.30, .25, .2), "ang": (50, 44, 42), "ratio": (.40, .50, .50), "gnarl": (.03, .11, .16, .2), "trop": (.03, .10, .08, .0), "taper": (.75, .75, .8, .85), "H": (3.9, .058), "leaf": ("oak", 2, .085, .10), "col": ("#6e4a26", "#a5794a")}
+def sn2(n):
+    rng = np.random.default_rng(72); S.terrain(); litter("snow", None, (.80, .84, .90), r=60); cl, cr, cw = (1.2, 7.6), .06, 9.5; S.cottage((*cl, 0), cr, w=cw, gables=1, seed=1, door="#5f8a7a"); R = Matrix.Translation((*cl, 0))@Matrix.Rotation(cr, 4, 'Z'); fr = -2.7
+    PR.round_table((0, 0, 0), .42, .74); [(setattr(q, "location", (*l_, .745)), setattr(q, "rotation_euler", (0, 0, a_))) for q, l_, a_ in ((PR.mug("MugHis"), (-.17, -.10), 2.4), (PR.mug("MugHers", band="#b5654a"), (.13, -.02), .5))]; a1, a2 = [], []; PR.lathe(a1, a2, [(.001, .105), (.018, .102), (.030, .092), (.036, .080)], 20, (.13, -.02, .745)); PR.mesh("CupSnow", a1, a2, M.simple("cupsnow", (.86, .89, .95), .8))      # hers has filled with snow
+    V.SPEC["oakW"] = {**V.SPEC["oak"], **WINTER}; tr = [V.tree("oakW", 40+i, 60) for i in range(4)]; S.obj("Bare", tr[0], (-6.4, 5.0, 0), .6, 1.35); S.obj("Bare2", tr[1], (9.4, 9.0, 0), 2, 1.6); V.scatter("Bares", tr, Z(np.array([(-13, 14), (-9, 20), (13, 17), (17, 12), (-18, 9), (21, 20), (6, 22), (-3, 24)], float)), (1.3, 1.9), 5, amp=0, tilt=.03); S.drywall((6.3, 9.4, 0), (30, 6.5, 0), 1.0, 12); S.drywall((-18, 9.0, 0), (-4.1, 9.6, 0), 1.0, 13)
+    Q = rng.uniform((-9, 3.6), (7, 4.7), (26, 2)); Q = Q[np.abs(Q[:,0]-1.7) > .9]; V.scatter("Beds", [V.shrub(i, "lavender") for i in range(3)], Z(Q), (.5, .85), 7, amp=0)
+    S.country(); snowcap()
+    pl = glow("lamplight", (1, .50, .15), 2.3); x, z, ww, hh = -cw*.32, 1.45, 1.35, 1.15; go = bpy.data.objects["cot1_glass"]; gy = min(v.co.y for v in go.data.vertices if abs(v.co.x-x) < ww/2+.02 and abs(v.co.z-z) < hh/2+.02); print("glass front", gy, fr); o = PR.mesh("LitWindow", [(x-ww/2, gy-.003, z-hh/2), (x+ww/2, gy-.003, z-hh/2), (x+ww/2, gy-.003, z+hh/2), (x-ww/2, gy-.003, z+hh/2)], [(0, 1, 2, 3)], pl, smooth=False); o.matrix_world = R
+    l = bpy.data.lights.new("Spill", 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = ww, hh; l.energy = 95; l.color = (1, .55, .22); q = S.link(bpy.data.objects.new("Spill", l)); q.location = R@Vector((x, fr-.30, z)); q.rotation_euler = (R.to_3x3()@Vector((0, -1, -.45))).to_track_quat('-Z', 'Y').to_euler()
+    H = ch.build(cast.ARTHUR)
+    Ph = an.Pose(H["rig"]); sk_ = M.simple("shade", (.012, .008, .006), .9); nt = sk_.node_tree; ou = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); ge = M.N(nt, 'ShaderNodeNewGeometry'); sp = M.N(nt, 'ShaderNodeSeparateXYZ'); nt.links.new(ge.outputs[0], sp.inputs[0]); gt = M.N(nt, 'ShaderNodeMath', operation='GREATER_THAN'); nt.links.new(sp.outputs[2], gt.inputs[0]); gt.inputs[1].default_value = z-hh/2+.01; tr_ = M.N(nt, 'ShaderNodeBsdfTransparent'); mx = M.N(nt, 'ShaderNodeMixShader'); nt.links.new(gt.outputs[0], mx.inputs[0]); nt.links.new(tr_.outputs[0], mx.inputs[1]); bk = M.N(nt, 'ShaderNodeEmission'); bk.inputs[0].default_value = (.03, .012, .006, 1); nt.links.new(bk.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], ou.inputs[0])
+    for q in [q for q in bpy.data.objects if q.name.startswith("Arthur") and q.type == 'MESH']:
+        q.data.materials.clear(); q.data.materials.append(sk_); q.visible_shadow = False; bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < .70], context='VERTS'); bm.to_mesh(q.data) if len(bm.verts) and not q.data.shape_keys else None; bm.free()
+    for q in [q for q in bpy.data.objects if q.name.startswith("Arthur") and (q.type == 'CURVES' or any(w in q.name for w in ("boot", "sole")))]: q.hide_render = True
+    hz_ = H["rig"].data.bones["head"]; hp = H["rig"].matrix_world@hz_.head_local; cv, cf = [], []; PR.lathe(cv, cf, [(.001, .0), (.075, .02), (.098, .08), (.104, .14), (.088, .20), (.05, .232), (.001, .24)], 24, (hp.x, hp.y-.02, hp.z)); cap = PR.mesh("ArthurCap", cv, cf, sk_); cap.visible_shadow = False; cap.parent = H["rig"]; cap.parent_type = 'BONE'; cap.parent_bone = "head"; cap.matrix_parent_inverse = (H["rig"].matrix_world@H["rig"].pose.bones["head"].matrix@Matrix.Translation((0, hz_.length, 0))).inverted()
+    H["rig"].matrix_world = R@Matrix.Translation((x, gy-.0045, -.02))@Matrix.Diagonal((1, .0012, 1, 1))@Matrix.Rotation(math.radians(14), 4, 'Z')
+    for f in range(1, n+1+X, 3): t = (f-1)/24; an.stand(Ph, lean=5, breath=math.sin(t*1.4)); [an.rest_arm(Ph, q_, fwd=.05, out=.05, bend=.3) for q_ in "LR"]; an.head_look(Ph, pitch=6+16*an.ss(1.2, 2.8, t)); Ph.key(f)
+    fm = glow("flake", (.80, .87, 1.), .9); base = PR.mesh("Flake", [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)], fm, smooth=False); fo = base; base = base.data; bpy.data.objects.remove(fo)
+    for i in range(900):
+        o = S.obj("Fl", base, sc=float(rng.uniform(.006, .013))); o.visible_shadow = False; p = rng.uniform((-6, -3.0, -1.5), (6, 7, 6)); v = rng.uniform(.55, .9); w, h = rng.uniform(.6, 1.6), rng.uniform(0, 6)
+        for f in range(1, n+1+X, 6): t = (f-1)/24; o.location = (p[0]+.22*t+.14*math.sin(w*t+h), p[1]+.10*math.sin(w*t*1.2+h), p[2]+4-v*t if p[2] < 0 else p[2]-v*t+.8); o.keyframe_insert("location", frame=f)
+    skygrad([(.0, (.050, .075, .150)), (.35, (.016, .030, .080)), (1., (.005, .010, .035))], 1.5); sunlamp(215, 40, .5, (.55, .70, 1.), 2.); S.haze(160, (.045, .070, .140), 1., start=10)
+    cam = S.camera((0, -3, 1.4), (0, 0, 1.3), 38, 2.8, 3)
+    for f in range(1, n+1+X, 2): u = an.ss(-.6, 4.7, (f-1)/24); c = Vector((.42-.20*u, -1.28+.24*u, 1.05+.10*u)); S.keycam(cam, f, c, Vector((-.35, 4.0, 1.30)).lerp(Vector((-.75, 4.0, 1.42)), u), focus=1.27*(1-an.ease(u*1.15-.15))+6.0*an.ease(u*1.15-.15))
+    return dict(exposure=.55)
+def sn3(n):
+    rng = np.random.default_rng(73); S.terrain(); PR.soil(-30, -12, 30, 40, 380, amp=.03); A = ch.build(cast.ARTHUR); P = an.Pose(A["rig"]); W = an.Walk(P, step=.42, T=.66, stoop=6); v = W.step/W.T; MW = wm(-1.9, .55, 78); A["rig"].matrix_world = MW; ss, ease = an.ss, an.ease
+    fr, ge = [], []; [PR.lathe(fr, ge, pr, 20) for pr in ([(.001, 0), (.062, 0), (.066, .02), (.050, .032)], [(.052, .170), (.060, .178), (.030, .215), (.012, .225), (.001, .226)])]
+    for a in range(4): PR.tube(fr, ge, [(.054*math.cos(a*1.571), .054*math.sin(a*1.571), .02), (.054*math.cos(a*1.571), .054*math.sin(a*1.571), .18)], .004)
+    PR.tube(fr, ge, [(.05*math.cos(q), 0, .20+.10*math.sin(q)) for q in np.linspace(0, math.pi, 12)], .0035); L = PR.mesh("Lantern", fr, ge, M.simple("lampiron", (.05, .05, .045), .4)); g1, g2 = [], []; PR.lathe(g1, g2, [(.001, .04), (.016, .05), (.020, .085), (.008, .125), (.001, .135)], 16); fl = PR.mesh("Flame", g1, g2, glow("flame", (1, .50, .14), 60)); fl.visible_shadow = False
+    l = bpy.data.lights.new("LampLight", 'POINT'); l.energy = 80; l.color = (1, .55, .22); l.shadow_soft_size = .05; lo = S.link(bpy.data.objects.new("LampLight", l))
+    for f in range(1, n+1+X):
+        t = (f-1)/24; d = W.pose(t+.3, look=(-14*ss(1.6, 2.6, t), 6-24*ss(1.8, 3.0, t)), eyes=(-4, -4*ss(1.8, 3, t))); an.hand(P, "R", Vector((-.27, -d-.22, 1.02+.012*math.sin(t*9.5))), (-.8, .6, -.3), (0, -.75, -.5), 58, thumb=34); P.key(f); gp = MW@an.grip(P, "R"); BM = Matrix.Translation(gp-Vector((0, 0, .298)))@Matrix.Rotation(.10*math.sin(t*4.7), 4, 'Y'); keyob(L, f, BM); keyob(fl, f, BM); lo.location = BM@Vector((0, 0, .10)); lo.keyframe_insert("location", frame=f); l.energy = 80*(1+.07*math.sin(f*1.9)); l.keyframe_insert("energy", frame=f)
+    smile(A, n, .5, ((1, .2), (n, 1)), .1)
+    Xg, Yg = np.meshgrid(np.arange(-28, 29, 1.75), np.arange(-9, 38, 1.9)); T = np.stack([Xg.ravel(), Yg.ravel()], 1)+rng.normal(size=(Xg.size, 2))*.07; pth = np.abs(math.sin(math.radians(78))*(T[:,1]-.55)+math.cos(math.radians(78))*(T[:,0]+1.9)); T = T[(pth > .62) | (np.abs(T[:,0]) > 7)]; T = T[~((np.abs(T[:,0]-.3) < 1.3) & (T[:,1] < -.4) & (T[:,1] > -7))]; rows("Rows", T, [None]*len(T)); field_edge(rng, (-30, -12, 30, 40)); S.country(); S.tower((6, S.HILL[1]-14, float(S.height(6, S.HILL[1]-14))-1), 2.0)
+    base = PR.mesh("FF", [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)], glow("firefly", (1, .60, .10), 7), smooth=False); fo = base; base = base.data; bpy.data.objects.remove(fo)
+    for i in range(420):      # fireflies wander among the whips, then lift until they are stars
+        y = rng.uniform(-3, 26); o = S.obj("Fire", base); o.visible_shadow = o.visible_diffuse = False; p = Vector((rng.uniform(-3-.55*(y+6), 3+.55*(y+6)), y, rng.uniform(.25, 1.7))); w = rng.uniform(.7, 1.9, 3); q = rng.uniform(0, 6.28, 3); t0 = rng.uniform(.3, 2.8); up = rng.uniform(1.6, 3.6); r = rng.uniform(.010, .016)*(1+.08*max(0, y))
+        for f in range(1, n+1+X, 3): t = (f-1)/24; k = max(0, t-t0); o.location = p+Vector((.35*math.sin(w[0]*t+q[0]), .3*math.sin(w[1]*t+q[1]), .18*math.sin(w[2]*t+q[2])+.42*up*k*k/(1+.25*k))); o.scale = (r*(.55+.45*math.sin(2.6*w[0]*t+q[2])),)*3; o.keyframe_insert("location", frame=f); o.keyframe_insert("scale", frame=f)
+    k = 800; a = rng.uniform(-1.3, 1.3, k); e = np.arcsin(rng.uniform(.10, .98, k)); D = 1400; dots("Stars", np.stack([D*np.sin(a)*np.cos(e), D*np.cos(a)*np.cos(e), D*np.sin(e)], 1), 1.0+1.7*rng.random(k)**6, (.85, .90, 1.), 7)
+    skygrad([(.0, (.95, .42, .16)), (.07, (.62, .26, .24)), (.20, (.16, .13, .30)), (.5, (.030, .050, .150)), (1., (.010, .018, .070))], .62); sunlamp(205, 34, 1.5, (.60, .66, 1.), 3.); S.haze(500, (.34, .20, .24), .55, start=15)
+    cam = S.camera((0, -5, 1.4), (0, 0, 1.2), 34, 2.8, 5)
+    for f in range(1, n+1+X): t = (f-1)/24; x = -1.9+v*(t-.12)*.92; u = ease((t-1.6)/3.3); c = Vector((.15+.35*x, -4.7-.3*u, 1.0-.12*u)); S.keycam(cam, f, c, Vector((.25+.55*x, .6, 1.12)).lerp(Vector((.35+.5*x, 6, 5.6)), u), focus=5.2+7*u)
+    return dict(exposure=.65)
+def sn4(n):
+    """2012: the opening valley again, and something new in its sky"""
+    s01w(n); old = bpy.context.scene.camera; bpy.data.objects.remove(old); B = PR.balloon(); fl = B["flame"]; ss = an.ss
+    for f in range(1, n+1+X):
+        t = (f-1)/24; keyob(B["root"], f, Matrix.Translation(Vector((13.5-1.5*t, 74-1.6*t, 11.5+2.5*t+.12*t*t)))@Matrix.Rotation(.5+.06*t, 4, 'Z')@Matrix.Rotation(.02*math.sin(t*1.1), 4, 'X')); burn = ss(1.0, 1.15, t)*(1-ss(2.7, 2.9, t)); fl.scale = (1.3, 1.3, max(.001, 1.4*burn*(1+.14*math.sin(f*2.7)))); fl.keyframe_insert("scale", frame=f); B["light"].data.energy = 5200*burn*(1+.2*math.sin(f*2.7)); B["light"].data.keyframe_insert("energy", frame=f)
+    cam = S.camera((0, -7, 2), (0, 20, 5), 30, 8, 24)
+    for f in range(1, n+1+X): u = ss(-.8, 5.8, (f-1)/24); S.keycam(cam, f, Vector((-1.5+1.7*u, 1.5+3.0*u, 1.55+1.5*u)), Vector((1.5, 30, 6.0)).lerp(Vector((2.3, 30, 11.0)), u), focus=30)
+    sun = next(o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SUN'); a, e = math.radians(238), math.radians(23); sun.rotation_euler = Vector((math.sin(a)*math.cos(e), math.cos(a)*math.cos(e), math.sin(e))).to_track_quat('Z', 'Y').to_euler(); sun.data.color = (1, .78, .50); sun.data.energy = 6.2; S.haze(620, (.92, .84, .76), .80, start=20); return dict(exposure=.12)
 
 def open_ends():
     """cameras and props are keyed every few frames: run the first and last step straight on, so no shot brakes into its cut"""

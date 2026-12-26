@@ -23,3 +23,17 @@ The user asked for the car, the flight between the trees, the grave with flowers
 
 **Sound:** the user's own voice recording is 1.16× quicker at its natural pitch and sits 20–30 dB above the rest. The score, air and foley are synthesised by
 `audio/build_film_audio.py` and balanced by `audio/finish_mix.py`.
+
+## The two-minute 16:9 cut (`remotion/src/film_long.json`, 3600 frames at 30 fps)
+
+Same scenes as the 100-second film, dressed and framed for widescreen, plus five wordless chapters. The voice-over is unchanged; music and natural sound carry the new shots.
+
+| Chapter | Shot | Frames | Picture | Idea |
+|---|---|---|---|---|
+| 3.5 | n1 | 120 | Henry and Emily hand in hand under cherry blossom | the last happy spring; dips to black |
+| 4.5 | n2 | 100 | winter night, two cups on the garden table, his shape in the lit window | hers has filled with snow |
+| 7.5 | n3 | 120 | Henry walks the new rows with a lantern | fireflies rise and become the stars |
+| 10.5 | n4 | 130 | the opening valley again, a balloon lifting over the bridge | the world is about to find out |
+| 13.5 | n5 | 130 | old Henry walks the blossom lane alone | his shadow and hers, side by side |
+
+Build: `WIDE=1 film.py n1 ...`; audio with `FILM_JSON=film_long.json`; colour with `FILM_JSON=src/film_long.json`.
