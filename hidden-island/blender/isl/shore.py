@@ -20,8 +20,10 @@ SHOE = [(0, .038, .050, .056, 1.), (0, -.050, .043, .048, 1.), (0, -.006, .036, 
 BARE = [(.004, .062, .050, .046, 1.), (.022, -.005, .022, .070, .60), (.002, -.100, .038, .044, 1.05)]+[(x, y, r, r*1.12, 1.) for x, y, r in ((-.034, .142, .0205), (.000, .150, .0140), (.026, .141, .0125), (.047, .125, .0115), (.063, .104, .0105))]
 class Sand:
     """A fine sheet of sand over the shelf. Prints are pressed in at the moment a foot lands, with a raised rim."""
-    def __init__(s, sh, a0, a1, b0, b1, step=.06, lift=.05, hole=None):
-        s.sh = sh; a = np.arange(a0, a1+1e-6, step); b = np.arange(b0, b1+1e-6, step); A, B = np.meshgrid(a, b, indexing='ij'); s.A, s.B = A, B; na, nb = A.shape; X = sh.e.x+sh.u.x*A+sh.v.x*B; Y = sh.e.y+sh.u.y*A+sh.v.y*B
+    def __init__(s, sh, a0, a1, b0, b1, step=.06, lift=.05, hole=None, fine=None):
+        s.sh = sh; a = np.arange(a0, a1+1e-6, step); b = np.arange(b0, b1+1e-6, step)
+        if fine: f0, f1, f2, f3, fs = fine; cut = lambda x, lo, hi: np.concatenate([x[x < lo-step*.5], np.arange(lo, hi, fs), x[x > hi+step*.3]]); a = cut(a, f0, f1); b = cut(b, f2, f3)      # one sheet, close-meshed where the prints are: no edge to see
+        A, B = np.meshgrid(a, b, indexing='ij'); s.A, s.B = A, B; na, nb = A.shape; X = sh.e.x+sh.u.x*A+sh.v.x*B; Y = sh.e.y+sh.u.y*A+sh.v.y*B
         Z = sh.z(X, Y); Z = np.where(np.isnan(Z), -3, Z); rs = np.random.RandomState(4); n1 = nfbm(A*1., B*1., 1/1.1, 5, 4); n2 = nfbm(A*1., B*1., 1/.28, 9, 3); dry = np.clip((Z-.25)/.5, 0, 1); ed = np.minimum(np.minimum(A-a0, a1-A), np.minimum(B-b0, b1-B)); m = min(1.2, (a1-a0)*.12); k = np.clip(ed/m, 0, 1); k = k*k*(3-2*k)
         s.Z = Z+sh.soft(A, B)*1+(.035*n1+.012*n2)*(.25+.75*dry)+lift*k-(1-k)*.18
         if hole: h0, h1, h2, h3 = hole; q = np.minimum(np.minimum(A-h0, h1-A), np.minimum(B-h2, h3-B)); s.Z -= .09*np.clip(q/.25, 0, 1)

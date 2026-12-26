@@ -83,11 +83,11 @@ def ashore():   # up the sand together, every head turning a different way
     return f
 TRACK = lambda s: (4.4+.30*s, -2.6+.95*s)      # barefoot, long stride, out of the sea and into the trees
 def tracks():   # Ben stops. These are not ours.
-    A, sea, h, sh, E = coast(); K = (4.6, 7.6, -1.35, 1.35); co = Sand(sh, -5, 13, -9, 9, .06, hole=(K[0]+.15, K[1]-.15, K[2]+.15, K[3]-.15)); fi = Sand(sh, *K, .014, .055); litter(sh, 1.2, 9, -5, 5, 200, keep=lambda a, b: abs(a-5.35) < .5 and abs(b) < 1.4); be = cast('sailor_ben'); jo = cast('sailor_joe'); c = camera((0, 0, 3), (0, 1, 3), 30); M = []
+    A, sea, h, sh, E = coast(); fi = Sand(sh, -5, 13, -9, 9, .06, fine=(4.2, 7.8, -3.4, 2.8, .015)); litter(sh, 1.2, 9, -5, 5, 200, keep=lambda a, b: abs(a-5.35) < .5 and abs(b) < 1.4); be = cast('sailor_ben'); jo = cast('sailor_joe'); c = camera((0, 0, 3), (0, 1, 3), 30); M = []
     for i in range(-3, 9): s = i*.62; a = 5.35+.10*s; b = 1.0-.93*s; sd = 1 if i % 2 else -1; da, db = .107, -.994; M.append((-9, a+db*sd*.13, b-da*sd*.13, da, db, sd, 1.75, .085, BARE))
-    g = gait_to(be, sh, lambda d: (3.1+d*.97, .30-.05*d), -1.2, 1.7, 1.75, extra=.045); g2 = gait_to(jo, sh, lambda d: (.9+d*.97, -.75), -1.2, 3.0, 2.3, extra=.045); Pn = g.prints(-1.3, 5, 1.08, .026)+g2.prints(-1.3, 5, 1.1, .026); co.prints(Pn+M); fi.prints(Pn+M); fill = area(sh.w(7.6, 1.6, 2.7), sh.w(4.8, .2, 1.2), 1.8, 110, '#cfe3e8')
+    g = gait_to(be, sh, lambda d: (3.1+d*.97, .30-.05*d), -1.2, 1.7, 1.75, extra=.045); g2 = gait_to(jo, sh, lambda d: (.9+d*.97, -.75), -1.2, 3.0, 2.3, extra=.045); Pn = g.prints(-1.3, 5, 1.08, .026)+g2.prints(-1.3, 5, 1.1, .026); fi.prints(Pn+M); fill = area(sh.w(7.6, 1.6, 2.7), sh.w(4.8, .2, 1.2), 1.8, 110, '#cfe3e8')
     def f(t):
-        world(t, sea, h, E, (-56, 316)); co.at(t); fi.at(t); dn = sm(t, 1.35, .5); cr = sm(t, 2.15, .75); up = sm(t, 3.5, .5); lk = 24*osc(t, 3, .9)*(1-dn); hd = (-4+24*dn+4*cr-34*up, 0, lk+18*up)
+        world(t, sea, h, E, (-56, 316)); fi.at(t); dn = sm(t, 1.35, .5); cr = sm(t, 2.15, .75); up = sm(t, 3.5, .5); lk = 24*osc(t, 3, .9)*(1-dn); hd = (-4+24*dn+4*cr-34*up, 0, lk+18*up)
         g.at(t, lean=12*cr*(1-.5*up), head=hd, **(dict(bob=-.05-.20*cr, hl=mixv((-.30, -.05, .62), (-.20, -.34, .50), cr), hr=mixv((.30, -.05, .62), (.16, -.42, .34), cr)) if t > 1.7 else {})); act(be, t, [(0, 'calm'), (1.5, 'worry'), (2.3, 'shock'), (3.6, 'worry')], look=((0, (.3, .2)), (1.3, (0, -.7)), (3.5, (-.5, .2))), blink=(.6, 1.35, 3.4)); g2.at(t, look=-10+14*sm(t, 2.4, .6)); act(jo, t, [(0, 'calm'), (2.9, 'worry')], look=((0, (0, 0)), (2.6, (.1, -.6))), blink=(1.2, 2.9))
         q = ease(t, .3, 2.6); z = sh.g(6.6, 0); w = lerp(sh.w(6.75, -.55, z+1.75), sh.w(7.45, 0, z+1.02), ease(t, 1.0, 3.0)); fly(c, w, lerp(sh.w(5.15, .05, z+.05), sh.w(4.75, .20, z+.50), ease(t, 1.0, 3.0)), 27, .4*math.sin(t*.9)); focus(c, lerp(sh.w(5.6, 0, z), sh.w(4.8, .2, z+1.1), sm(t, 1.3, .8)), 2.8)
     return f
