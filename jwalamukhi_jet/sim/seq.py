@@ -28,6 +28,7 @@ CM = {}
 def cmap(q): k = (q.get('seed', 7),); CM.setdefault(k, clouds(seed=k[0])['map'].astype(f4)); return CM[k]
 def project(P, J, w, h): R = np.array(J['R']); q = (np.asarray(P, float).reshape(-1, 3) - np.array(J['cam'])) @ R; f = h / 2 / np.tan(np.radians(J['fov']) / 2); z = -q[:, 2]; return w / 2 + q[:, 0] / np.maximum(z, .01) * f, h / 2 - q[:, 1] / np.maximum(z, .01) * f, z, f
 def volume(x, z, J, ash, N, scale, spp=2):
+    if J.get('clouds') and J['clouds']['th'] > 3000: scale = min(scale, .3)                # soft ash haze holds no fine detail
     h, w = z.shape; H_, W_ = int(h * scale), int(w * scale); L = J['lights']; moon = np.array(L['moon'], float); moon /= np.linalg.norm(moon); mc, sk = np.array(L['mcol'], float), np.array(L['sky'], float); q = J.get('clouds'); fl = J.get('flash', 0.); S = []
     VV = np.array([c[:4] for c in CHAIN], float); FL = None
     if J.get('chain'):
@@ -53,6 +54,8 @@ def volume(x, z, J, ash, N, scale, spp=2):
     m = z < 320; ker = np.ones((15, 15), np.uint8)
     if m.any() and not m.all(): zf = np.where(m, 0, z).astype(f4); zf = np.where(m, np.maximum(cv2.dilate(zf, ker), 0), zf); zf = np.where(zf < 1, 5e4, zf)
     else: zf = z
+    if q and q['th'] > 3000: zf = np.minimum(zf, 9000.).astype(f4)          # inside the ash nothing farther shows
+    if m.any() and not m.all(): deep = cv2.erode(m.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0; zf = np.where(deep, 1., zf).astype(f4)   # never seen, do not trace
     o, A = run(zf, spp)
     if m.any():
         s = cv2.GaussianBlur(m.astype(f4), (0, 0), .8); s = np.clip((s - .12) / .76, 0, 1); s = s * s * (3 - 2 * s)
