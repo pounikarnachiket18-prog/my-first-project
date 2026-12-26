@@ -155,7 +155,7 @@ def boat():
         for y in (.15, .5, .82, 1.15, 1.5): cn.append((-math.cos(a)*.60, y, 1.60+.30*math.sin(a)-(.03 if y in (.5, 1.15) else 0)))
     m = M.cloth("canopy", "#e8dcc4", "plain", rough=.8); c = mesh("canopy", cn, [(i*5+j, i*5+j+1, i*5+6+j, i*5+5+j) for i in range(12) for j in range(4)], m, True); s = c.modifiers.new("t", 'SOLIDIFY'); s.thickness = .012; s = c.modifiers.new("s", 'SUBSURF'); s.render_levels = 2; O.append(c); G = group(O, (0, 0, 0)); G.name = "boat"; C = flower_protos(); q = scatter("bgar", [(-math.cos(a)*.62, y, 1.60+.31*math.sin(a)) for y in (.13, 1.52) for a in np.linspace(0, math.pi, 34)], C["gold"], (.9, 1.2), tilt=1.5); q.parent = G; return G
 def lake():
-    iv, pk, sd = stone("ivory"), stone("pink"), stone("sand"); g = GOLD(); E = {"water": water("lakew", "#15505c", .55, .55, .02)}; mesh("lake", [(-160, -260, 0), (160, -260, 0), (160, 30, 0), (-160, 30, 0)], [(0, 1, 2, 3)], E["water"])
+    iv, pk, sd = stone("ivory"), stone("pink"), stone("sand"); g = GOLD(); E = {"water": water("lakew", "#15505c", .55, .55, .02)}; mesh("lake", [(-620, -330, 0), (620, -330, 0), (620, 30, 0), (-620, 30, 0)], [(0, 1, 2, 3)], E["water"])
     for i in range(12): box("ghat", (0, .9+i*.42, -.28+i*.165), (46, .44, .30), sd, .015)     # steps climb towards +y
     mesh("top", [(-23, 5.7, 1.68), (23, 5.7, 1.68), (23, 30, 1.68), (-23, 30, 1.68)], [(0, 1, 2, 3)], sd); 
     for sx in (-1, 1): chhatri(iv, g, (sx*5.6, 7.0, 1.68), 1.25, 2.5); group(arcade(5, iv, pk, 2.4, 4.0, carved=.8), (sx*13.5, 9.0, 1.68), 0); shrine("nandi" if sx < 0 else "ganesha", 1.25, (sx*5.6, 7.0, 1.68), 0, iv, .7, .7, True, 40); sc("elephant", 2.3, (sx*4.55, 11.2, 1.68), 90); sc("temple0" if sx < 0 else "temple2", 19, (sx*30, -100, .4), 180); box("tb", (sx*30, -100, 0), (17, 17, 1.0), iv, .05)
@@ -165,7 +165,7 @@ def lake():
     box("wpbase", (0, -98, .1), (34, 12, 1.2), iv, .05); dome(iv, g, 3.0, "wpd", (0, -98, 13.2)); [chhatri(iv, g, (sx*x, -97, z), 1.5, 2.6) for sx in (-1, 1) for x, z in ((14, 4.9), (8, 9.1))]
     hm = M.simple("hill", srgb("#6d6f8c"), 1.); 
     for i, (y, h, c) in enumerate(((-170, 24, "#58607c"), (-215, 44, "#7f83a3"), (-255, 60, "#a59db4"))):
-        xs = np.linspace(-190, 190, 90); z = h*(.45+.35*np.sin(xs*.021+i*2.1)+.20*np.sin(xs*.057+i)+.06*np.sin(xs*.16+i*3)); V = [(x, y, 0) for x in xs]+[(x, y, max(1, q)) for x, q in zip(xs, z)]; mesh("hill", V, [(j, j+1, j+91, j+90) for j in range(89)], M.simple(f"hill{i}", srgb(c), 1.))
+        xs = np.linspace(-570, 570, 270); ys = y+np.clip((np.abs(xs)-190)/380, 0, 1)**1.5*190; z = h*(.45+.35*np.sin(xs*.021+i*2.1)+.20*np.sin(xs*.057+i)+.06*np.sin(xs*.16+i*3)); V = [(x, w, 0) for x, w in zip(xs, ys)]+[(x, w, max(1, q)) for x, w, q in zip(xs, ys, z)]; mesh("hill", V, [(j, j+1, j+271, j+270) for j in range(269)], M.simple(f"hill{i}", srgb(c), 1.))
     C = flower_protos(); P = np.c_[r.normal(size=60)*5+np.sign(r.random(60)-.5)*8, -r.uniform(1, 13, 60), np.full(60, .03)]; scatter("lot", P, C["lotus"], (.9, 1.4), tilt=.05); pad = M.simple("pad", srgb("#3f6a34"), .4); pd = protos("pads", [lathe("pad", [(0, .0), (.10, .001), (.24, .004), (.27, .018)], pad, 24)]); Q = P[r.integers(0, 60, 220)]+np.c_[r.normal(size=(220, 2))*.6, np.zeros(220)-.018]; scatter("pdz", Q, pd, (.7, 1.4), tilt=.0)
     E["boat"] = boat(); sky("belfast_sunset_puresky", .50, 20, "#ffdcc4", 1.3); sun((76, 0, 170), 4.6, "#ffa75e", 1.5); return E
 # ------------------------------------------------------------------ 5. JACARANDA WALK

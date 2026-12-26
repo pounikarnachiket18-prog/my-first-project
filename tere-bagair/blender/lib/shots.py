@@ -36,7 +36,7 @@ def hold(I, H, d, z=1.05, gap=.0):
     for S_, q in (("R", 1), ("L", -1)): I.hand(S_, m+s*.10*q*-1+d*.10, -d+V((0, 0, .10)), V((0, 0, 1)), 40)
     for S_, q in (("R", 1), ("L", -1)): H.hand(S_, m+s*.10*q-d*.11-V((0, 0, .035)), d, V((0, 0, -1)), 30)
 def embrace(I, H, d):
-    s = V((d.y, -d.x, 0)); hb = H.w("spine02"); I.hand("R", hb-d*.13-s*.02+V((0, 0, -.02)), (s*.9+V((0, 0, .2))), -d, 12, elbow=(-1, .2, -.4)); I.hand("L", hb-d*.12+s*.05+V((0, 0, -.18)), (-s*.95+V((0, 0, .1))), -d, 12, elbow=(1, .2, -.5)); ib = I.w("spine01"); H.hand("L", ib-d*.105-s*.10*1+V((0, 0, .02)), V((0, 0, 1))+d*.1, -d, 14, elbow=(.8, .1, -.8)); H.hand("R", ib-d*.105+s*.10+V((0, 0, .02)), V((0, 0, 1))+d*.1, -d, 14, elbow=(-.8, .1, -.8))
+    s = V((d.y, -d.x, 0)); hb = H.w("spine02"); [I.hand(S_, hb+s*q*.178-d*.015+V((0, 0, z_)), -d*.92-s*q*.36+V((0, 0, .06)), s*q-d*.25, 20, elbow=(q, .3, -.5)) for S_, q, z_ in (("R", -1, -.15), ("L", 1, -.17))]; ib = I.w("spine01"); H.hand("L", ib-d*.105-s*.10*1+V((0, 0, .02)), V((0, 0, 1))+d*.1, -d, 14, elbow=(.8, .1, -.8)); H.hand("R", ib-d*.105+s*.10+V((0, 0, .02)), V((0, 0, 1))+d*.1, -d, 14, elbow=(-.8, .1, -.8))
 def petal(E, p, rot, s=1., key="hero"):
     SHOWN.add(key); o = E.get(key)
     if o is None: o = E[key] = W.petal("heropetal"+key, W.leafy("heropetal", "#b30f2b", "#d2233f", .4, .4), .050, .025, .7, .8, 15, 19)
