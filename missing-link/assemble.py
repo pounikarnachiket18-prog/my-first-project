@@ -1,8 +1,9 @@
 """usage: assemble.py framesdir out.mp4 [--step 3 --size 1080x1920 --crf 16]   joins the shots with 8-frame dissolves; the last shot dissolves into the first, so the film loops"""
 import sys, os, argparse, subprocess, numpy as np, cv2
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), p) for p in ('blender', '../village-dam/blender')]
-ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--step', type=int, default=1); ap.add_argument('--size', default='1080x1920'); ap.add_argument('--crf', default='16'); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--step', type=int, default=1); ap.add_argument('--size', default='1080x1920'); ap.add_argument('--crf', default='16'); ap.add_argument('--rain', action='store_true', help='draw the rain here (leave out when speedup.py runs next: it draws it)'); a = ap.parse_args()
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blender')); import mlshots as S
+import rain as R; n0 = 0
 W, H = map(int, a.size.split('x')); names = list(S.SH); N = {k: round(S.SH[k][0] * S.OF) for k in names}; tot = sum(N.values()); X = 4
 def load(k, f):
     if a.step > 1: f = min(max(round(f / a.step) * a.step, 0), (N[k] + 4) // a.step * a.step)
@@ -16,5 +17,6 @@ for i, k in enumerate(names):
         I = load(k, f)
         if f < X: w = (f + X + .5) / (2 * X); I = I * w + load(pv, N[pv] + f) * (1 - w)
         elif f >= N[k] - X: w = (f - N[k] + X + .5) / (2 * X); I = I * (1 - w) + load(nx, f - N[k]) * w
-        ff.stdin.write(np.clip(I + .5, 0, 255).astype(np.uint8).tobytes())
+        if a.rain: I = R.rain(I, n0 / S.OF, R.amount(n0))
+        n0 += 1; ff.stdin.write(np.clip(I + .5, 0, 255).astype(np.uint8).tobytes())
 ff.stdin.close(); assert ff.wait() == 0; print('frames', tot, 'seconds', round(tot / S.OF, 2))

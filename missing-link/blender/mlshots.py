@@ -21,15 +21,19 @@ SH = {
  'M': (4.8, [(0, (-46, -72, D + 34), (0, -8, D), 56), (1, (-22, -86, D + 22), (3, -4, D + 2), 56)]),
  'N': (3.8, [(0, (-62, -64, D + 34), (-34, -17, D), 54), (1, (-32, -62, D + 27), (-14, -17, D), 54)]),
  'O': (3.4, [(0, (66, -76, D + 62), (6, -16, D - 2), 58), (1, (78, -56, D + 50), (20, -16, D - 2), 58)]),
+ 'S': (3.6, [(0, (-40, 262, 158), (-300, 104, 142), 60), (1, (-78, 212, 134), (-300, 84, 146), 60)]),
+ 'R': (3.6, [(0, (66, -56, D + 17), (-30, -13, D + 3), 56), (1, (24, -52, D + 11), (-78, -13, D + 5), 56)]),
  'P': (5.4, [(0, (344, -216, 276), (26, 4, 108), 67), (1, (286, -276, 204), (18, 6, 114), 66)]),
  'Q': (6.8, [(0, (172, 18.4, D + 17), (240, 17.4, D + 6), 60), (.42, (252, 18, D + 10), (320, 17.6, D + 10), 58), (.72, (311, 18, D + 5.2), (380, 18, D + 6), 58), (1, (372, 18, D + 4.6), (444, 18, D + 5.2), 62)]),
 }
 T0 = {}; _t = 0.
-for k, v in SH.items(): T0[k] = _t; _t += v[0]
+for k, v in SH.items():
+    T0[k] = _t; _t += v[0] * (k not in 'SR')      # the monsoon shots were added late and must not shift the others' clocks
 DUR = _t
+RAIN = 'GISR'            # monsoon shots; the falling rain itself is drawn in rain.py
 def cam(s, u):
     K = SH[s][1]; x = [k[0] for k in K]; f = lambda i: Pch(x, np.array([np.atleast_1d(k[i]) for k in K], float), extrapolate=True)(u); P, T, F = f(1), f(2), f(3)[0]
-    if s in 'BCFGILOP': P = P + np.array([.6 * math.sin(3.1 * u + 1), .5 * math.sin(2.3 * u), .5 * math.sin(2.7 * u + 2)])      # barely noticeable drone drift
+    if s in 'BCFGILOPRS': P = P + np.array([.6 * math.sin(3.1 * u + 1), .5 * math.sin(2.3 * u), .5 * math.sin(2.7 * u + 2)])      # barely noticeable drone drift
     return P, T, F
 def steps(v):
     """climbing form: hold while the lift hardens, then jump one lift"""

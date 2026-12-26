@@ -3,6 +3,7 @@ import numpy as np, math
 from valley import *
 from valley import Valley
 import valley, machines as K
+from mlshots import RAIN as S_RAIN
 PADZ, PITZ, FTOP = 17., 10., 18.                      # ground at the pylons, pit floor, footing top
 SEG = 9.75; E0 = 3.75; NS = 15                        # deck segment length (~9 m), half pier table, segments per arm
 en = lambda n: E0 + SEG * n
@@ -137,9 +138,9 @@ class Film(Valley):
         def man(p, x, y, z, a, bob=0.): o = dup(W_[p], (x, y, z), a); w.up.append(lambda t, S, o=o, a=a, f=q.uniform(0, 6): setattr(o, 'rotation_euler', (0, .05 * math.sin(2.2 * t + f) if bob else 0, a + .12 * math.sin(.9 * t + f)))); return o
         for o in W_: o.location = (0, 0, -800)
         w.man = man
-        if shot in 'ABCPQ' or shot == 'O':
+        if shot in 'ABCPQRS' or shot == 'O':
             pk = K.pack(); J = [K.box_truck('m_red', brand=False), K.box_truck('m_blue', 9.6, brand=False), K.tipper('m_or'), K.box_truck('m_red')]; [setattr(o, 'location', (0, 0, -800)) for o in list(pk.values()) + J]
-        if shot in 'ABCPQ':
+        if shot in 'ABCPQRS':
             light = [pk['sedan'], pk['terra'], pk['cubara'], pk['sedan'], pk['terra'], pk['liga']]; heavy = [J[0], pk['citybus'], J[2], J[1], J[2]]; w.tf = []
             for yc in YC:
                 dr = 1 if yc > 0 else -1
@@ -204,7 +205,44 @@ class Film(Valley):
             A = [J[0], J[1], J[2]]; ro = [(dup(A[(i + 2 * j) % 3], rz=0), i, j) for i in range(11) for j in range(4)]
             w.up.append(lambda t, S: [setattr(o, 'location', (S['test'] - 13.5 * i, YC[0] + (j - 1.5) * 4.8, DECK + .11)) for o, i, j in ro])
         mist = shot in 'P'
+        if shot in S_RAIN: w.monsoon(); w.falls()
         if mist: w.mist()
+    def monsoon(w):
+        """overcast sky, soft weak sun, thick haze and wet surfaces"""
+        t = w.sc.world.node_tree; N = t.nodes.new; L = t.links.new; tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 1, 2.6); L(tc.outputs['Generated'], mp.inputs[0]); n = N('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 2.3; n.inputs['Detail'].default_value = 6; n.inputs['Roughness'].default_value = .58; L(mp.outputs[0], n.inputs['Vector'])
+        r = N('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position = .34; e[0].color = (.27, .32, .37, 1); e[1].position = .68; e[1].color = (.62, .67, .71, 1); L(n.outputs[0], r.inputs[0]); L(r.outputs[0], w.bg.inputs[0]); w.bg.inputs[1].default_value = 1.
+        w.sun.data.energy = 2.0; w.sun.data.angle = math.radians(28); w.sun.data.color = (.92, .96, 1.); w.amb.inputs[0].default_value = (.66, .76, .86, 1); w.amb.inputs[1].default_value = 1.5; set_haze(170, 1900, (.55, .65, .73), 1.)
+        for k, ro in (('asphalt', .16), ('pcon', .34), ('mark', .2)):
+            for q in M[k].node_tree.nodes:
+                if q.type == 'BSDF_PRINCIPLED': q.inputs['Roughness'].default_value = ro
+    def falls(w):
+        """rain water streaming down the basalt benches of the Sahyadri: ribbons that follow the slope, with a flowing texture"""
+        s = Sh('fallm'); al, ac, wh = s.attr('wa'), s.attr('wc'), s.attr('ws'); T = s.n('ShaderNodeSeparateColor', {0: s.n('ShaderNodeObjectInfo').outputs['Color']}).outputs[0]
+        def co(ka, kc, v): return s.n('ShaderNodeCombineXYZ', {0: s.math('MULTIPLY', ac, kc), 1: s.math('SUBTRACT', s.math('MULTIPLY', al, ka), s.math('MULTIPLY', T, v)), 2: s.math('MULTIPLY', al, .004)}).outputs[0]
+        n = s.math('ADD', s.math('MULTIPLY', s.noise(co(.10, 2.6, .9), 1., 4, .62), .6), s.math('MULTIPLY', s.noise(co(.28, 5.5, 2.5), 1., 3, .6), .4)); e = s.smooth(s.math('ADD', s.math('ABSOLUTE', ac), s.math('MULTIPLY', s.math('SUBTRACT', n, .5), 1.5)), 1.0, .55)
+        a = s.math('MULTIPLY', e, s.math('ADD', .45, s.math('MULTIPLY', wh, .55))); f = s.smooth(n, .36, .58); c = s.mix(f, (.42, .50, .52), (.93, .96, .97))
+        m = s.n('ShaderNodeMixShader', {0: a, 1: s.n('ShaderNodeBsdfTransparent').outputs[0], 2: s.bsdf(c, .35, emit=(.86, .93, .97), es=.22)}).outputs[0]; M['fall'] = s.out(m)
+        q = np.random.RandomState(11); w.fo = []; P = []; g = lambda x, y, e=7.: np.array([float(height(x + e, y) - height(x - e, y)), float(height(x, y + e) - height(x, y - e))]) / (2 * e)
+        for sx in (-1, 1):
+            for y0, wd in ((84, 5.), (128, 8.), (178, 4.5), (236, 9.), (318, 7.), (430, 10.), (-88, 5.), (-140, 8.), (-215, 6.), (-300, 9.)):
+                x, y = sx * (470 + q.uniform(-25, 25)), y0 + q.uniform(-10, 10); d = np.array([-sx, 0.]); path = []
+                for _ in range(400):
+                    z = float(height(x, y)); path.append((x, y, z))
+                    if z < 1.5: break
+                    k = -g(x, y); k = k / (np.hypot(*k) + 1e-6); d = .72 * d + .28 * (.55 * k + .45 * np.array([-sx, 0.])); d /= np.hypot(*d); st = 1.6; x += d[0] * st; y += d[1] * st
+                    y = max(y, 66.) if y0 > 0 else min(y, -66.)
+                p = np.array(path)
+                for i in range(3): p[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+                t = np.gradient(p, axis=0); hs = np.hypot(t[:, 0], t[:, 1]); sl = np.abs(t[:, 2]) / hs; wa = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; W_ = wd * (.75 + .35 * fbm(wa / 22, wa * 0 + y0, 2, 7)) * np.interp(wa, [0, 60], [.35, 1.]) * (1 + .0012 * wa)
+                nx, ny = -t[:, 1] / hs, t[:, 0] / hs; C = np.linspace(-1, 1, 7); X = p[:, 0:1] + nx[:, None] * W_[:, None] * .5 * C; Y = p[:, 1:2] + ny[:, None] * W_[:, None] * .5 * C; Z = np.maximum(height(X, Y), p[:, 2:3]) + (1.3 + .5 * (1 - C**2)) 
+                o_ = 1.6 * np.minimum(sl, 1.6)[:, None] / 1.6; X = X + (t[:, 0] / hs)[:, None] * o_; Y = Y + (t[:, 1] / hs)[:, None] * o_          # stand clear of the cliff face
+                n0 = X.shape[0]; o = raw_mesh('fall', np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1), grid_faces(n0, 7), M['fall'], True, {'wa': (np.repeat(wa + y0 * 3, 7).astype(np.float32), 'FLOAT'), 'wc': (np.tile(C, n0).astype(np.float32), 'FLOAT'), 'ws': (np.repeat(ss(.5, 1.3, sl), 7).astype(np.float32), 'FLOAT')}); w.fo.append(o); P.append(np.c_[p[:, :2], W_])
+        P = np.concatenate(P)
+        for o in [o for o in bpy.data.objects if o.name.startswith('fo') and o.name[2:3].isdigit()]:          # no trees standing in the water
+            V = base(o)
+            for i in range(0, len(V), 500): v = V[i:i + 500]; b = (np.hypot(v[:, None, 0] - P[None, :, 0], v[:, None, 1] - P[None, :, 1]) - P[None, :, 2] * .5).min(1) < 4.5; v[b, 2] = -900
+            setco(o, V)
+        w.up.append(lambda t, S: [setattr(o, 'color', (t, 0, 0, 1)) for o in w.fo])
     def hoarding(w, x, y, z, L):
         mb = MB(); mb.box((x, y, z + 2.3), (.15, L, 4.2), M['m_white'])
         for a in np.linspace(-L / 2, L / 2, 9): mb.box((x - .2, y + a, z + 2.2), (.2, .2, 4.6), M['m_dark'])
