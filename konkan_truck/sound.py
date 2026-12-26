@@ -47,5 +47,5 @@ for b,c in enumerate(CH):
         if at+i*B/2<28: add(at+i*B/2+r.normal()*.006,pluck(c[j]+(12 if j else 0)),.35+.3*(i%2),.050*(1.15 if i==0 else r.uniform(.75,1)))
 for b,m,L in((4,78,1.5),(5.5,76,.5),(6,74,1),(7,69,1),(8,71,2.5),(10.5,74,.5),(11,76,1),(12,73,3),(16.5,69,.5),(17,74,1),(18,78,1.5),(19.5,81,.5),(20,79,2),(22,78,.5),(22.5,76,.5),(23,74,1),(24,71,2),(26,74,.75),(26.75,76,1.25),(28,76,1.5),(29.5,73,.5),(30,74,.8),(31,78,1),(32,74,4)): add(b*B,flute(m,L*B+.12),.58,.055)
 n=int(2.6*R); ir=np.stack([lp(r.normal(size=n)*np.exp(-np.arange(n)/R*2.6),4200) for _ in range(2)],1); ir/=np.sqrt((ir**2).sum(0)); wet=np.stack([fftconvolve(mus[:,k],ir[:,k])[:len(mus)] for k in range(2)],1); mus=(mus+.42*wet)[:N]
-mix=mix+mus*1.25; mix*=np.minimum(1,np.minimum(t/.5,(T-t)/1.8))[:,None]; mix=np.tanh(mix/np.percentile(np.abs(mix),99.9)*.72)
+mix=mix*.62+mus*1.5; mix*=np.minimum(1,np.minimum(t/.5,(T-t)/1.8))[:,None]; mix=np.tanh(mix/np.percentile(np.abs(mix),99.9)*.72)
 wavfile.write(sys.argv[1],R,(mix*32000).astype(np.int16))
