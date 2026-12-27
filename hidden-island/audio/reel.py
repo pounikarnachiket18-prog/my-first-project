@@ -12,7 +12,8 @@ ORDER = """calm chart guns glass_ sunset evening golden north gather breeze fres
 swell:120 birth:200 advance:150 ots fight:165 grip:60 cargo:165 cannonrun:115 torn pound:140 climbs:130 drag swing_west rise faces tower:120 lip:120 hit:135 snap:130 crack out drone:200 BLACK:24
 wake needle:75 cmpface:75 flagwest:90 run_to:80 shaken:150 orders:125 underway:120 mapview:130 mark:170 navface:80
 bow hush land island wonder cheer:135 clasp:90 bigisle:220 birds falls hole order2:90 lowered:130 board:255 rowing glide prow boot ashore tracks gasp:75 command:115 carved prints
-enter:120 creatures:120 follow:95 stops:120 lookround:170 trail alert_:115 restup:125 valley hurry:115 ridge sundown:140 bonfire:150 camp eyes nightwalk gale flood escape again gone lights hut found face diary card""".split()
+enter:120 creatures:120 follow:95 stops:120 lookround:170 trail alert_:115 restup:125 valley hurry:115 ridge uneasy:135 sundown:140 bonfire:150 camp eyes watch_order:135 guard:180 wakeup:120
+fallen:130 rears:110 strike:80 chase:135 pitfall:100 passes:140 pitorder:140 climbout:110 gale flood escape again nightwalk gone lights hut found face diary card""".split()
 REEL = []; t = 0
 for a in ORDER: n, _, f = a.partition(':'); f = int(f) if f else WAS[n][2]; REEL.append((n, t/FPS, f)); t += f
 END = t/FPS; AT = {n: s for n, s, f in REEL}; LEN = {n: f/FPS for n, s, f in REEL}

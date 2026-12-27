@@ -3,7 +3,7 @@ usage: score.py film|journey|hut <video with effects> <out video>      (music si
 import sys, os, subprocess, tempfile, numpy as np, mido
 from scipy.signal import butter, sosfilt, fftconvolve
 SR = 48000; SF = '/usr/share/sounds/sf2/FluidR3_GM.sf2'; what, vid, out = sys.argv[1:4]
-END = float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', vid], capture_output=True, text=True).stdout); N = int(END*SR); T = np.arange(N)/SR; rnd = np.random.RandomState(3)
+END = float(vid) if what.startswith('blk:') else float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=duration', '-of', 'csv=p=0', vid], capture_output=True, text=True).stdout); N = int(END*SR); T = np.arange(N)/SR; rnd = np.random.RandomState(3)
 _n = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 MAP = None      # pieces of an older score laid on a new timeline: [(from, to, offset), ...]
 def mp(t, strict=True):
@@ -200,7 +200,8 @@ def hut():      # the door 0 | the captain 5.6 | the note 9.3 | the diary 12.1, 
     boom(19.73, -7, 75, 26, 3); tk(19.73, 36, 2, 127); cy(19.73, 49, 3, 110); br(19.73, ['D2', 'A2', 'D3', 'F3', 'A3', 'D4'], 1.2, 124); stg(19.73, ['D4', 'F4', 'A4', 'D5'], 1.2, 118); ch2 = Part(52, -19, 0, wet=.6); ch2(19.73, ['D3', 'A3', 'D4', 'F4'], 1.3, 118)
 with tempfile.TemporaryDirectory() as tmp:
     RIDES = dict(journey=[(0, -4), (5.8, -4), (6.2, -8), (12.5, -7), (13, -5), (18.2, -6), (25.9, -6), (26, -4), (30.9, -4), (31.2, -7), (35.8, -6), (36, -11), (39.4, -10), (39.6, -4), (42, -10.5), (44, -7.5), (48, -10.5), (52.9, -7), (54, -3), (56.4, -2), (56.6, -4), (59, -2), (END, -2)], film=[(0, -10), (9, -9), (17, -7.5), (18.7, -6), (18.9, -2), (22, -2), (31, 0), (38, -4.5), (53, -5), (57, -4), (64.6, -4.5), (66, 0), (70, 3), (75, 1), (75.3, -2), (77.4, -5), (END, -4)], hut=[(0, -1), (5.5, -2.5), (8, 0), (12, -2), (15, -4), (17.4, -3.5), (END, -2)])
-    if what.startswith('part'):
+    if what.startswith('blk:'): import blocks; blocks.__dict__.update({k: v for k, v in globals().items() if k[:2] != '__'}); getattr(blocks, what[4:])(); RIDE = [(0, 0), (END, 0)]      # a new piece for the long film; vid = its length in seconds, out = raw float32
+    elif what.startswith('part'):
         from links import PARTS; import links; links.__dict__.update({k: v for k, v in globals().items() if k not in ('links', 'PARTS') and k[:2] != '__'}); old, m_, sec, extra, RIDE = PARTS[what]; new_end = END; MAP = m_; END = sec; dict(film=film, journey=journey, hut=hut)[old](); dict(film=film_big, hut=hut_big).get(old, lambda: 0)(); RIDE = menv([(min(t, sec), v) for t, v in RIDES[old] if any(a <= min(t, sec-.01) < b for a, b, o in m_)])+RIDE; RIDE.sort(); MAP = None; END = new_end; links.END = END; extra()
     else: dict(film=film, hut=hut, journey=journey)[what](); dict(film=film_big, hut=hut_big).get(what, lambda: 0)(); RIDE = RIDES[what]
     from concurrent.futures import ThreadPoolExecutor
@@ -209,10 +210,12 @@ with tempfile.TemporaryDirectory() as tmp:
     g = np.ones(N)      # a written silence takes the tail away too
     for a, b, *r in DRY: g *= np.interp(T, [a, a+.04, b, b+(r[0] if r else .5)], [1, .02, .02, 1])
     m = (sum(A)+SYN+wet*.9)*g[:, None]
+    if what.startswith('blk:'): m.astype('<f4').tofile(out); print(what, round(END, 1), 's', 'peak', round(np.abs(m).max(), 2)); sys.exit()
     fx = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', vid, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).astype(float); fx = np.pad(fx, ((0, max(0, N-len(fx))), (0, 0)))[:N]
     lv = lambda a, w=.15: np.interp(T, np.arange(N//480)/100, np.sqrt(np.convolve((a[:N//480*480]**2).mean(1).reshape(-1, 480).mean(1), np.ones(int(w*100))/int(w*100), 'same')))
     M = float(os.environ.get('MUSIC', '0')); m *= 10**((M+np.interp(T, *zip(*RIDE)))/20)[:, None]; f = lv(fx); du = 1-.3*np.clip((f/(lv(m)+1e-4)-.9)/1.6, 0, 1); du = np.convolve(du[::480], np.ones(24)/24, 'same'); du = np.interp(T, np.arange(len(du))/100, du); du[:2*SR//10] = du[2*SR//10]
     m *= du[:, None]*np.minimum(1, (END-T)/.35)[:, None]; mix = fx*10**(float(os.environ.get('FX', '-4.5'))/20)+m
     d = lambda a: np.round(20*np.log10(np.sqrt((a[:int(END)*SR]**2).reshape(int(END), -1).mean(1))+1e-5)).astype(int); print('music  ', *d(m)); print('effects', *d(fx)-4)
     w = out+'.f32'; mix.astype('<f4').tofile(w); I = ['ffmpeg', '-y', '-v', 'info', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', w]; L = float([x for x in subprocess.run(I+['-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('\n') if 'I:' in x][-1].split()[1]); g = -14.8-L; print('measured', L, 'gain', round(g, 1))
+    if os.environ.get('STEM'): np.savez(os.environ['STEM'], m=(m*10**(g/20)).astype(np.float32), fx=(mix-m).astype(np.float32)*10**(g/20)); os.remove(w); sys.exit()      # music and effects apart, for mix.py
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', vid]+I[4:]+['-filter_complex', f'[1:a]volume={g}dB,aresample=192000,alimiter=limit=.72:attack=3:release=80:level=0,aresample=48000[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', out], check=True); os.remove(w)
