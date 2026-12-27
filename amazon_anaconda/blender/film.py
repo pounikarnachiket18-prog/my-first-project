@@ -179,7 +179,7 @@ def _(L):
 @shot("D17", 27.5, 29.5, fogk=LOW, expo=1.0, sun=(50, 250, 9.5))
 def _(L):
     """What he sees from up there: the undergrowth on one bank shakes, and something long and dark slides through a gap."""
-    def cam(t): u = t / L; return (V3(-104 + 9 * t + .5 * wob(t, 4), -58 + 6 * t + .5 * wob(t, 5), 158 - 2 * t), V3(15.5 + .4 * wob(t * 1.3, 6), 10 + .4 * wob(t * 1.3, 7), 3.), 25 - 9 * ss(.35, 1.5, t))
+    def cam(t): u = t / L; return (V3(-104 + 9 * t + .5 * wob(t, 4), -58 + 6 * t + .5 * wob(t, 5), 158 - 2 * t), V3(15.5 + .4 * wob(t * 1.3, 6), 10 + .4 * wob(t * 1.3, 7), 3.), 19 - 3 * ss(.2, 1.7, t))
     an, w, sn = snake_set(cam, L, near=0, mid=420, gap=2.4, hide=.6, dense=2.2)
     def mv(t): an.at(t, head=48., speed=6.5); p = an.C[int(len(an.C) * .45)]; w.at(t, (float(p[0]), float(p[1]), 13., .30)); return dict(cam=cam(t))
     return mv
