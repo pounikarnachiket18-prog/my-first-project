@@ -155,7 +155,7 @@ def hutout(tr, x, y, yaw=0, glow=True):
     return g, dr
 def board(par, w, h_, m, n=1, d=.05, seed=1): r = random.Random(seed); [ink(box((w*r.uniform(.96, 1.), d, h_/n*.96), (r.uniform(-.02, .02), 0, h_*((i+.5)/n-.5)), m, .012, (0, R(r.uniform(-1, 1)), 0), par), .008) for i in range(n)]
 def hutboard(g):      # somebody has named it
-    b = empty('nb', (0, -4.98, 3.42), g); b.rotation_euler = (R(-7), R(-2.5), 0); W_ = mat('nbw', '#a88a62', .45, .9, scale=2.6, rnd=.35); bl = mat('nbk', '#100a06', .1, 1); board(b, 5.3, .92, W_, 1, .07, 5); text('YOU HAVE BEEN THERE', .40, (0, -.058, -.01), (R(90), 0, 0), bl, .006, b); rp = mat('nbr', '#6b5230', .3, .9, scale=20); [tube([(sd*1.55, 0, .44), (sd*1.45, .10, 1.0)], .022, rp, 6, b) for sd in (-1, 1)]
+    b = empty('nb', (0, -4.98, 3.42), g); b.rotation_euler = (R(-7), R(-2.5), 0); W_ = mat('nbw', '#a88a62', .45, .9, scale=2.6, rnd=.35); bl = mat('nbk', '#100a06', .1, 1); board(b, 5.3, .92, W_, 1, .07, 5); text('YOU HAVE BEEN THERE', .40, (0, -.058, -.01), (R(90), 0, 0), bl, .006, b).data.offset = .012; rp = mat('nbr', '#6b5230', .3, .9, scale=20); [tube([(sd*1.55, 0, .44), (sd*1.45, .10, 1.0)], .022, rp, 6, b) for sd in (-1, 1)]
 def eyemark_(par, m, w):
     st = lambda P, r=w: tube([(x, 0, z) for x, z in P], r, m, 6, par); th = np.linspace(-.05, math.pi+.05, 22); st([(-.62*math.cos(a), .30*math.sin(a)) for a in th]); st([(-.62*math.cos(a), -.26*math.sin(a)) for a in th]); st([(.16*math.cos(a), .16*math.sin(a)) for a in np.linspace(0, 6.4, 24)]); sphere(.05, (0, 0, 0), m, 10, parent=par); [st([(x, -.42), (x+.03, -.70)]) for x in (-.24, 0, .24)]
 def hut():      # the last morning: fog, no birds, and a door that is not quite shut
