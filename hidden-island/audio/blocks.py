@@ -2,7 +2,7 @@
 import math, reel
 PARTS = None
 MIN = {'D': 'D4 F4 A4', 'Eb': 'Eb4 G4 Bb4', 'E': 'E4 G4 B4', 'F': 'F4 A4 C5', 'G': 'D4 G4 Bb4', 'A': 'C#4 E4 A4', 'Bb': 'D4 F4 Bb4', 'C': 'C4 E4 G4', 'B': 'B3 D4 F4', 'Gb': 'Db4 Gb4 Bb4', 'Ab': 'C4 Eb4 Ab4'}
-BL = dict(storm=('swell', 'out'), wreck=('drone', 'drone'), compass=('needle', 'navface'), joy=('cheer', 'bigisle'), boat=('order2', 'board'), prints_=('gasp', 'command'), green=('enter', 'lookround'), rest=('alert_', 'restup'), hurry=('hurry', 'hurry'), uneasy=('uneasy', 'uneasy'), dusk=('sundown', 'bonfire'), night=('watch_order', 'wakeup'), hunt=('fallen', 'pitfall'), pit=('passes', 'climbout'))
+BL = dict(storm=('swell', 'out'), wreck=('drone', 'drone'), compass=('needle', 'navface'), joy=('cheer', 'bigisle'), boat=('order2', 'board'), prints_=('gasp', 'command'), green=('enter', 'lookround'), rest=('alert_', 'restup'), hurry=('hurry', 'hurry'), uneasy=('uneasy', 'uneasy'), dusk=('sundown', 'bonfire'), night=('watch_order', 'wakeup'), hunt=('fallen', 'pitfall'), pit=('passes', 'climbout'), lost=('dash', 'back'), mark_=('sign', 'wholeisle'), door_=('farhut', 'atdoor'))
 TAIL = 1.4
 def span(b): a, z = BL[b]; return reel.AT[a], reel.end(z)
 def clock(b): t0 = reel.AT[BL[b][0]]; return lambda s, d=0.: reel.AT[s]-t0+d
@@ -151,3 +151,32 @@ def pit():
     # we leave. now
     k = S('pitorder'); L = 2.6; hold(o, k, L/2, 'D3 A3 D4 F4', 92); hold(o, k+L/2, L/2, 'Bb2 F3 D4 F4', 104); tune(o, 'hn', k+.1, L/8, THEME[:-1], 116); [o('tim')(k+i*L/8, 'D2', .4, 86+4*i) for i in range(8)]; hit(o, k+2.6, .9, 'Bb0'); o('low')(k+2.7, ['Bb2', 'F3', 'E4'], 2., 98)
     c = S('climbout'); e = END-TAIL; fit(o, c-.65*0, e, ['D2', 'Bb1', 'A1'], .165, w=.8); q = (e-c)/12; tune(o, 'hn', c, q, [(0, 3, 'D4'), (3, 1, 'F4'), (4, 3, 'A4'), (7, 1, 'G4'), (8, 2, 'Bb4'), (10, 2, 'A4')], 120)
+def lost():      # they run at the major chord with their arms up, and it is not there
+    o = Orch(); S = clock('lost'); g = S('gone'); q = .165; fit(o, 0, g-.1, ['D2', 'F2', 'G2', 'A2'], q, w=.6, br=False); tune(o, 'hn', .05, g/17, BRIGHT[:-1]+[(15, 2, 'F#4')], 118); tune(o, 'vio', .05, g/17, BRIGHT[:-1], 100, 12); riser(g-1.4, g-.05, -15)
+    # the bay. everything stops; one low note, and the wind
+    DRY.append((g-.03, g+.35, .3)); hit(o, g+1.25, .85, 'Bb0'); o('bass')(g+1.2, ['D2', 'Eb2'], 3.6, 90); o('trem')(g+1.4, ['A5', 'Bb5'], 3.4, 78); tune(o, 'solo', g+2.3, .5, [(0, 2, 'D4'), (2, 1, 'F4'), (3, 2, 'Eb4')], 94)
+    # faces: a lament. the tune falls instead of rising
+    h = S('horror'); L = S('console')-h; hit(o, h+.15, .6, 'G0')
+    for i, x in enumerate(('G2 D3 Bb3 G4', 'Eb3 G3 Bb3 Eb4', 'C3 G3 Eb4 G4', 'A2 E3 A3 C#4')): hold(o, h+i*L/4, L/4, x, 88+4*i, ('low', 'pad', 'ch'))
+    tune(o, 'solo', h+.2, L/16, [(0, 2, 'D5'), (2, 1, 'C5'), (3, 1, 'Bb4'), (4, 3, 'G4'), (7, 1, 'A4'), (8, 2, 'Bb4'), (10, 1, 'A4'), (11, 1, 'G4'), (12, 3.6, 'A4')], 112); tune(o, 'vio', h+.2, L/16, [(8, 2, 'D5'), (10, 1, 'C5'), (11, 1, 'Bb4'), (12, 3.6, 'C#5')], 92)
+    # the captain: quiet; then the whole tune, warm, in major at the end of it
+    c = S('console'); L = S('back')-c; hold(o, c, 1.7, 'D3 A3 D4', 68, ('pad',)); o('hp')(c+.6, 'A4', 2, 70); o('hp')(c+1.1, 'D5', 2, 72); k = c+1.7; q = (L-1.7)/16
+    for i, x in enumerate(('D3 A3 D4 F4', 'Bb2 F3 D4 F4', 'F3 C4 F4 A4', 'D3 A3 D4 F#4')): hold(o, k+i*4*q, 4*q, x, 80+5*i, ('low', 'pad')); [o('gt')(k+(4*i+j)*q, P(n_(x)[1+j % 3]), q*.9, 74) for j in range(4)]
+    tune(o, 'hn', k, q, THEME[:-1]+[(12, 4, 'F#4')], 104); tune(o, 'solo', k, q, THEME[:-1]+[(12, 4, 'F#4')], 92, -12)
+    b = S('back'); e = END-TAIL; fit(o, b, e, ['D2', 'Bb1', 'C2'], .17, w=.5, br=False); tune(o, 'hn', b+.05, (e-b)/16, THEME, 116); [o('tk')(b+t, 37, 1, 112) for t in (0, 1.0, 1.75)]
+def mark_():      # somebody wrote this for them; a crooked little waltz; then the sky, and everything under it is awake
+    o = Orch(); S = clock('mark_'); p = S('puzzled'); w = S('wholeisle'); e = END-TAIL; creep(o, 0, p, 80); [o('bell')(t, x, 3, v) for t, x, v in ((.3, 'D4', 82), (1.25, 'Ab4', 88), (2.5, 'Eb4', 94))]; hit(o, 1.2, .55); o('ch')(1.25, ['D3', 'Ab3', 'D4'], 2.2, 88)
+    n = 9; q = (w-p)/n; [o('pz')(p+i*q, ('D3', 'F4', 'Ab4', 'Bb2', 'E4', 'G4', 'A2', 'C#4', 'G4')[i], .25, 98 if i % 3 == 0 else 78) for i in range(n)]; tune(o, 'ob', p, q, [(0, 1, 'D5'), (1, .5, 'F5'), (1.5, 1, 'G#5'), (3, 1, 'E5'), (4, 1.6, 'Bb5'), (6, 1, 'A5'), (7, 1.4, 'C#5')], 96); riser(w-1.5, w-.02, -15); roll(o, w-1., w-.03, 40, 116)
+    L = e-w; G = (('D2 D3 A3 D4 F4 A4', .22), ('Bb1 Bb2 F3 D4 F4 Bb4', .20), ('G1 G2 D3 Bb3 G4 Bb4', .20), ('Eb2 Eb3 Bb3 Eb4 G4 Bb4', .18), ('D2 D3 Ab3 D4 F4 Ab4', .20)); t = w
+    for i, (c, f) in enumerate(G):
+        d = L*f; c = n_(c); o('org')(t, c, d*1.03, 108); o('ch')(t, c[2:], d*1.04, 122); o('br')(t, c[1:4], d*1.02, 116); o('low')(t, c[2:], d, 108); [o('tk')(t+k*d/4, 36, 1.4, 122 if k == 0 else 98) for k in (0, 2, 3)]; o('tom')(t, 41, 1.2, 112); boom(t, -13, 60, 30, 1.2); m = sorted(P(x)+12 for x in c[2:]); k_ = max(8, round(d/.16)); [o('vio')(t+j*d/k_, m[j % 4]+(12 if j % 8 > 3 else 0), d/k_*.95, 96) for j in range(k_)]; t += d
+    tune(o, 'hn', w, L*.84/18, THEME+[(16, 2, 'G4')], 124); tune(o, 'tp', w, L*.84/18, THEME+[(16, 2, 'G4')], 116); braam(w, 2.2, 'D1', -13, .7); braam(e-L*.2, 2.4, 'D1', -10, .9); o('cy')(w, 57, 4, 116)
+def door_():      # it has their name on it, nearly. slow feet; a slow drum; a door
+    o = Orch(); S = clock('door_'); s = S('slowwalk'); h = S('hut'); a = S('atdoor'); e = END-TAIL; o('bass')(0, ['D2', 'A2'], s, 80); o('trem')(.2, ['A5', 'Bb5'], 2., 70); hit(o, 1.75, .7); o('ch')(1.8, ['D3', 'Ab3', 'D4', 'F4'], 1.9, 104); [o('gl')(1.8+.2*i, x, 1.2, 84) for i, x in enumerate(n_('D6 G#5 D5 A5 Eb6'))]; riser(s-1.2, s-.02, -15)
+    L = h-s; hit(o, s, .9)      # slow motion: every beat is a step
+    for i, x in enumerate(('D3 A3 D4 F4', 'Bb2 F3 D4 F4', 'G2 D3 Bb3 G4', 'A2 E3 A3 C#4')): t = s+i*L/4; hold(o, t, L/4, x, 100+4*i, ('low', 'pad', 'ch')); o('br')(t, n_(x)[:3], L/4, 96+5*i); o('org')(t, n_(x)[:3], L/4, 84); o('tk')(t, 34, 2, 124); o('tom')(t, 40, 1.4, 110); o('tk')(t+L/8, 36, 1.2, 98)
+    tune(o, 'hn', s, L/16, THEME, 122); tune(o, 'vio', s, L/16, THEME, 112, 12)
+    # the fog, the roof
+    L = a-h; creep(o, h, a, 86); hold(o, h, L/2, 'D3 F3 Ab3', 70, ('pad',)); hold(o, h+L/2, L/2, 'D3 F3 B3', 76, ('pad',)); o('vox')(h+.5, ['D4', 'Ab4'], 2.4, 84); [o('bell')(h+t, x, 3, 84) for t, x in ((.2, 'D4'), (2.6, 'Ab3'), (4.4, 'Eb4'))]; heart(o, h+2.4, a, 1.1, .85, 92)
+    # in, or not in
+    heart(o, a, a+2.6, .85, .6, 104); o('trem')(a+.2, ['A5', 'Bb5'], 2.3, 84); o('bass')(a, ['D2', 'Eb2'], 2.6, 88); o('pn')(a+1.4, ['D1', 'Eb1'], 4, 86); k = a+2.9; hold(o, k, 1.35, 'D3 A3 D4 F4', 96, ('low', 'pad')); tune(o, 'hn', k, .20, THEME[:-1], 114); DRY.append((k+1.6, k+1.75, .2)); riser(e-1.1, e-.03, -13); o('trem')(k+1.8, ['Eb6', 'E6'], e-k-1.85, 88); o('bass')(k+1.8, ['D1', 'D2'], e-k-1.85, 96)
