@@ -181,6 +181,14 @@ def forest():
     pm = leafy("pt_jac", "#7a63b8", "#b7a2e0", .4); pc = protos("fl_jac", [petal("jp", pm, .034, .016, .8, .4)]); n = 9000; x = r.normal(size=n)*2.6; scatter("carpet", np.c_[x, r.uniform(-46, 14, n), r.uniform(.01, .03, n)], pc, (.9, 1.5), tilt=.4); C = flower_protos(); E["pc"] = pc
     n = 1500; x = np.sign(r.random(n)-.5)*(1.9+np.abs(r.normal(size=n))*1.2); bed("verge", np.c_[x, r.uniform(-44, 12, n)], 0, kinds=("white", "pink"), h=.2, seed=3); sky("citrus_orchard_puresky", .9, 40, "#ffeede"); sun((60, 0, 62), 6.5, "#ffcf8c", .8); horizon(55); return E
 # ------------------------------------------------------------------ 6. ROOFTOP
+def palace_front(iv, pk, g):
+    """the lamp-lit palace the roof terrace stands on, seen when the camera pulls back over the town: ledge, two arcaded storeys, stairs down the hill"""
+    box("pblock", (0, -4.3, -6.7), (18.6, 8.6, 12.7), pk, .02); box("pledge", (0, -4.5, -.31), (19, 9.3, .10), stone("marble"), 0); glow = emis("pglow", "#ff8a30", .85); lamp = emis("plamp", "#ffb55e", 16); lamp.cycles.emission_sampling = 'NONE'
+    for z in (-3.65, -6.95):
+        group(arcade(7, iv, pk, 2.6, 3.2, 1.85, 2.75, 1.5, .4, name=f"pf{int(-z)}"), (0, -9.05, z), 0); mesh("pglow", [(-9.1, -8.64, z), (9.1, -8.64, z), (9.1, -8.64, z+3.1), (-9.1, -8.64, z+3.1)], [(0, 1, 2, 3)], glow); box("pcorn", (0, -9.15, z+3.24), (18.9, .62, .16), iv, .02); [box("pcap", ((i-3.5)*2.6, -9.27, z+1.56), (.46, .46, .10), iv, .015) for i in range(8)]
+    O = [box("prail", (0, 0, .82), (18.8, .24, .10), iv, .02), jaali("pj", 18.8, .72, iv, .24, .04, .06)]; group(O, (0, -9.1, -.28), 0); P = [(x, -9.1, .72) for x in np.arange(-9, 9.1, 1.2)]
+    for i in range(27): box("pstep", (0, -9.4-.31*i, -6.9-.38*i-1.), (4.2, .34, 2.), iv, 0)
+    P += [(sx*2.3, -9.4-.31*i, -6.6-.38*i) for i in range(0, 27, 2) for sx in (-1, 1)]; scatter("plamps", P, protos("plp", [lathe("pl", [(0, -.13), (.13, 0), (0, .13)], lamp, 8)]), (.8, 1.1), tilt=0, seed=3)
 def roof():
     iv, pk = stone("ivory"), stone("pink"); g = GOLD(); r = random.Random(8); nr = np.random.default_rng(8); E = {}; box("terr", (0, 0, -.1), (11, 11, .2), stone("marble"), 0)
     for k in range(4):
@@ -189,6 +197,7 @@ def roof():
     shrine("parvati", 1.45, (-3.4, 3.4, 0), 0, iv, .55, .42, True, 10); shrine("ganesha", 1.05, (3.4, 3.4, 0), 0, iv, .6, .48, True, 10)
     for i, (a, R) in enumerate(((78, 46), (108, 62), (95, 105), (55, 70), (135, 52), (165, 60), (20, 55), (-60, 60), (-110, 48), (-140, 85))):       # temple towers of the old town, floodlit
         x, y = math.cos(math.radians(a))*R, math.sin(math.radians(a))*R; sc(f"temple{i % 3}", 21+R*.05, (x, y, -17-R*.01), 37*i); k = Vector((x, y, 0)).normalized(); area("tfl", (x*(1-13/R), y*(1-13/R), -9), (x, y, -2), 3, 2600, "#ffb062")
+    palace_front(iv, pk, g)
     [area("wallwash", (x, -19, -11), (x*.6, -6, -4), 3, 1500, "#ffb062") for x in (-7, 0, 7)]      # the palace wall under the terrace, floodlit
     wm = [emis(f"city{i}", c, k) for i, (c, k) in enumerate((("#ffb25a", 7), ("#ffd79a", 6), ("#ff8a3c", 7)))]; hs = [M.simple(f"cw{i}", srgb(c), .9) for i, c in enumerate(("#4a5078", "#7a5f70", "#8a7468"))]; V, F, mi = [], [], []; WV, WF, wmi = [], [], []
     RY, RX, RW = (12, 45, 62, 85, 104, 140, 195), (-2, -6, -4, 6, 12, 2, -4), (9, 11, 11, 12, 14, 18, 26); rv = lambda y: (float(np.interp(y, RY, RX)), float(np.interp(y, RY, RW)))      # the river
