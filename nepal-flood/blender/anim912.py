@@ -85,7 +85,10 @@ if SHOT=="9":
     def frame(f):
         p=PP[f];ah=PX(yy_[f]+1.25);dr=PX(np.array(yy_[f]+3.))-p;dr/=np.linalg.norm(dr);dp=p+dr*.80+np.array([.10*math.sin(f*.11),0,-.11+.05*math.sin(f*.23)]);sq=1+.16*math.sin(f*.55);R_=.075;d=DR0.copy();d*=np.array([1/math.sqrt(sq),sq*1.12,1/math.sqrt(sq)])*(1+.05*np.sin(DR0[:,1:2]*4+f*.8));setco(DR,d*R_+dp);DR.location=(0,0,0)
         br=max(0,f-76)/30;dy=np.abs(P0[:,1]-yy_[f]);u=np.clip(br-AR*.6-.012*np.clip(P0[:,1]-yy_[f],-3,20)*0,0,None);ou=P0-PX(P0[:,1]);ou/=np.linalg.norm(ou,axis=1)[:,None]+1e-6;sk=.028*min(1,max(0,f-60)/16);j=sk*np.sin(f*np.array([2.1,2.7,3.3])+VJ*9)
-        mv=ou*(u**1.7*11)[:,None]*(1+.5*VJ[:,:1])+np.array([0,1,.25])*(u**1.6*13)[:,None];setco(RK,P0+j+mv);setco(PB,PE+np.array([0,1,-.3])*(br**1.6*9)+j[:len(PE)].mean()*0)
+        mv=ou*(u**1.7*11)[:,None]*(1+.5*VJ[:,:1])+np.array([0,1,.25])*(u**1.6*13)[:,None];Q=P0+j+mv
+        if f>84: # flying rocks slide round the camera and the drop instead of through them
+            sg=dp-p;w=np.clip(((Q-p)@sg)/(sg@sg),0,1);e=Q-(p+w[:,None]*sg);dd=np.linalg.norm(e,axis=1)+1e-6;Q=Q+e/dd[:,None]*(np.clip(sz*1.25+.22-dd,0,None)*ss((f-84)/4))[:,None]
+        setco(RK,Q);setco(PB,PE+np.array([0,1,-.3])*(br**1.6*9)+j[:len(PE)].mean()*0)
         CY_.scale=(1+br*40,1+br*40,1);CY_.hide_render=br>.12;SK.data.energy=5.*ss(br*3);W_=[q for q in s.world.node_tree.nodes if q.type=='BACKGROUND'][0];W_.inputs[1].default_value=.30*ss((br-.1)*2.2)
         HL.location=p+[.25,.35,.42];BL.location=p+[0,-3.0,.2];BL.data.energy=900*(1-.7*ss(f/80));e_=PX(np.array(min(yy_[f]+6.2,LEN)));WL.location=e_;WL.data.energy=230+1900*ss((f-46)/40);flow(ST,(0,-f/30*3.4,0));k=.014+.05*ss((f-62)/20);look(cam,p+[sh(f,0,k),0,sh(f,1,k)],PX(np.array(yy_[f]+3.))+[0,0,.12],.20*math.sin(f*.052))
 # ================================================================ 13 : the breach, from outside
