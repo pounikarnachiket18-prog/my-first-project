@@ -269,7 +269,7 @@ def _(L):
     sn = cams(cam, L, 5, pa); site(W_, sn, an, near=140, dense=.8); w = Wind(dict(Fnear=.012, Fmid=.010, U=.03, bank=.04)); p = Plane()
     def mv(t): q, yw, pi_, bk = pa(t); an.at(t, lift=.05 + 6.2 * ss(.05, 1.75, t), look=(q, .85 * ss(.35, 1.3, t)), speed=.2, sway=.25); w.at(t); p.pose("shoot", t * .16, True); p.put(q, yw, pi_, bk); return dict(cam=cam(t), plane=p)
     return mv
-@shot("G29", 64.2, 65.6, expo=1.0, sun=(42, 130, 8.5))
+@shot("G29", 64.2, 65.6, step=1, expo=1.0, sun=(42, 130, 8.5))
 def _(L): return cockpit(L, lambda p, t: p.pose("shock", t / 1.15), lambda t: orbit(t, math.radians(110)), lambda u, t: ((.58 - .07 * u, .20, .45), (-.12, .085, .405), 38))
 @shot("G30", 65.6, 67.7, sun=(30, 275, 9.5), expo=.80)
 def _(L):
