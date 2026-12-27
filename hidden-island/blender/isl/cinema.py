@@ -32,5 +32,7 @@ def film(shot, out, frames, w=720, h=1280, spp=6, threads=2):
         p = f'{out}/{f:04d}.exr'
         if os.path.exists(p): continue
         if os.path.exists('/tmp/STOP_ISL'): break
-        t0 = time.time(); blur_pose(shot, f) if BLUR else shot(f/30); sc.frame_set(f); bpy.context.view_layer.update(); t1 = time.time(); cam = sc.camera; q = world_to_camera_view(sc, cam, cam.matrix_world.translation+SUN[0]*1000)
+        t0 = time.time(); act.__globals__['CHG'][0] = False; blur_pose(shot, f) if BLUR else shot(f/30)
+        if os.environ.get('LIPS') and not act.__globals__['CHG'][0]: continue      # a frame in which no mouth has changed
+        sc.frame_set(f); bpy.context.view_layer.update(); t1 = time.time(); cam = sc.camera; q = world_to_camera_view(sc, cam, cam.matrix_world.translation+SUN[0]*1000)
         json.dump([q.x, 1-q.y, q.z], open(p[:-3]+'json', 'w')); r.filepath = p+'.tmp.exr'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.exr', p); print('FRAME', f, round(time.time()-t0, 1), 'setup', round(t1-t0, 1), flush=True)

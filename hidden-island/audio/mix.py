@@ -117,6 +117,11 @@ c('5/heart', 'atdoor', .2, .5, 3., -19, .4, .5, 0, None, 700); feet('atdoor', .0
 i0, i1 = [int(x*SR) for x in (reel.AT['BLACK'], reel.end('BLACK'))]; gap = np.ones(N, np.float32); k = int(.12*SR); gap[i0+k:i1-600] = 0; gap[i0:i0+k] = np.linspace(1, 0, k); gap[i1-600:i1] = np.linspace(0, 1, 600); FX *= gap[:, None]; MU *= gap[:, None]
 h = SR//100; m = N//h; e = lambda a: np.sqrt(np.convolve((a[:m*h].reshape(m, h, 2)**2).mean((1, 2)), np.ones(15)/15, 'same')+1e-10); du = 1-.32*np.clip((e(FX)/(e(MU)+1e-4)-.9)/1.6, 0, 1); du = np.convolve(np.pad(du, 12, 'edge'), np.ones(25)/25, 'valid'); MU *= np.interp(np.arange(N), np.arange(m)*h, du)[:, None].astype(np.float32)
 if os.environ.get('FXOUT'): np.save(os.environ['FXOUT'], FX.astype(np.float16)); sys.exit()      # the effects alone, for the trailer
+# the big scenes play big: extra music by shot, in dB; taken before the voices duck it, so words stay clear
+DRAMA = dict(birth=2, advance=3, ots=3, fight=4, grip=3.5, cargo=3.5, cannonrun=4, torn=4, pound=4, climbs=4, drag=4, swing_west=3.5, rise=4, faces=3, tower=5, lip=4, hit=5, snap=5, crack=4.5, out=2, needle=2, cmpface=3, flagwest=3, mark=3, navface=3, land=3, island=4, wonder=3, bigisle=5, gasp=4, stops=3, lookround=3, eyes=4, fallen=3.5, rears=5, strike=5, chase=5, pitfall=5, passes=2, pitorder=4, gale=4.5, flood=5, escape=4, again=3, dash=3, gone=5, horror=4, puzzled=3, wholeisle=5, farhut=4, slowwalk=5, hut=4, found=4.5, face=4, diary=5)
+gd = np.zeros(N//4800+1, np.float32)
+for n, s, f in reel.REEL: gd[int(s*10):int((s+f/30)*10)] = DRAMA.get(n, 0)
+gd = np.convolve(np.pad(gd, 6, 'edge'), np.hanning(15)[1:-1]/np.hanning(15).sum(), 'valid'); MU *= db(np.interp(np.arange(N), np.arange(len(gd))*4800, gd))[:, None].astype(np.float32)
 import vo_mix; VO = vo_mix.voices(MU, FX, True) if not os.environ.get('NOVOICE') else np.zeros_like(MU)
 if '-m' in sys.argv or os.environ.get('METER'):
     print('shot         sec  music effects')

@@ -59,7 +59,7 @@ def flare(cx, cy, k, col):      # the long thin streak of a wide lens
 def stage(t, pal, cx, cy, power, z=1.):
     _, _, li, bg = (hexc(c[1:]) for c in PAL[pal]); s = smoke(t, z)[..., None]; r = np.sqrt(((XX-cx)/1.7)**2+(YY-cy)**2)[..., None]; return bg*(.5+1.6*s)+li*s*np.exp(-r/210)*.95*power+li*np.exp(-r/120)*.22*power
 def card(text, t, d, o):
-    L = text.split('|'); fast = o.get('fast'); pal = {'ONE SHIP': 'gold', 'ONE STORM': 'steel', 'ONE ISLAND': 'jade', 'RUN': 'blood', 'NO WAY BACK': 'blood'}.get(text, 'gold'); size = 420 if fast else 212 if len(L) == 1 and len(text) < 11 else 176 if len(L) == 1 else 150
+    L = text.split('|'); fast = o.get('fast'); pal = {'ONE SHIP': 'gold', 'ONE STORM': 'steel', 'ONE ISLAND': 'jade', 'RUN': 'blood', 'SOME PLACES': 'jade', 'ARE ON NO MAP': 'steel', "DON'T SLEEP": 'steel', "DON'T STOP": 'gold', "DON'T LOOK BACK": 'blood', 'NO WAY BACK': 'blood'}.get(text, 'gold'); size = 420 if fast else 212 if len(L) == 1 and len(text) < 11 else 176 if len(L) == 1 else 150
     while max(place(l, size, size*.13)[1] for l in L) > W*.86: size -= 4
     p = out3(t/(.10 if fast else .22)); s = (1.55-.55*p)+.035*t+(0 if fast else .55*max(0, t-(d-.22))**1.5*6); k = math.exp(-t*9); dx, dy = 26*k*math.sin(t*83), 20*k*math.sin(t*97+1); tr = size*(.06+.055*sm(t/d)+.02*t); ys = [(i-(len(L)-1)/2)*size*1.22 for i in range(len(L))]
     A, X, Y = letters([(l, size, tr, y) for l, y in zip(L, ys)], (s, dx, dy)); cx = W*(.22+.56*sm(t/d*.9+.05)); cy = H/2-30; hot = 1+2.2*math.exp(-t*7); li = hexc(PAL[pal][2][1:]); bgd = stage(t+hash(text) % 7*0+len(text), pal, cx, cy, .55*hot)

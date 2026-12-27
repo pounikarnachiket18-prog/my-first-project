@@ -1,5 +1,5 @@
 """Continuous acting: faces that blend instead of swapping, gestures with weight, and true motion blur."""
-import math, bpy
+import math, os, sys, json, bpy
 from lib import people as PP
 from lib.people import *
 #            size  tilt   lift  half-width curve  open  round
@@ -23,12 +23,23 @@ def keys(t, K, d=.28):
 def talk(t, spans, rate=3.6):
     """Jaw opening 0..1 while a line is spoken; becomes real lip timing once the voice is recorded."""
     k = max([sm(t, a, .10)*(1-sm(t, b-.14, .14)) for a, b in spans] or [0]); return k*(.50+.34*math.sin(t*2*math.pi*rate)+.16*math.sin(t*2*math.pi*rate*.57+1))
+LIPS = {n: [] for n in ()}; CHG = [False]      # CHG: some mouth in this frame is not what it was before the voices were recorded
+def _lips():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lips.json'); L = json.load(open(p)).get(sys.argv[1] if len(sys.argv) > 1 else '', []) if os.path.exists(p) else []
+    for who, f0, r in L: LIPS.setdefault('sailor_ben' if who == 'sailor' else who, []).append((f0, r))
+_lips()
+def lip(s, t):
+    """The mouth this person makes at time t in the recording: (open, wide, round), or None when they are not speaking."""
+    for f0, r in LIPS.get(s.name, ()):
+        x = t*30-f0; i = int(math.floor(x+1e-4))
+        if 0 <= i < len(r)-1 or i == len(r)-1: a = r[i]; b = r[min(i+1, len(r)-1)]; k = x-i; return [u+(v-u)*k for u, v in zip(a, b)]
 def lids(t, at):
     """Eyelid closure 0..1: 3 frames down, 1 shut, 4 up."""
     return max([sm(t, a, .09)*(1-sm(t, a+.12, .15)) for a in at] or [0])
 def act(s, t, K, look=((0, (0, 0)),), blink=(), say=(), d=.28, shut=0.):
     """K = [(time, expression), ...]. Same features and sizes as Person.expr, but every value is continuous."""
-    size, tilt, lift, mw, mc, mo, rd = keys(t, [(a, FACE[e]) for a, e in K], d); lx, lz = keys(t, list(look), .16); lid = max(lids(t, blink), shut); jaw = talk(t, say)
+    size, tilt, lift, mw, mc, mo, rd = keys(t, [(a, FACE[e]) for a, e in K], d); lx, lz = keys(t, list(look), .16); lid = max(lids(t, blink), shut); jaw = 0; lp = lip(s, t); CHG[0] |= bool(lp) or talk(t, say) > 0      # only people whose voice is heard move their lips
+    if lp: j, wd, ro = lp; mo = .0045+.062*j+.10*mo*min(1, j*4); mw = (.050+.012*j)*(1+.30*wd-.42*ro)*(1 if j > .03 else 1.05); rd = max(ro, .25*rd); mc *= .6
     if jaw: mo = mo*.45+.046*jaw; mw = max(mw, .050)+.010*jaw
     for o in s.face: bpy.data.objects.remove(o)
     s.face = []; H = s.head; S = s.hs; add = s.face.append; k = s.k; ik = mat('inkface', INK, flat=True); wh = mat('eyew', '#ffffff', flat=True); dx = k.get('eyex', .105); ez = k.get('eyez', .285); my = k.get('mouthz', .095); rx = .025*size; rz = .037*size; op = 1-lid
