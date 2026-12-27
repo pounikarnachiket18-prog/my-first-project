@@ -6,8 +6,13 @@ SEAT = (-.12, .0, -.17)            # hip joint; he sits in the middle so both wi
 def softdisc(o):
     """thinner propeller blur: the painted tips must not read as a solid hoop."""
     for n in o.data.materials[0].node_tree.nodes:
-        if n.type == 'MATH' and n.operation == 'MULTIPLY' and abs(n.inputs[1].default_value - .16) < 1e-4 and not n.inputs[1].links: n.inputs[1].default_value = .05
-        if n.type == 'MATH' and n.operation == 'ADD' and abs(n.inputs[1].default_value - .12) < 1e-4 and not n.inputs[1].links: n.inputs[1].default_value = .05
+        if n.type == 'MATH' and n.operation in ('MULTIPLY', 'ADD') and not n.inputs[1].links:
+            v = n.inputs[1].default_value
+            if n.operation == 'MULTIPLY' and abs(v - .16) < 1e-4: n.inputs[1].default_value = .012
+            if n.operation == 'ADD' and abs(v - .12) < 1e-4: n.inputs[1].default_value = .05
+        if n.type == 'MIX':
+            for q in n.inputs:
+                if q.type == 'RGBA' and not q.links and q.default_value[0] > .5: q.default_value = (.12, .09, .07, 1)
 class Plane:
     def __init__(s, pilot=True, blur=True, inside=False):
         s.C, s.root = yellow.build("YELLOW"); s.root.rotation_mode = 'QUATERNION'; O = bpy.data.objects; s.prop = O["YELLOW_prop"]; s.blades = O["YELLOW_blades"]; s.disc = O["YELLOW_disc"]; softdisc(s.disc); s.ph = 0.
