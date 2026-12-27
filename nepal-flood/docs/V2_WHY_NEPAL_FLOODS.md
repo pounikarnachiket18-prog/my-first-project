@@ -13,7 +13,7 @@ volumetric cloud/rain/mist compositor (`v2/comp.py`). No AI-generated video, no 
 | 5 | 135 | satellite picture rises into 3D relief, contours sweep, every rivulet joins a river | खड़ी ढलानें हर बूँद को एक ही नदी में दौड़ाती हैं। |
 | 6 | 105 | over a real glacier and Imja lake, dive at the ice | दूसरी: ग्लेशियर। |
 | 7 | 90 | inside the ice: a blue meltwater channel | बर्फ़ के अंदर, पिघला पानी रास्ते बनाता है, और झीलें भरता है। |
-| 8 | 150 | cutaway of a moraine-dammed lake: rock/ice falls, wave overtops, dam is cut | इन झीलों को अक्सर सिर्फ़ ढीला मलबा रोकता है। ऊपर से चट्टान गिरी, लहर उठी... और झील फूट पड़ी। |
+| 8 | 150 | facing a moraine dam from the valley below, lake and glacier behind: rock/ice falls, wave overtops, dam is cut | इन झीलों को अक्सर सिर्फ़ ढीला मलबा रोकता है। ऊपर से चट्टान गिरी, लहर उठी... और झील फूट पड़ी। |
 | 9 | 90 | extreme close-up: a crack opens in wet soil | तीसरी: भूस्खलन। |
 | 10 | 105 | underground: water soaks the soil down to the slip surface | पानी मिट्टी में भरता है, पकड़ ढीली पड़ती है... |
 | 11 | 120 | the forested slope goes | ...और पूरी ढलान चल देती है। |
