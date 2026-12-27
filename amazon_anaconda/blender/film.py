@@ -214,7 +214,7 @@ def _(L):
     an, w, sn = snake_set(cam, L, plane=pa); p = Plane()
     def mv(t): an.at(t); w.at(t); q, yw, pi_, bk = pa(t); b = bob(t); p.pose("notice", 1.); p.put(q + V3(0, 0, b[0]), yw, pi_ + b[1], bk + b[2]); return dict(cam=cam(t), plane=p)
     return mv
-@shot("F22", 50.4, 52.4, expo=1.0, sun=(44, 20, 8.5))
+@shot("F22", 50.4, 52.4, step=1, expo=1.0, sun=(44, 20, 8.5))
 def _(L): return cockpit(L, lambda p, t: p.pose("notice", 1.) if t < .55 else p.pose("raise", (t - .55) / 1.3), lambda t: orbit(t, math.radians(-60)), lambda u, t: ((.60, .285 - .02 * u, .50), (-.08, .075, .345), 52), site_=True)
 @shot("F23", 52.4, 54.4, expo=1.15, fogk=LOW, sun=(50, 200, 9.))
 def _(L): return cockpit(L, lambda p, t: p.pose("shoot", .1 + t * .16, True), lambda t: (V3(-78 + 13 * t, -12 - 13 * t, 44), -PI / 4, .01, .40), lambda u, t: ((-.66 + .05 * u, -.30, .68), (-.66 + .70, -.30 + .71, .68 - .40), 58), site_=True)
