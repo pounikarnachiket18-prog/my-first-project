@@ -462,7 +462,7 @@ def s08b(n):
         an.head_look(P, yaw=-10-8*k, pitch=15, roll=-2*k, eyes=(-4, 8)); P.key(f)
     smile(A, n, .45, ((1, .3), (n, 1)), .3); expr(A, n, eyebrows_left_inner_up=[(1, .5), (n, .7)], eyebrows_right_inner_up=[(1, .5), (n, .7)]); an.blink(A["body"].data.shape_keys.key_blocks, 34, .1)
     S.heart_garden((0, -1), view=(1.2, 1.3, 212, 34)); cam = S.camera((1, 1, 1), (0, 0, 1), 46, 2.4, 2)
-    for f in range(1, n+1+X, 2): u = ease(((f-1)/24+.3)/4.3); c = Vector((1.02-.22*u, 1.42-.62*u, 1.22-.04*u)); S.keycam(cam, f, c, Vector((.02, -.50, 1.24)).lerp(Vector((.33, -.36, .97)), u), focus=(Vector((.12, -.55, 1.45)).lerp(Vector((.40, -.34, .92)), u)-c).length)
+    for f in range(1, n+1+X, 2): u = ease(((f-1)/24+.3)/4.3); c = Vector((1.02-.10*u, 1.42-.22*u, 1.22)) if WIDE else Vector((1.02-.22*u, 1.42-.62*u, 1.22-.04*u)); S.keycam(cam, f, c, Vector((.02, -.50, 1.24)).lerp(Vector((.14, -.46, 1.20) if WIDE else (.33, -.36, .97)), u), focus=(Vector((.12, -.55, 1.45)).lerp(Vector((.40, -.34, .92)), u)-c).length)
     goldlight(-62, 27); return {}
 
 # ---------------------------------------------------------------- 09 knee, shoulder, sky: one orbit, four years, a passing trunk turns each page
