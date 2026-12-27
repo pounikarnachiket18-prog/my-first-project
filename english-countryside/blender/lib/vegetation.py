@@ -74,7 +74,16 @@ LEAF = {  # outline (x half-width, y along) for one side
  "oak": [(0, 0), (.22, .28), (.13, .38), (.33, .62), (.18, .72), (0, 1)],
  "oval": [(0, 0), (.20, .25), (.24, .5), (.15, .8), (0, 1)], "slim": [(0, 0), (.07, .3), (.07, .6), (0, 1)],
  "maple": [(0, 0), (.38, .12), (.24, .36), (.55, .55), (.22, .62), (0, 1)], "petal": [(0, 0), (.42, .55), (0, 1)]}
+def blossom_geo():
+    """five notched petals around a centre, cupped, facing along +Y (away from the twig)"""
+    V, F = [], []
+    for i in range(5):
+        a = i*2*math.pi/5; u, w = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)]); o = len(V)
+        for r, k in ((.03, 0), (.24, .15), (.43, .21), (.50, .09), (.455, 0), (.50, -.09), (.43, -.21), (.24, -.15)): q = u*r+w*k; V.append((q[0], .55*r*r+.02*(i % 2), q[1]))
+        F.append(list(range(o, o+8)))
+    return np.array(V, float), F
 def leaf_geo(kind):
+    if kind == "blossom": return blossom_geo()
     o = LEAF[kind]; n = len(o); V = [(0, y, 0) for _, y in o]+[(x, y, -abs(x)*.35) for x, y in o[1:-1]]+[(-x, y, -abs(x)*.35) for x, y in o[1:-1]]; F = []
     def R(i): return 0 if i == 0 else (n-1 if i == n-1 else n+i-1)
     def Lf(i): return 0 if i == 0 else (n-1 if i == n-1 else n+(n-2)+i-1)
@@ -91,11 +100,14 @@ def leaves(tips, kind, per, size, spread, seed, droop=.3, up=.5, cap=None):
     pos = P+g*spread*rng.random((N, 1))**.5; y = g*.8+D*.6; y[:,2] -= droop; y /= np.linalg.norm(y, axis=1)[:,None]
     nz = rng.normal(size=(N, 3))*.55; nz[:,2] += up*2; x = np.cross(y, nz); x /= np.linalg.norm(x, axis=1)[:,None]+1e-9; z = np.cross(x, y)
     s = size*rng.uniform(.7, 1.25, N)[:,None,None]; V = pos[:,None]+s*(lvV[None,:,0:1]*x[:,None]+lvV[None,:,1:2]*y[:,None]+lvV[None,:,2:3]*z[:,None])
-    m = len(lvV); F = [tuple(i*m+k for k in f) for i in range(N) for f in lF]; return V.reshape(-1, 3), F, np.repeat(rng.random(N), m)
+    m = len(lvV); F = [tuple(i*m+k for k in f) for i in range(N) for f in lF]; lv = np.repeat(rng.random(N), m)
+    if kind == "blossom": lv = np.clip((lv.reshape(N, m)*.55+.45)*np.tile([.05, .55, 1, 1, 1, 1, 1, .55], 5), 0, 1).reshape(-1)      # deeper pink at the heart of each flower
+    return V.reshape(-1, 3), F, lv
 SPEC = {
  "oak": dict(levels=3, n=(9, 6, 5), start=(.42, .25, .2), ang=(66, 50, 48), ratio=(1.02, .56, .52), gnarl=(.07, .20, .24, .25), trop=(.05, .10, .06, .0), taper=(.45, .6, .7, .85), H=(3.7, .40), bark=("jolcham_oak_bark_01", (1, .95, .88)), leaf=("oak", 8, .23, .62), col=("#4c7a22", "#a9bf4a")),
  "woodoak": dict(levels=3, n=(8, 5, 5), start=(.66, .25, .2), ang=(58, 50, 48), ratio=(.52, .58, .52), gnarl=(.05, .20, .24, .25), trop=(.03, .10, .06, .0), taper=(.45, .6, .7, .85), H=(8.5, .30), bark=("jolcham_oak_bark_01", (1.5, 1.35, 1.15)), leaf=("oak", 6, .24, .7), col=("#5f8f26", "#c4d653")),
  "cherry": dict(levels=3, n=(7, 6, 5), start=(.42, .25, .2), ang=(56, 48, 45), ratio=(.95, .60, .55), gnarl=(.09, .16, .20, .22), trop=(.05, .08, .03, .0), taper=(.45, .6, .7, .85), H=(2.4, .19), bark=("sakura_bark", (.9, .8, .78)), leaf=("petal", 16, .11, .30), col=("#f3b9c6", "#fff0f1")),
+ "blossom": dict(levels=3, n=(7, 6, 5), start=(.42, .25, .2), ang=(56, 48, 45), ratio=(.95, .60, .55), gnarl=(.09, .16, .20, .22), trop=(.05, .08, .03, .0), taper=(.45, .6, .7, .85), H=(2.4, .19), bark=("sakura_bark", (.9, .8, .78)), leaf=("blossom", 26, .078, .32), col=("#ee95ab", "#fff0f2")),      # cherry for close-ups: whole five-petalled flowers
  "willow": dict(levels=2, n=(9, 7), start=(.5, .3), ang=(56, 50), ratio=(.95, .62), gnarl=(.08, .14, .16), trop=(.05, .10, .03), taper=(.45, .6, .8), H=(3.9, .36), bark=("bark_willow", (1, 1, .95)), leaf=None, col=("#8fa83e", "#cfd77a")),
  "maple": dict(levels=3, n=(7, 5, 5), start=(.25, .2, .2), ang=(58, 50, 45), ratio=(.75, .6, .5), gnarl=(.12, .2, .22, .25), trop=(.03, -.02, -.05, 0), taper=(.45, .6, .7, .85), H=(1.5, .10), bark=("bark_brown_02", (.9, .85, .8)), leaf=("maple", 6, .10, .22), col=("#a8321f", "#e08a4a")),
     "whip": dict(levels=2, n=(5, 2), start=(.48, .3), ang=(42, 45), ratio=(.36, .5), gnarl=(.05, .12, .2), trop=(.05, .08, .02), taper=(.6, .7, .8), H=(.78, .0095), bark=("jolcham_oak_bark_01", (1, .95, .9)), leaf=("oak", 2, .058, .045), col=("#6f9a32", "#c3cf62")),
