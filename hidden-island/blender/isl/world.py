@@ -89,7 +89,7 @@ def frame_wide(shot, w, h):
     if w <= h: return
     k, sh = WIDE.get(shot.__qualname__.split('.')[0], (1.3, 0)); k = float(os.environ.get('WK', k)); d.sensor_fit = 'HORIZONTAL'; d.sensor_width = 36*k; d.shift_y = sh
 def run(shot, out, frames, w=648, h=1152, spp=5, threads=4, dn=True):
-    import time; frame_wide(shot, w, h); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = dn; c.use_light_tree = False; c.auto_scrambling_distance = True
+    import time; frame_wide(shot, w, h); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = dn; c.denoising_quality = 'FAST'; c.use_light_tree = False; c.auto_scrambling_distance = True
     c.max_bounces = 3; c.diffuse_bounces = 1; c.glossy_bounces = 1; c.transparent_max_bounces = 48; c.seed = 7; c.caustics_reflective = c.caustics_refractive = False; sc.world.cycles.sampling_method = 'MANUAL'; sc.world.cycles.sample_map_resolution = 256; sc.view_settings.view_transform = 'Standard'; r.image_settings.file_format = 'PNG'; os.makedirs(out, exist_ok=True)
     r.use_motion_blur = BLUR; r.motion_blur_shutter = .5; r.fps = 30
     for f in frames:

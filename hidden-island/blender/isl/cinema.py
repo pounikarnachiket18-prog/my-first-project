@@ -25,7 +25,7 @@ def dawn(el=17, az=148, power=5.5, key='#ffc27d', warm='#ffd49a', cool='#a9c3c6'
 def focus(c, p, f=2.8):
     d = c.data.dof; d.use_dof = True; d.aperture_fstop = f; d.focus_distance = max(.2, (Vector(p)-c.location).dot(c.matrix_basis.to_quaternion()@Vector((0, 0, -1))))
 def film(shot, out, frames, w=720, h=1280, spp=6, threads=2):
-    frame_wide(shot, w, h); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = True; c.use_light_tree = False; c.auto_scrambling_distance = True
+    frame_wide(shot, w, h); sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; r.resolution_x = w; r.resolution_y = h; r.threads_mode = 'FIXED'; r.threads = threads; r.use_persistent_data = True; c = sc.cycles; c.samples = spp; c.use_adaptive_sampling = False; c.use_denoising = True; c.denoising_quality = 'FAST'; c.use_light_tree = False; c.auto_scrambling_distance = True
     c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 1; c.transparent_max_bounces = 48; c.seed = 7; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; sc.world.cycles.sampling_method = 'MANUAL'; sc.world.cycles.sample_map_resolution = 512
     r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGB'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'DWAA'; os.makedirs(out, exist_ok=True); r.use_motion_blur = BLUR; r.motion_blur_shutter = .5; r.fps = 30
     for f in frames:
