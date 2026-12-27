@@ -4,6 +4,7 @@ SIM=os.environ["SIM"]; CELL=4.0
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),"..","sim"))
 from terrain import river_x,bed,NX,NY,X,Y
 from scipy.ndimage import zoom,gaussian_filter,map_coordinates
+HAZE=[.50,.66,.86,.75]
 def reset(res=(1080,1920),pct=50,spp=32):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s=bpy.context.scene; s.render.engine='CYCLES'; c=s.cycles
@@ -13,13 +14,13 @@ def reset(res=(1080,1920),pct=50,spp=32):
     r=s.render;r.resolution_x,r.resolution_y=res;r.resolution_percentage=pct;r.use_persistent_data=True;r.fps=30
     s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast'
     return s
-def sky(elev=52,rot=200,strength=.24,sun=5.2):
+def sky(elev=52,rot=200,strength=.24,sun=5.2,color=(1,.94,.84)):
     w=bpy.data.worlds.new("W");bpy.context.scene.world=w;w.use_nodes=True;n=w.node_tree.nodes;l=w.node_tree.links
     n.clear();o=n.new('ShaderNodeOutputWorld');b=n.new('ShaderNodeBackground');t=n.new('ShaderNodeTexSky')
     t.sky_type=[k for k in ('MULTIPLE_SCATTERING','NISHITA') if k in t.bl_rna.properties['sky_type'].enum_items.keys()][0]
     t.sun_disc=False;t.sun_elevation=math.radians(elev);t.sun_rotation=math.radians(rot);t.altitude=2500
     b.inputs[1].default_value=strength;l.new(t.outputs[0],b.inputs[0]);l.new(b.outputs[0],o.inputs[0])
-    d=bpy.data.lights.new("Sun",'SUN');d.energy=sun;d.angle=.01;d.color=(1,.94,.84);ob=bpy.data.objects.new("Sun",d);bpy.context.collection.objects.link(ob)
+    d=bpy.data.lights.new("Sun",'SUN');d.energy=sun;d.angle=.01;d.color=color;ob=bpy.data.objects.new("Sun",d);bpy.context.collection.objects.link(ob)
     ob.rotation_euler=(math.radians(90-elev),0,math.radians(180-rot));return ob
 def camera(loc,look,lens=35,clip=30000):
     c=bpy.data.cameras.new("C");o=bpy.data.objects.new("C",c);bpy.context.collection.objects.link(o)
@@ -82,11 +83,12 @@ class Mat:
         if bump is not None:i['Normal']=s.N('ShaderNodeBump',{'Height':bump,'Strength':bs,'Distance':bd}).outputs[0]
         return s.N('ShaderNodeBsdfPrincipled',i).outputs[0]
     def done(s,sh,haze=None):
+        hc=HAZE
         if haze:                      # cheap aerial perspective
             d=s.N('ShaderNodeCameraData').outputs['View Distance']
             f=s.math('SUBTRACT',1.,s.math('POWER',2.718,s.math('DIVIDE',d,-haze)))
             f=s.math('MULTIPLY',f,s.N('ShaderNodeLightPath').outputs['Is Camera Ray'])
-            e=s.N('ShaderNodeEmission',{0:(.50,.66,.86,1),1:.75})
+            e=s.N('ShaderNodeEmission',{0:(*hc[:3],1),1:hc[3]})
             sh=s.N('ShaderNodeMixShader',{0:f,1:sh,2:e}).outputs[0]
         s.L(sh,s.out.inputs[0]);return s.m
 def terrain_mat(haze=9000,snow=820,wet=None):

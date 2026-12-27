@@ -3,6 +3,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(__file__))
 from common import *
 import bmesh
 from terrain import _perlin
+DUSTGLOW=.0;DUSTCOL=(.985,.98,.97,1)
 ASSET=os.path.join(os.path.dirname(__file__),"..","assets")
 L=lambda f:np.load(SIM+"/"+f)
 def riverflow():
@@ -59,6 +60,27 @@ def s03_rumour(mode='solid'):
     z=L("terrain.npy");valley(z);h,v=riverflow();water(z,h,v,0.);concrete_dam(z,1500,mode)
     camera((river_x(700)-15,760,150),(river_x(1500)+5,1500,205),25);sky()
 def s04_fake():s03_rumour('dissolve')
+def volume_from_mesh(src,lo,hi,dims,cells):
+    nx,ny,nz=dims;cell,_,hz=cells
+    m=Mat("Dust");vi=m.N('ShaderNodeAttribute',attribute_name="density").outputs['Fac']
+    vs=m.N('ShaderNodeVolumePrincipled',{'Color':DUSTCOL,'Density':m.math('MULTIPLY',vi,.13),'Anisotropy':.25,'Emission Color':(1.,.93,.84,1),'Emission Strength':m.math('MULTIPLY',vi,.13*DUSTGLOW)});m.L(vs.outputs[0],m.out.inputs['Volume'])
+    g=bpy.data.node_groups.new("dust",'GeometryNodeTree');g.interface.new_socket("G",in_out='INPUT',socket_type='NodeSocketGeometry');g.interface.new_socket("G",in_out='OUTPUT',socket_type='NodeSocketGeometry')
+    N_=g.nodes.new;K=g.links.new;ou=N_('NodeGroupOutput');vc=N_('GeometryNodeVolumeCube');vc.inputs['Min'].default_value=lo;vc.inputs['Max'].default_value=hi
+    for s_,n_ in zip('XYZ',(nx,ny,nz)):vc.inputs['Resolution '+s_].default_value=n_
+    po=N_('GeometryNodeInputPosition');sp=N_('ShaderNodeSeparateXYZ');K(po.outputs[0],sp.inputs[0])
+    def mt(op,a,b):
+        x=N_('ShaderNodeMath');x.operation=op
+        for i,v in enumerate((a,b)):
+            if isinstance(v,(int,float)):x.inputs[i].default_value=v
+            else:K(v,x.inputs[i])
+        return x.outputs[0]
+    ix=[mt('ROUND',mt('DIVIDE',mt('SUBTRACT',sp.outputs[i],float(lo[i])),c),0.) for i,c in enumerate((cell,cell,hz))]
+    idx=mt('ADD',ix[0],mt('MULTIPLY',nx,mt('ADD',ix[1],mt('MULTIPLY',ny,ix[2]))))
+    oi=N_('GeometryNodeObjectInfo');oi.inputs[0].default_value=src;at=N_('GeometryNodeInputNamedAttribute');at.data_type='FLOAT';at.inputs[0].default_value="d"
+    si=N_('GeometryNodeSampleIndex');si.data_type='FLOAT';si.domain='POINT';K([o for o in oi.outputs if o.name=='Geometry'][0],si.inputs['Geometry']);K([o for o in at.outputs if o.enabled][0],[i for i in si.inputs if i.name=='Value' and i.enabled][0])
+    ti=N_('FunctionNodeFloatToInt');K(idx,ti.inputs[0]);K(ti.outputs[0],si.inputs['Index']);K([o for o in si.outputs if o.enabled][0],vc.inputs['Density'])
+    sm=N_('GeometryNodeSetMaterial');sm.inputs['Material'].default_value=m.m;K(vc.outputs[0],sm.inputs[0]);K(sm.outputs[0],ou.inputs[0])
+    me=bpy.data.meshes.new("dustm");me.from_pydata([(0,0,0)],[],[]);me.materials.append(m.m);o=bpy.data.objects.new("dust",me);bpy.context.collection.objects.link(o);md=o.modifiers.new("g",'NODES');md.node_group=g
 def dust(k,zs,cell=10.):
     """airborne dust from the last seconds of the slide, as a density grid"""
     q=np.load(SIM+"/slide.npz");H=q['h'][:k+1].astype(np.float32);V=q['v'][:k+1].astype(np.float32);st=int(cell/CELL*1.0) or 1
@@ -79,25 +101,7 @@ def dust(k,zs,cell=10.):
     nz,ny,nx=D.shape;me=bpy.data.meshes.new("dg");me.vertices.add(D.size);a=me.attributes.new("d",'FLOAT','POINT');a.data.foreach_set("value",D.ravel().copy())
     src=bpy.data.objects.new("dg",me);bpy.context.collection.objects.link(src);src.hide_render=True
     lo=np.array([X[0]+x0*cell,Y[0]+y0*cell,z0]);hi=lo+np.array([(nx-1)*cell,(ny-1)*cell,(nz-1)*hz])
-    m=Mat("Dust");vi=m.N('ShaderNodeAttribute',attribute_name="density").outputs['Fac']
-    vs=m.N('ShaderNodeVolumePrincipled',{'Color':(.985,.98,.97,1),'Density':m.math('MULTIPLY',vi,.13),'Anisotropy':.25});m.L(vs.outputs[0],m.out.inputs['Volume'])
-    g=bpy.data.node_groups.new("dust",'GeometryNodeTree');g.interface.new_socket("G",in_out='INPUT',socket_type='NodeSocketGeometry');g.interface.new_socket("G",in_out='OUTPUT',socket_type='NodeSocketGeometry')
-    N_=g.nodes.new;K=g.links.new;ou=N_('NodeGroupOutput');vc=N_('GeometryNodeVolumeCube');vc.inputs['Min'].default_value=lo;vc.inputs['Max'].default_value=hi
-    for s_,n_ in zip('XYZ',(nx,ny,nz)):vc.inputs['Resolution '+s_].default_value=n_
-    po=N_('GeometryNodeInputPosition');sp=N_('ShaderNodeSeparateXYZ');K(po.outputs[0],sp.inputs[0])
-    def mt(op,a,b):
-        x=N_('ShaderNodeMath');x.operation=op
-        for i,v in enumerate((a,b)):
-            if isinstance(v,(int,float)):x.inputs[i].default_value=v
-            else:K(v,x.inputs[i])
-        return x.outputs[0]
-    ix=[mt('ROUND',mt('DIVIDE',mt('SUBTRACT',sp.outputs[i],float(lo[i])),c),0.) for i,c in enumerate((cell,cell,hz))]
-    idx=mt('ADD',ix[0],mt('MULTIPLY',nx,mt('ADD',ix[1],mt('MULTIPLY',ny,ix[2]))))
-    oi=N_('GeometryNodeObjectInfo');oi.inputs[0].default_value=src;at=N_('GeometryNodeInputNamedAttribute');at.data_type='FLOAT';at.inputs[0].default_value="d"
-    si=N_('GeometryNodeSampleIndex');si.data_type='FLOAT';si.domain='POINT';K([o for o in oi.outputs if o.name=='Geometry'][0],si.inputs['Geometry']);K([o for o in at.outputs if o.enabled][0],[i for i in si.inputs if i.name=='Value' and i.enabled][0])
-    ti=N_('FunctionNodeFloatToInt');K(idx,ti.inputs[0]);K(ti.outputs[0],si.inputs['Index']);K([o for o in si.outputs if o.enabled][0],vc.inputs['Density'])
-    sm=N_('GeometryNodeSetMaterial');sm.inputs['Material'].default_value=m.m;K(vc.outputs[0],sm.inputs[0]);K(sm.outputs[0],ou.inputs[0])
-    me=bpy.data.meshes.new("dustm");me.from_pydata([(0,0,0)],[],[]);me.materials.append(m.m);o=bpy.data.objects.new("dust",me);bpy.context.collection.objects.link(o);md=o.modifiers.new("g",'NODES');md.node_group=g
+    volume_from_mesh(src,lo,hi,(nx,ny,nz),(cell,cell,hz))
     c=bpy.context.scene.cycles;c.volume_step_rate=2.;c.volume_max_steps=160;c.volume_bounces=5;c.max_bounces=8
 def boulders(zs,h,n,smin=1.5,smax=9,seed=0,thr=2,yr=None):
     r=np.random.default_rng(seed);m=h>thr
@@ -167,7 +171,7 @@ def house(x,y,z,rot,r,mats):
         box("balc",(0,-d/2-.7,2.75),(w,1.4,.15),wood,par=e)
         for t in np.linspace(-w/2,w/2,12):box("ba",(t,-d/2-1.35,3.25),(.08,.08,.95),wood,par=e)
         box("br",(0,-d/2-1.35,3.75),(w,.1,.1),wood,par=e)
-def village(cy=470,flagsn=True):
+def village(cy=470,flagsn=True,houses=True,sign=True):
     r=np.random.default_rng(12);zt=L("terrain.npy");f=lambda x,y:float(map_coordinates(zt,[[y/CELL],[(x-X[0])/CELL]],order=1)[0])
     def wallm(n,a,b,sc=1.2):
         m=Mat(n);v=m.N('ShaderNodeTexVoronoi',{'Scale':sc*2,'Vector':m.pos()},feature='F1');k=m.N('ShaderNodeSeparateColor',{0:v.outputs[1]}).outputs[0];c=m.mix(k,a,b);return m.done(m.bsdf(c,.95,v.outputs[0],.5,.1),9000)
@@ -176,7 +180,7 @@ def village(cy=470,flagsn=True):
         m=Mat(n);t=m.N('ShaderNodeTexCoord').outputs['Object'];w=m.N('ShaderNodeTexWave',{'Scale':2.2,'Vector':t},bands_direction='X').outputs[1];return m.done(m.bsdf(m.mix(m.math('MULTIPLY',m.smooth(m.noise(.5,8,.7),.5,.75),.6),c,(.25,.12,.06)),.45,w,.5,.06),9000)
     mats=(wall,None,simple("Win",(.03,.045,.06),.1),[tin("Blue",(.05,.17,.38)),tin("Red",(.36,.06,.04)),wallm("Slate",(.10,.10,.11),(.24,.24,.25),.8)],simple("Wood",(.12,.055,.03),.7))
     P=[]
-    for _ in range(3000):
+    for _ in range(3000 if houses else 0):
         y=cy+r.uniform(-105,105);s=r.uniform(56,135);x=river_x(y)+s
         if all((x-a)**2+(y-b)**2>15.5**2 for a,b in P) and len(P)<32:P.append((x,y));house(x,y,f(x,y),1.57+r.normal(0,.22)+(3.14 if r.random()<.5 else 0),r,mats)
     # suspension footbridge with prayer flags and one small sign
@@ -194,6 +198,7 @@ def village(cy=470,flagsn=True):
             a,b=np.array(a),np.array(b);n=int(np.linalg.norm(b-a)/.95);p=[a+(b-a)*t-np.array([0,0,6.5*4*t*(1-t)]) for t in np.linspace(0,1,n+1)];tube("ln",p,.025,st);dr=(b-a)/np.linalg.norm(b-a)
             for i in range(n):
                 c=p[i];q=p[i+1]*.86+p[i]*.14;s=np.array([-dr[1],dr[0],0])*(.35*math.sin(i*.7));me=bpy.data.meshes.new("fl");me.from_pydata([c,q,q+s+[0,0,-.95],c+s+[0,0,-.95]],[],[(0,1,2,3)]);me.materials.append(fm[i%5]);o=bpy.data.objects.new("fl",me);bpy.context.collection.objects.link(o)
+    if not sign:return zd,yb,x1,x2
     # the only branding: a small board on the bridge rail
     me=bpy.data.meshes.new("sign");w,h_=3.6,1.8;me.from_pydata([(-w/2,0,-h_/2),(w/2,0,-h_/2),(w/2,0,h_/2),(-w/2,0,h_/2)],[],[(0,1,2,3)]);uv=me.uv_layers.new()
     for l_,c_ in zip(uv.data,((0,0),(1,0),(1,1),(0,1))):l_.uv=c_
