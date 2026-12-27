@@ -35,7 +35,7 @@ from after import *; import importlib, isl.act as AC, isl.world as WL
 def closeup(name, n):
     a, b, who, (mod, fn, t0), place, (az, dist, lens, hz), face, gest, lit, png = SAY[name][n]; m = importlib.import_module(mod); ships = []; i0 = DeckCam.__init__
     def init(s, ship, *q, **k): ships.append(ship); i0(s, ship, *q, **k)
-    DeckCam.__init__ = init; base = getattr(m, fn)(); g = base.__globals__; T = [0.]; done = []; deck = bool(ships)
+    DeckCam.__init__ = init; base = getattr(m, fn)(); g = base.__globals__; T = [0.]; done = []; gone_ = []; deck = bool(ships)
     q = [p for p in AC.PERSONS if p.name == who]
     p = q[0] if q else (crew(ships[0], who, *place, 'worry') if deck else cast(who)); key = area((0, 0, 0), (0, 0, 1), .8, lit, '#fff0dc' if not png else '#dfeaf0'); key.visible_glossy = False
     if place and not deck: M_ = p.root
@@ -58,8 +58,9 @@ def closeup(name, n):
                 if o.parent is None and o.type != 'EMPTY' or o.type != 'EMPTY' or not (o.name.startswith('mate_root') or any(o is r_.root for r_ in AC.PERSONS)) or o is p.root: continue
                 X = o.matrix_world@Vector((0, 0, 1.0))-A_; h = X.dot(d); off = (X-d*h-up*(X-d*h).z).length
                 if -.6*k < h < L-.10*k and off < (.42+.12*max(0, h/k))*k or name == 'drag' and -1.2*k < h < .8*L and off < 1.3*k:      # in 'drag' an arm swung past the lens
-                    [setattr(q_, 'hide_render', True) for q_ in o.children_recursive]; seen.add(o.name)
+                    [setattr(q_, 'hide_render', True) for q_ in o.children_recursive]; seen.add(o.name); gone_.append(o)
             print('out of the way:', len(seen), 'speaker', tuple(round(x, 2) for x in B), 'scale', round(k, 2))
+        for o in gone_: [setattr(q_, 'hide_render', True) for q_ in o.children_recursive]      # faces are drawn anew every frame: a hidden person's new eyes are hidden too
     def m_tr():
         for c_ in (base.__closure__ or ()):
             if hasattr(c_.cell_contents, 'z') and hasattr(c_.cell_contents, 'mid'): return c_.cell_contents
@@ -67,8 +68,9 @@ def closeup(name, n):
     def close(t):
         if not done:      # who is hidden is settled once for the whole close-up, from its start, middle and end, so that nobody comes or goes between two render slices
             for q_ in (a, (a+b)//2, b-1): done.clear(); step(q_/30)
+            step(t)      # rain and spray follow the camera of the frame before: give the first frame one too
         step(t)
-    def step(t): T[0] = t; base(t0+max(0, t-a/30)); shoot(CAM[0])      # after everything the scene itself does with its camera
+    def step(t): T[0] = t; base(t0+max(0, t-a/30)*(.62 if name == 'fallen' else 1)); shoot(CAM[0])      # after everything the scene itself does with its camera
     close.__qualname__ = 'close'; return close, png
 if __name__ == '__main__':
     what, out = sys.argv[1:3]; a, b, st = [int(x) for x in sys.argv[3:6]]; w, h, spp, th = [int(x) for x in (sys.argv[6:10] or (768, 432, 3, 1))]; t0 = time.time(); reset(); shot, png = closeup(what, int(N)); print('built', round(time.time()-t0, 1), 'inks', split_ink(), flush=True); (run if png else film)(shot, out, range(a, b, st), w, h, spp, th)
