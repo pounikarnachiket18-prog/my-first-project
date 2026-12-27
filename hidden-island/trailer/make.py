@@ -70,7 +70,7 @@ def card(text, t, d, o):
 def logo():
     a = cv2.imread(f'{HERE}/../textures/logo_crop.png').astype(np.float32)/255; m = np.clip((np.minimum(a[..., 0], a[..., 1])-.25)/.55, 0, 1); ys, xs = np.where(m > .5); return m[ys.min()-12:ys.max()+12, xs.min()-12:xs.max()+12]
 def logocard(t, d):
-    m = logo(); s = .98*(.94+.05*t/d+.35*math.exp(-t*7)); T = np.float32([[s, 0, W/2-m.shape[1]*s/2], [0, s, H/2-m.shape[0]*s/2-26]]); A = cv2.warpAffine(m, T, (W, H), flags=cv2.INTER_AREA if s < .7 else cv2.INTER_LINEAR); red = hexc('c0010f'); a = sm(t/.25)*(1-sm((t-d+.45)/.4)); cx = W*(.15+.75*t/d); r = np.sqrt(((XX-W/2)/1.8)**2+(YY-H/2+20)**2)[..., None]
+    m = logo(); s = .98*(.94+.05*t/d+.35*math.exp(-t*7)); T = np.float32([[s, 0, W/2-m.shape[1]*s/2], [0, s, H/2-m.shape[0]*s/2-26]]); A = cv2.warpAffine(m, T, (W, H), flags=cv2.INTER_AREA if s < .7 else cv2.INTER_LINEAR); red = hexc('c0010f'); a = 1-sm((t-d+.45)/.4); cx = W*(.15+.75*t/d); r = np.sqrt(((XX-W/2)/1.8)**2+(YY-H/2+20)**2)[..., None]
     im = red*(np.exp(-r/260)*.85+smoke(t+2)[..., None]*.8*np.exp(-r/520))+rays(A*np.exp(-np.abs(XX-cx)/300), cx, H/2-60, .8)[..., None]*hexc('ff5a48')*.8; sw = np.exp(-((XX+.4*(YY-H/2)-cx)/120)**2)[..., None]; im = im*(1-A[..., None])+A[..., None]*(.86+.6*sw); P = letters([('PRESENTS', 34, 30+6*t, 268)], (1, 0, 0), wt=500)[0]*sm((t-.9)/.6); im += P[..., None]*.85+sparks(t, hexc('ff9a7a'), 90, 3, 40)+flare(cx, H/2-60, .5*math.exp(-t*2.5)+.12, hexc('ff7060')); return im*a+max(0, 1-t/.1)*.5
 class Clips:
     def __init__(s, d): s.d = d; s.v = {}
