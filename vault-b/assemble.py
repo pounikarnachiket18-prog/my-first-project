@@ -8,7 +8,7 @@ def starts():
     for i, k in enumerate(NM): s[k] = p; p += N[k] - (X if i < len(NM) - 1 else 0)
     return s, p
 def seq(j):
-    k, src, size, tmp = j; cv2.setNumThreads(1); W, H = size; F = sorted(int(p[-8:-4]) for p in glob.glob(f'{src}/{k}_[0-9][0-9][0-9][0-9].png')); out = f'{tmp}/{k}.raw'; L = {}; G = dict(G=.85, B=.95, V=.85, Y=.9, P=.9, R=.95, S=.9, H=.85, K=.85).get(k, .8); lut = (np.arange(256) / 255.)**G * 255
+    k, src, size, tmp = j; cv2.setNumThreads(1); W, H = size; F = sorted(int(p[-8:-4]) for p in glob.glob(f'{src}/{k}_[0-9][0-9][0-9][0-9].png')); out = f'{tmp}/{k}.raw'; L = {}; G = dict(G=.80, B=.95, V=.80, Y=.74, P=.9, R=.95, S=.84, H=.82, K=.74).get(k, .8); lut = (np.arange(256) / 255.)**G * 255
     if os.path.exists(out) and os.path.getsize(out) == W * H * 3 * N[k]: return k
     def ld(i):
         if i not in L: len(L) > 3 and L.pop(min(L)); L[i] = cv2.imread(f'{src}/{k}_{i:04d}.png')
