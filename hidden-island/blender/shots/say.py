@@ -4,7 +4,8 @@ import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.inse
 #  shot: [(first frame, last+1, who, (file, scene, its time), where they stand (None: where the scene has them), camera (side angle, distance, lens, height), face, gesture, face light, png)]
 C, F, Y = 'captain', 'senior', 'sailor_ben'
 SAY = dict(
- north=[(0, 57, C, ('wave', 'north', 0), None, (40, 1.9, 46, 1.40), 'calm', 'wheel', 40, 1)],
+ north=[(0, 57, C, ('wave', 'north', 0), None, (30, 1.9, 44, 2.15), 'calm', 'wheel', 40, 1)],
+ fight=[(45, 131, C, ('fury', 'fight', 1.5), None, (32, 1.9, 42, 2.2), 'shout', 'wheel', 70, 1)],
  roughen=[(12, 104, Y, ('wave', 'faces', .0), None, (24, 1.75, 46, 1.34), 'shock', 'point', 60, 1)],
  ots=[(0, 92, F, ('proto', 'ots', 0), (-12.4, .95, 80), (28, 1.8, 46, 1.36), 'shout', 'point', 90, 1)],
  cannonrun=[(0, 56, Y, ('wave', 'faces', .6), None, (-14, 1.7, 46, 1.34), 'terror', 'wave', 60, 1)],
@@ -18,7 +19,7 @@ SAY = dict(
  tracks=[(69, 132, F, ('follow', 'command', .2), None, (20, 1.9, 46, 1.36), 'shock', 'down', 20, 0)],
  rears=[(18, 72, F, ('hunt', 'strike', .2), None, (12, 1.7, 46, 1.34), 'terror', 'still', 20, 0)],
  sign=[(20, 68, Y, ('lost', 'puzzled', .3), None, (-14, 1.75, 46, 1.34), 'worry', 'still', 10, 0)],
- farhut=[(44, 100, F, ('lost', 'atdoor', 2.0), (.42, 7.35, 4), (16, 1.75, 46, 1.36), 'shock', 'still', 25, 0)],
+ farhut=[(44, 100, F, ('lost', 'atdoor', 2.0), (-.55, 6.95, 4), (16, 1.75, 46, 1.36), 'shock', 'still', 25, 0)],
  atdoor=[(86, 140, C, ('lost', 'atdoor', 1.4), (.42, 7.35, -4), (-16, 1.85, 46, 1.36), 'stern', 'come', 25, 0)],
  found=[(84, 140, C, ('hut', 'found', 2.8), (-.55, -2.05, 176), (-18, 1.6, 44, 1.36), 'terror', 'still', 5, 0)],
  face=[(18, 106, Y, ('hut', 'found', 3.6), (.62, -2.0, 182), (18, 1.6, 44, 1.34), 'terror', 'cup', 5, 0)])
@@ -46,7 +47,7 @@ def closeup(name, n):
             else: tr = m_tr(); p.place((place[0], place[1], (tr.z(place[0], place[1])+.02) if tr else 0), place[2])
         gesture(t, lp); f0 = a/30; act(p, t, [(0, face)], look=((0, (0, .05)), (f0+.55, (.12, .1)), (f0+1.3, (-.08, .02)), (f0+2.1, (0, .06))), blink=(f0+.38, f0+1.75, f0+2.9)); bpy.context.view_layer.update()
         W = p.root.matrix_world; R3 = W.to_3x3(); k = R3.col[0].length; fr = -(R3.col[1]); fr.z = 0; fr.normalize(); sd = Vector((-fr.y, fr.x, 0)); up = Vector((0, 0, 1)); B = W@Vector((0, 0, 0)); u = (t-f0); z_ = dist*(1-.035*u); s_ = .010 if png else .004
-        A_ = B+(fr*math.cos(R(az))+sd*math.sin(R(az)))*z_*k+up*hz*k+(sd*math.sin(t*5.1)+up*math.sin(t*6.7+1))*s_*k; P = B+up*1.27*k+sd*.02*k; aim(c, A_, P); c.data.lens = lens; focus_(c, W@Vector((0, -.15, 1.35)), 3.2)
+        A_ = B+(fr*math.cos(R(az))+sd*math.sin(R(az)))*z_*k+up*hz*k+(sd*math.sin(t*5.1)+up*math.sin(t*6.7+1))*s_*k; P = W@Vector((0, 0, 1.27))+sd*.02*k; aim(c, A_, P); c.data.lens = lens; focus_(c, W@Vector((0, -.15, 1.35)), 3.2)
         key.location = A_+up*.75*k-sd*(1 if az > 0 else -1)*.7*k; key.rotation_euler = (P-key.location).to_track_quat('-Z', 'Y').to_euler()
         if not done:      # nobody stands between the lens and the face
             done.append(1); d = (P-A_); L = d.length; d /= L; seen = set()
@@ -58,8 +59,8 @@ def closeup(name, n):
     def m_tr():
         for c_ in (base.__closure__ or ()):
             if hasattr(c_.cell_contents, 'z') and hasattr(c_.cell_contents, 'mid'): return c_.cell_contents
-    focus_ = focus; DeckCam.at = lambda s, *q, **k: shoot(s.c); g['fly'] = lambda c, *q, **k: shoot(c); g['focus'] = lambda *q, **k: None
-    def close(t): T[0] = t; base(t0+max(0, t-a/30))
+    focus_ = focus; CAM = [None]; DeckCam.at = lambda s, *q, **k: CAM.__setitem__(0, s.c); g['fly'] = lambda c, *q, **k: CAM.__setitem__(0, c); g['focus'] = lambda *q, **k: None
+    def close(t): T[0] = t; base(t0+max(0, t-a/30)); shoot(CAM[0])      # after everything the scene itself does with its camera
     close.__qualname__ = 'close'; return close, png
 if __name__ == '__main__':
     what, out = sys.argv[1:3]; a, b, st = [int(x) for x in sys.argv[3:6]]; w, h, spp, th = [int(x) for x in (sys.argv[6:10] or (768, 432, 3, 1))]; t0 = time.time(); reset(); shot, png = closeup(what, int(N)); print('built', round(time.time()-t0, 1), 'inks', split_ink(), flush=True); (run if png else film)(shot, out, range(a, b, st), w, h, spp, th)

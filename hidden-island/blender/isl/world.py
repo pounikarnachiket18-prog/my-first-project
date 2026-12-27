@@ -96,6 +96,11 @@ def run(shot, out, frames, w=648, h=1152, spp=5, threads=4, dn=True):
         p = f'{out}/{f:04d}.png'
         if os.path.exists(p): continue
         if os.path.exists('/tmp/STOP_ISL'): break
-        t0 = time.time(); act.__globals__['CHG'][0] = False; blur_pose(shot, f) if BLUR else shot(f/30)
+        t0 = time.time(); act.__globals__['CHG'][0] = False; act.__globals__['MOUTHS'].clear(); blur_pose(shot, f) if BLUR else shot(f/30)
         if os.environ.get('LIPS') and not act.__globals__['CHG'][0]: continue      # a frame in which no mouth has changed
-        sc.frame_set(f); bpy.context.view_layer.update(); t1 = time.time(); r.filepath = p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png', p); print('FRAME', f, round(time.time()-t0, 1), 'setup', round(t1-t0, 1), flush=True)
+        sc.frame_set(f); bpy.context.view_layer.update(); t1 = time.time();
+        if os.environ.get('LIPS'):
+            B = act.__globals__['mouth_box'](sc.camera)
+            if not B: continue
+            json.dump(B, open(p[:-3]+'box', 'w'))
+        r.filepath = p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png', p); print('FRAME', f, round(time.time()-t0, 1), 'setup', round(t1-t0, 1), flush=True)

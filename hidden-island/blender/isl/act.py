@@ -23,7 +23,7 @@ def keys(t, K, d=.28):
 def talk(t, spans, rate=3.6):
     """Jaw opening 0..1 while a line is spoken; becomes real lip timing once the voice is recorded."""
     k = max([sm(t, a, .10)*(1-sm(t, b-.14, .14)) for a, b in spans] or [0]); return k*(.50+.34*math.sin(t*2*math.pi*rate)+.16*math.sin(t*2*math.pi*rate*.57+1))
-LIPS = {n: [] for n in ()}; CHG = [False]      # CHG: some mouth in this frame is not what it was before the voices were recorded
+LIPS = {n: [] for n in ()}; CHG = [False]; MOUTHS = []      # CHG: some mouth in this frame is not what it was before the voices were recorded
 def _lips():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lips.json'); L = json.load(open(p)).get(sys.argv[1] if len(sys.argv) > 1 else '', []) if os.path.exists(p) else []
     for who, f0, r in L: LIPS.setdefault('sailor_ben' if who == 'sailor' else who, []).append((f0, r))
@@ -38,7 +38,7 @@ def lids(t, at):
     return max([sm(t, a, .09)*(1-sm(t, a+.12, .15)) for a in at] or [0])
 def act(s, t, K, look=((0, (0, 0)),), blink=(), say=(), d=.28, shut=0.):
     """K = [(time, expression), ...]. Same features and sizes as Person.expr, but every value is continuous."""
-    size, tilt, lift, mw, mc, mo, rd = keys(t, [(a, FACE[e]) for a, e in K], d); lx, lz = keys(t, list(look), .16); lid = max(lids(t, blink), shut); jaw = 0; lp = lip(s, t); CHG[0] |= bool(lp) or talk(t, say) > 0      # only people whose voice is heard move their lips
+    size, tilt, lift, mw, mc, mo, rd = keys(t, [(a, FACE[e]) for a, e in K], d); lx, lz = keys(t, list(look), .16); lid = max(lids(t, blink), shut); jaw = 0; lp = lip(s, t); ch = bool(lp) or talk(t, say) > 0; CHG[0] |= ch; ch and MOUTHS.append(s)      # only people whose voice is heard move their lips
     if lp: j, wd, ro = lp; mo = .0045+.062*j+.10*mo*min(1, j*4); mw = (.050+.012*j)*(1+.30*wd-.42*ro)*(1 if j > .03 else 1.05); rd = max(ro, .25*rd); mc *= .6
     if jaw: mo = mo*.45+.046*jaw; mw = max(mw, .050)+.010*jaw
     for o in s.face: bpy.data.objects.remove(o)
@@ -65,6 +65,14 @@ def act(s, t, K, look=((0, (0, 0)),), blink=(), say=(), d=.28, shut=0.):
         elif k.get('blush', True): add(patch(S, ell(sx*(dx+.07), ez-.095, .036, .021), mat('blush', '#f3bdb0', flat=True), .006, H))
     if k.get('scar'): add(brush(S, [(.165, .37), (.150, .29), (.175, .215)], .009, mat('scar', '#c98f84', flat=True), .013, H))
     s.expr_now = None
+def mouth_box(cam):
+    """LIPS=1: only the part of the picture with the faces whose mouths changed is rendered; the rest of the frame exists already. Pixels (x0, y0, x1, y1), y down."""
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    sc = bpy.context.scene; r = sc.render; w, h = r.resolution_x, r.resolution_y; q = [wv(sc, cam, o.matrix_world@Vector(b)) for s in MOUTHS for o in s.face for b in o.bound_box]; q = [v for v in q if v.z > 0]
+    if not q: return None
+    x = [v.x*w for v in q]; y = [h-v.y*h for v in q]; m = 14+.10*(max(y)-min(y)); B = [int(max(0, min(x)-m)), int(max(0, min(y)-m)), int(min(w, max(x)+m)), int(min(h, max(y)+m))]
+    if B[2]-B[0] < 8 or B[3]-B[1] < 8: return None
+    r.use_border = True; r.use_crop_to_border = False; r.border_min_x = B[0]/w; r.border_max_x = B[2]/w; r.border_min_y = 1-B[3]/h; r.border_max_y = 1-B[1]/h; return B
 def _snap(): return {o: (o.location.copy(), o.rotation_euler.copy(), o.scale.copy()) for o in bpy.data.objects if o.rotation_mode not in ('QUATERNION', 'AXIS_ANGLE')}
 KEYED = {}      # object -> (action, slot, its nine curves); made once, then only the numbers change
 def _curves(o, f):
