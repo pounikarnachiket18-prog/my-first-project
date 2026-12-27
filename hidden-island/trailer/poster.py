@@ -1,6 +1,6 @@
 """The poster's picture, one real scene: seven people, what stands behind them, and everything that is watching. poster.py <out folder> <w> <h> <samples> <threads> [name=value ...]"""
 import sys, os; HERE = os.path.dirname(os.path.abspath(__file__)); B = HERE+'/../blender'; sys.path.insert(0, B); sys.path.insert(0, B+'/shots')
-out = sys.argv[1]; w, h, spp = [int(x) for x in sys.argv[2:5]]; th = int(sys.argv[5]); K = dict(hx=.0, hy=.9, hz=3.75, lens=30, cy=-6.2, cz=.75, tz=1.95, y0=2.6, op=.85, r=.95, dn=-.62, k=1.3); K.update({a: float(b) for a, b in (q.split('=') for q in sys.argv[6:])}); k = type('K', (), K); sys.argv[1:] = ['poster']
+out = sys.argv[1]; w, h, spp = [int(x) for x in sys.argv[2:5]]; th = int(sys.argv[5]); K = dict(hx=.0, hy=.9, hz=3.75, lens=30, cy=-6.2, cz=.75, tz=1.95, y0=2.6, op=.85, r=.95, dn=-.62, k=1.3, sx=0.); K.update({a: float(b) for a, b in (q.split('=') for q in sys.argv[6:])}); k = type('K', (), K); sys.argv[1:] = ['poster']
 from lost import *; import hunt
 from hunt import Anaconda, rear_spine
 reset(); night(k.k); tr = Trail(.6, .2); tr.mid = lambda y: 0*np.asarray(y, float); floor(tr, -16, 16, -9, 34); woods(tr, 4.2, 30, 41, clear=lambda x, y: y < 7 and abs(x) < 3.4, n=620); an = Anaconda(17, k.r); P = crew7(); c = camera((0, -6, 1.6), (0, 0, 1.4), k.lens)
@@ -14,5 +14,5 @@ def f(t):
         p.place((x, y, tr.z(x, y)+.02), yw); s = 1 if i % 2 else -1; hl, hr = V3(-.30, -.10, .66), V3(.30, -.10, .66)
         if i == 0: hl, hr = V3(-.34, .02, .72), V3(.36, -.34, .92)
         p.pose(hl=hl, hr=hr, bob=-.02, lean=(5, 0, 3*s), head=(2, 0, 0 if i == 0 else 10*s), fl=(-.16, .05, .055), fr=(.16, -.07, .055)); i < 4 and act(p, t, [(0, ex)], look=((0, (0, .05) if i == 0 else (-.4*s, .5)),), blink=())
-    [e.at(t, 1., (0, -.3)) for e in E]; [m.at(1.3*i, i) for i, m in enumerate(mi)]; aim(c, (0, k.cy, k.cz), (0, 0, k.tz)); c.data.lens = k.lens; focus(c, (0, -.8, 1.3), 6.)
+    [e.at(t, 1., (0, -.3)) for e in E]; [m.at(1.3*i, i) for i, m in enumerate(mi)]; aim(c, (0, k.cy, k.cz), (0, 0, k.tz)); c.data.lens = k.lens; c.data.shift_x = k.sx; focus(c, (0, -.8, 1.3), 6.)
 f.__qualname__ = 'close'; os.makedirs(out, exist_ok=True); film(f, out, [20], w, h, spp, th)
