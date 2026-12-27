@@ -4,7 +4,7 @@ D = os.path.dirname(os.path.abspath(__file__)); [sys.path.append(D + p) for p in
 from kit import *
 import kit, relief as RL
 FPS = 24
-SH = dict(A=8.5, B=8.0, C=6.0, D=3.6, I=4.0, E=16.0, T=3.0, P=4.2, N=4.2, W=3.6, R=9.0, Z=14.4, S=4.0, H=5.0, K=5.0, V=3.0, Y=4.2, G=3.6)        # seconds; the cut (order and in/out points) is in assemble.py
+SH = dict(A=8.5, B=8.0, C=6.0, D=3.6, I=4.0, E=16.0, T=3.0, P=4.2, N=4.2, W=3.6, R=9.0, Z=14.4, S=4.0, H=5.0, K=5.0, V=3.0, Y=4.2, G=3.6, Q=5.2)        # seconds; the cut (order and in/out points) is in assemble.py
 ss = lambda x: x * x * (3 - 2 * x); cl = lambda x, a=0., b=1.: min(max((x - a) / (b - a), 0.), 1.); lerp = lambda a, b, k: np.array(a, float) * (1 - k) + np.array(b, float) * k
 def path(K, u):
     """smooth curve through key values [(u, vector)]"""
@@ -95,6 +95,13 @@ class Film:
         C = lerp((-108, -2.6, .4), (-99, -2.8, 3.2), ss(u) * .5 + u * .5); f.view(C, lerp((0, -.3, 15.0), (0, 0, 16.5), u), 42); F = 0.
         for (o, e), T in zip(f.bl, f.T): v = f.AC.flash(t, T); F += v; o.hide_render = bool(v < .03); e.inputs[1].default_value = 110 * v
         f.sn.data.energy = 5. * F; f.bg.default_value = .10 + .55 * F; f.rn(t, C)
+    def b_Q(f):
+        """golden dusk: lamps lit, tower floodlit from below"""
+        import tower; tower.mats(); tower.tower(); tower.street(); f.people = tower.crowd(); tower.sky((5, 62), 1.1); f.ex = .55; k = bpy.context.scene.world.node_tree; m = [n for n in k.nodes if n.type == 'MIX'][0]; m.inputs[7].default_value = (1.25, .74, .66, 1); k.nodes['Background'].inputs[1].default_value = .30
+        for x, y, z, e, r in ((-13.5, 0, 6.5, 2600, .5), (-17, -4.4, 3.2, 900, .3), (-17, 4.4, 3.2, 900, .3), (-28, 0, 1.2, 500, .3)): light((x, y, z), e, r, (1., .60, .27))
+        for y in (-15, 15): o = light((-30, y, 4.5), 26000, col=(1., .66, .34), kind='SPOT', spot_size=1.3, spot_blend=1.); o.rotation_euler = Vector((-30, y * .7, 4.5 - 21)).to_track_quat('Z', 'Y').to_euler()
+    def f_Q(f, u, t, n):
+        f.view(lerp((-96, 3.4, .6), (-88, 2.6, 6.5), ss(u) * .5 + u * .5), lerp((0, .4, 16.5), (0, 0, 15.5), u), 46); f.people(t)
 def extra_mats():
     import treasure as TR; TR.extra()
 if __name__ == '__main__':
