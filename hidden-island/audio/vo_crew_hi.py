@@ -1,7 +1,7 @@
 """The first officer and the young sailor in Hindi. python3 vo_crew_hi.py -> checks the times against each other, the narrator and the captain, writes vo_officer_hi.txt and vo_sailor_hi.txt"""
 import os, re, reel, contextlib, io
 with contextlib.redirect_stdout(io.StringIO()): import vo_narrator_hi as nar, vo_captain_hi as cap
-F = [('ots', .5, 3.4, 'shout', 'कप्तान! वो सीधा हमारी तरफ़ आ रहा है!'), ('pound', 2.8, 1.8, 'shout', 'जहाज़ टूट रहा है!'), ('swing_west', .1, 4.5, 'shout', 'कप्तान! तूफ़ान हमें पश्चिम में खींच रहा है!'), ('shaken', 2.9, 2.2, 'weak', 'कप्तान...? हम ज़िंदा हैं?'),
+F = [('ots', .5, 3.4, 'shout', 'कप्तान! वो सीधा हमारी तरफ़ आ रहा है!'), ('pound', 2.8, 1.8, 'shout', 'जहाज़ टूट रहा है!'), ('swing_west', .1, 4.5, 'shout', 'कप्तान! तूफ़ान हमें पश्चिम में खींच रहा है!'), ('shaken', 2.5, 3.0, 'weak', 'कप्तान...? हम ज़िंदा हैं?'),
 ('mark', .2, 1.9, 'puzzled', 'यहाँ एक निशान है...'), ('mark', 2.2, 3, 'uneasy', 'वीरान टापू।'), ('clasp', .4, 2.5, 'relieved', 'हम बच गए, कप्तान!'), ('tracks', .8, 3, 'low', 'कप्तान... पैरों के निशान।'), ('stops', 1., 2.9, 'confused', 'निशान... यहीं ख़त्म हो गए।'),
 ('rears', .8, 2.6, 'whisper', 'ये... पेड़ नहीं है।'), ('climbout', .3, 2.8, 'strain', 'अपना हाथ दो! जल्दी!'), ('again', .7, 4.8, 'out of breath', 'कप्तान... हम यहाँ पहले भी आ चुके हैं।'), ('farhut', 1.6, 2.6, 'uneasy', 'तुम... यहाँ आ चुके हो।')]
 Y = [('roughen', .6, 3.9, 'shout', 'कप्तान! उधर देखो! कुछ हो रहा है!'), ('cannonrun', .1, 3.2, 'shout', 'हटो! तोप खुल गई है!'), ('faces', .3, 2.2, 'whisper', 'कप्तान... ऊपर देखो।'), ('land', 1.6, 2.6, 'shout', 'ज़मीन! सामने ज़मीन है!'), ('gasp', .3, 2.1, 'gasp', 'यहाँ कोई आया था!'),
