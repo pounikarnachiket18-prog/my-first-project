@@ -1,6 +1,15 @@
 """On the march: be ready | a rest that does not last | find the tall wood and leave | the sun goes down | stones, a spark, a fire. usage: as landing.py"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from follow import *
+def blend(p, fa, fb, t, T, d=.34, live=False):      # fa until T, then fb, and in between a body on its way from one to the other; depends on t alone
+    if t <= T: return fa(t)
+    if t >= T+d: return fb(t)
+    A = []
+    for fn, u in ((fa, t if live else T), (fb, t)):
+        p.pose = lambda **k: A.append(k); fn(u); del p.pose; A[-1] = (A[-1], p.root.location.copy(), p.root.rotation_euler.z)
+    (a, la, ya), (b, lb, yb) = A; q = (t-T)/d; q = q*q*(3-2*q); dy = (yb-ya+math.pi) % (2*math.pi)-math.pi; k = {}
+    for n in ('hl', 'hr', 'fl', 'fr', 'lean', 'head'): k[n] = tuple(V3(*a.get(n, (0, 0, 0))).lerp(V3(*b.get(n, (0, 0, 0))), q))
+    k['bob'] = a.get('bob', 0)*(1-q)+b.get('bob', 0)*q; st_ = .045*math.sin(math.pi*q); w = 1 if (V3(*a['fl'])-V3(*b['fl'])).length > (V3(*a['fr'])-V3(*b['fr'])).length else 0; n = ('fr', 'fl')[w]; k[n] = (k[n][0], k[n][1], k[n][2]+st_); p.place(la.lerp(lb, q), math.degrees(ya+dy*q)); p.pose(**k)
 def axe(p, side=1):      # carried on the shoulder, or in the hand: parented to the body
     q = empty('axe', (0, 0, 0), p.root); tube([(0, 0, -.30), (0, 0, .42)], .017, mat('axeh', '#a8713f', .3, .6), 7, q); ink(box((.035, .24, .11), (0, -.08, .36), mat('axei', '#9aa0a6', .2, .3, .7), .008, parent=q), .006); return q
 def hold(q, h, tilt=(0, 0, 0)): q.location = h; q.rotation_euler = [R(x) for x in tilt]
@@ -56,8 +65,12 @@ def sundown():      # round the shoulder of the mountain: the last light, straig
             v = .95; u = min(t, T); g = osc(t, i, 1.5); walk(p, u, (x, y-v*p.scale*T), 180, v, .5, phase=.37*i % 1, ground=lambda q: 0); yy = p.root.location.y; p.root.location.z = H(x, yy)
             if t > T-.02:
                 k = sm(t, T, .3); br = 1-k
-                if i == 0: sh = swing(t, 1.55, .4)*(1-sm(t, 2.45, .3)); tn = sm(t, 2.5, .6); pt = swing(t, 3.15, .35); p.place((x, yy, H(x, yy)), 180+158*tn); p.pose(hl=(-.30, -.06, .64), hr=mixv(mixv((.30, -.06, .64), (.12, -.32, 1.40), sh), (.46, -.36, .52), pt), bob=-.02+.006*g, lean=(2+4*pt, 0, 5*pt), head=(-4+10*pt, 0, 8*pt), fl=(-.13, .04+.06*math.sin(math.pi*tn), .055+.05*math.sin(math.pi*tn)), fr=(.13, -.04, .055)); act(p, t, [(0, 'awe'), (3.0, 'stern'), (3.3, 'calm')], look=((0, (0, 0)), (3.2, (.3, -.4)), (3.8, (0, 0))), blink=(2.9, 4.0), say=((3.1, 4.1),))
-                else: ln = sm(t, 3.3+.08*i, .4); p.pose(hl=(-.28, -.05, .62-.03*ln), hr=(.28, -.05, .62-.03*ln), bob=-.02-.03*ln+.006*g, lean=(2+7*ln, 0, 2*g), head=(-3+5*ln, 0, 7*g), fl=(-.12, .03, .055), fr=(.12, -.03, .055))
+                def stand(t, i=i, p=p, x=x, yy=yy, T=T, g=g, z=H(x, yy)):
+                    if i == 0: sh = swing(t, 1.55, .4)*(1-sm(t, 2.45, .3)); tn = sm(t, 2.5, .6); pt = swing(t, 3.15, .35); p.place((x, yy, z), 180+158*tn); p.pose(hl=(-.30, -.06, .64), hr=mixv(mixv((.30, -.06, .64), (.12, -.32, 1.40), sh), (.46, -.36, .52), pt), bob=-.02+.006*g, lean=(2+4*pt, 0, 5*pt), head=(-4+10*pt, 0, 8*pt), fl=(-.13, .04+.06*math.sin(math.pi*tn), .055+.05*math.sin(math.pi*tn)), fr=(.13, -.04, .055))
+                    else: ln = sm(t, 3.3+.08*i, .4); p.place((x, yy, z), 180); p.pose(hl=(-.28, -.05, .62-.03*ln), hr=(.28, -.05, .62-.03*ln), bob=-.02-.03*ln+.006*g, lean=(2+7*ln, 0, 2*g), head=(-3+5*ln, 0, 7*g), fl=(-.12, .03, .055), fr=(.12, -.03, .055))
+                def halt(u, i=i, p=p, x=x, y=y, T=T, z=H(x, yy)): walk(p, T, (x, y-v*p.scale*T), 180, v, .5, phase=.37*i % 1, ground=lambda q: 0); p.root.location.z = z
+                blend(p, halt, stand, t, T, .3)
+                if i == 0: act(p, t, [(0, 'awe'), (3.0, 'stern'), (3.3, 'calm')], look=((0, (0, 0)), (3.2, (.3, -.4)), (3.8, (0, 0))), blink=(2.9, 4.0), say=((3.1, 4.1),))
         q = ease(t, -.3, 4.8); fly(c, (.55-.35*q, -3.35+.3*q, 1.05+.15*q), (.1, 6, 1.35), 25, .3*math.sin(t*.8))
     return f
 def bonfire():      # a ring of stones. two flints. a spark; another; and the dark steps back
