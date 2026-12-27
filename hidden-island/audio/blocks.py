@@ -180,3 +180,5 @@ def door_():      # it has their name on it, nearly. slow feet; a slow drum; a d
     L = a-h; creep(o, h, a, 86); hold(o, h, L/2, 'D3 F3 Ab3', 70, ('pad',)); hold(o, h+L/2, L/2, 'D3 F3 B3', 76, ('pad',)); o('vox')(h+.5, ['D4', 'Ab4'], 2.4, 84); [o('bell')(h+t, x, 3, 84) for t, x in ((.2, 'D4'), (2.6, 'Ab3'), (4.4, 'Eb4'))]; heart(o, h+2.4, a, 1.1, .85, 92)
     # in, or not in
     heart(o, a, a+2.6, .85, .6, 104); o('trem')(a+.2, ['A5', 'Bb5'], 2.3, 84); o('bass')(a, ['D2', 'Eb2'], 2.6, 88); o('pn')(a+1.4, ['D1', 'Eb1'], 4, 86); k = a+2.9; hold(o, k, 1.35, 'D3 A3 D4 F4', 96, ('low', 'pad')); tune(o, 'hn', k, .20, THEME[:-1], 114); DRY.append((k+1.6, k+1.75, .2)); riser(e-1.1, e-.03, -13); o('trem')(k+1.8, ['Eb6', 'E6'], e-k-1.85, 88); o('bass')(k+1.8, ['D1', 'D2'], e-k-1.85, 96)
+def trailer_():      # ../trailer/music.py: the same orchestra plays the trailer
+    import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'trailer')); import music; music.play(globals())

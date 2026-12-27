@@ -116,6 +116,7 @@ c('5/heart', 'atdoor', .2, .5, 3., -19, .4, .5, 0, None, 700); feet('atdoor', .0
 # ---------------------------------------------------------------- the desk
 i0, i1 = [int(x*SR) for x in (reel.AT['BLACK'], reel.end('BLACK'))]; gap = np.ones(N, np.float32); k = int(.12*SR); gap[i0+k:i1-600] = 0; gap[i0:i0+k] = np.linspace(1, 0, k); gap[i1-600:i1] = np.linspace(0, 1, 600); FX *= gap[:, None]; MU *= gap[:, None]
 h = SR//100; m = N//h; e = lambda a: np.sqrt(np.convolve((a[:m*h].reshape(m, h, 2)**2).mean((1, 2)), np.ones(15)/15, 'same')+1e-10); du = 1-.32*np.clip((e(FX)/(e(MU)+1e-4)-.9)/1.6, 0, 1); du = np.convolve(np.pad(du, 12, 'edge'), np.ones(25)/25, 'valid'); MU *= np.interp(np.arange(N), np.arange(m)*h, du)[:, None].astype(np.float32)
+if os.environ.get('FXOUT'): np.save(os.environ['FXOUT'], FX.astype(np.float16)); sys.exit()      # the effects alone, for the trailer
 import vo_mix; VO = vo_mix.voices(MU, FX, True) if not os.environ.get('NOVOICE') else np.zeros_like(MU)
 if '-m' in sys.argv or os.environ.get('METER'):
     print('shot         sec  music effects')
