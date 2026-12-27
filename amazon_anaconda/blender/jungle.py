@@ -111,6 +111,9 @@ def forest(C, seen, reg, clear=None, near_d=0., mid_d=260., sp=8.2, seed=5, far_
         if not q.any(): continue
         T, W = protos(C, lod); pk = np.random.default_rng(seed + 2).random(n)[q]; idx = np.searchsorted(np.cumsum(W), pk).clip(0, len(T) - 1); zs = S[q] * np.random.default_rng(9).uniform(.88, 1.15, q.sum()); scatter("F" + lod, P[q], idx, rot[q], np.stack([S[q], S[q], zs], 1), T, C, t[q])
     print("forest", tot, flush=True); return P
+def horizon(C, seen, reg, d0, d1, sp=25., seed=45):
+    """The forest beyond the real trees: whole clumps of canopy, a few pixels each, out to the skyline."""
+    x, y, r = points(reg, sp, seed); ok = np.minimum(rdist(x, y), sdist(x, y) + 1) > 14; P = np.stack([x, y, x * 0], 1)[ok]; P = P[seen(P, 0, d1)]; d = seen.dist(P); P = P[d > d0]; P[:, 2] = height(P[:, 0], P[:, 1]) - 3.; n = len(P); T, W = protos(C, 'far'); S = r.uniform(2.3, 3.5, n); t = np.clip(.5 + 1.15 * (fbm(P[:, 0], P[:, 1], .011, 3, 41) - .5) + r.normal(0, .22, n), 0, 1); W = np.asarray(W, float); print("horizon", n, flush=True); scatter("Fhor", P, r.choice(len(T), n, p=W / W.sum()), r.uniform(0, 6.28, n), np.stack([S, S, r.uniform(1.0, 1.35, n)], 1), T, C, t)
 def under(C, seen, reg, clear=None, sp=3.2, seed=15, hf=height, dmax=420., edge_ok=True):
     """Bushes, saplings and creepers that close the gaps under the crowns and hang over the banks."""
     x, y, r = points(reg, sp, seed); m = np.minimum(rdist(x, y), sdist(x, y) + 1) if edge_ok else np.full(len(x), 99.); lim = 2.2 + 9. * beach(y) * (side(x, y) > 0) if edge_ok else 0; ok = m > lim + r.uniform(-.8, 2, len(x)); ok &= (m < 45) | (r.random(len(x)) < .30)

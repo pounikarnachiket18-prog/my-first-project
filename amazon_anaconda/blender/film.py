@@ -82,11 +82,12 @@ def _(L):
     return mv
 # ------------------------------------------------------------------ over the Amazon
 def bob(t, k=1.): return (.10 * k * math.sin(1.7 * t) + .05 * k * math.sin(3.9 * t + 1), .010 * k * math.sin(1.3 * t + .5), .022 * k * math.sin(1.05 * t) + .008 * k * math.sin(2.9 * t))      # lift, pitch, bank of ordinary air
-def wild(L, path, cam, setup=None, near=0, mid=260, falls_=False, reg=(-3500, 4500, -1800, 6500), fine=None, extra=None, k=1., pilot=True, uw=True, wind=True, far=5200):
+def wild(L, path, cam, setup=None, near=0, mid=260, falls_=False, reg=(-3500, 4500, -1800, 6500), fine=None, extra=None, k=1., pilot=True, uw=True, wind=True, far=5200, huge=False):
     """A flight over the forest: path(t) -> pos, yaw, pitch, bank."""
     sn = cams(cam, L, 6, path); c0 = sn.c[len(sn.c) // 2][0]; xs = axis(fine[0] if fine else c0[0], 60 if fine else 120, 7500, fine[2] if fine else 2.6, 110); ys = axis(fine[1] if fine else c0[1], 60 if fine else 160, 8500, fine[2] if fine else 2.6, 110)
     if falls_: e_ = float(edge(c0[1] + 300)); xs = np.unique(np.concatenate([xs, np.arange(e_ - 130, e_ + 90, 3.5)])); ys = np.unique(np.concatenate([ys, np.arange(c0[1], c0[1] + 1500, 7.)])); crags(W_, sn, c0[1] - 200, c0[1] + 2200)
-    terrain(W_, xs, ys); water(W_, (-8000, 8000, -9000, 11000)); forest(W_, sn, reg, near_d=near, mid_d=mid, far_max=far)
+    if huge: far = 4300; grow = lambda v: np.concatenate([v[0] - np.arange(9000, 0, -160.), v, v[-1] + np.arange(160., 14000, 160.)]); xs, ys = grow(xs), grow(ys); horizon(W_, sn, (-9000, 11000, -2500, 17000), 4200, 15500)
+    terrain(W_, xs, ys); water(W_, (-16000, 18000, -12000, 22000)); forest(W_, sn, reg, near_d=near, mid_d=mid, far_max=far)
     if uw: under(W_, sn, (c0[0] - 900, c0[0] + 900, c0[1] - 900, c0[1] + 2400))
     if falls_: falls(W_, c0)
     p = Plane(pilot=pilot); w = Wind(dict(Fnear=.014, Fmid=.012, U=.03)) if wind else None; ex = extra(sn) if extra else None
@@ -99,35 +100,45 @@ def rays(sn, L, col=(1., .90, .66), k=.10):
     """soft shafts of sun through the wet air."""
     k_ = M("rays"); m = k_.math; uv = k_.node("SeparateXYZ", {0: k_.coord("UV")}).outputs; a = m('MULTIPLY', m('SINE', m('MULTIPLY', uv[0], PI)), m('MULTIPLY', mapr(k_, uv[1], 0., .35), mapr(k_, uv[1], 1., .55))); e = k_.node("Emission", {"Color": (*col, 1), "Strength": m('MULTIPLY', a, k)}); ad = k_.node("AddShader"); k_.link(k_.node("BsdfTransparent").outputs[0], ad.inputs[0]); k_.link(e.outputs[0], ad.inputs[1]); k_.link(ad.outputs[0], k_.out.inputs[0]); k_.m.cycles.emission_sampling = 'NONE'; c = Vector(sn.c[0][0])
     for x, y, z, h, w, lean in L: d = Vector((x, y, 0)) - Vector((c.x, c.y, 0)); s = Vector((-d.y, d.x, 0)).normalized(); t = Vector((x, y, z + h)) + s * lean; o = fmesh("ray", [Vector((x, y, z)) - s * w * .75, Vector((x, y, z)) + s * w * .75, t + s * w * .5, t - s * w * .5], [[0, 1, 2, 3]], k_.m, W_, smooth=False, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
-@shot("C9", 15.3, 19.2, expo=.92, sun=(33, 285, 9.5))
+@shot("C9", 15.3, 19.7, expo=.92, sun=(33, 285, 9.5))
 def _(L):
-    pa = lambda t: (V3(-103 + 9 * t, -936 + 52 * t, 214 - 1.5 * t), UP - .17, .01, .02)
-    def cam(t): u = t / L; return (V3(-122 + 20 * u, -968 + 64 * u, 226 + 10 * u), V3(100 - 12 * u, 1000, 34), 54)
-    return wild(L, pa, cam, falls_=True, extra=lambda sn: (mist(sn, [(-160, 250, 40, 520, 90), (320, 520, 44, 620, 90), (-500, 900, 60, 900, 130), (520, 1300, 70, 900, 130), (60, 1500, 60, 800, 110), (-900, 1700, 90, 1300, 170)]), rays(sn, [(-330, 700, 20, 520, 80, 190), (-180, 900, 20, 560, 60, 200), (120, 820, 20, 540, 70, 195), (330, 1100, 20, 560, 90, 200), (560, 900, 20, 520, 70, 190)]), None)[2])
-@shot("C10", 19.2, 22.2, sun=(36, 285, 9.5))
+    """The forest opens: from just behind the aircraft the camera climbs away until the plane is a speck over endless canopy."""
+    pa = lambda t: (V3(-70 + 6 * t, -930 + 46 * t, 172 + 13 * t), UP - .13, .16 - .10 * ss(0, 4, t), .03)
+    def cam(t): u = ss(-.03, 1.06, t / L); q = pa(t)[0]; e = u ** 1.7; return (q + V3(-9 - 70 * e, -30 - 330 * e, 9 + 385 * e), q + V3(4 + 130 * e, 40 + 420 * e, -5 + 60 * e * (1 - e) + 55 * e), 52 + 4 * e)
+    return wild(L, pa, cam, falls_=True, huge=True, uw=False, mid=200, extra=lambda sn: (mist(sn, [(-160, 250, 40, 520, 90), (320, 520, 44, 620, 90), (-500, 900, 60, 900, 130), (520, 1300, 70, 900, 130), (60, 1500, 60, 800, 110), (-900, 1700, 90, 1300, 170), (200, 3200, 90, 2600, 200), (-1800, 4200, 140, 3200, 260)]), None)[1])
+@shot("C10", 19.7, 22.0, sun=(36, 285, 9.5))
 def _(L):
-    def pa(t): y = -640 + 44 * t; return (V3(float(rx(y)) * .75 - 6, y, 92 - 2 * t), UP - .10 * math.sin(t * .8) - .05, -.01, .10 * math.sin(t * .8 + .4))
-    def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(-10 + 7 * u, -27 + 3 * u, 9.5 - 2 * u), q + V3(6, 40, -9.5), 50)
-    return wild(L, pa, cam, falls_=True)
-@shot("C11", 22.2, 25.2, sun=(36, 255, 9.5))
+    """High over the river with the forest running to the skyline."""
+    def pa(t): y = -700 + 50 * t; return (V3(float(rx(-560)) * .6 - 10 + 7 * t, y, 330 + 1.5 * t), UP - .10 * math.sin(t * .8) - .05, .0, .10 * math.sin(t * .8 + .4))
+    def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(-9 + 7 * u, -25 + 2 * u, 7.5 - 1.5 * u), q + V3(7, 40, -8.0), 54)
+    return wild(L, pa, cam, falls_=True, huge=True, uw=False, mid=120)
+@shot("C11", 22.0, 24.2, sun=(36, 255, 9.5))
 def _(L):
-    def pa(t): return (V3(520, 300 + 46 * t, 120 + .6 * t), UP, .01, .03)
-    def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(-25 + 1.5 * u, 6 - 11 * u, 5 - 1.5 * u), q + V3(30, 2 + 1.5 * u, 1.5), 46)
-    return wild(L, pa, cam, falls_=True)
+    def pa(t): return (V3(430, 300 + 46 * t, 262 + .6 * t), UP, .01, .03)
+    def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(-27 + 1.5 * u, 6 - 11 * u, 8 - 1.5 * u), q + V3(30, 1.5 + 1.5 * u, -5.5), 54)
+    return wild(L, pa, cam, falls_=True, huge=True, reg=(-1500, 5200, -2500, 4500), uw=False)
+@shot("C12", 24.2, 25.8, expo=.90, sun=(52, 235, 9.5))
+def _(L):
+    """Straight down: a toy-sized aircraft over a carpet of crowns."""
+    pa = lambda t: (V3(float(rx(-1500)) + 92 + 9 * t, -1520 + 52 * t, 250), UP - .17, 0, .03 * math.sin(t))
+    def cam(t): u = t / L; return (V3(float(rx(-1500)) + 78, -1478 + 14 * u, 455 + 45 * u), V3(float(rx(-1500)) + 78.5, -1474 + 14 * u, 0), 46)
+    f = wild(L, pa, cam, uw=True)
+    def mv(t): r = f(t); r["upv"] = V3(-.30 + .12 * t, 1, 0); return r
+    return mv
 def low(y, h=13.): return h + max(float(height(np.array([rx(y) + 95.]), np.array([y + d]))[0]) for d in (-20, 0, 20)) + 33
 def lowpath(t, y0, x=96., v=43.):
     y = y0 + v * t; g = lambda yy: float(np.mean([low(q) for q in np.linspace(yy - 70, yy + 70, 9)])); z = g(y); return (V3(x + 5 * math.sin(t * .7), y, z), UP + .05 * math.cos(t * .7) * -1, math.atan2(g(y + 10) - g(y - 10), 20) * .8, .07 * math.sin(t * .9 + .6))
-@shot("D12", 25.2, 27.8, sun=(40, 215, 9.5))
+@shot("D12", 31.7, 33.2, sun=(40, 215, 9.5))
 def _(L):
     pa = lambda t: lowpath(t, -900)
     def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(9.5 - 3.5 * u, 15.5 - 2.5 * u, -.4 + 2.2 * u), q + V3(-1.0, -3, .2), 47)
     return wild(L, pa, cam, near=55, mid=300)
-@shot("D13", 27.8, 30.4, sun=(38, 275, 9.5))
+@shot("D13", 33.2, 34.6, sun=(38, 275, 9.5))
 def _(L):
     pa = lambda t: lowpath(t, -760)
     def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(4.5 - 7 * u, -15.5 + 1 * u, 2.4 - 1.6 * u), q + V3(-.5, 14, -.7), 50)
     return wild(L, pa, cam, near=60, mid=300)
-@shot("D14", 30.4, 32.5, sun=(40, 240, 9.5))
+@shot("D14", 34.6, 36.5, sun=(40, 240, 9.5))
 def _(L):
     y0 = -470.; gz = low(y0, 0); pa = lambda t: (V3(97 - 1.5 * t, y0 - 62 + 43 * t, gz + 11 + 1.2 * t), UP + .03, .02, .05)
     def cam(t): return (V3(88.5, y0 + 21, gz - 1.2 + .3 * t), V3(95 + 2 * ez(t / L), y0 - 16, gz + 6.6 + 3.4 * ez(t / L)), 54)
@@ -145,12 +156,14 @@ def cockpit(L, clip, path, cv, site_=False, sway=1., extra=None, far=4200):
     def mv(t):
         clip(p, t); an and an.at(t); ex and ex(t); c = cam(t); return dict(cam=c, plane=p, upv=c[3])
     return mv
-@shot("D15", 32.5, 34.4, expo=1.0, sun=(38, 150, 8.5))
-def _(L): return cockpit(L, lambda p, t: p.pose("notice", (t - .1) / 1.5), lambda t: (V3(60, -330 + 42 * t, 82), UP, 0, .02 + .05 * ss(.9, 1.9, t)), lambda u, t: ((.60 - .05 * u, .30, .45), (-.12, .085, .40), 43))
-@shot("D16", 34.4, 36.5, sun=(40, 262, 9.5))
+@shot("D15", 25.8, 27.5, expo=1.0, sun=(38, 150, 8.5))
+def _(L): return cockpit(L, lambda p, t: p.pose("notice", (t - .05) / 1.25), lambda t: (V3(60, -330 + 42 * t, 262), UP, 0, .02 + .08 * ss(.8, 1.7, t)), lambda u, t: ((.60 - .05 * u, .30, .45), (-.12, .085, .40), 43))
+@shot("D16", 29.5, 31.7, sun=(40, 262, 9.5))
 def _(L):
-    def pa(t): a = .62 * ss(.2, 2.6, t) * t / 2.1; return (V3(92 - 14 * t * ss(.3, 2.2, t), -300 + 40 * t, 80 - 1.2 * t), UP + .34 * ss(.3, 2.3, t), -.02, .52 * ss(.1, 1.2, t))
-    def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(17 - 3 * u, -13 - 2 * u, 5.5 + 1 * u), q + V3(-4, 6, -1.6), 48)
+    """He rolls left and lets the nose fall towards the trees."""
+    fall = lambda t: 30 * .22 * math.log(1 + math.exp((t - .75) / .22))
+    def pa(t): return (V3(120 - 17 * t * ss(.3, 2.2, t), -1160 + 47 * t, 222 - fall(t)), UP + .34 * ss(.3, 2.2, t), -.56 * ss(.25, 1.15, t), .72 * ss(.05, .75, t) - .42 * ss(1.0, 2.1, t))
+    def cam(t): u = t / L; q = pa(t)[0]; g = ss(.4, 1.9, t); return (q + V3(11 - 5 * u, -18 - 2 * u, 5.0 + 6.0 * g), q + V3(-3, 11, -2.2 - 6.5 * g), 52)
     return wild(L, pa, cam, mid=300)
 # ------------------------------------------------------------------ scene 5: the anaconda
 SITE = dict(sun=(50, 250, 9.5), expo=.95); LOW = dict(dens=.00045)
@@ -162,6 +175,13 @@ def _(L):
     def cam(t): u = t / L; q = pa(t)[0]; return (q + V3(-5.5 + 1.5 * u, -15 + 1 * u, 6.2 + .5 * u), q + V3(5.5, 21, -7.4 - 1 * u), 52)
     an, w, sn = snake_set(cam, L, plane=pa); p = Plane()
     def mv(t): an.at(t); w.at(t); q, yw, pi_, bk = pa(t); b = bob(t); p.pose("fly", .1 + t * .2, True); p.put(q + V3(0, 0, b[0]), yw, pi_ + b[1], bk + b[2]); return dict(cam=cam(t), plane=p)
+    return mv
+@shot("D17", 27.5, 29.5, fogk=LOW, expo=1.0, sun=(50, 250, 9.5))
+def _(L):
+    """What he sees from up there: the undergrowth on one bank shakes, and something long and dark slides through a gap."""
+    def cam(t): u = t / L; return (V3(-104 + 9 * t + .5 * wob(t, 4), -58 + 6 * t + .5 * wob(t, 5), 158 - 2 * t), V3(15.5 + .4 * wob(t * 1.3, 6), 10 + .4 * wob(t * 1.3, 7), 3.), 25 - 9 * ss(.35, 1.5, t))
+    an, w, sn = snake_set(cam, L, near=0, mid=420, gap=2.4, hide=.6, dense=2.2)
+    def mv(t): an.at(t, head=48., speed=6.5); p = an.C[int(len(an.C) * .45)]; w.at(t, (float(p[0]), float(p[1]), 13., .30)); return dict(cam=cam(t))
     return mv
 @shot("E18", 39.0, 41.8, fogk=LOW, **SITE)
 def _(L):
@@ -266,7 +286,7 @@ def _(L):
 # ------------------------------------------------------------------ renderer
 def main():
     global W_
-    out, which, w, h, spp, step, th = sys.argv[1], sys.argv[2], *[int(v) for v in sys.argv[3:8]]; names = list(SH) if which == "all" else which.split(","); lim = [float(v) for v in sys.argv[8:10]]; os.makedirs(out, exist_ok=True); base = dict(FOG)
+    out, which, w, h, spp, step, th = sys.argv[1], sys.argv[2], *[int(v) for v in sys.argv[3:8]]; names = sorted(SH, key=lambda q: SH[q]["a"]) if which == "all" else which.split(","); lim = [float(v) for v in sys.argv[8:10]]; os.makedirs(out, exist_ok=True); base = dict(FOG)
     for n in names:
         s = SH[n]; f0, f1 = round(s["a"] * FPS), round(s["b"] * FPS); st = step if step > 1 else 1; st = s["step"] * st if step <= 1 else step; fr = [f for f in list(range(f0, f1, st)) + [f1 - 1] if not lim or lim[0] <= (f - f0) / FPS <= lim[1]]
         if step >= 900: fr = [f0 + int((f1 - f0) * (step - 900) / 100)]
