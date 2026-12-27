@@ -189,11 +189,11 @@ def _(L):
     an, w, sn = snake_set(cam, L, gap=6., near=160)
     def mv(t): an.at(t, speed=.5); w.at(t); return dict(cam=cam(t))
     return mv
-@shot("E19", 41.8, 44.8, fogk=LOW, sun=(46, 235, 9.5), expo=.80)
+@shot("E19", 41.8, 44.8, fogk=LOW, sun=(46, 235, 9.5), expo=.92)
 def _(L):
     def pt(q): return Vector(an0(q))
     an0 = Track(); 
-    def cam(t): u = t / L; s = 63 - 14 * (u * .55 + .45 * ez(u)); a = pt(s); b = pt(s - 7); d = (b - a).normalized(); n = V3(d.y, -d.x, 0); n = n if n.x < 0 else -n; return (a + n * (6.6 - 1.0 * u) + d * -3.5 + V3(0, 0, 2.5 + .5 * u), a + d * 3.0 + V3(0, 0, 1.15), 44)
+    def cam(t): u = t / L; s = 63 - 14 * (u * .55 + .45 * ez(u)); a = pt(s); b = pt(s - 7); a.z = max(a.z, 0.) ; b.z = max(b.z, 0.); d = (b - a).normalized(); n = V3(d.y, -d.x, 0); n = n if n.x < 0 else -n; return (a + n * (6.6 - 1.0 * u) + d * -3.5 + V3(0, 0, 2.5 + .5 * u), a + d * 3.0 + V3(0, 0, 1.15), 44)
     an, w, sn = snake_set(cam, L, dense=.75, close=.45)
     def mv(t): an.at(t, speed=.75); w.at(t); return dict(cam=cam(t))
     return mv
