@@ -4,10 +4,10 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspa
 from wave import *; from isl.ruin import *; import isl.company as CO
 SAME = lambda X, Y, Z, F: (Z, F)
 MOUNT = [(74, 118, 5.0), (52, 66, 2.3), (28, 57, 1.5), (95, 31, .9), (5, 17, .45), (130, 9.5, .24), (50, 5.6, .12)]
-def put_ship(s, sea, t, x, y, yaw, roll=None, pitch=0., wind=2., lift=0., c=None):
+def put_ship(s, sea, t, x, y, yaw, roll=None, pitch=0., wind=2., lift=0., c=None, amp=1.):
     s.sail(t, x, y, yaw, wind, 2.4); e = s.root.rotation_euler
     if roll is not None: e[0] = R(roll)
-    e[1] += R(pitch); s.root.location.z += lift; s.att = (math.degrees(e[0]), math.degrees(e[1]), s.root.location.z); bpy.context.view_layer.update(); sea.at(t, c or (x, y))
+    e[1] = e[1]*amp+R(pitch); s.root.location.z += lift; s.att = (math.degrees(e[0]), math.degrees(e[1]), s.root.location.z); bpy.context.view_layer.update(); sea.at(t, c or (x, y))
 def bump(t, a, up, down): return sm(t, a, up)*(1-sm(t, a+up, down))
 class Spray:
     """Water thrown from a line in the world: heavy beads with a fine mist of small ones. k sets the size of the drops."""
@@ -17,11 +17,12 @@ class Spray:
         q = np.clip(t-s.t, 0, 20)[:, None]; P = s.P+s.V*q; P[:, 2] -= .5*s.g*q[:, 0]**2; on = (t > s.t) & (P[:, 2] > (-1.5 if cut is None else cut)); s.d.set(np.where(on[:, None], P, -900.), np.where(on, s.r*np.clip(q[:, 0]*9, 0, 1), 0), s.V-np.array([0, 0, s.g])*q, .05, 2.4)
 def nobody(s, *m): Company.NOMAST = m
 # ---------------------------------------------------------------- the sea stands up
+AMP = 1.7      # how much more than the sea asks for she throws her bow
 def swell():      # from the water: hills of sea, and the ship climbs out of one
     storm_sky(.92); sea = Sea(MOUNT, (0, 0), 'storm', chop=.95); s = Evergreen(sea, (0, 0), 236); helm_station(s); s.voy = Free(1.6); furl(s); co = Company(s, 'storm', keep=lambda x, y: x > -8); ra = Rain(800, 4., op=.12); li = Lightning([1.35], (-60, 330, 200), power=6); cl = Clouds((10, 300)); c = camera((0, 0, 10), (0, 1, 10), 30); noglare(); sp = [Spray(1500, (20, -4.4, 1), (23.5, 0, 2.5), (6, -5, 8.5), a, (1.4, 1.6, 2.4), .20, i, parent=s.root, g=6.5) for i, a in enumerate((.75, 2.95))]+[Spray(1500, (20, 4.4, 1), (23.5, 0, 2.5), (6, 5, 8.5), a, (1.4, 1.6, 2.4), .20, i+5, parent=s.root, g=6.5) for i, a in enumerate((.75, 2.95))]
     cx, cy = -30, -52
     def f(t):
-        x, y = 11-3.2*t, 10-5.0*t; put_ship(s, sea, t+6, x, y, 236+3*math.sin(t*.8), pitch=1.3*s.att[1] if hasattr(s, 'att') else 0, c=(0, 0)); [q.at(t, 0) for q in sp]; co.at(t); cl.at(t); li.at(t)
+        x, y = 11-3.2*t, 10-5.0*t; put_ship(s, sea, t+6, x, y, 236+3*math.sin(t*.8), amp=AMP, c=(0, 0)); [q.at(t, 0) for q in sp]; co.at(t); cl.at(t); li.at(t)
         zz = np.mean([float(sea.h(cx+a, cy+b, t+6+d)) for a in (-4, 0, 4) for b in (-4, 0, 4) for d in (-.4, 0, .4)]); near = max(float(sea.h(cx+a, cy+b, t+6)) for a in (-3, 0, 3) for b in (-2, 2, 6)); fly(c, (cx+.8*t, cy, max(zz+4.2, near+2.6)), (x*.85-3, y, 9.5), 25, 2.4*math.sin(t*.9)); ra.at(t, c)
     return f
 class Fall_:
