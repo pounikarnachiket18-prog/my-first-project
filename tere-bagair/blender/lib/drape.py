@@ -58,7 +58,13 @@ def _seated(top, W, th, tw, pl, hip, kn, toe, drag, t):
         for k in range(3): O[:, i, k] = np.interp(u, cum[:, i], G[:, i, k])
     for _ in range(5): O[1:-1] = (O[:-2]+2*O[1:-1]+O[2:])/4       # round the knees and the lap
     fall = sm(.45, .8, tw)*(1-bk); O[..., 0] += S*pl*1.1*(.35+fall); O[..., 1] -= C*pl*1.1*fall; O[..., 2] += np.abs(pl)*.55*(1-fall)*sm(.05, .3, tw); O[..., :2] += drag[None, None, :2]*.5*(fall*tw**2)[..., None]; O[..., 1] += np.sin(1.9*t+th*2)*.006*fall; return O
-def update(actor, t, vel=(0, 0, 0), turn=0., wind=(0, 0, 0), lift=0.):
+def _over_seat(Q, T, th, top=-2.38, front=-.28, m=.022):
+    """keep the cloth out of the swing: it lies on the pad and falls over the front edge. T: wearer -> swing space.
+    Points inside slide outwards along rays from a line deep below the seat, so neighbours stay neighbours round the edge"""
+    A, o = T[:3, :3], T[:3, 3]; X = Q@A.T+o; y, z = X[..., 1], X[..., 2]; zt, yf = top+m*.6, front-m; cy, cz = front+.35, top-.9; dy, dz = y-cy, z-cz
+    inside = (z < zt) & (y > yf) & (np.abs(X[..., 0]) < .90); fr = 1-sm(.25, .55, -np.cos(th)); k = np.minimum((zt-cz)/np.maximum(dz, 1e-3), np.where(dy < -1e-3, (yf-cy)/np.minimum(dy, -1e-3), 1e3)); k = np.clip(k, 1, 40)
+    X[..., 1] = np.where(inside, y+dy*(k-1)*fr, y); X[..., 2] = np.where(inside, (z+dz*(k-1))*fr+zt*(1-fr), z); return (X-o)@np.linalg.inv(A).T
+def update(actor, t, vel=(0, 0, 0), turn=0., wind=(0, 0, 0), lift=0., seat=None):
     rig = actor.rig; name = rig.name.split("_")[0]; R = rig.matrix_world.to_3x3().inverted(); vl = np.array(R@Vector(vel)); wl = np.array(R@Vector(wind)); drag = wl*.075-vl*.13; g = lambda f, p: math.sin(f*t+p)
     h = next((o for o in bpy.data.objects if o.name == name+"_hair" and o.modifiers.get("Wind")), None)
     if h:
@@ -83,6 +89,7 @@ def update(actor, t, vel=(0, 0, 0), turn=0., wind=(0, 0, 0), lift=0.):
             Q = Q0+D*1.12
         kn = (f("lowerleg01.L")+f("lowerleg01.R"))/2; si = float(sm(.08, .16, .42-(hipc[2]-kn[2])))      # thighs level = seated
         if si > 0: Q = Q*(1-si)+_seated(top, W, th, tw, pl, hipc, kn, (f("toe2-1.L")+f("toe2-1.R"))/2, drag, t)*si
+        if seat is not None: Q = _over_seat(Q, np.array(seat.inverted()@rig.matrix_world), th)
         Q[..., 2] = np.maximum(Q[..., 2], .012); _put(s, Q.reshape(-1, 3))
     d = next((o for o in bpy.data.objects if o.name == name+"_dupattacloth"), None)
     if d:
