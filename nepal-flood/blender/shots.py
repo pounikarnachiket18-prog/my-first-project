@@ -60,10 +60,11 @@ def s03_rumour(mode='solid'):
     z=L("terrain.npy");valley(z);h,v=riverflow();water(z,h,v,0.);concrete_dam(z,1500,mode)
     camera((river_x(700)-15,760,150),(river_x(1500)+5,1500,205),25);sky()
 def s04_fake():s03_rumour('dissolve')
+DUSTECOL=(1.,.93,.84,1)
 def volume_from_mesh(src,lo,hi,dims,cells):
     nx,ny,nz=dims;cell,_,hz=cells
     m=Mat("Dust");vi=m.N('ShaderNodeAttribute',attribute_name="density").outputs['Fac']
-    vs=m.N('ShaderNodeVolumePrincipled',{'Color':DUSTCOL,'Density':m.math('MULTIPLY',vi,.13),'Anisotropy':.25,'Emission Color':(1.,.93,.84,1),'Emission Strength':m.math('MULTIPLY',vi,.13*DUSTGLOW)});m.L(vs.outputs[0],m.out.inputs['Volume'])
+    vs=m.N('ShaderNodeVolumePrincipled',{'Color':DUSTCOL,'Density':m.math('MULTIPLY',vi,.13),'Anisotropy':.25,'Emission Color':DUSTECOL,'Emission Strength':m.math('MULTIPLY',vi,.13*DUSTGLOW)});m.L(vs.outputs[0],m.out.inputs['Volume'])
     g=bpy.data.node_groups.new("dust",'GeometryNodeTree');g.interface.new_socket("G",in_out='INPUT',socket_type='NodeSocketGeometry');g.interface.new_socket("G",in_out='OUTPUT',socket_type='NodeSocketGeometry')
     N_=g.nodes.new;K=g.links.new;ou=N_('NodeGroupOutput');vc=N_('GeometryNodeVolumeCube');vc.inputs['Min'].default_value=lo;vc.inputs['Max'].default_value=hi
     for s_,n_ in zip('XYZ',(nx,ny,nz)):vc.inputs['Resolution '+s_].default_value=n_

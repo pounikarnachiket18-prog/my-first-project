@@ -113,7 +113,8 @@ def terrain_mat(haze=9000,snow=820,wet=None):
     return m.done(m.bsdf(c,.92,bh,m.math('SUBTRACT',1.,m.math('MULTIPLY',sn,.75)),1.),haze)
 def water_mat(haze=9000,clean=(.05,.20,.21),mud=(.20,.135,.085)):
     m=Mat("Water");sp=m.attr('speed');mu=m.attr('mud')
-    w=m.noise(.16,6,.6,dist=.8);f=m.noise(.16,11,.74,dist=.55)
+    fv=m.N('ShaderNodeVectorMath',{0:m.pos()},operation='ADD');fv.inputs[1].default_value=(0,0,0);fv.name='FLOW'
+    w=m.noise(.16,6,.6,fv.outputs[0],dist=.8);f=m.noise(.16,11,.74,fv.outputs[0],dist=.55)
     c=m.mix(mu,clean,mud)
     fo=m.math('MULTIPLY',m.smooth(sp,4.,15.),m.smooth(m.math('ADD',f,m.math('MULTIPLY',sp,.004)),.50,.66));fo=m.math('MULTIPLY',fo,m.math('SUBTRACT',1.,m.math('MULTIPLY',mu,.45)));c=m.mix(fo,c,m.mix(mu,(.88,.93,.95),(.56,.46,.36)))
     r=m.math('ADD',.08,m.math('MULTIPLY',fo,.6));r=m.math('ADD',r,m.math('MULTIPLY',mu,.12))
