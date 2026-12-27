@@ -15,7 +15,7 @@ CUT = [      # a teaser: storm, jungle and night are shuffled on purpose. it ask
 ('w1', 'card', "DON'T SLEEP", 0, .95, dict(fast=1)), ('eyes', 'clip', 'eyes', 3.0, 2.5, {}),
 ('w2', 'card', "DON'T STOP", 0, .95, dict(fast=1)), ('gale', 'clip', 'gale', 3.6, 1.3, dict(shake=4)),
 ('w3', 'card', "DON'T LOOK BACK", 0, 1.1, dict(fast=1)), ('rears', 'clip', 'rears', 1.6, 1.4, {}),
-('dark2', 'black', '', 0, .4, {}), ('w_run', 'card', 'RUN', 0, .6, dict(fast=1)), ('chase', 'clip', 'chase@l', 0, 1.4, dict(shake=5)),
+('dark2', 'black', '', 0, .4, {}), ('w_run', 'card', 'RUN', 0, .6, dict(fast=1)), ('chase', 'clip', 'chase', .07, 1.4, dict(shake=5)),
 ('cargo', 'clip', 'cargo', 1.2, .6, dict(shake=6)), ('pit', 'clip', 'pitfall', .8, .75, dict(shake=4)), ('escape', 'clip', 'escape', 3.2, .6, {}), ('pound', 'clip', 'pound@l', 0, 1.3, dict(flash=1, shake=7)), ('climbout', 'clip', 'climbout', .5, .6, {}), ('walk', 'clip', 'nightwalk', 3.9, .7, {}), ('drag', 'clip', 'drag', 2.0, .6, dict(shake=4)), ('snap', 'clip', 'snap', .9, .7, dict(shake=8)), ('strike', 'clip', 'strike', 1.9, .6, dict(shake=7)), ('tower', 'clip', 'tower', 2.4, 1.2, dict(zoom=(1, 1.08))),
 ('lip', 'clip', 'lip', .7, 2.3, dict(zoom=(1, 1.10))), ('hit', 'clip', 'hit', 1.6, 1.4, dict(flash=1, shake=10)),
 ('dark3', 'black', '', 0, 1.1, {}),
@@ -29,7 +29,7 @@ for i, *_, d, o in CUT: d = round(d*FPS)/FPS; AT[i] = t; LEN[i] = d; t += d
 END = t
 def at(i, d=0.): return AT[i]+d
 # speaking shots, rendered with the mouth on the recording: name -> first film frame, and where film second 0 of that shot lies in the recording
-BASE = {'ots@l': 34, 'chase@l': 2, 'pound@l': 100}; REC = {'passes': 47.01-.7, 'ots@l': .02-.5, 'uneasy': 33.13-.2, 'fight': 1.77-1.6, 'chase@l': 45.45-.1, 'pound@l': 2.75-3.42}
+BASE = {'ots@l': 34, 'pound@l': 100}; REC = {'passes': 47.01-.7, 'ots@l': .02-.5, 'uneasy': 33.13-.2, 'fight': 1.77-1.6, 'chase': 45.45-.1, 'pound@l': 2.75-3.42}
 def heard(cut, who, a, b, g=0):      # a line laid exactly where the lips say it
     w, st = next((c[2], c[3]) for c in CUT if c[0] == cut); return (who, a, b, AT[cut]+a-REC[w]-BASE.get(w, 0)/30-st-.04, g)
 # who, from, to (seconds in the recording), laid at, louder/softer
