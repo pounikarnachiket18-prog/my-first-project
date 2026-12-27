@@ -34,3 +34,14 @@ def play(g):
     tune(o, 'hn', b, u/4, THEME, 127); tune(o, 'tp', b, u/4, THEME, 122); o('cy')(b, 49, 4, 118); DRY.append((A('dark4')-.05, A('dark4')+.5, .3))
     # one more thing
     p = A('passes'); o('trem')(p+.3, ['A5', 'Bb5'], 2.4, 66); heart(o, p+.2, p+2.2, .8, .6, 108); DRY.append((A('jump')-.45, A('jump')-.05, .012)); j = A('jump'); hit(o, j, 1.3, 'Eb1'); o('br')(j, ['Eb3', 'E3', 'Bb3', 'B3', 'F4'], .5, 127); DRY.append((A('dark5')+.02, A('dark5')+.5, .05)); e = A('end'); hit(o, e, 1.15, 'D1'); o('ch')(e, ['D3', 'A3', 'D4', 'F4'], 2.6, 112); o('bell')(e+1., 'D5', 3, 84); o('bass')(e, ['D1', 'D2'], 3, 92)
+    # ---- louder: a second battery of drums, a wall of low brass, and a pulse that never quite stops
+    def war(a, b, beat, w=1., roots=('D2',)):
+        n = int(round((b-a)/beat)); e = (b-a)/n
+        for i in range(n):
+            t = a+i*e; q = i % 8; r = roots[i*len(roots)//n]
+            if q in (0, 3, 6): o('tk')(t, 36, 1.4, int(127*w)); o('tom')(t, 38, 1.2, int(122*w)); boom(t, -15+4*(w-1)*3+(3 if q == 0 else 0), 70, 34, .7)
+            else: o('tk')(t, 47, .5, int((82+5*q)*w))
+            if i % 2: o('tom')(t+e/2, 50, .4, int(84*w))
+            o('bass')(t, P(r)-12, e*.8, int(112*w)); q in (0, 4) and o('br')(t, [P(r), P(r)+7, P(r)+12], e*3.4, int(120*w))
+    war(A('roughen'), A('birth'), .40, .72); war(A('birth'), A('c_storm')-.1, .30, .9, ('D2', 'Eb2')); war(A('ots'), A('faces'), .20, 1., ('D2', 'Bb1', 'G1', 'A1')); war(A('faces')+.05, A('lip')-.1, .29, .9, ('C2', 'D2')); war(A('island'), A('tracks'), .38, .85, ('G1', 'Eb2')); war(A('tracks'), A('c_before')-.1, .45, .62); war(A('eyes')+.9, A('rears'), .45, .62); war(A('rears'), A('strike')-.05, .26, .86, ('Eb2',)); war(A('chase'), A('gone'), .185, 1., ('D2', 'Eb2', 'F2', 'G2')); war(A('whole'), A('farhut'), .32, .95, ('D2', 'Bb1', 'G1', 'A1')); war(A('farhut'), A('dark2')-.1, .42, .72); b = A('title')+1.9; war(b, b+3.1, .255, 1., ('D2', 'Bb1', 'G1')); war(A('end')+.1, A('end')+2.9, .35, .8)
+    for k, c_ in (('ots', 'D4 A4 D5'), ('cargo', 'Bb3 F4 D5'), ('drag', 'G3 D4 Bb4'), ('chase', 'D4 A4 D5'), ('valley', 'F4 C5 F5'), ('climbout', 'G4 D5 G5')): o('ch')(A(k), n_(c_), 2.2, 122); o('vox')(A(k), n_(c_)[2:], 2.2, 108)

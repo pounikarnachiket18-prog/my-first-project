@@ -33,7 +33,7 @@ SAY = [('narrator', 0, 1.96, at('calm', .9), 0), ('narrator', 2.5, 4.57, at('sun
 ('narrator', 42.92, 44.81, at('dark', .5), 0), ('narrator', 45.27, 47.24, at('drone', 1.1), 0), ('officer', 12.84, 13.63, at('mark', .9), 0),
 ('narrator', 62.33, 64.07, at('island', .3), 0), ('narrator', 64.38, 66.9, at('bigisle', .1), 0), ('sailor', 10.16, 11.43, at('prints', .5), -1),
 ('narrator', 87.72, 89.35, at('camp', .5), 0), ('narrator', 89.86, 91.86, at('eyes', .6), 0), ('sailor', 13.81, 16.2, at('fallen', .15), 0), ('officer', 20.26, 21.7, at('rears', .05), -1),
-('captain', 45.5, 46.79, at('w_run', -.05), 2), ('sailor', 20.6, 22.45, at('horror', -.1), 0),
+('captain', 45.5, 46.79, at('w_run', -.05), 2), ('sailor', 20.6, 22.37, at('horror', -.1), 0),
 ('narrator', 111.21, 112.84, at('whole', .9), 0), ('narrator', 113.22, 115.2, at('slow', .4), 0), ('captain', 54.89, 56.31, at('door', .4), 0), ('captain', 56.67, 58.14, at('dark3', .25), -1),
 ('captain', 47.06, 47.66, at('passes', .9), -2), ('narrator', 125.13, 126.91, at('end', 1.5), 0)]
 if __name__ == '__main__':
