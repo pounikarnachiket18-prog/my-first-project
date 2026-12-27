@@ -26,10 +26,10 @@ class Spout:
     def axis(s, z, t):   # z 0..1; the foot trails, the waist snakes
         k = z*(1-z)*4; return s.b[0]+k*(16*np.sin(z*4.2-t*.55)+7*np.sin(z*9-t*1.3))-22*(1-z)**2, s.b[1]+k*(12*np.cos(z*3.6-t*.45))
     def rad(s, z): return s.r0*(.62+.75*np.exp(-z/.05)+1.1*z)+s.fl*np.clip(z-.42, 0, 1)**2.3*2.9
-    def at(s, t, grow=None):
+    def at(s, t, grow=None, touch=0.):      # touch 0..1: the pointed tip opens into a full foot once it has reached the sea
         g = s.grow if grow is None else grow; a = s.U[:, 0]; z = s.U[:, 1]
         for (o, sc), v in zip(s.L, s.val):
-            q = 1-(1-z)*min(1, g) if g < 1 else z; cx, cy = s.axis(q, t); r = s.rad(q)*sc*(1+.10*np.sin(3*a+q*26-t*s.spin*3)+.06*np.sin(5*a-q*31-t*s.spin*4)); r = r*np.where(g < 1, np.clip((z+.02)/.25, 0, 1)**.7, 1); V = np.stack([cx+r*np.cos(a), cy+r*np.sin(a), q*s.H], -1); o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update(); v.outputs[0].default_value = t*s.spin
+            q = 1-(1-z)*min(1, g) if g < 1 else z; cx, cy = s.axis(q, t); r = s.rad(q)*sc*(1+.10*np.sin(3*a+q*26-t*s.spin*3)+.06*np.sin(5*a-q*31-t*s.spin*4)); r = r*(np.clip((z+.02)/.25, 0, 1)**.7*(1-touch)+touch if g < 1 or touch else 1); V = np.stack([cx+r*np.cos(a), cy+r*np.sin(a), q*s.H], -1); o.data.vertices.foreach_set('co', V.astype(np.float32).ravel()); o.data.update(); v.outputs[0].default_value = t*s.spin
         if g >= .98:   # spray thrown out of the foot in a rising spiral
             n = s.sp.n; r = np.random.RandomState(3); ph = r.rand(n); q = (ph+t*(.25+.2*r.rand(n))) % 1; an = r.rand(n)*6.283+t*(2.4-1.2*q)+0*ph; rr = s.r0*(1.0+2.3*q**.8+.5*r.rand(n)); cx, cy = s.axis(np.zeros(1), t); P = np.stack([cx+rr*np.cos(an), cy+rr*np.sin(an), 26*(1-(1-q)**2)*(1-.75*q)*(.3+r.rand(n))], -1); s.sp.set(P, (.22+.95*r.rand(n)**3)*np.sin(math.pi*np.clip(q*.97+.03, 0, 1)), None)
         else: s.sp.set(np.zeros((s.sp.n, 3))-900, np.zeros(s.sp.n), None)

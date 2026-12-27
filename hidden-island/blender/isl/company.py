@@ -221,12 +221,14 @@ class Company:
         for x0, x1, n in ((-7.4, 12.8, 190), (-20, -12.0, 60), (14.2, 18.4, 26)):
             for _ in range(n): x = r.uniform(x0, x1); s.add((watch, C_.mop, signal, C_.mop, watch, haul_)[r.randrange(6)], x, r.uniform(-1, 1)*max(.2, S.half(x)*.9-1.1), 90+r.uniform(-95, 95))
         for x, y, w in ((-6.6, 1.9, 90), (1.2, -1.9, -90), (7.4, 1.5, 90), (-3.4, -.3, -90)): s.add(C_.carry, x, y, w)
+    NOMAST = ()      # masts that have nobody on them, or are not there any more
     def rig(s, mood):
         hs = (1.2, 4.6, 8.2) if mood in ('storm', 'panic') else (1.8, 4.8, 8.)
-        for m in range(3):
+        for m in [m for m in range(3) if m not in s.NOMAST]:
             for sy in (-1, 1): [s.add(climb, m, sy, h+.7*m*(sy > 0), v=.42 if mood != 'calm' else .3) for h in hs if h < (8 if m == 0 else 12)]
             for a in (20, 160): s.add(aloft, m, a)
         for m, k, n in ((1, 1, 8), (2, 1, 8), (0, 1, 6), (1, 2, 6), (2, 2, 6)) if mood != 'calm' else ((1, 1, 8), (2, 1, 7), (0, 1, 5), (1, 2, 5)):
+            if m in s.NOMAST: continue
             w = yard(m, k)[2]
             for i in range(n): y = w*.92*(2*(i+.5)/n-1); s.add(reef, m, k, y)
     def at(s, t):
