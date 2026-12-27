@@ -1,27 +1,157 @@
 THE ISLAND NOBODY WAS SUPPOSED TO FIND - PART 1
-Record each block as a separate file, with one second of silence at each end.
+Words in [brackets] say how to speak. Do not read them aloud.
 
-NARRATOR (older, calm, close to the microphone; the captain remembering)
-N1  For days, our ship had sailed across the endless Pacific. (pause) Nothing unusual had happened. (pause) Until the ocean suddenly changed.
-N2  The storm had not destroyed our ship. (pause) But it had taken something far more important... (long pause) our way home.
-N3  We thought the storm had brought us somewhere new. (pause) We had no idea... (long pause) someone had been waiting for us.
+FILM ORDER
 
-CAPTAIN (deep, controlled; shouts only where marked)
-C1  What do you see?
-C2  (shout) Brace yourselves! We're heading straight into it!
-C3  (shout) Turn the ship! Get us away from that funnel!
-C4  (strained) Hold the wheel!
-C5  (quiet) Where are we?
-C6  (quiet) Then who knows it exists?
-C7  (low) Someone was here before us.
+0:04.5  N1  NARRATOR      [warm] We were sailing home. A big crew, a good ship, and everyone had work to do.   (up to 7.3 s)
+0:15.8  N2  NARRATOR      [warm, slow] That evening the sea turned to gold. I remember thinking... nothing could go wrong.   (up to 9 s)
+0:29.3  C1  CAPTAIN       [calm] Steady. Keep her north.   (up to 2.7 s)
+0:33.0  N3  NARRATOR      [darker] But in the morning, the wind changed. Small waves at first. Then bigger ones.   (up to 9 s)
+0:49.6  Y1  YOUNG SAILOR  [shouting] Captain! Something's happening out there!   (up to 3.8 s)
+0:58.9  N4  NARRATOR      [low] Then the sky came down to touch the sea.   (up to 5.3 s)
+1:09.9  F1  FIRST OFFICER [shouting] Captain! It's coming straight at us!   (up to 3.3 s)
+1:15.0  C2  CAPTAIN       [shouting, straining] Hold on! I won't let her go!   (up to 3.7 s)
+1:26.5  Y2  YOUNG SAILOR  [shouting] Look out! The cannon is loose!   (up to 3 s)
+1:35.8  F2  FIRST OFFICER [shouting] She's breaking apart!   (up to 1.8 s)
+1:47.1  F3  FIRST OFFICER [shouting] Captain! We're being pulled west!   (up to 2.8 s)
+1:54.4  Y3  YOUNG SAILOR  [whispering, terrified] Captain... look up.   (up to 2.1 s)
+2:03.6  C3  CAPTAIN       [shouting] Brace!   (up to 0.9 s)
+2:20.9  N5  NARRATOR      [quiet, broken] The storm broke our ship. And then... it carried us away.   (up to 5.6 s)
+2:30.0  N6  NARRATOR      [quiet] Day one. We are alive.   (up to 2.1 s)
+2:35.1  C4  CAPTAIN       [shocked, quiet] No... that can't be right.   (up to 2 s)
+2:37.7  C5  CAPTAIN       [low] North is gone. We drift west.   (up to 2.4 s)
+2:40.8  C6  CAPTAIN       [shouting] Wake up! Wake up, my friend!   (up to 3 s)
+2:45.8  F4  FIRST OFFICER [weak] Captain...? Are we alive?   (up to 2 s)
+2:48.4  C7  CAPTAIN       [loud, firm] To your places! We need wood.   (up to 3.3 s)
+2:56.6  C8  CAPTAIN       [firm] Find me land. Any land.   (up to 3 s)
+3:00.6  F5  FIRST OFFICER [puzzled] There's one mark...   (up to 1.8 s)
+3:02.5  F6  FIRST OFFICER [slow, uneasy] The Abandoned Island.   (up to 3 s)
+3:06.4  C9  CAPTAIN       [low] Abandoned... why?   (up to 2.2 s)
+3:09.7  N7  NARRATOR      [very quiet] The fog hid everything. For hours, nobody said a word.   (up to 7 s)
+3:18.6  Y4  YOUNG SAILOR  [shouting, amazed] Land! Land ahead!   (up to 2.4 s)
+3:36.9  F7  FIRST OFFICER [laughing with relief] We made it, Captain!   (up to 2.4 s)
+3:40.2  N8  NARRATOR      [full of wonder] It was the biggest island I had ever seen. And it was waiting for us.   (up to 6.4 s)
+3:59.7  C10 CAPTAIN       [grim] The ship has a great hole.   (up to 2.1 s)
+4:02.5  C11 CAPTAIN       [firm] Lower the spare boat.   (up to 2.2 s)
+4:10.7  N9  NARRATOR      [calm] A few of us went ashore. Only for wood. That was the plan.   (up to 9 s)
+4:38.7  F8  FIRST OFFICER [low] Captain... footprints.   (up to 3 s)
+4:42.7  Y5  YOUNG SAILOR  [gasping] Someone has been here!   (up to 2 s)
+4:45.3  C12 CAPTAIN       [firm] Together. Follow me.   (up to 2.9 s)
+4:53.7  N10 NARRATOR      [low] The footprints went into the forest. So did we.   (up to 4.3 s)
+5:02.7  Y6  YOUNG SAILOR  [whispering] What... are those?   (up to 3 s)
+5:10.2  F9  FIRST OFFICER [confused] They just... stop.   (up to 2.8 s)
+5:15.0  C13 CAPTAIN       [whispering] Where did you go?   (up to 3.4 s)
+5:25.4  C14 CAPTAIN       [low] Stay alert. Something is strange.   (up to 2.8 s)
+5:40.0  C15 CAPTAIN       [quick, firm] Find tall trees. Take the wood. Then we leave.   (up to 3.7 s)
+5:48.9  C16 CAPTAIN       [low] This island is strange. I feel... something is watching us.   (up to 4.3 s)
+5:53.7  C17 CAPTAIN       [tired] The sun is going. We camp here.   (up to 3.5 s)
+6:03.7  N11 NARRATOR      [warm, then uneasy] We ate. We even laughed. And then... we heard it.   (up to 6 s)
+6:16.4  C18 CAPTAIN       [firm] We sleep. One keeps watch. Two hours each.   (up to 3.8 s)
+6:27.4  C19 CAPTAIN       [firm] Everyone up. We keep moving.   (up to 2.8 s)
+6:31.0  Y7  YOUNG SAILOR  [relaxed] It's only a fallen tree.   (up to 3.2 s)
+6:35.5  F10 FIRST OFFICER [whispering, terrified] That is not a tree.   (up to 2.6 s)
+6:41.1  C20 CAPTAIN       [shouting] Run! Run!   (up to 2.2 s)
+6:49.6  C21 CAPTAIN       [barely whispering] Don't move.   (up to 2.5 s)
+6:53.9  C22 CAPTAIN       [firm] We leave this island. Now.   (up to 2.1 s)
+6:58.5  F11 FIRST OFFICER [straining] Give me your hand!   (up to 2.6 s)
+7:02.3  N12 NARRATOR      [quiet] Day two. Back to the ship.   (up to 2.6 s)
+7:19.6  F12 FIRST OFFICER [out of breath] Captain... we've been here before.   (up to 4.8 s)
+7:25.4  N13 NARRATOR      [quiet] Day three. We are not alone.   (up to 2.7 s)
+7:30.1  Y8  YOUNG SAILOR  [shouting, happy] The ship! We're here! We're here!   (up to 3.3 s)
+7:35.9  N14 NARRATOR      [empty] Day six. The ship is gone.   (up to 2.5 s)
+7:39.2  Y9  YOUNG SAILOR  [crying] Where is it? Where is our ship?   (up to 3.1 s)
+7:45.5  C23 CAPTAIN       [gentle, steady] Do not panic. We will find a way.   (up to 2.5 s)
+7:48.6  C24 CAPTAIN       [firm] Find the footprints we saw.   (up to 2.8 s)
+7:52.1  N15 NARRATOR      [quiet] Day seven. Follow the lights.   (up to 2.4 s)
+7:58.2  Y10 YOUNG SAILOR  [reading slowly] This... side?   (up to 2.8 s)
+8:04.6  N16 NARRATOR      [dark] The island knew every step we took. And it was leading us somewhere.   (up to 6.2 s)
+8:12.8  F13 FIRST OFFICER [reading, uneasy] You have been there.   (up to 1.9 s)
+8:21.6  N17 NARRATOR      [quiet] Day eight. We found the hut.   (up to 2.8 s)
+8:28.0  C25 CAPTAIN       [low] Let us go inside.   (up to 2.3 s)
+8:37.1  Y11 YOUNG SAILOR  [whispering, shaking] Captain... that's your hat.   (up to 4.5 s)
+8:43.2  N18 NARRATOR      [slow] It was my handwriting. But I had not written it yet.   (up to 5.2 s)
+8:48.8  N19 NARRATOR      [almost a whisper] Part two... is already written.   (up to 3 s)
 
-FIRST OFFICER (precise, frightened underneath)
-F1  (shout) Captain! We can't hold this course!
-F2  (shout) We're being pushed off course!
-F3  Captain... I don't recognise this location.
-F4  Captain... this island isn't on our charts.
 
-YOUNG SAILOR (early twenties, quick)
-Y1  (calling) Captain! Something's happening out there!
-Y2  (hoarse, amazed) Land! There's land ahead!
-Y3  (almost a whisper) Captain... what's that behind the waterfall?
+NARRATOR - the captain, years later: older, calm, close to the microphone
+
+N1  [warm] We were sailing home. A big crew, a good ship, and everyone had work to do.
+N2  [warm, slow] That evening the sea turned to gold. I remember thinking... nothing could go wrong.
+N3  [darker] But in the morning, the wind changed. Small waves at first. Then bigger ones.
+N4  [low] Then the sky came down to touch the sea.
+N5  [quiet, broken] The storm broke our ship. And then... it carried us away.
+N6  [quiet] Day one. We are alive.
+N7  [very quiet] The fog hid everything. For hours, nobody said a word.
+N8  [full of wonder] It was the biggest island I had ever seen. And it was waiting for us.
+N9  [calm] A few of us went ashore. Only for wood. That was the plan.
+N10  [low] The footprints went into the forest. So did we.
+N11  [warm, then uneasy] We ate. We even laughed. And then... we heard it.
+N12  [quiet] Day two. Back to the ship.
+N13  [quiet] Day three. We are not alone.
+N14  [empty] Day six. The ship is gone.
+N15  [quiet] Day seven. Follow the lights.
+N16  [dark] The island knew every step we took. And it was leading us somewhere.
+N17  [quiet] Day eight. We found the hut.
+N18  [slow] It was my handwriting. But I had not written it yet.
+N19  [almost a whisper] Part two... is already written.
+
+
+CAPTAIN - deep and controlled; shouts only where marked
+
+C1  [calm] Steady. Keep her north.
+C2  [shouting, straining] Hold on! I won't let her go!
+C3  [shouting] Brace!
+C4  [shocked, quiet] No... that can't be right.
+C5  [low] North is gone. We drift west.
+C6  [shouting] Wake up! Wake up, my friend!
+C7  [loud, firm] To your places! We need wood.
+C8  [firm] Find me land. Any land.
+C9  [low] Abandoned... why?
+C10  [grim] The ship has a great hole.
+C11  [firm] Lower the spare boat.
+C12  [firm] Together. Follow me.
+C13  [whispering] Where did you go?
+C14  [low] Stay alert. Something is strange.
+C15  [quick, firm] Find tall trees. Take the wood. Then we leave.
+C16  [low] This island is strange. I feel... something is watching us.
+C17  [tired] The sun is going. We camp here.
+C18  [firm] We sleep. One keeps watch. Two hours each.
+C19  [firm] Everyone up. We keep moving.
+C20  [shouting] Run! Run!
+C21  [barely whispering] Don't move.
+C22  [firm] We leave this island. Now.
+C23  [gentle, steady] Do not panic. We will find a way.
+C24  [firm] Find the footprints we saw.
+C25  [low] Let us go inside.
+
+
+FIRST OFFICER - the assistant captain: precise, frightened underneath
+
+F1  [shouting] Captain! It's coming straight at us!
+F2  [shouting] She's breaking apart!
+F3  [shouting] Captain! We're being pulled west!
+F4  [weak] Captain...? Are we alive?
+F5  [puzzled] There's one mark...
+F6  [slow, uneasy] The Abandoned Island.
+F7  [laughing with relief] We made it, Captain!
+F8  [low] Captain... footprints.
+F9  [confused] They just... stop.
+F10  [whispering, terrified] That is not a tree.
+F11  [straining] Give me your hand!
+F12  [out of breath] Captain... we've been here before.
+F13  [reading, uneasy] You have been there.
+
+
+YOUNG SAILOR - early twenties, quick, easily scared
+
+Y1  [shouting] Captain! Something's happening out there!
+Y2  [shouting] Look out! The cannon is loose!
+Y3  [whispering, terrified] Captain... look up.
+Y4  [shouting, amazed] Land! Land ahead!
+Y5  [gasping] Someone has been here!
+Y6  [whispering] What... are those?
+Y7  [relaxed] It's only a fallen tree.
+Y8  [shouting, happy] The ship! We're here! We're here!
+Y9  [crying] Where is it? Where is our ship?
+Y10  [reading slowly] This... side?
+Y11  [whispering, shaking] Captain... that's your hat.
