@@ -4,7 +4,7 @@ from bridge import *; from isl.ruin import *; import isl.chores as CH; from isl.
 GREY = dict(fog=62, power=1.6, top='#93adb6', cloud=.8, cool='#a3bac1')
 def after(mood='alert', clear=(), keep=lambda x, y: False, x=0., y=-60., hole=False, dk=lambda x, y: True, **k):
     """The deck the morning after: grey light, broken ship, bows to the west."""
-    Company.NOMAST = (2,); A, sea, h, s, co = deckset(y, 0, mood, clear, keep, **{**GREY, **k}); Company.NOMAST = (); top = wreck(s, hole=hole, keep=dk); s.top = top; s.flags = [(o, o.rotation_euler.copy()) for o in s.root.children if o.name.startswith('flag')]; return A, sea, h, s, co
+    Company.NOMAST = (2,); A, sea, h, s, co = deckset(y, 0, mood, clear, keep, broken=False, **{**GREY, **k}); Company.NOMAST = (); top = wreck(s, hole=hole, keep=dk); s.top = top; s.flags = [(o, o.rotation_euler.copy()) for o in s.root.children if o.name.startswith('flag')]; return A, sea, h, s, co
 def west(s, sea, t, v=1.2, x0=0., y=-60, yaw=180, wind=.9): s.sail(t, x0-v*t, y, yaw, .5, .6); sea.at(t, (x0, y+0)); [setattr(o, 'rotation_euler', (0, 0, R(5*math.sin(t*1.9+i)))) for i, (o, e) in enumerate(s.flags)]; [setattr(m, 'strength', b*wind) for m, b in zip(s.mod, s.base)]
 def ship_of(p, v): return Matrix.Translation(p.root.location)@p.root.rotation_euler.to_matrix().to_4x4()@Matrix.Scale(p.scale, 4)@Vector(v)
 def sleepers(s, L=None, n=26, seed=0, x0=-20, x1=-9.6, avoid=lambda x, y: False):
@@ -123,16 +123,16 @@ def joy(p, x, y, yaw, sd, h=.20, both=True):
     def f(t):
         u = ((t/T)+sd*.37) % 1; a = max(0, math.sin(math.pi*min(1, u/.62))) if u < .62 else 0; c = bump_(u, .62, .10, .22)+(.6 if u > .93 else 0)*0; w = math.sin(t*9+sd*3); p.root.location = (x, y, D(x)+h*a/1.5); p.root.rotation_euler = (0, 0, R(yaw+7*osc(t, sd, 1.7))); p.pose(hl=(-.30-.05*w, -.10, 1.44+.07*a), hr=mixv((.29, -.12, .80), (.30+.05*w, -.10, 1.46+.07*a), r2), bob=-.02-.07*c+.03*a, lean=(-4, 0, 6*w*.5), head=(-8, 5*w, 6*osc(t, sd, 2)), fl=(-.12-.05*a, .02+.05*a, .055+.02*a), fr=(.12+.05*a, .02-.06*a, .055+.05*a))
     return f
-def grip2(p, q, x, y, yaw, d, sd):      # two people and one long handshake
+def grip2(p, q, x, y, yaw, d, sd, tw=0.):      # two people and one long handshake
     c, s_ = math.sin(R(yaw)), -math.cos(R(yaw)); K = p.scale; H = Vector((x, y, 0))
     def f(t):
         w = math.sin(t*10.5+sd); b = osc(t, sd, 2); up = .84+.075*w
         for o, sg, m in ((p, -1, 0), (q, 1, 180)):
-            X_, Y_ = x+sg*c*d/2, y+sg*s_*d/2; o.place((X_, Y_, D(X_)), yaw+m); hh = Vector((x, y, D(x)+up*K)); o.pose(hr=grab(o, hh)+V3(.0, .015, 0), hl=(-.30, -.30-.03*b, 1.10+.05*w) if sg > 0 else (-.34, -.12, .74+.04*w), bob=-.02+.018*w, lean=(7+2*w, 0, 5*b), head=(-4+3*w, 4*b, 3*b), fl=(-.13, .06, .055), fr=(.13, -.05, .055))
+            X_, Y_ = x+sg*c*d/2, y+sg*s_*d/2; o.place((X_, Y_, D(X_)), yaw+m+sg*tw); hh = Vector((x, y, D(x)+up*K)); o.pose(hr=grab(o, hh)+V3(.0, .015, 0), hl=(-.30, -.30-.03*b, 1.10+.05*w) if sg > 0 else (-.34, -.12, .74+.04*w), bob=-.02+.018*w, lean=(7+2*w, 0, 5*b), head=(-4+3*w, 4*b, 3*b), fl=(-.13, .06, .055), fr=(.13, -.05, .055))
     return f
 SUNNY = dict(island=True, fog=480, low=.3, hs=26, cap=.88, power=7.5, el=31, az=118, warm='#ffd08e', cool='#9dbfc4', top='#4f8fb4', cloud=.47)
 def party(y, clear, keep, x0, x1, n, seed=3, yaw=90, face=lambda x, y: 90, **k):
-    Company.NOMAST = (2,); A, sea, h, s, co = deckset(y, 0, 'alert', clear, keep, **{**SUNNY, **k}); Company.NOMAST = (); wreck(s, keep=lambda x, y: x < x0-1 or x > x1+2); r = random.Random(seed); J = []; U = []; i = 0
+    Company.NOMAST = (2,); A, sea, h, s, co = deckset(y, 0, 'alert', clear, keep, broken=False, **{**SUNNY, **k}); Company.NOMAST = (); wreck(s, keep=lambda x, y: x < x0-1 or x > x1+2); r = random.Random(seed); J = []; U = []; i = 0
     for _ in range(3000):
         if i >= n: break
         x = r.uniform(x0, x1); w = S.half(x)*.90-.55; q = r.uniform(-w, w)
@@ -145,23 +145,23 @@ def cheer():      # the whole waist of the ship, facing the island: arms, caps, 
         s.sail(t, 24, 124+2.2*t, 90, .4, .5); sea.at(t, (0, 200)); h.at(t); h.fall.at(t); co.at(t); [j(t) for j in J]; [q(t) for q in G]; jc(t); js(t); act(cp, t, [(0, 'happy')], blink=(1.2, 3.), say=((0, 5),)); act(sn, t, [(0, 'happy')], blink=(.8, 2.6), say=((.2, 5),)); [act(p, t, [(0, 'happy')], blink=(.7+.4*i,), say=((.3*i, 5),)) for i, p in enumerate((a1, a2, b1, b2))]; q = ease(t, 0, 4.4); dc.at(lerp((5.9, -1.15, D(4)+1.55), (5.3, .55, D(4)+1.85), q), (.6, 0, D(1)+.62), 24, .5, t)
     return f
 def clasp():      # captain and first mate, and behind them everybody
-    A, sea, h, s, co, J = party(118, ((2.0, 0, 1.0), (3.2, 0, 1.4)), lambda x, y: x < -7.6 and abs(y) > 1, -6.6, 1.6, 52, 8); cp = crew(s, 'captain', 2., -.4, 90, 'happy'); sn = crew(s, 'senior', 2., .4, 90, 'happy'); G = grip2(cp, sn, 2.0, 0, 180, .62, .5); dc = DeckCam(s, 34, .85); lamp3(s, (4.4, 0, D(4)+1), (2., 0, D(2)+.9), (260, 130, 200))
+    A, sea, h, s, co, J = party(118, ((2.0, 0, 1.0), (3.2, 0, 1.4)), lambda x, y: x < -7.6 and abs(y) > 1, -6.6, 1.6, 52, 8); cp = crew(s, 'captain', 2., -.4, 90, 'happy'); sn = crew(s, 'senior', 2., .4, 90, 'happy'); G = grip2(cp, sn, 2.0, 0, 180, .86, .5, 34); dc = DeckCam(s, 34, .85); lamp3(s, (4.4, 0, D(4)+1), (2., 0, D(2)+.9), (260, 130, 200))
     def f(t):
         s.sail(t, 24, 128+2.2*t, 90, .4, .5); sea.at(t, (0, 200)); h.at(t); h.fall.at(t); co.at(t); [j(t) for j in J]; G(t); act(cp, t, [(0, 'happy')], look=((0, (.4, .1)),), blink=(.8, 2.2), say=((.9, 1.9),)); act(sn, t, [(0, 'happy')], look=((0, (-.4, .1)),), blink=(1.2, 2.5), say=((0, 1.),)); q = ease(t, 0, 3); dc.at(lerp((4.35, -.45, D(3)+1.10), (4.0, .25, D(3)+1.02), q), (1.9, .0, D(2)+.74), 32, .35, t); focus(dc.c, s.w((2., 0, D(2)+.9)), 3.2)
     return f
 def bigisle():      # past the masthead, up, and up; it does not end
-    A = dawn(31, 118, 7.5, dist=1500, low=.30, hs=30, cap=.80, warm='#ffd08e', cool='#9dbfc4', top='#4f8fb4', cloud=.47); sea = Sea(GLASS, (0, 260), 'bay', foam=.4); h = Hidden(); fallfix(h); lip(h); bloom_mesh(h); h.fall = Fall(h); sea.extra.append(h.foamfn); Company.NOMAST = (2,); s = Evergreen(sea, (6, 150), 92); furl(s); s.wk = .5; co = Company(s, 'alert'); Company.NOMAST = (); wreck(s); c = camera((0, 0, 10), (0, 1, 10), 26); b = Birds(12, (0, 0, 0), (16, 46), 1.7, seed=5); pr = Parrots(6, lambda t: (-10+9*t, 200+16*t, 62+7*t+2*math.sin(t)), 2.3, 4, (8, 6, 4.))
+    A = dawn(31, 118, 7.5, dist=1500, low=.30, hs=30, cap=.80, warm='#ffd08e', cool='#9dbfc4', top='#4f8fb4', cloud=.47); sea = Sea(GLASS, (0, 260), 'bay', foam=.4); h = Hidden(); fallfix(h); lip(h); bloom_mesh(h); h.fall = Fall(h); sea.extra.append(h.foamfn); Company.NOMAST = (2,); s = Evergreen(sea, (6, 150), 92); furl(s); s.wk = .5; co = Company(s, 'alert'); Company.NOMAST = (); wreck(s); A['sun'].data.specular_factor = .12; c = camera((0, 0, 10), (0, 1, 10), 26); b = Birds(12, (0, 0, 0), (16, 46), 1.7, seed=5); pr = Parrots(6, lambda t: (-10+9*t, 200+16*t, 62+7*t+2*math.sin(t)), 2.3, 4, (8, 6, 4.))
     def f(t):
         s.sail(t, 6, 118+2.6*t, 92, .6, .6); sea.at(t, (0, 260)); h.at(t); h.fall.at(t); co.at(t); q = ease(t, -.6, 8.0); b.at(t, (0, 230, 70+40*q)); pr.at(t); P = [V3(34, 58, 20), V3(58, 64, 70), V3(40, 20, 170), V3(-40, -30, 265)]; k = q; m = 1-k; pos = P[0]*m**3+P[1]*3*m*m*k+P[2]*3*m*k*k+P[3]*k**3; fly(c, pos, lerp((2, 250, 26), (0, 330, 18), q), 24-1.5*q, 2*math.sin(t*.5))
     return f
 # ---------------------------------------------------------------- the spare boat, and the six
 BX = -6.6
 def order2():      # the captain turns from the rail: the boat. now
-    A, sea, h, sh, E = coast(SHIP); wreck(E, keep=lambda x, y: math.hypot(x-GX, y-3) > 3); yb = S.half(GX)-1.1; Company.NOMAST = (2,); co = Company(E, 'alert', clear=((GX, yb, 1.35), (GX-1.6, yb-2.4, 2.2), (GX-2.2, yb, 1.0)), keep=lambda x, y: -6 < x < 11 and y > -3.5); Company.NOMAST = (); E.co = co; cp = crew(E, 'captain', GX, yb, 180, 'stern'); sn = crew(E, 'senior', GX+.95, yb-.05, 215, 'worry'); be = crew(E, 'sailor_ben', GX-1.0, yb+.05, 150, 'worry'); E.sail(0, *SHIP, .2, .3); dc = DeckCam(E, 30, .8); lamp3(E, (GX-1.2, yb-2.6, D(GX)+1), (GX, yb, D(GX)+.9), (130, 90, 120)); R_ = [(Mate(E, i*3 % 10, 'stern'), GX-1.7-.5*i, yb-1.5+.55*(i % 2), 1.0+.22*i, i) for i in range(4)]
+    A, sea, h, sh, E = coast(SHIP, crowd=False); wreck(E, keep=lambda x, y: math.hypot(x-GX, y-3) > 3); yb = S.half(GX)-1.1; Company.NOMAST = (2,); co = Company(E, 'alert', clear=((GX, yb, 1.35), (GX-1.6, yb-2.4, 2.2), (GX-2.2, yb, 1.0)), keep=lambda x, y: -6 < x < 11 and y > -3.5); Company.NOMAST = (); E.co = co; cp = crew(E, 'captain', GX, yb, 180, 'stern'); sn = crew(E, 'senior', GX+.95, yb-.05, 215, 'worry'); be = crew(E, 'sailor_ben', GX-1.0, yb+.05, 150, 'worry'); E.sail(0, *SHIP, .2, .3); dc = DeckCam(E, 30, .8); lamp3(E, (GX-1.2, yb-2.6, D(GX)+1), (GX, yb, D(GX)+.9), (130, 90, 120)); R_ = [(Mate(E, i*3 % 10, 'stern'), GX-1.7-.5*i, yb-1.5+.55*(i % 2), 1.0+.22*i, i) for i in range(4)]
     def f(t):
         world(t, sea, h, E, (24, 214)); b = osc(t, 1, 1.8); tn = sm(t, .15, .55); p1 = swing(t, .95, .4); cp.place((GX, yb, D(GX)), 180-172*tn); cp.pose(hl=(-.30, -.16, .72), hr=mixv((.28, -.10, .66), (.66, -.16, 1.22), p1), bob=-.02+.006*b+.02*p1, lean=(8-3*tn, 0, 10*p1), head=(14*(1-tn)-2, 0, 20*p1), fl=(-.14, .06*math.sin(math.pi*tn), .055+.05*math.sin(math.pi*tn)), fr=(.14, -.05, .055)); act(cp, t, [(0, 'worry'), (.7, 'stern'), (.95, 'shout'), (2.3, 'stern')], look=((0, (0, -.5)), (.6, (0, 0)), (1., (.4, 0)), (2.2, (0, 0))), blink=(.35, 2.2), say=((.95, 2.2),))
         breathe(sn, t, 4, .3, hr=mixv((.27, -.05, .62), (.12, -.30, 1.40), swing(t, 1.7, .35))); act(sn, t, [(0, 'worry'), (1.5, 'stern')], look=((0, (.3, -.2)),), blink=(1.1,)); breathe(be, t, 9, .1, bob=-.02+.03*swing(t, 1.6, .3)); act(be, t, [(0, 'worry'), (1.5, 'stern')], look=((0, (-.4, 0)),), blink=(1.4,))
-        for p, x, y, a, i in R_: walk(p, max(0, t-a+.9), (x+3.1, y-.7), 270, 1.9, .68, phase=.3*i)
+        for p, x, y, a, i in R_: walk(p, max(0, t-a+.9), (x+3.4, yb+.50+.16*(i % 2)), 270, 1.9, .68, phase=.3*i)
         q = ease(t, 0, 3); dc.at((GX-.35+.15*q, yb-2.65+.15*q, D(GX)+1.02), (GX+.02, yb, D(GX)+.78), 30, .35, t); focus(dc.c, E.w((GX, yb, D(GX)+.9)), 3.6)
     return f
 def hands_off(L): [setattr(o, 'hide_render', True) for m, *_ in L.crew for o in m.root.children_recursive]
@@ -172,7 +172,7 @@ def falls(E, L, B, d, X, w0, hb):
     return at
 def side(E): E.sail(0, *SHIP, .2, .3); w0 = E.w((BX, 0, 0)); d = (E.w((BX, 1, 0))-w0); d.z = 0; d.normalize(); X = Vector((d.y, -d.x, 0)); w0.z = 0; return w0, d, X, S.half(BX)*BIG
 def lowered():      # the spare boat goes down the side of the big ship, empty; the men at the rail pay out the ropes
-    A, sea, h, sh, E = coast(SHIP); wreck(E, keep=lambda x, y: False); E.co = Company(E, 'alert', clear=((BX+2.6, 3.3, .8), (BX-2.4, 3.3, 1.2), (BX+.2, 3.3, 1.2))); L = Longboat(sea); hands_off(L); w0, d, X, hb = side(E); B = w0+d*(hb+2.0); pos = lambda t: (B.x, B.y); fa = falls(E, L, B, d, X, w0, hb); T = 3.2; fill = area(B+d*9+X*6+V3(0, 0, 7), B+V3(0, 0, 3), 5, 1500, '#ffe2bd'); yb = S.half(BX)-.75; cp = crew(E, 'captain', BX+2.5, yb, 180, 'stern'); H = [(Mate(E, (i*3+2) % 10, 'stern'), BX+x, yb-.05-.10*(i % 2), i) for i, x in enumerate((-2.9, -2.35, -1.8, -.4, .2, .8))]; n = 420; q_ = np.random.RandomState(5).rand(n, 6); dr = Droplets(n, '#eef8f8', .3, 5); c = camera((0, 0, 3), (0, 1, 3), 30)
+    A, sea, h, sh, E = coast(SHIP, crowd=False); wreck(E, keep=lambda x, y: False); E.co = Company(E, 'alert', clear=((BX+2.6, 3.3, .8), (BX-2.4, 3.3, 1.2), (BX+.2, 3.3, 1.2))); L = Longboat(sea); hands_off(L); w0, d, X, hb = side(E); B = w0+d*(hb+2.0); pos = lambda t: (B.x, B.y); fa = falls(E, L, B, d, X, w0, hb); T = 3.2; fill = area(B+d*9+X*6+V3(0, 0, 7), B+V3(0, 0, 3), 5, 1500, '#ffe2bd'); yb = S.half(BX)-.75; cp = crew(E, 'captain', BX+2.5, yb, 180, 'stern'); H = [(Mate(E, (i*3+2) % 10, 'stern'), BX+x, yb-.05-.10*(i % 2), i) for i, x in enumerate((-2.9, -2.35, -1.8, -.4, .2, .8))]; n = 420; q_ = np.random.RandomState(5).rand(n, 6); dr = Droplets(n, '#eef8f8', .3, 5); c = camera((0, 0, 3), (0, 1, 3), 30)
     def f(t):
         world(t, sea, h, E, (24, 214)); z = 5.6*(1-min(1, max(0, t+.5)/(T+.5))); dn = t-T; bb = -.18*math.exp(-max(0, dn)*1.6)*math.sin(max(0, dn)*5) if dn > 0 else 0; L.at(t, pos, SHIP[2], pitch=1.8*math.sin(t*1.7)*min(1, z), roll=1.8*math.sin(t*1.9)*min(1, z), lift=z+bb, row=0)
         if z > .25: L.pos = None
@@ -181,7 +181,7 @@ def lowered():      # the spare boat goes down the side of the big ship, empty; 
         v0 = np.maximum(0, dn-.12*q_[:, 0]); sd = np.where(q_[:, 1] < .5, -1, 1); x = (q_[:, 2]-.5)*7; Pn = np.array([(B+X*a+d*(b_*1.05))[:] for a, b_ in zip(x, sd)]); vv = np.outer(sd*(.8+2.2*q_[:, 3]), np.array(d))+np.stack([0*x, 0*x, 1.4+3.0*q_[:, 4]], 1); P = Pn+vv*v0[:, None]; P[:, 2] += .1-4.9*v0**2; dr.set(P, (.012+.045*q_[:, 5]**3)*(v0 > 0)*(P[:, 2] > -.1), vv+np.array([0, 0, -9.8])*v0[:, None], .05, 1.8); k = ease(t, 0, 4.2); fly(c, B+d*(13.5-1.5*k)+X*(5.6-1.8*k)+V3(0, 0, 3.4-1.2*k), B+X*(1.8-.6*k)-d*.6+V3(0, 0, 4.9-2.6*k), 28, .5*math.sin(t*.7)); focus(c, L.w((1, 0, 1)), 5.6)
     return f
 def board():      # down the rope ladder, one by one: six, and the captain counting them
-    A, sea, h, sh, E = coast(SHIP); wreck(E, keep=lambda x, y: False); w0, d, X, hb = side(E); LX = .2; E.co = Company(E, 'alert', clear=((BX+LX, 3.4, .75),)); L = Longboat(sea); B = w0+d*(hb+1.75); pos = lambda t: (B.x, B.y); fill = area(B+d*9+X*5+V3(0, 0, 6), B+V3(0, 0, 2), 5, 1300, '#ffe2bd'); c = camera((0, 0, 3), (0, 1, 3), 30); cp = aboard(cast('captain'), L, 2.95, 0, .02, 90); be = cast('sailor_ben'); sn = cast('senior'); zt = (S.rail(BX)+.05)*BIG; zb = .35; rm = mat('fallrope', '#8a6a42', .3, .9, scale=30); od = mat('rung', '#a8713f', .4, .6, scale=4, rnd=.2)
+    A, sea, h, sh, E = coast(SHIP, crowd=False); wreck(E, keep=lambda x, y: False); w0, d, X, hb = side(E); LX = .2; E.co = Company(E, 'alert', clear=((BX+LX, 3.4, .75),)); L = Longboat(sea); B = w0+d*(hb+1.75); pos = lambda t: (B.x, B.y); fill = area(B+d*9+X*5+V3(0, 0, 6), B+V3(0, 0, 2), 5, 1300, '#ffe2bd'); c = camera((0, 0, 3), (0, 1, 3), 30); cp = aboard(cast('captain'), L, 2.95, 0, .02, 90); be = cast('sailor_ben'); sn = cast('senior'); zt = (S.rail(BX)+.05)*BIG; zb = .35; rm = mat('fallrope', '#8a6a42', .3, .9, scale=30); od = mat('rung', '#a8713f', .4, .6, scale=4, rnd=.2)
     pl = lambda z, o=0.: w0+X*(-LX*BIG)*(-1)*0+(E.w((BX+LX, 0, 0))-E.w((BX, 0, 0)))*1.+d*(S.hp(BX+LX, z/BIG)[1]*BIG+.13+o)+V3(0, 0, z)
     for sx in (-.24, .24): tube([pl(z)+X*sx for z in np.linspace(.1, zt, 16)], .022, rm, 6)
     for z in np.arange(.25, zt, .36): ink(tube([pl(z)+X*-.29, pl(z)+X*.29], .026, od, 7), .005)

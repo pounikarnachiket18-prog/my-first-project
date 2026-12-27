@@ -1,6 +1,6 @@
 """Scene 2: the fog, and what stands behind it. usage: dawn.py <shot> <outdir> <f0> <f1> <step> [w h spp threads]"""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from isl.storm import *; from isl.island import *; from isl.company import *; from isl.physics import *; from isl.speed import split_ink; from isl.cinema import *; from isl.life import *
+from isl.storm import *; from isl.island import *; from isl.company import *; from isl.physics import *; from isl.speed import split_ink; from isl.cinema import *; from isl.life import *; from isl.ruin import wreck
 V3 = lambda *a: Vector(a)
 GLASS = [(70, 48, .34), (40, 27, .17), (105, 13, .08), (20, 7.5, .05), (135, 4.6, .03)]      # the sea after a storm: long, slow, tired
 def breathe(p, t, sd=0, tired=0., **k):   # nobody stands still: weight shifts, chest rises, the head drifts
@@ -15,7 +15,7 @@ def lip(h):   # green over the bare notch the river comes out of
     for i in r.permutation(q)[:420]: p.put((X[i], Y[i], H[i]), [6, 7, 8, RF.FERN, RF.BLOB], r.uniform(1.3, 2.6))
     p.done(); return len(q)
 def bow():   # nothing, then a lantern, then sixty metres of ship without a sound
-    A = dawn(20, 178, 1.3, key='#dfe9ea', warm='#c3d3d6', cool='#93abb5', top='#7f9cab', dist=34, low=.8, hs=60, cap=.995, glow=.10, cloud=.9, soft=8, strength=.72); sea = Sea(GLASS, (0, 20), 'grey', foam=.15); s = Evergreen(sea, (0, 0), 90); wet(.7); furl(s); s.wk = .25; co = Company(s, 'alert', keep=lambda x, y: x > -8); c = camera((0, 0, 10), (0, 1, 10), 30); fg = FogBank([(4, 22, 7, 120, 26, .55), (-14, 16.5, 11, 130, 36, .6), (10, 34, 3.5, 90, 11, .5), (0, -4, 14, 140, 44, .5)], '#a9bcc3', 4, 3.2); L = []
+    A = dawn(20, 178, 1.3, key='#dfe9ea', warm='#c3d3d6', cool='#93abb5', top='#7f9cab', dist=34, low=.8, hs=60, cap=.995, glow=.10, cloud=.9, soft=8, strength=.72); sea = Sea(GLASS, (0, 20), 'grey', foam=.15); s = Evergreen(sea, (0, 0), 90); wet(.7); furl(s); wreck(s, False, False); s.wk = .25; Company.NOMAST = (2,); co = Company(s, 'alert', keep=lambda x, y: x > -8); c = camera((0, 0, 10), (0, 1, 10), 30); fg = FogBank([(4, 22, 7, 120, 26, .55), (-14, 16.5, 11, 130, 36, .6), (10, 34, 3.5, 90, 11, .5), (0, -4, 14, 140, 44, .5)], '#a9bcc3', 4, 3.2); L = []
     for x, y, z, e in ((21.4, 0, S.rail(20)+.9, 900), (16, 2.4, D(16)+1.9, 420), (16, -2.4, D(16)+1.9, 420), (10.2, 1.2, D(10)+2.4, 420)):
         l = link(bpy.data.objects.new('lamp', bpy.data.lights.new('lamp', 'POINT')), s.root); l.location = (x, y, z); l.data.energy = e; l.data.color = hx('#ffb45e')[:3]; l.data.shadow_soft_size = .3; m, n = newmat(f'halo{len(MATS)}'); lw = n.node('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; f = n.math('MULTIPLY', n.math('POWER', n.math('SUBTRACT', 1, lw.outputs['Facing']), 5.5), .85); em = n.node('ShaderNodeEmission'); em.inputs[0].default_value = hx('#ffbf72'); em.inputs[1].default_value = 1.5; tr = n.node('ShaderNodeBsdfTransparent'); mx = n.node('ShaderNodeMixShader'); n.set(mx.inputs[0], f); n.l.new(tr.outputs[0], mx.inputs[1]); n.l.new(em.outputs[0], mx.inputs[2]); o = n.node('ShaderNodeOutputMaterial'); n.l.new(mx.outputs[0], o.inputs[0])
         h = sphere(2.2 if e > 800 else 1.3, (x, y, z), m, 24, parent=s.root); h.visible_shadow = h.visible_diffuse = h.visible_glossy = False; sphere(.16, (x, y, z), mat('flame', '#ffe2a6', flat=True, emit=1), 12, parent=s.root); L.append((l, e, h))
@@ -24,10 +24,10 @@ def bow():   # nothing, then a lantern, then sixty metres of ship without a soun
         for i, (l, e, h) in enumerate(L): k = 1+.10*osc(t, i, 9)+.06*osc(t, i+3, 17); l.data.energy = e*k; h.scale = [k]*3
         fly(c, (8.5+.12*t, 28.5, 2.1+.12*math.sin(t*.9)), (1.6-.2*t, 0, 13.2), 25, .5*math.sin(t*.6)); focus(c, (0, -12+6.6*t, 8), 2.0)
     return f
-def deckset(y, t0, mood, clear, keep, island=False, fog=95, **k):
+def deckset(y, t0, mood, clear, keep, island=False, fog=95, broken=True, **k):
     A = dawn(**{**dict(el=16, az=146, power=5., dist=fog, low=.55, hs=40, cap=.96), **k}); sea = Sea(GLASS, (0, y+60), 'bay' if island else 'grey', foam=.2); h = None
     if island: h = Hidden(); fallfix(h); lip(h); bloom_mesh(h); h.fall = Fall(h); sea.extra.append(h.foamfn)
-    s = Evergreen(sea, (0, y), 90); wet(.75); helm_station(s); furl(s); s.wk = .3; co = Company(s, mood, clear=clear, keep=keep); return A, sea, h, s, co
+    s = Evergreen(sea, (0, y), 90); wet(.75); helm_station(s); furl(s); s.wk = .3; (wreck(s, False, True, keep) if broken else None); Company.NOMAST = (2,); co = Company(s, mood, clear=clear, keep=keep); Company.NOMAST = (); return A, sea, h, s, co
 def hush():   # the captain at the wheel, spent; then warmth crosses the face, and the eyes come up
     A, sea, h, s, co = deckset(-60, 0, 'alert', ((-11.17, 0, 1.0), (-9.6, .6, 1.2), (-12.9, -1.2, .7)), lambda x, y: x < -11.9, fog=52, power=.2, top='#93adb6', cloud=.8, cool='#a3bac1'); cp = crew(s, 'captain', -11.17, 0, 90, 'stern'); sn = crew(s, 'senior', -12.7, -1.25, 80, 'worry'); mk = crew(s, 'sailor_mack', -12.6, 1.35, 105, 'worry'); dc = DeckCam(s, 32, .8)
     key = area((-6.6, -3.6, D(-9)+2.6), (-11.2, 0, D(-11)+.9), 1.2, 0, '#ffb765'); fill = area((-8, 2.8, D(-9)+2.4), (-11.2, 0, D(-11)+.8), 3, 105, '#9fc0d0'); rim = area((-14.2, 2.2, D(-14)+2.9), (-11.2, 0, D(-11)+1.), .8, 150, '#cfe4ee')
@@ -50,7 +50,7 @@ def land():   # Ben in the eyes of the ship: rubs his face, leans, freezes, poin
         q = ease(t, -.4, 4); dc.at(lerp((19.25, 1.75, D(18)+1.42), (19.05, 1.66, D(18)+1.36), q), lerp((17.0, .92, D(17)+.84), (17.0, .92, D(17)+.90), q), 29, .3, t); focus(dc.c, s.w((17.35, 1.05, D(17)+.95)), 1.8)
     return f
 def island():   # the fog lets go of it a layer at a time
-    A = dawn(31, 118, 7.5, dist=520, low=.30, hs=26, cap=.90, warm='#ffd08e', cool='#9dbfc4', top='#4f8fb4', cloud=.47); sea = Sea(GLASS, (0, 120), 'bay', foam=.4); h = Hidden(); fallfix(h); lip(h); bloom_mesh(h); h.fall = Fall(h); sea.extra.append(h.foamfn); s = Evergreen(sea, (-8, 92), 86); s.wk = .4; co = Company(s, 'alert'); c = camera((0, 0, 10), (0, 1, 10), 30); b = Birds(9, (0, 0, 0), (12, 40), 1.6, seed=5); pr = Parrots(6, lambda t: (26-11.5*t, 74+7*t+2*math.sin(t*.8), 24+1.6*math.sin(t*1.1)+1.0*t), 2.1, 4, (7.5, 6, 4.0))
+    A = dawn(31, 118, 7.5, dist=520, low=.30, hs=26, cap=.90, warm='#ffd08e', cool='#9dbfc4', top='#4f8fb4', cloud=.47); sea = Sea(GLASS, (0, 120), 'bay', foam=.4); h = Hidden(); fallfix(h); lip(h); bloom_mesh(h); h.fall = Fall(h); sea.extra.append(h.foamfn); s = Evergreen(sea, (-8, 92), 86); furl(s); wreck(s, True, False); s.wk = .4; Company.NOMAST = (2,); co = Company(s, 'alert'); c = camera((0, 0, 10), (0, 1, 10), 30); b = Birds(9, (0, 0, 0), (12, 40), 1.6, seed=5); pr = Parrots(6, lambda t: (26-11.5*t, 74+7*t+2*math.sin(t*.8), 24+1.6*math.sin(t*1.1)+1.0*t), 2.1, 4, (7.5, 6, 4.0))
     fg = FogBank([(-60, 205, 16, 260, 46, .9), (90, 190, 14, 240, 40, .9), (0, 160, 7, 300, 22, .85), (-10, 250, 30, 280, 70, .85), (-120, 300, 60, 260, 70, .8), (130, 330, 72, 260, 70, .8), (0, 140, 40, 300, 120, .9), (0, 176, 60, 320, 140, .75)], '#e6dcc6')
     def f(t):
         s.sail(t, -37+.25*t, 114+3.2*t, 82, .5, .6); sea.at(t, (0, 140)); h.at(t); h.fall.at(t); co.at(t); b.at(t, (-22, 150, 36)); pr.at(t-2.6); q = ease(t, -1, 7); o = ease(t, .3, 4.8); A['dist'].default_value = 70+640*o**1.5; A['sun'].data.energy = 1.6+7.*ease(t, .9, 4.2); fg.at(t, (1-.62*o), 70*o*o+4*t); fly(c, lerp((-40, 8, 6), (-24, 22, 25), q), lerp((-18, 262, 36), (-13, 262, 46), q), 31, .4*math.sin(t*.5))

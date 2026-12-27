@@ -5,14 +5,14 @@ from lib.people import cast
 Hidden.CLEAR = Hidden.CLEAR+[(*bp(193.2, .1), 9), (*bp(194, .3), 7)]
 class Free: root = None
 def mate(i, expr='calm'): m = Mate(Free, i, expr); m.scale = 1.; m.root.scale = [1]*3; return m
-def coast(ship=None, amp=.07, ph=0., **k):
+def coast(ship=None, amp=.07, ph=0., crowd=True, **k):
     A, sea, h = isle(-50, 312, **{**dict(el=30, az=40, power=6.4, key='#ffd9a6', warm='#ffd9a0', dist=520), **k}); sh = Shore(h); st, fn = swash(sh, amp); sea.extra.append(fn); sea.sw = st; sea.ph = ph; E = None
-    if ship: E = Evergreen(sea, ship[:2], ship[2]); E.wk = 0; E.speed = 0; furl(E); E.co = Company(E, 'calm'); E.ps = ship
+    if ship: E = Evergreen(sea, ship[:2], ship[2]); E.wk = 0; E.speed = 0; furl(E); Company.NOMAST = (2,); E.co = Company(E, 'calm') if crowd else None; Company.NOMAST = (); E.ps = ship
     return A, sea, h, sh, E
 def world(t, sea, h, E, c): sea.sw[0] = t+sea.ph; (E.sail(t, *E.ps, .2, .3), E.co.at(t)) if E else None; sea.at(t, c); h.at(t); h.fall.at(t)
 HEAD = lambda sh: math.degrees(math.atan2(sh.u.y, sh.u.x))
 def rowing():   # the captain in the bow, six oars, and the ship they are leaving
-    A, sea, h, sh, E = coast((34, 212, 97)); gash(E); L = Longboat(sea); P0 = V3(-6, 250, 0); d = V3(-.66, .75, 0).normalized(); yw = math.degrees(math.atan2(d.y, d.x)); pos = lambda t: tuple((P0+d*(1.75*t-.10*math.sin(2*math.pi*(t/L.T-.12))))[:2]); X = V3(d.y, -d.x, 0)
+    A, sea, h, sh, E = coast((34, 212, 97)); wreck(E); L = Longboat(sea); P0 = V3(-6, 250, 0); d = V3(-.66, .75, 0).normalized(); yw = math.degrees(math.atan2(d.y, d.x)); pos = lambda t: tuple((P0+d*(1.75*t-.10*math.sin(2*math.pi*(t/L.T-.12))))[:2]); X = V3(d.y, -d.x, 0)
     cp = aboard(cast('captain'), L, 2.95, 0, .02, 90); be = aboard(cast('sailor_ben'), L, 2.0, .30, 0, 90); sn = aboard(cast('senior'), L, -3.0, 0, 0, 90); c = camera((0, 0, 3), (0, 1, 3), 30); b = Birds(5, (0, 0, 0), (12, 30), 1.4, seed=5); fill = area((0, 0, 0), (1, 0, 0), 2.4, 150, '#cfe3e8')
     def f(t):
         world(t, sea, h, E, (-10, 256)); L.at(t, pos, yw); b.at(t, (20, 235, 24)); g = osc(t, 1, 1.7); k = sm(t, 1.7, .7)*(1-sm(t, 3.9, .6)); surge = math.sin(2*math.pi*(t/L.T-.2))
