@@ -4,7 +4,7 @@ D = os.path.dirname(os.path.abspath(__file__)); [sys.path.append(D + p) for p in
 from kit import *
 import kit, relief as RL
 FPS = 24
-SH = dict(A=8.5, B=8.0, C=6.0, D=3.6, I=4.0, E=16.0, T=3.0, P=4.2, N=4.2, W=3.6, R=9.0, Z=14.4)        # seconds, film order
+SH = dict(A=8.5, B=8.0, C=6.0, D=3.6, I=4.0, E=16.0, T=3.0, P=4.2, N=4.2, W=3.6, R=9.0, Z=14.4, S=4.0, H=5.0, K=5.0, V=3.0, Y=4.2, G=3.6)        # seconds; the cut (order and in/out points) is in assemble.py
 ss = lambda x: x * x * (3 - 2 * x); cl = lambda x, a=0., b=1.: min(max((x - a) / (b - a), 0.), 1.); lerp = lambda a, b, k: np.array(a, float) * (1 - k) + np.array(b, float) * k
 def path(K, u):
     """smooth curve through key values [(u, vector)]"""
@@ -67,6 +67,34 @@ class Film:
     # sea
     def b_W(f): import sea; f.s = sea.build(); f.ex = .8
     def f_W(f, u, t, n): f.s(t); f.view(lerp((0, 0, 2.3), (1.2, .2, 2.6), u), lerp((30, 2, 3.4), (30, 3, 3.6), u), 48)
+    # the dramatic scenes
+    def b_S(f): import action; f.s = action.party(); f.ex = .45
+    def f_S(f, u, t, n): f.view(lerp((-3.3, -.18, .62), (-2.9, .10, .80), u), lerp((-9.5, .0, 1.34), (-7.5, .02, 1.40), u), 40, lerp(5.6, 2.9, u), 4.); f.flick(t); f.s(t)
+    def b_H(f): import action; f.s = action.haul(); f.ex = .25
+    def f_H(f, u, t, n): f.view(lerp((-6.75, -1.16, .60), (-6.25, -1.22, .82), ss(u)), lerp((-1.6, .20, 1.22), (-1.2, .14, 1.34), u), 46, lerp(4.4, 3.4, u), 4.); f.flick(t); f.s(t)
+    def b_K(f): import action; f.s = action.cobra(); f.ex = .35
+    def f_K(f, u, t, n): h = f.s(t); C = lerp((-3.15, -.58, .50), (-2.72, -.30, .72), ss(u)); T = lerp((-1.75, .02, .16), h - (0, 0, .13), .35 + .65 * ss(cl(u, .05, .6))); f.view(C, T, lerp(38, 33, ss(u)), float(np.linalg.norm(h - C)) - .02, 4.5); f.flick(t, .16)
+    def b_G(f): TR = f.gold(); f.L, f.K = TR.vault(); import action as AC; f.s = AC.pour(TR); f.L[0].rotation_euler.z = -1.95; f.L[1].rotation_euler.z = 1.95; light((1.2, .2, 2.5), 26., .2, (1., .74, .46))
+    def f_G(f, u, t, n): f.view(lerp((.25, -.95, .92), (.62, -.80, 1.02), u), lerp((2.30, .86, 1.06), (2.32, .66, .94), u), 47, 2.0, 3.6); f.flick(t); f.s(t)
+    def b_V(f):
+        f.b_W(); import action as AC; f.AC = AC; f.ex = .55; f.bl = [AC.bolt((900, 120, 330), (900, 60, 4), 3, 1.5), AC.bolt((800, -90, 300), (800, -150, 4), 8, 1.3)]; f.T = [[(.85, 1.)], [(2.35, .9)]]; f.rn = AC.rain((0, 0, 2.4), (1, .06), 1800, wind=(-1.5, 3.)); f.bg = AC.storm(1.2); f.sn = light((0, 0, 90), .001, col=(.70, .80, 1.), kind='SUN', angle=.02); f.sn.rotation_euler = Vector((.92, .08, .34)).to_track_quat('Z', 'Y').to_euler(); f.L0 = []; q = [n for n in M['sea'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED'][0]; q.inputs['Base Color'].default_value = (.018, .060, .075, 1); q.inputs['Roughness'].default_value = .18; b = [n for n in M['sea'].node_tree.nodes if n.type == 'BUMP'][0]; b.inputs['Strength'].default_value = .75; b.inputs['Distance'].default_value = .12
+        for o, m in ((o, m) for o in bpy.data.objects for m in o.modifiers if m.type == 'OCEAN'): m.wave_scale = 4.4; m.choppiness = 1.2; m.foam_coverage = .50; m.spatial_size = 34; m.wind_velocity = 18
+    def f_V(f, u, t, n):
+        f.s(t * 1.1); C = lerp((0, 0, 3.6), (1.6, .2, 4.2), u); f.view(C, lerp((30, 2, 4.4), (30, 2.6, 4.9), u), 50); F = 0.
+        for (o, e), T in zip(f.bl, f.T): v = f.AC.flash(t, T); F += v; o.hide_render = bool(v < .03); e.inputs[1].default_value = 90 * v
+        f.sn.data.energy = .35 + 2.6 * F; f.bg.default_value = .42 + .75 * F; f.rn(t, C)
+    def b_Y(f):
+        import tower, action as AC; f.AC = AC; tower.mats(); tower.tower(); tower.street(); tower.sky((24, 40), .001); f.ex = .55; f.bg = AC.storm(.4); [setattr(o.data, 'energy', 0) for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'SUN']; f.bl = [AC.bolt((60, -22, 125), (60, -9, 22), 11, .17, 6), AC.bolt((75, 34, 130), (75, 24, 18), 6, .16, 5)]; f.T = [[(.70, 1.)], [(2.45, 1.)]]; f.rn = AC.rain((-108, -2.6, 1.), (1, .02), 2600, wind=(-.6, 2.2), far=34.); f.sn = light((0, 0, 90), .001, col=(.70, .80, 1.), kind='SUN', angle=.02); f.sn.rotation_euler = Vector((-.60, -.45, .62)).to_track_quat('Z', 'Y').to_euler()
+        for x, y, z, e, r in ((-13.5, 0, 6.5, 2600, .5), (-17, -4.4, 3.2, 900, .3), (-17, 4.4, 3.2, 900, .3), (-28, 0, 1.2, 500, .3)): light((x, y, z), e, r, (1., .60, .27))
+        o = light((-34, 0, .5), 9000, col=(1., .66, .34), kind='SPOT', spot_size=1.5, spot_blend=1.); o.rotation_euler = Vector((-34 - 0, 0, .5 - 24)).to_track_quat('Z', 'Y').to_euler()
+        for n_ in ('road', 'asphalt', 'street'):
+            if n_ in M:
+                for q in M[n_].node_tree.nodes:
+                    if q.type == 'BSDF_PRINCIPLED': [M[n_].node_tree.links.remove(l) for l in list(q.inputs['Roughness'].links)]; q.inputs['Roughness'].default_value = .16
+    def f_Y(f, u, t, n):
+        C = lerp((-108, -2.6, .4), (-99, -2.8, 3.2), ss(u) * .5 + u * .5); f.view(C, lerp((0, -.3, 15.0), (0, 0, 16.5), u), 42); F = 0.
+        for (o, e), T in zip(f.bl, f.T): v = f.AC.flash(t, T); F += v; o.hide_render = bool(v < .03); e.inputs[1].default_value = 110 * v
+        f.sn.data.energy = 5. * F; f.bg.default_value = .10 + .55 * F; f.rn(t, C)
 def extra_mats():
     import treasure as TR; TR.extra()
 if __name__ == '__main__':
