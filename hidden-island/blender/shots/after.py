@@ -187,21 +187,33 @@ def board():      # down the rope ladder, one by one: six, and the captain count
     for z in np.arange(.25, zt, .36): ink(tube([pl(z)+X*-.29, pl(z)+X*.29], .026, od, 7), .005)
     seats = {q[3]: (q[1], q[2]*.44) for q in L.crew}; P_ = [(sn, None)]+[(L.crew[k][0], k) for k in (2, 3, 0, 1)]+[(be, 'b')]; ZH = R(1); yawH = math.degrees(math.atan2(-d.x, d.y)); DT = 1.12; TD = 2.05
     def f(t):
-        world(t, sea, h, E, (24, 214)); L.at(t, pos, SHIP[2], pitch=.7*math.sin(t*1.3), roll=1.6*math.sin(t*1.9), row=0); sea.at(t, (24, 214)); bpy.context.view_layer.update(); MB = L.root.matrix_world; iM = MB.inverted(); b = osc(t, 1, 1.7); ix = max(0, min(5, int((t+1.0)/DT))); wv = math.sin(t*4.2); cp.pose(hl=(-.27, -.12, .64), hr=(.36, -.30, 1.06+.08*wv), fl=(-.13, .10, .055), fr=(.13, -.16, .12), bob=-.03, lean=(4, 0, 3*b), head=(-10, 0, 0)); cp.place((2.95, 0, .02), 90+150); act(cp, t, [(0, 'shout'), (3.0, 'stern'), (5.0, 'shout'), (7.0, 'happy')], look=((0, (0, .3)), (5.5, (0, -.1))), blink=(1.3, 3.1, 5.2, 7.), say=((.2, 1.4), (4.6, 6.2)))
+        world(t, sea, h, E, (24, 214)); ROW = {}; [setattr(p, 'pose', (lambda p: lambda **k: ROW.__setitem__(p, k))(p)) for p, k in P_ if isinstance(k, int)]; L.at(t, pos, SHIP[2], pitch=.7*math.sin(t*1.3), roll=1.6*math.sin(t*1.9), row=0); [ROW.__setitem__(p, (ROW[p], p.root.location.copy(), p.root.rotation_euler.z)) or delattr(p, 'pose') for p, k in P_ if isinstance(k, int)]; sea.at(t, (24, 214)); bpy.context.view_layer.update(); MB = L.root.matrix_world; iM = MB.inverted(); b = osc(t, 1, 1.7); ix = max(0, min(5, int((t+1.0)/DT))); wv = math.sin(t*4.2); cp.pose(hl=(-.27, -.12, .64), hr=(.36, -.30, 1.06+.08*wv), fl=(-.13, .10, .055), fr=(.13, -.16, .12), bob=-.03, lean=(4, 0, 3*b), head=(-10, 0, 0)); cp.place((2.95, 0, .02), 90+150); act(cp, t, [(0, 'shout'), (3.0, 'stern'), (5.0, 'shout'), (7.0, 'happy')], look=((0, (0, .3)), (5.5, (0, -.1))), blink=(1.3, 3.1, 5.2, 7.), say=((.2, 1.4), (4.6, 6.2)))
         for i, (p, k) in enumerate(P_):
             a = -1.35+DT*i; u = (t-a)/TD; mate_ = isinstance(k, int); hid = t < a-.02; [setattr(o, 'hide_render', hid or (o.name.startswith('inkshell') and False)) for o in p.root.children_recursive] if mate_ or p in (be, sn) else None
             if hid: continue
-            sx, sy = seats[k] if mate_ else ((2.0, .36) if k == 'b' else (-3.0, 0)); land_ = V3(-.1, -.35 if B.dot(d) else 0, .0); lw = B+(-d)*.40+V3(0, 0, 0); ll = iM@(lw+V3(0, 0, .15)); ll.z = .02
-            if u < 1:      # hand under hand down the ladder, face to the planks
-                e = u*u*(3-2*u)*.35+u*.65; z = zt-.35-(zt-.35-zb)*e; run_z = (zt-zb)*e; g_ = pl(z+.9, .30); w_ = pl(max(.2, z+.5), .33); q = (run_z/.72) % 1; zz = [.36*(abs(((q+o) % 1)*2-1)-.5) for o in (0, .5)]; wp = Vector((w_.x, w_.y, z)); ph = V3(0, 0, 0)
-                p.pose(hl=(-.20, -.27, 1.12+zz[0]), hr=(.20, -.27, 1.12+zz[1]), fl=(-.12, -.22, .16+zz[1]*.7), fr=(.12, -.22, .16+zz[0]*.7), bob=0, lean=(5, 0, 4*math.sin(q*6.28)), head=(14-20*(u < .25), 0, 14*osc(t, i, 1.1))); set_world(p, wp, yawH+180, L if mate_ else None, iM, SHIP[2])
-            else:
-                v = t-a-TD; hop = min(1, v/.34); w1 = min(1, max(0, (v-.34)/.80)); sit = sm(v, 1.12, .32); s0 = iM@Vector((pl(.6, .33).x, pl(.6, .33).y, zb)); x = lerp(lerp(s0, ll, hop), V3(sx, sy, .02), w1*w1*(3-2*w1)); x.z += .22*4*hop*(1-hop)*.6
-                if sit < 1: ang = -90 if mate_ else 90; bw = math.sin(v*13)*(0 < w1 < 1); p.pose(hl=(-.40, -.12, .90+.05*bw), hr=(.40, -.12, .90-.05*bw), fl=(-.12, -.12*bw, .055+.06*max(0, bw)), fr=(.12, .12*bw, .055+.06*max(0, -bw)), bob=-.08-.16*sit, lean=(12, 5*bw, 0), head=(2, 0, 0)); p.root.parent = L.root; dr_ = math.degrees(math.atan2(sx-ll.x, -(sy-ll.y))) if w1 < 1 else ang; yy = dr_ if w1 < .9 else ang; p.place(x+V3(0, 0, (.30+.07-.60)*0), lerp((180, 0, 0), (yy, 0, 0), min(1, hop)).x if 0 else yy)
-                elif not mate_: p.root.parent = L.root; seated(p, sx, sy, .30, 90, lean=(6, 0, 0), head=(-4, 0, 14*osc(t, i, 1.)))
+            p.root.parent = L.root
+            def go(t, p=p, k=k, a=a, i=i, mate_=mate_):
+                t = max(t, a); u = (t-a)/TD
+                sx, sy = seats[k] if mate_ else ((2.0, .36) if k == 'b' else (-3.0, 0)); land_ = V3(-.1, -.35 if B.dot(d) else 0, .0); lw = B+(-d)*.40+V3(0, 0, 0); ll = iM@(lw+V3(0, 0, .15)); ll.z = .02
+                if u < 1:      # hand under hand down the ladder, face to the planks
+                    e = u*u*(3-2*u)*.35+u*.65; z = zt-.35-(zt-.35-zb)*e; run_z = (zt-zb)*e; g_ = pl(z+.9, .30); w_ = pl(max(.2, z+.5), .33); q = (run_z/.72) % 1; zz = [.36*(abs(((q+o) % 1)*2-1)-.5) for o in (0, .5)]; wp = Vector((w_.x, w_.y, z)); ph = V3(0, 0, 0)
+                    p.pose(hl=(-.20, -.27, 1.12+zz[0]), hr=(.20, -.27, 1.12+zz[1]), fl=(-.12, -.22, .16+zz[1]*.7), fr=(.12, -.22, .16+zz[0]*.7), bob=0, lean=(5, 0, 4*math.sin(q*6.28)), head=(14-20*(u < .25), 0, 14*osc(t, i, 1.1))); set_world(p, wp, yawH+180, L, iM, SHIP[2])
+                else:
+                    v = t-a-TD; hop = min(1, v/.34); w1 = min(1, max(0, (v-.34)/.80)); sit = sm(v, 1.12, .32); s0 = iM@Vector((pl(.6, .33).x, pl(.6, .33).y, zb)); x = lerp(lerp(s0, ll, hop), V3(sx, sy, .02), w1*w1*(3-2*w1)); x.z += .22*4*hop*(1-hop)*.6
+                    if sit < 1: ang = -90 if mate_ else 90; bw = math.sin(v*13)*(0 < w1 < 1); p.pose(hl=(-.40, -.12, .90+.05*bw), hr=(.40, -.12, .90-.05*bw), fl=(-.12, -.12*bw, .055+.06*max(0, bw)), fr=(.12, .12*bw, .055+.06*max(0, -bw)), bob=-.08-.16*sit, lean=(12, 5*bw, 0), head=(2, 0, 0)); dr_ = math.degrees(math.atan2(sx-ll.x, -(sy-ll.y))) if w1 < 1 else ang; yy = dr_ if w1 < .9 else ang; p.place(x+V3(0, 0, (.30+.07-.60)*0), lerp((180, 0, 0), (yy, 0, 0), min(1, hop)).x if 0 else yy)
+                    elif not mate_: seated(p, sx, sy, .30, 90, lean=(6, 0, 0), head=(-4, 0, 14*osc(t, i, 1.)))
+                    else: p.pose(**ROW[p][0]); p.root.location = ROW[p][1]; p.root.rotation_euler.z = ROW[p][2]
+            flow(p, go, t)
             if not mate_: act(p, t, [(0, 'worry' if u < 1 else 'happy')], blink=(a+2.8, a+4.4))
         k = ease(t, -.5, 8.6); fly(c, B+d*(9.6-1.4*k)+X*(4.6-2.6*k)+V3(0, 0, 3.0-.9*k), B+X*(.2+.2*k)-d*.7+V3(0, 0, 2.7-1.25*k), 28, .5*math.sin(t*.7)); focus(c, L.w((.2, 0, 1)), 5.6)
     return f
+def flow(p, fn, t, w=.15, n=7):      # what the body does, taken together over a quarter of a second: no change of mind ever snaps
+    A = []
+    for q in np.linspace(-1, 1, n):
+        p.pose = lambda **k: A.append(k); fn(t+q*w); del p.pose; A[-1] = (dict(A[-1]), p.root.location.copy(), p.root.rotation_euler.z, 1.05-abs(q))
+    W = sum(a[3] for a in A); m = A[n//2]; k = dict(m[0]); av = lambda f: sum((f(a)*a[3] for a in A[1:]), f(A[0])*A[0][3])/W
+    for j in ('hl', 'hr', 'fl', 'fr', 'lean', 'head'): k[j] = tuple(av(lambda a: V3(*a[0].get(j, (0, 0, 0)))))
+    k['bob'] = av(lambda a: a[0].get('bob', 0.)); y = m[2]+av(lambda a: (a[2]-m[2]+math.pi) % (2*math.pi)-math.pi); p.place(av(lambda a: a[1]), math.degrees(y)); p.pose(**k)
 def set_world(p, w, yaw, boat, iM, by):
     if boat is None: p.root.parent = None; p.place(w, yaw)
     else: p.place(iM@w, yaw-by)
