@@ -1,6 +1,12 @@
-"""Hinglish captions for the 9:16 film (white, key words in *yellow*). Times are seconds in the 100 s film.
-usage: make_ass.py OUT.ass"""
-import re, sys
+"""Hinglish captions (white, key words in *yellow*). Times are seconds in the 100 s film.
+usage: make_ass.py OUT.ass          9:16, 100 s film
+       make_ass.py OUT.ass wide     16:9, two-minute film: one line each, moved along by the added scenes"""
+import json, os, re, sys
+WIDE = sys.argv[2:] == ["wide"]
+def starts(name):             # where each scene begins, in played seconds
+    f = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "remotion", "src", name))); k = f["fps"]/f["film"]["playFps"]; t = 0; r = {}
+    for s in f["film"]["scenes"]: r[s["n"]] = t; t += s["seconds"]*k
+    return r
 LOW, MID = 1440, 800          # normal line, and the line used while the heart fills the lower half
 C = [
 (1.27, 2.60, "*Henry* ne ek saath"), (2.60, 4.25, "*6000 ped* laga diye…"),
@@ -45,10 +51,17 @@ Style: C,Poppins ExtraBold,94,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,0,0,0,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+if WIDE:
+    A, B = starts("film.json"), starts("film_long.json")
+    LATE = {42.24: .06, 44.38: .26, 45.93: .34, 46.42: .44, 62.68: .14, 63.85: .14, 65.60: .29, 66.50: .31}      # lines spoken a little slower in this cut (measured against its narration stem)
+    def move(a, b): n = max((n for n in A if A[n] <= a+.05)); d = B[n]-A[n]+LATE.get(a, 0); return a+d, b+d
+    C = [(*move(a, b), s.replace("|", " ")) for a, b, s, *_ in C]
+    H = H.replace("PlayResX: 1080", "PlayResX: 1920").replace("PlayResY: 1920", "PlayResY: 1080").replace("ExtraBold,94,", "ExtraBold,84,").replace(",1,7,3,5,", ",1,5,2,5,")
+X, LOW = (960, 965) if WIDE else (540, LOW)
 with open(sys.argv[1], "w", encoding="utf-8") as f:
     f.write(H); last = 0
     for a, b, s, *y in C:
         assert a >= last-1e-6 and b > a, (a, b, s); last = b
         s = re.sub(r"\*(.+?)\*", r"{\\1c&H1ED2FF&}\1{\\1c&HFFFFFF&}", s).replace("|", r"\N")
-        f.write(f"Dialogue: 0,{ts(a)},{ts(b)},C,,0,0,0,,{{\\pos(540,{y[0] if y else LOW})\\fad(60,50)\\fscx88\\fscy88\\t(0,110,\\fscx100\\fscy100)}}{s}\n")
+        f.write(f"Dialogue: 0,{ts(a)},{ts(b)},C,,0,0,0,,{{\\pos({X},{y[0] if y else LOW})\\fad(60,50)\\fscx88\\fscy88\\t(0,110,\\fscx100\\fscy100)}}{s}\n")
 print(len(C), "captions")
