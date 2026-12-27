@@ -25,7 +25,7 @@ def bigleaf(name, seed, n, L, W, up, mat, C, heart=False, stem=.5):
 def library(C):
     m = mats(); g = leafmat('paddle', (.020, .060, .010), (.045, .120, .018), (.110, .210, .035), tr=.36, gloss=.30); d = leafmat('heart', (.012, .042, .010), (.026, .078, .016), (.060, .130, .025), tr=.22, gloss=.24); P = {}
     P['paddle'] = [bigleaf(f"pd{i}", 60 + i, n, L, W, up, g, C) for i, (n, L, W, up) in enumerate(((9, 1.9, .50, .5), (7, 2.6, .62, .7), (11, 1.4, .40, .35)))]; P['heart'] = [bigleaf(f"ht{i}", 70 + i, n, L, W, .15, d, C, True, .9) for i, (n, L, W) in enumerate(((12, .62, .50), (15, .48, .36)))]
-    P['fern'] = ph("fern_02", C, .85, 1.1, .8); P['small'] = ph("calathea_orbifolia_01", C, .7, 1, .8) + ph("anthurium_botany_01", C, .8, 1, .8) + ph("shrub_03", C, 1.1, 1.1, .75) + ph("shrub_04", C, 1.0, 1.1, .75) + ph("nettle_plant", C, .8, 1.1, .75); P['weed'] = ph("weed_plant_02", C, .35, 1.1, .8); P['grass'] = [o for o in ph("grass_medium_02", C, .55, 1.15, .62)][:6]; P['root'] = ph("root_cluster_01", C, 1.1, .9, .5); P['log'] = ph("dead_tree_trunk_02", C, None, .8, .55)
+    P['fern'] = ph("fern_02", C, .85, 1.1, .8); P['small'] = ph("calathea_orbifolia_01", C, .7, 1, .8) + ph("anthurium_botany_01", C, .8, 1, .8) + ph("shrub_03", C, 1.1, 1.1, .75) + ph("shrub_04", C, 1.0, 1.1, .75) + ph("nettle_plant", C, .8, 1.1, .75); P['weed'] = ph("weed_plant_02", C, .35, 1.1, .8); P['grass'] = [o for o in ph("grass_medium_02", C, .55, 1.15, .62) if "geo" not in o.name]; P['root'] = ph("root_cluster_01", C, 1.1, .9, .5); P['log'] = ph("dead_tree_trunk_02", C, None, .8, .55)
     return P
 def bodydist(x, y, an, ahead=30.):
     """metres from the track the snake lies on (the stretch its body covers during the film)."""
@@ -40,10 +40,16 @@ def bank(C, seen, an, y0=-90, y1=95, seed=3, dense=1., hide=0.):
     cl = lambda x, y, s, a, b: ss(a, b, fbm(x + 50, y + 200, s, 3, 77)); h_ = 1 - hide
     lay(['paddle'], int(2600 * dense), lambda x, y: ss(3, 13, x) * cl(x, y, .10, .42, .56) * .9, .7, 1.5, 1.7 * h_); lay(['heart'], int(3600 * dense), lambda x, y: ss(1, 9, x) * cl(x + 90, y, .13, .42, .55), .7, 1.5, 1.45 * h_); lay(['fern'], int(4200 * dense), lambda x, y: ss(1, 8, x) * cl(x, y + 90, .14, .40, .54), .8, 1.7, 1.4 * h_); lay(['small'], int(4200 * dense), lambda x, y: ss(1.2, 7, x) * cl(x + 30, y + 30, .15, .42, .56), .7, 1.4, 1.4 * h_); lay(['weed'], int(6000 * dense), lambda x, y: ss(.4, 4, x) * cl(x, y, .2, .40, .56) * .9, .7, 1.8, 1.25 * h_); lay(['grass'], int(5200 * dense), lambda x, y: ss(-.6, 1.5, x) * ss(20, 7, x) * cl(x + 70, y + 10, .11, .46, .56), .6, 1.4, 1.3 * h_); lay(['root'], 60, lambda x, y: ss(3, 14, x), .8, 1.7, 2.4, .25, .1); lay(['log'], 26, lambda x, y: ss(-3, 4, x) * .8, .8, 1.4, 4.2, .25, .05)
     Q, i, a, s, t = [np.concatenate([p[j] for p in pts]) for j in range(5)]; scatter("bank", Q, i, a, s, lib, C, r.random(len(Q)), t); print("bank plants", len(Q), flush=True)
-def site(C, seen, an, near=130, mid=420, far=5200, reg=(-1500, 2400, -900, 3500), sp=2.6, gap=2.6, dense=1., hide=0., close=.8, only=None):
+def litter(C, seen, n=2000):
+    """fallen leaves, twigs and small floating plants drifting in the slack water beside the bank."""
+    lf = []
+    for j, c in enumerate(((.10, .055, .015), (.055, .080, .014), (.13, .085, .022), (.030, .065, .012))): a = np.linspace(0, 6.28, 9)[:-1]; V = [(0, 0, .012)] + [(.17 * math.cos(q), .075 * math.sin(q), .006 + .02 * math.cos(q) ** 2) for q in a]; k = M(f"litter{j}", c, .6); o = fmesh(f"litter{j}", V, [[0, 1 + i, 1 + (i + 1) % 8] for i in range(8)], k.m, C); o.location = (0, 0, -80); lf.append(o)
+    r = np.random.default_rng(8); y = r.uniform(-75, 60, n); off = r.exponential(6.5, n); x = np.array([rx(q) + hw(q) * math.sqrt(1 + float(slope(q)) ** 2) for q in y]) - off + 1.5; ok = (fbm(x, y * .35, .16, 3, 91) > .47); P = np.stack([x, y, 0 * x + .01], 1)[ok]; P = P[seen(P, 0, 160)]; m = len(P)
+    if m: scatter("litter", P, r.integers(0, 4, m), r.uniform(0, 6.28, m), r.uniform(.3, .95, m), lf, C, r.random(m), r.normal(0, .04, (m, 2)))
+def site(C, seen, an, near=130, mid=420, far=5200, reg=(-1500, 2400, -900, 3500), sp=2.6, gap=7.5, dense=1., hide=0., close=.8, only=None):
     """Everything round the snake: land, water, forest, undergrowth."""
-    xs = axis(12, 55, 6500, close, 110); ys = axis(0, 80, 8000, close, 110); terrain(C, xs, ys); water(C, (-6000, 6000, -7000, 9000)); inside = lambda x, y, g: (np.abs(y) < 110) & (np.abs(x - 25) < 90)
+    xs = axis(12, 55, 6500, close, 110); ys = axis(0, 80, 8000, close, 110); terrain(C, xs, ys); water(C, None, near=(axis(-10, 34, 6500, .55, 160), axis(-12, 50, 8000, .55, 160), lambda x, y: np.minimum(np.abs(bodydist(x, y, an)), 90.))); litter(C, seen); inside = lambda x, y, g: (np.abs(y) < 110) & (np.abs(x - 25) < 90)
     def cl(g):
         def f(x, y): r = np.zeros(len(x), bool); q = inside(x, y, g); r[q] = bodydist(x[q], y[q], an) < g; return r
         return f
-    forest(C, seen, reg, clear=cl(gap), near_d=near, mid_d=mid, far_max=far); under(C, seen, (-900, 900, max(reg[2], -900), 2400), clear=cl(2.5), sp=sp); bank(C, seen, an, dense=dense, hide=hide)
+    forest(C, seen, reg, clear=cl(gap), near_d=near, mid_d=mid, far_max=far); under(C, seen, (-900, 900, max(reg[2], -900), 2400), clear=cl(4.2), sp=sp); bank(C, seen, an, dense=dense, hide=hide)

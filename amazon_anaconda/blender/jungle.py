@@ -19,7 +19,7 @@ def beach(y): return np.exp(-(np.asarray(y, float) / 52.) ** 4)                #
 def height(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); d = np.minimum(rdist(x, y), 1e9); s = sdist(x, y); m = np.minimum(d, s + 2); sd = side(x, y); b = beach(y) * (sd > 0)
     lo = -3.4 * ss(0, -9, m) + (1.5 + 1.1 * (1 - b)) * ss(0, 9 + 9 * b, m) + .9 * ss(8 + 14 * b, 34, m); roll = (fbm(x, y, .0042, 5, 3) - .38) * 46 * ss(25, 330, m); n = (fbm(x, y, .09, 3, 9) - .5) * .9 * ss(1, 9, m) + (fbm(x, y, .5, 2, 10) - .5) * .16
-    e = edge(y); cl = ss(e - 46, e + 6, x + 26 * (fbm(x, y, .016, 4, 12) - .5) * 2); ta = 24 * ss(e - 330, e - 40, x); up = (205 + 60 * (fbm(x, y, .0016, 3, 14) - .5) * 2) * cl; far = 260 * ss(-1500, -4300, x) * fbm(x, y, .0008, 4, 21) * 1.5 + 330 * ss(2600, 6000, np.abs(y - 800)) * fbm(x, y, .0007, 4, 22)
+    e = edge(y); cl = ss(e - 46, e + 6, x + 26 * (fbm(x, y, .016, 4, 12) - .5) * 2 + 34 * (fbm(x * .3, y, .045, 5, 13) - .5)); ta = 24 * ss(e - 330, e - 40, x); up = (205 + 60 * (fbm(x, y, .0016, 3, 14) - .5) * 2) * cl; far = 260 * ss(-1500, -4300, x) * fbm(x, y, .0008, 4, 21) * 1.5 + 330 * ss(2600, 6000, np.abs(y - 800)) * fbm(x, y, .0007, 4, 22)
     g = 0
     for yf, w in FALLS: g = g + 9 * np.exp(-((y - yf) / (w * 1.1)) ** 4) * ss(e - 60, e + 20, x) * ss(e + 500, e + 40, x)
     return lo + np.maximum(roll, -1.5 * ss(25, 200, m)) + n + ta + up + far - g
@@ -92,10 +92,18 @@ class Seen:
             pos = np.array(pos, float); f = np.array(tgt, float) - pos; f /= np.linalg.norm(f); rt = np.cross(f, [0, 0, 1.]); rt /= np.linalg.norm(rt) + 1e-9; up = np.cross(rt, f); d = P - pos; z = d @ f; tv = math.tan(math.radians(fov) / 2) * 1.05; th = tv * s.a; h = np.hypot(np.linalg.norm(d[:, :2], axis=1), 0); ok |= (np.abs(d @ rt) < th * np.maximum(z, 0) * 1.12 + s.p) & (np.abs(d @ up) < tv * np.maximum(z, 0) * 1.12 + s.p) & (z > -s.p) & (h >= near) & (h < far)
         return ok
     def dist(s, P): return np.min([np.linalg.norm(P - np.array(c[0], float), axis=1) for c in s.c], 0)
+KEEP = []                 # (x, y, z, radius): air that must stay free of branches (camera and aircraft paths)
+def free(x, y, hf, top):
+    ok = np.ones(len(x), bool)
+    for a, b, c, r in KEEP:
+        q = np.hypot(x - a, y - b) < r
+        if q.any(): i = np.nonzero(q)[0]; ok[i[hf(x[i], y[i]) + top > c - 2]] = False
+    return ok
 def forest(C, seen, reg, clear=None, near_d=0., mid_d=260., sp=8.2, seed=5, far_max=5200., hf=height, edge_ok=True):
     """Three levels of detail by distance to the nearest camera position."""
     x, y, r = points(reg, sp, seed); m = np.minimum(rdist(x, y), sdist(x, y) + 1) if edge_ok else np.full(len(x), 99.); lim = 5.5 + 7.5 * beach(y) * (side(x, y) > 0) if edge_ok else 0; ok = m > lim + r.uniform(-1.5, 3, len(x))
     if clear is not None: ok &= ~clear(x, y)
+    ok &= free(x, y, hf, 40.)
     x, y, m = x[ok], y[ok], m[ok]; P = np.stack([x, y, x * 0], 1); vis = seen(P + [0, 0, 18], 0, far_max); P = P[vis]; m = m[vis]; P[:, 2] = hf(P[:, 0], P[:, 1]) - .3; e = np.hypot(*np.gradient(P[:, 2])) if False else 0; gx = hf(P[:, 0] + 4, P[:, 1]) - hf(P[:, 0] - 4, P[:, 1]); gy = hf(P[:, 0], P[:, 1] + 4) - hf(P[:, 0], P[:, 1] - 4); ok = np.hypot(gx, gy) / 8 < 1.9; P = P[ok]; m = m[ok]
     d = seen.dist(P); n = len(P); r = np.random.default_rng(seed + 1); S = r.uniform(.72, 1.18, n) * np.interp(m, [4, 30], [.62, 1.]); t = np.clip(.5 + 1.15 * (fbm(P[:, 0], P[:, 1], .011, 3, 41) - .5) + r.normal(0, .22, n), 0, 1); rot = r.uniform(0, 6.28, n); tot = {}
     for lod, a, b in (('near', 0, near_d), ('mid', near_d, mid_d), ('far', mid_d, 1e9)):
@@ -106,6 +114,7 @@ def forest(C, seen, reg, clear=None, near_d=0., mid_d=260., sp=8.2, seed=5, far_
 def under(C, seen, reg, clear=None, sp=3.2, seed=15, hf=height, dmax=420., edge_ok=True):
     """Bushes, saplings and creepers that close the gaps under the crowns and hang over the banks."""
     x, y, r = points(reg, sp, seed); m = np.minimum(rdist(x, y), sdist(x, y) + 1) if edge_ok else np.full(len(x), 99.); lim = 2.2 + 9. * beach(y) * (side(x, y) > 0) if edge_ok else 0; ok = m > lim + r.uniform(-.8, 2, len(x)); ok &= (m < 45) | (r.random(len(x)) < .30)
+    ok &= free(x, y, hf, 9.)
     if clear is not None: ok &= ~clear(x, y)
     P = np.stack([x, y, x * 0], 1)[ok]; m = m[ok]; P = P[seen(P, 0, dmax) | ((m < 13) & seen(P, 0, 2200))]; P[:, 2] = hf(P[:, 0], P[:, 1]) - .15; mt = mats(); lib = [tree(f"b{i}", 90 + i, H, R, .85, mt[ma], mt['bark2'], nl, .21, C, cl, droop=.35, but=.4) for i, (H, R, ma, nl, cl) in enumerate(((3.2, 1.9, 'mid', 1500, 12), (4.6, 2.2, 'deep', 2000, 14), (2.4, 1.7, 'lime', 1200, 10), (6.5, 2.4, 'vine', 2400, 15)))] + [palm("bp0", 11, .2, 2.6, 9, mt['palm'], mt['bark2'], C, leaf=16), palm("bp1", 12, 2.6, 2.3, 10, mt['palm'], mt['bark2'], C, leaf=16)]
     [setattr(o, 'hide_render', True) for o in lib]; r = np.random.default_rng(seed); n = len(P); scatter("U", P, r.choice(6, n, p=[.27, .22, .17, .14, .12, .08]), r.uniform(0, 6.28, n), r.uniform(.7, 1.5, n), lib, C, r.random(n)); print("under", n, flush=True)
@@ -114,7 +123,7 @@ def pbr(k, name, sc, vec=None, sat=1., val=1.):
     v = vec or k.coord(); v = k.node("Mapping", {"Vector": v, "Scale": (sc, sc, sc)}).outputs[0]; d = k.tex(TX + name + "_diff.jpg", vec=v).outputs[0]; h = k.node("HueSaturation", {"Saturation": sat, "Value": val, "Color": d}).outputs[0]; n = k.node("NormalMap", {"Color": k.tex(TX + name + "_nor.jpg", True, v).outputs[0]}).outputs[0]; return h, k.tex(TX + name + "_rough.jpg", True, v).outputs[0], n
 def groundmat():
     k = M("jground", rough=.9); P = k.pos(); m = k.math; mud, mr, mn = pbr(k, "brown_mud_leaves_01", .31, P, .80, .50); fl, fr, fn = pbr(k, "leaves_forest_ground", .25, P, .9, .55); wet = k.node("Attribute", attribute_name="wet").outputs[2]; md = k.node("Attribute", attribute_name="mud").outputs[2]; cf = k.node("Attribute", attribute_name="cliff").outputs[2]; nz = k.noise(.35, 5, P, .6)
-    f = mapr(k, m('ADD', md, m('MULTIPLY', m('SUBTRACT', nz, .5), .9)), .35, .65); c = k.mix(f, fl, mud); g = k.mix(mapr(k, k.noise(.06, 4, P), .4, .6), (.030, .060, .012, 1), (.060, .100, .018, 1)); c = k.mix(m('MULTIPLY', m('SUBTRACT', 1., f), .72), c, g); st = k.noise(1., 6, k.node("Mapping", {"Vector": P, "Scale": (.05, .05, .012)}).outputs[0], .65); rk = k.ramp(st, [(.3, (.040, .026, .018)), (.5, (.120, .072, .045)), (.68, (.21, .135, .085))]); rk = getattr(rk, 'outputs', [rk])[0]; rk = k.mix(mapr(k, k.noise(.05, 6, P, .65), .44, .58), rk, (.035, .065, .014, 1)); c = k.mix(m('MULTIPLY', mapr(k, k.noise(.16, 5, P, .6), .40, .62), m('MULTIPLY', f, .75)), c, (.070, .050, .030, 1)); c = k.mix(cf, c, rk)
+    f = mapr(k, m('ADD', md, m('MULTIPLY', m('SUBTRACT', nz, .5), .9)), .35, .65); c = k.mix(f, fl, mud); g = k.mix(mapr(k, k.noise(.06, 4, P), .4, .6), (.030, .060, .012, 1), (.060, .100, .018, 1)); c = k.mix(m('MULTIPLY', m('SUBTRACT', 1., f), .72), c, g); st = k.noise(1., 6, k.node("Mapping", {"Vector": P, "Scale": (.05, .05, .012)}).outputs[0], .65); rk = k.ramp(st, [(.3, (.022, .019, .016)), (.5, (.075, .058, .044)), (.68, (.165, .125, .092))]); rk = getattr(rk, 'outputs', [rk])[0]; rk = k.mix(mapr(k, k.noise(.09, 7, P, .72), .36, .62, 0, .9), rk, (.022, .042, .010, 1)); c = k.mix(m('MULTIPLY', mapr(k, k.noise(.16, 5, P, .6), .40, .62), m('MULTIPLY', f, .75)), c, (.070, .050, .030, 1)); c = k.mix(cf, c, rk)
     c = k.mix(m('MULTIPLY', wet, .62), c, k.mix(1., c, (.34, .30, .27, 1), 'MULTIPLY')); k.base(c); k.link(m('SUBTRACT', .92, m('MULTIPLY', wet, .66)), k.b.inputs["Roughness"]); mx = k.node("Mix", data_type='VECTOR'); k.link(f, mx.inputs[0]); k.link(fn, mx.inputs[4]); k.link(mn, mx.inputs[5]); k.bump(k.noise(1.6, 5, P), .5, .12, mx.outputs[1]); return fog(k).m
 def terrain(C, xs, ys, name="land", hf=height, extra=None):
     X, Y = np.meshgrid(xs, ys, indexing='ij'); Z = hf(X, Y); m = np.minimum(rdist(X, Y), sdist(X, Y)); b = beach(Y) * (side(X, Y) > 0); gx = np.gradient(Z, xs, axis=0); gy = np.gradient(Z, ys, axis=1); at = dict(wet=ss(9 + 5 * b, .5, m + 5 * (fbm(X, Y, .12, 3, 7) - .5)), mud=ss(8 + 22 * b, 3 + 12 * b, m), cliff=ss(.75, 1.25, np.hypot(gx, gy))); return fmesh(name, np.stack([X, Y, Z], -1).reshape(-1, 3), grid(xs, ys), groundmat(), C, {q: a.ravel() for q, a in at.items()})
@@ -125,22 +134,33 @@ def axis(c, near, far, d0, d1):
     v = np.array(v); return c + np.concatenate([-v[:0:-1], v])
 WATER = []
 def water(C, reg, z=0., near=None):
+    """The river. near: (xs, ys, f) gives a fine mesh whose f(x, y) is the distance to the snake, for rings that spread from its body."""
     k = M("river", rough=.04, IOR=1.33, Specular_IOR_Level=.5); m = k.math; P = k.pos(); T = k.node("Value"); WATER.append(T.outputs[0]); s = k.node("SeparateXYZ", {0: P}).outputs; mv = k.node("CombineXYZ", {0: s[0], 1: m('SUBTRACT', s[1], m('MULTIPLY', T.outputs[0], .55)), 2: m('MULTIPLY', T.outputs[0], .16)}).outputs[0]
-    sh = k.noise(.018, 4, P, .55); c = k.mix(mapr(k, sh, .35, .66), (.060, .048, .022, 1), (.112, .088, .042, 1)); k.base(c); d = k.node("CameraData").outputs["View Distance"]; fade = m('POWER', math.e, m('DIVIDE', d, -260.)); w1 = k.noise(.9, 4, mv, .6); w2 = k.noise(.11, 3, mv, .5); w3 = k.noise(4.5, 3, mv, .55); h = m('ADD', m('MULTIPLY', w2, 1.1), m('ADD', m('MULTIPLY', w1, m('ADD', .10, m('MULTIPLY', fade, .16))), m('MULTIPLY', w3, m('MULTIPLY', fade, .018)))); k.bump(h, .55, .35); k.link(m('ADD', .05, m('MULTIPLY', m('SUBTRACT', 1., fade), .09)), k.b.inputs["Roughness"])
-    x0, x1, y0, y1 = reg; return fmesh("river", [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [[0, 1, 2, 3]], fog(k).m, C, smooth=False)
+    st = k.node("Mapping", {"Vector": mv, "Scale": (.30, .045, 1.)}).outputs[0]; sh = k.noise(.018, 4, P, .55); c = k.mix(mapr(k, sh, .35, .66), (.026, .026, .012, 1), (.058, .046, .021, 1)); c = k.mix(mapr(k, k.noise(1., 6, st, .66), .46, .72, 0, .75), c, (.092, .072, .034, 1)); fo = m('MULTIPLY', mapr(k, k.noise(2.2, 7, st, .74), .62, .70), mapr(k, k.noise(.045, 3, mv), .50, .62)); c = k.mix(m('MULTIPLY', fo, .55), c, (.34, .30, .22, 1)); k.base(c)
+    d = k.node("CameraData").outputs["View Distance"]; fade = m('POWER', math.e, m('DIVIDE', d, -260.)); w1 = k.noise(.9, 4, mv, .6); w2 = k.noise(.11, 3, mv, .5); w3 = k.noise(4.5, 3, mv, .55); h = m('ADD', m('MULTIPLY', w2, 1.1), m('ADD', m('MULTIPLY', w1, m('ADD', .16, m('MULTIPLY', fade, .20))), m('MULTIPLY', w3, m('MULTIPLY', fade, .03))))
+    if near: bd = k.node("Attribute", attribute_name="bd").outputs[2]; wv = m('MULTIPLY', m('SINE', m('SUBTRACT', m('MULTIPLY', m('ADD', bd, m('MULTIPLY', w1, 1.1)), 4.2), m('MULTIPLY', T.outputs[0], 3.4))), m('MULTIPLY', m('POWER', math.e, m('DIVIDE', bd, -4.2)), .13)); h = m('ADD', h, wv)
+    k.bump(h, .62, .38); k.link(m('ADD', .05, m('MULTIPLY', m('SUBTRACT', 1., fade), .09)), k.b.inputs["Roughness"]); mt = fog(k).m
+    if near: xs, ys, f = near; X, Y = np.meshgrid(xs, ys, indexing='ij'); return fmesh("river", np.stack([X, Y, X * 0 + z], -1).reshape(-1, 3), grid(xs, ys), mt, C, dict(bd=f(X.ravel(), Y.ravel())), smooth=False)
+    x0, x1, y0, y1 = reg; return fmesh("river", [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [[0, 1, 2, 3]], mt, C, smooth=False)
 FT = []
 def fallmat():
     k = M("fall", (.86, .90, .92), .6); m = k.math; uv = k.coord("UV"); s = k.node("SeparateXYZ", {0: uv}).outputs; T = k.node("Value"); FT.append(T.outputs[0]); v = k.node("CombineXYZ", {0: m('MULTIPLY', s[0], 16.), 1: m('ADD', m('MULTIPLY', s[1], 2.6), m('MULTIPLY', T.outputs[0], .30)), 2: 0.}).outputs[0]; n = k.noise(1., 6, v, .62); ed = m('MULTIPLY', mapr(k, s[0], 0., .22), mapr(k, s[0], 1., .78)); a = m('MULTIPLY', mapr(k, n, .30, .56), ed); a = m('MULTIPLY', a, mapr(k, s[1], 0., .10, .55, 1.)); k.link(a, k.b.inputs["Alpha"]); k.base(k.mix(mapr(k, n, .3, .7), (.52, .60, .64, 1), (.95, .97, .98, 1))); return fog(k).m
 def puffmat(name, col, dens, soft=True):
     """billowing spray or cloud: a camera-facing card with a noisy soft edge."""
-    k = M(name, rough=1.); m = k.math; uv = k.coord("UV"); r = k.node("VectorMath", {0: uv, 1: (.5, .5, 0)}, operation='DISTANCE').outputs[1]; oi = k.node("ObjectInfo").outputs; T = k.node("Value"); FT.append(T.outputs[0]); n = k.noise(2.6, 6, k.node("VectorMath", {0: k.node("VectorMath", {0: uv, 1: k.node("CombineXYZ", {0: m('MULTIPLY', oi["Random"], 40.), 1: m('MULTIPLY', T.outputs[0], -.03), 2: m('MULTIPLY', T.outputs[0], .035)}).outputs[0]}, operation='ADD').outputs[0], 1: (0, 0, 0)}, operation='ADD').outputs[0], .6); a = m('MULTIPLY', mapr(k, m('ADD', r, m('MULTIPLY', m('SUBTRACT', n, .5), .55)), .48, .05), dens); e = k.node("Emission", {"Color": (*col, 1), "Strength": 1.}); tp = k.node("BsdfTransparent"); mx = k.node("MixShader"); k.link(a, mx.inputs[0]); k.link(tp.outputs[0], mx.inputs[1]); k.link(e.outputs[0], mx.inputs[2]); k.link(mx.outputs[0], k.out.inputs[0]); k.m.cycles.emission_sampling = 'NONE'; return k.m
+    k = M(name, rough=1.); m = k.math; uv = k.coord("UV"); r = k.node("VectorMath", {0: uv, 1: (.5, .5, 0)}, operation='DISTANCE').outputs[1]; oi = k.node("ObjectInfo").outputs; T = k.node("Value"); FT.append(T.outputs[0]); n = k.noise(2.6, 6, k.node("VectorMath", {0: k.node("VectorMath", {0: uv, 1: k.node("CombineXYZ", {0: m('MULTIPLY', oi["Random"], 40.), 1: m('MULTIPLY', T.outputs[0], -.03), 2: m('MULTIPLY', T.outputs[0], .035)}).outputs[0]}, operation='ADD').outputs[0], 1: (0, 0, 0)}, operation='ADD').outputs[0], .6); a = m('MULTIPLY', mapr(k, m('ADD', r, m('MULTIPLY', m('SUBTRACT', n, .5), .55)), .48, .05), m('MULTIPLY', oi["Alpha"], dens)); e = k.node("Emission", {"Color": (*col, 1), "Strength": 1.}); tp = k.node("BsdfTransparent"); mx = k.node("MixShader"); k.link(a, mx.inputs[0]); k.link(tp.outputs[0], mx.inputs[1]); k.link(e.outputs[0], mx.inputs[2]); k.link(mx.outputs[0], k.out.inputs[0]); k.m.cycles.emission_sampling = 'NONE'; return k.m
 def card(C, p, w, h, mat, face): o = fmesh("puff", [(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], [[0, 1, 2, 3]], mat, C, smooth=False, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); o.location = p; o.rotation_euler = (0, 0, math.atan2(face[1] - p[1], face[0] - p[0]) + math.pi / 2); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
+def crags(C, seen, y0, y1, n=26000):
+    """Bushes, small trees and hanging green that cling to the ledges of the escarpment."""
+    r = np.random.default_rng(31); n = n * 2; y = r.uniform(y0, y1, n); x = edge(y) + r.uniform(-75, 25, n); h = height(x, y); sl = (height(x + 2, y) - height(x - 2, y)) / 4; ok = (sl > .8) & (fbm(x * .4, y * .7, .05, 4, 33) + .12 * r.random(n) > .47)
+    for yf, w in FALLS: ok &= np.abs(y - yf) > w * 1.5
+    P = np.stack([x, y, h - .6], 1)[ok]; P = P[seen(P, 0, 2500)]; m = len(P); T, W = protos(C, 'far'); print("crags", m, flush=True)
+    if m: scatter("crags", P, r.choice(len(T), m, p=np.where(np.asarray(W) > np.median(W) * .8, W, 0) / np.where(np.asarray(W) > np.median(W) * .8, W, 0).sum()), r.uniform(0, 6.28, m), r.uniform(.12, .34, m), T, C, r.random(m), r.normal(0, .25, (m, 2)))
 def falls(C, cam):
     ma = fallmat(); pf = puffmat("spray", (.86, .90, .92), .62)
     for yf, w in FALLS:
         e = float(edge(yf)); xs = np.linspace(e + 40, e - 90, 90); z = height(xs, np.full(90, yf)); i = int(np.argmax(z < z[0] - 6)); top = max(z[:max(i, 1)].min(), z[max(i - 1, 0)]) + 1.; ix = xs[max(i - 1, 0)]; bot = z[-1]; n = 40; V = []; U = []
         for j in range(n + 1):
-            u = j / n; zz = top - (top - bot) * u ** 1.25; surf = xs[np.argmin(np.abs(z - zz))]; x = min(ix - 5 * u ** .5 - 3, surf - 2.5) if u > .03 else ix + 3
+            u = j / n; zz = top - (top - bot) * u ** 1.25; surf = xs[np.argmin(np.abs(z - zz))]; x = min(ix - 5 * u ** .5 - 3, surf - 7.) if u > .03 else ix + 3
             for q in np.linspace(-1, 1, 9): V.append((x - 1.5 * (1 - q * q), yf + w * q * (1 + .30 * u), zz)); U.append(((q + 1) / 2, 1 - u))
         fmesh("fall", V, grid(np.arange(n + 1), np.arange(9)), ma, C, uv=U)
         for q in range(7): card(C, (ix - 26 - 5 * q, yf + (q - 3) * w * .55, bot + 14 + 7 * (q % 3)), 64 + 14 * (q % 3), 52, pf, cam)

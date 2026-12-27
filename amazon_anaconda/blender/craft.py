@@ -3,9 +3,14 @@ from base import *
 import yellow
 GEN_ = HERE + "/assets/gen/"
 SEAT = (-.12, .0, -.17)            # hip joint; he sits in the middle so both windows are free
+def softdisc(o):
+    """thinner propeller blur: the painted tips must not read as a solid hoop."""
+    for n in o.data.materials[0].node_tree.nodes:
+        if n.type == 'MATH' and n.operation == 'MULTIPLY' and abs(n.inputs[1].default_value - .16) < 1e-4 and not n.inputs[1].links: n.inputs[1].default_value = .05
+        if n.type == 'MATH' and n.operation == 'ADD' and abs(n.inputs[1].default_value - .12) < 1e-4 and not n.inputs[1].links: n.inputs[1].default_value = .05
 class Plane:
     def __init__(s, pilot=True, blur=True, inside=False):
-        s.C, s.root = yellow.build("YELLOW"); s.root.rotation_mode = 'QUATERNION'; O = bpy.data.objects; s.prop = O["YELLOW_prop"]; s.blades = O["YELLOW_blades"]; s.disc = O["YELLOW_disc"]; s.ph = 0.
+        s.C, s.root = yellow.build("YELLOW"); s.root.rotation_mode = 'QUATERNION'; O = bpy.data.objects; s.prop = O["YELLOW_prop"]; s.blades = O["YELLOW_blades"]; s.disc = O["YELLOW_disc"]; softdisc(s.disc); s.ph = 0.
         for n in ("YELLOW_tyres", "YELLOW_hubs"):                                       # wheels were one mesh each: split them so they can turn
             o = O[n]; me = o.data; co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3); c = np.array([p.center for p in me.polygons]); mt = me.materials[0]; F = [tuple(p.vertices) for p in me.polygons]; sel = [np.hypot(c[:, 0] - .86, c[:, 2] + 1.22) < .30, np.hypot(c[:, 0] + 4.38, c[:, 2] + .40) < .13]; keep = ~(sel[0] | sel[1])
             for w, ctr in ((0, Vector((.86, 0, -1.22))), (1, Vector((-4.38, 0, -.40)))):
