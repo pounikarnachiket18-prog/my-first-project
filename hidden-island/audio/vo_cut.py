@@ -29,4 +29,5 @@ j = m-1; cut = []
 for i in range(n, 0, -1): k = B[i, j]; cut.append((U[i-1][0], P[k][1], P[j][0], U[i-1][1])); j = k
 cut = cut[::-1]; out = []
 for i in range(len(T)): c = [x for x in cut if x[0] == i]; out.append((c[0][1], c[-1][2])); print(f'{i:2d} {c[0][1]:6.2f}-{c[-1][2]:6.2f} ({c[-1][2]-c[0][1]:4.1f}s) '+' | '.join(f'{(z-a)/(wt(x)*rate):.2f} {x}' for _, a, z, x in c))
-json.dump(out, open(f'{HERE}/voices/{v}.cut.json', 'w')); print('cost', round(D[n, m-1], 2), 'pauses', m, 'sentences', n)
+FIX = {('sailor', 6): (13.81, 16.21), ('sailor', 7): (16.51, 19.2)}      # heard by ear of the recogniser: the breath inside 'gira hua | ped hai' is not the end of the line
+out = [FIX.get((v, i), x) for i, x in enumerate(out)]; json.dump(out, open(f'{HERE}/voices/{v}.cut.json', 'w')); print('cost', round(D[n, m-1], 2), 'pauses', m, 'sentences', n)
