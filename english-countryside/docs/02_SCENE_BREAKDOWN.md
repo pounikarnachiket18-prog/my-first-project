@@ -36,4 +36,4 @@ Same scenes as the 100-second film, dressed and framed for widescreen, plus five
 | 10.5 | n4 | 130 | the opening valley again, a balloon lifting over the bridge | the world is about to find out |
 | 13.5 | n5 | 130 | old Henry walks the blossom lane alone | his shadow and hers, side by side |
 
-Build: `WIDE=1 film.py n1 ...`; audio with `FILM_JSON=film_long.json`; colour with `FILM_JSON=src/film_long.json`.
+Build: `WIDE=1 film.py n1 ...`; audio with `FILM_JSON=film_long.json`; colour with `FILM_JSON=src/film_long.json`. Captions: `captions/burn_wide.sh`. Finished films: `renders/henry_and_emily_16x9_captions.mp4` and `..._no_captions.mp4`.
