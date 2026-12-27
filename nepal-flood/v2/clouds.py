@@ -58,9 +58,13 @@ def march(B,D,Ls,cam,R,fx,fy,dep,sun,sc,amb,ambl,tmax,ns,flash,out):
             elif cam[2]<zlo or cam[2]>zhi:t1=-1.
             if t1>t0:
                 jt=((52.9829189*((.06711056*i+.00583715*j)%1.))%1.);k=0
-                while k<ns and T>.012:
-                    # steps grow with distance
-                    u=(k+jt)/ns;u2=(k+1+jt)/ns;p_=2.2 if t0<50 else 1.5;t=t0+(t1-t0)*u**p_;st=(t1-t0)*(u2**p_-u**p_);k+=1;x=cam[0]+vx*t;y=cam[1]+vy*t;z=cam[2]+vz*t;d=0.
+                # step ladder fixed in distance from the camera (never depends on what is behind: no speckle)
+                g=4.6/ns;a0=g*tmax/90.;k=int(math.log(1+g*t0/a0)/math.log(1+g))
+                while k<ns*2 and T>.012:
+                    p0=a0*((1+g)**k-1)/g;p1=a0*((1+g)**(k+1)-1)/g;t=p0+jt*(p1-p0);k+=1
+                    if p0>=t1:break
+                    if t<t0 or t>t1:continue
+                    st=p1-p0;x=cam[0]+vx*t;y=cam[1]+vy*t;z=cam[2]+vz*t;d=0.
                     for l in range(nl):d+=dens(B,D,Ls[l],x,y,z,True)
                     if d<=0:continue
                     od=0.;ls=(zhi-zlo)*.035
@@ -80,5 +84,9 @@ def clouds(dep,cam,R,f,layers,sun,sunc=(3.,2.75,2.4),amb=(.42,.55,.78),low=(.0,.
     """returns premultiplied rgb + transmittance"""
     B,D=clouds.t if hasattr(clouds,'t') else clouds.__dict__.setdefault('t',textures());o=np.zeros((*dep.shape,4),np.float32);s=np.array(sun,float);s/=np.linalg.norm(s)
     march(B,D,np.array(layers,np.float64),np.array(cam,float),np.array(R,float),float(f),float(f),dep.astype(np.float64),s,np.array(sunc,float),np.array(amb,float),np.array(low,float),float(tmax),int(ns),np.array(flash,float).reshape(-1,5),o)
-    from scipy.ndimage import gaussian_filter,median_filter
-    e=np.exp(-((np.log(np.minimum(dep,1e6))-gaussian_filter(np.log(np.minimum(dep,1e6)),2))/.02)**2)[...,None];q=gaussian_filter(o,(1.1,1.1,0));return o*(1-e)+q*e
+    # remove the sampling grain: average neighbours that lie at a similar depth, or where the cloud hides whatever is behind
+    ld=np.log(np.minimum(dep,1e6)).astype(np.float32);T=o[...,3];num=np.zeros_like(o);den=np.zeros_like(T);H,W=dep.shape;P=np.pad(o,((3,3),(3,3),(0,0)),mode='edge');Q=np.pad(ld,3,mode='edge')
+    for a in range(-3,4):
+        for b in range(-3,4):
+            q=P[3+a:3+a+H,3+b:3+b+W];w=math.exp(-(a*a+b*b)/4.5)*np.maximum(np.exp(-((Q[3+a:3+a+H,3+b:3+b+W]-ld)/.12)**2),np.clip(1.2-3*np.maximum(T,q[...,3]),0,1));num+=q*w[...,None];den+=w
+    return num/den[...,None]

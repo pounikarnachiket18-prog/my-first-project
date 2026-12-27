@@ -24,5 +24,8 @@ def flow(z):
     for t in range(N):          # distance to the outlet, for the travelling light
         q=order[t]
         if dn[q]>=0:L[q]=L[dn[q]]+1
-    return A,dn,L
-t=time.time();A,dn,L=flow(Z);print(n,Z.shape,"max acc",A.max(),time.time()-t);np.savez(S+n+"_riv.npz",A=A.reshape(Z.shape).astype(np.float32),dn=dn,L=L.reshape(Z.shape).astype(np.float32),k=k)
+    O=np.zeros(N,np.int64)
+    for t in range(N):
+        q=order[t];O[q]=O[dn[q]] if dn[q]>=0 else q
+    return A,dn,L,O
+t=time.time();A,dn,L,O=flow(Z);print(n,Z.shape,"max acc",A.max(),time.time()-t);np.savez(S+n+"_riv.npz",A=A.reshape(Z.shape).astype(np.float32),O=O.reshape(Z.shape),L=L.reshape(Z.shape).astype(np.float32),k=k)
