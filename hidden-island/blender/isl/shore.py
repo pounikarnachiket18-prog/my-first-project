@@ -77,7 +77,7 @@ class Gait:
 # ---------------------------------------------------------------- the longboat
 class Longboat:
     """Eight metres, six oars, clinker planked. Bow is +x, waterline z = 0 (she draws .28 m)."""
-    L = 4.1; ROWS = (1.15, -.10, -1.35)
+    L = 4.1; ROWS = (.95, -1.15)      # two pairs of oars: with the captain, Ben and the first mate that makes seven, the captain and six
     def __init__(s, sea, hand=True):
         s.sea = sea; s.root = g = empty('longboat'); L = s.L; hb = s.hb = lambda x: 1.12*max(.002, 1-abs((x+.25)/(L+.25 if x > -.25 else L+.65))**(2.5 if x > -.25 else 4.2))**.62; kz = lambda x: -.28+.10*(x/L)**2+.42*max(0, (x-2.4)/1.7)**2.2; gz = s.gz = lambda x: .52+.10*(x/L)**2+.30*max(0, x/L)**3; s.kz = kz; white = mat('lbwhite', '#e9e2cf', .25, .5, scale=3, rnd=.12); navy = mat('lbnavy', '#22365f', .25, .45, scale=3, rnd=.1); oak = mat('lboak', '#a8713f', .4, .55, scale=4, rnd=.2); dark = mat('lbdark', '#6b4426', .4, .6, scale=4, rnd=.2)
         n = 34; X = np.linspace(-L, L, n); R_ = 7
@@ -113,7 +113,7 @@ class Longboat:
             m.pose(hl=l[:], hr=r[:], fl=(-.10, -.46, .42), fr=(.10, -.46, .42), bob=0, lean=(ln, 0, 0), head=(-ln*.55, 0, 5*osc(t, k, .7)))
         bpy.context.view_layer.update(); M = s.root.matrix_world; P = []; V = []; Rr = []      # drops running off the blades as they come out
         for i, q in enumerate(s.r):
-            o, sd, k, pv = s.O[i % 6]; T0 = s.T; u0 = .42+.30*q[0]**1.5; n = math.floor(t/T0+.012*math.sin(k*7)-u0); t0 = (n+u0-.012*math.sin(k*7))*T0; dt = t-t0; ph = s.stroke(t0, k)[0]; a = R(ph); b = M@Vector((pv.x-math.sin(a)*(2.0+.75*q[1]), pv.y+sd*math.cos(a)*(2.0+.75*q[1]), .25)); vz = .9*(1-q[0])+.2*q[2]; z = b.z+vz*dt-4.9*dt*dt; P.append((b.x+(q[3]-.5)*dt*.8, b.y+(q[4]-.5)*dt*.8, z)); V.append((0, 0, vz-9.8*dt)); Rr.append((.012+.016*q[2])*(row > .5)*(z > -.1))
+            o, sd, k, pv = s.O[i % len(s.O)]; T0 = s.T; u0 = .42+.30*q[0]**1.5; n = math.floor(t/T0+.012*math.sin(k*7)-u0); t0 = (n+u0-.012*math.sin(k*7))*T0; dt = t-t0; ph = s.stroke(t0, k)[0]; a = R(ph); b = M@Vector((pv.x-math.sin(a)*(2.0+.75*q[1]), pv.y+sd*math.cos(a)*(2.0+.75*q[1]), .25)); vz = .9*(1-q[0])+.2*q[2]; z = b.z+vz*dt-4.9*dt*dt; P.append((b.x+(q[3]-.5)*dt*.8, b.y+(q[4]-.5)*dt*.8, z)); V.append((0, 0, vz-9.8*dt)); Rr.append((.012+.016*q[2])*(row > .5)*(z > -.1))
         s.dr.set(np.array(P), np.array(Rr), np.array(V), .05, 1.6)
     def water(s, X, Y, Z, foam):
         if s.pos is None: return Z, foam

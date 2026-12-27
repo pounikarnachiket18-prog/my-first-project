@@ -16,3 +16,13 @@ c = (1130, 330)
 for k, (rad, col) in enumerate(((150, K), (110, '#a8262a'))):
     for i in range(4): a = math.radians(90*i+45*k); p = [(c[0]+rad*math.cos(a), c[1]+rad*math.sin(a))]+[(c[0]+26*math.cos(a+s), c[1]+26*math.sin(a+s)) for s in (.8, -.8)]; d.polygon([p[1], p[0], p[2]], fill=col)
 d.ellipse([c[0]-170, c[1]-170, c[0]+170, c[1]+170], outline=K, width=5); d.text((1106, 88), 'N', font=F(60), fill=K); d.text((720, 560), 'The Open Sea', font=F(58), fill=K); d.text((90, 880), 'Home', font=F(64), fill=K); d.rectangle([20, 20, W-20, H-20], outline=K, width=7); im.save(D+'/chart.png')
+
+# the same chart, and what an older hand left on it, far to the west where nobody sails
+ox, oy = 285, 425; N = '#5a1a14'; pts = [(ox+(118+16*math.sin(3*a)+9*math.sin(7*a+1))*math.cos(a), oy+(92+12*math.sin(4*a+2))*math.sin(a)) for a in [math.radians(v) for v in range(125, 416, 9)]]
+inn = [(ox+52*math.cos(math.radians(v)), oy+44*math.sin(math.radians(v))) for v in range(415, 124, -10)]; d.polygon(pts+inn, fill='#8f8a55'); d.line(pts+inn+pts[:1], fill=K, width=6, joint='curve')
+for k in range(3): d.line([(ox-150-k*20+r.uniform(-4, 4), oy-70+i*28+r.uniform(-4, 4)) for i in range(7)], fill='#8a7448', width=3)
+for i in range(9): a = math.radians(150+i*30); x, y = ox+86*math.cos(a), oy+68*math.sin(a); d.line([x-13, y+9, x, y-13, x+13, y+9], fill=K, width=4)
+ex, ey = ox, oy-4; d.arc([ex-40, ey-26, ex+40, ey+34], 200, 340, fill=N, width=7); d.arc([ex-40, ey-34, ex+40, ey+26], 20, 160, fill=N, width=7); d.ellipse([ex-11, ey-11, ex+11, ey+11], fill=N); [d.line([ex-24+q*24, ey+42, ex-24+q*24, ey+66], fill=N, width=8) for q in range(3)]
+for s_, y in (('Abandoned', 518), ('Island', 588)):
+    f = F(56); w = d.textlength(s_, font=f); [d.text((ox-w/2+dx, y), s_, font=f, fill=N) for dx in (0, 1.5, 3)]
+d.line([660, 430, 600, 452, 560, 446, 505, 470, 455, 468], fill='#a8262a', width=0) if 0 else None; im.save(D+'/chart2.png')
