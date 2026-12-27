@@ -86,9 +86,9 @@ class Mat:
         hc=HAZE
         if haze:                      # cheap aerial perspective
             d=s.N('ShaderNodeCameraData').outputs['View Distance']
-            f=s.math('SUBTRACT',1.,s.math('POWER',2.718,s.math('DIVIDE',d,-haze)))
+            dv=s.math('DIVIDE',d,-haze);dv.node.name='HAZED';f=s.math('SUBTRACT',1.,s.math('POWER',2.718,dv))
             f=s.math('MULTIPLY',f,s.N('ShaderNodeLightPath').outputs['Is Camera Ray'])
-            e=s.N('ShaderNodeEmission',{0:(*hc[:3],1),1:hc[3]})
+            e=s.N('ShaderNodeEmission',{0:(*hc[:3],1),1:hc[3]});e.name='HAZEE'
             sh=s.N('ShaderNodeMixShader',{0:f,1:sh,2:e}).outputs[0]
         s.L(sh,s.out.inputs[0]);return s.m
 def terrain_mat(haze=9000,snow=820,wet=None):
