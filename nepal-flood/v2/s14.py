@@ -7,7 +7,7 @@ def extra(m,hs,sp,uv,bh,R,_):
     b=m.bsdf(hs,.95,bh,.7,1.,spec=.1);b.node.inputs['Emission Color'].default_value=(1,1,1,1);m.L(c,b.node.inputs['Emission Color']);m.L(e,b.node.inputs['Emission Strength']);return m.done(b,None)
 m=real_mat(R,None,None,1,1.1,1.,1.2,.05,extra);R.patch("n",150000,330000,-80000,70000,1,m);R.patch("f",-1e7,1e7,-1e7,1e7,3,m,(150600,329400,-79400,69400),60.);R.C=None
 SUN=(28,235);sky(SUN[0],SUN[1],.07,4.6,(1,.86,.68));sd=sundir(*SUN);cam=camera((0,0,0),(0,1,0),24,4e6);cam.data.clip_start=50
-P=track([0,30,105,185,230],[(243000,-30000,12500),(243000,-52000,19500),(300000,-150000,105000),(352000,-205000,235000),(372000,-215000,262000)],16,NF);A=track([0,30,105,185,230],[(256000,24000,14500),(252000,20000,9000),(205000,0,0),(95000,-6000,0),(80000,-4000,0)],16,NF)
+P=track([0,30,105,185,230],[(243000,-46000,20500),(244000,-62000,27000),(300000,-150000,105000),(352000,-205000,235000),(372000,-215000,262000)],16,NF);A=track([0,30,105,185,230],[(256000,24000,14500),(252000,20000,9000),(205000,0,0),(95000,-6000,0),(80000,-4000,0)],16,NF)
 def frame(f):
     look(cam,P[f],A[f],-.12*math.sin(min(f/150,1)*math.pi));pr[0].outputs[0].default_value=4.0*(1-ss((f-28)/150))-.2;pr[1].outputs[0].default_value=f/30*.9;pr[2].outputs[0].default_value=1.3+.9*ss((f-90)/100)
 def post(rgb,z,c,Rm,fl,f):

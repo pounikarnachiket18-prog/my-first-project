@@ -60,3 +60,9 @@ def loop(frame,post,NF,cam):
         if os.path.exists(p):continue
         t=time.time();frame(f);bpy.context.view_layer.update();a=time.time();rgb,z=raw(f"{out}/_{os.getpid()}.exr");b=time.time();H,W=z.shape;fl=cam.data.lens/36*H;r,k=post(rgb,z,np.array(cam.location),np.array(cam.rotation_euler.to_matrix()),fl,f);finish(r,p+".tmp.png",f,**k);os.replace(p+".tmp.png",p)
         print("FRAME",f,"prep %.1f render %.1f post %.1f"%(a-t,b-a,time.time()-b),flush=True)
+_mi=common.Mat.__init__
+def _init(k,*a,**kw):
+    _mi(k,*a,**kw)
+    for v in vars(k).values():
+        if isinstance(v,bpy.types.Material):v.cycles.emission_sampling='NONE'      # glow is seen, not sampled as a light: far faster
+common.Mat.__init__=_init

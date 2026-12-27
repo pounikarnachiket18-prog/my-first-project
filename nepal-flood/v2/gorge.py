@@ -23,15 +23,17 @@ class Flood:
         rc=rocks_collection("BedF",((.17,.155,.14),(.46,.42,.37)),9000,8);k.rc=rc;rk=list(rc.objects);pc=list(pine_collection().objects)
         for i in range(ntb):
             tr=i%3==0;src=pc[i%len(pc)] if tr else rk[i%len(rk)];o=bpy.data.objects.new("tb",src.data);bpy.context.collection.objects.link(o);k.TB.append((o,tr,r.random(8)))
-        k.river=np.maximum(np.load(SIM+"/river0.npy"),np.where(np.abs(X[None]-river_x(Y)[:,None])<21,.9,0))
+        # clear river before the flood: one smooth sheet, the ground itself cuts the shoreline
+        dx=np.abs(X[None]-river_x(Y)[:,None]);q=np.array([np.percentile(zs[j][dx[j]<20],38) for j in range(len(Y))]);wl=np.minimum.accumulate(gaussian_filter(q,7)[::-1])[::-1] if q[-1]>q[0] else gaussian_filter(q,7)
+        xf,yf=np.linspace(X[0],X[-1],len(X)*2),np.linspace(Y[0],Y[-1],len(Y)*2);XX,YY=np.meshgrid(xf,yf);d2=np.abs(XX-river_x(YY));W2=np.interp(yf,Y,wl)[:,None]+.55+np.zeros_like(XX);k.riv=grid_mesh("river",xf,yf,W2,d2<38,{'speed':8.5+4*np.sin(YY*.05)*np.sin(YY*.021),'mud':XX*0});k.riv.data.materials.append(common.water_mat(None))
     def q_at(k,y):return float(np.interp(-y,-k.front,np.arange(len(k.front))))
-    def bed(k,zat,n=2600,y=(150,1000),sd=17):
+    def bed(k,zat,n=5200,y=(150,1000),sd=17):
         r=np.random.default_rng(3);by=r.uniform(*y,n);bx=river_x(by)+r.normal(0,sd,n);bz=np.minimum(.35*(1-r.random(n))**-.6,3.2);scatter("bedrocks",np.stack([bx,by,zat(bx,by)+bz*.2],1),bz,k.rc,3.)
     def pose(k,q,f,cam=None,mist=.34,clean=True):
         i=int(q);a=q-i;dy=k.front[i]-k.front[i+1];P=lambda A:np.concatenate([A,np.repeat(A[...,-1:,:],k.pad,-2)],-2);h=P(blend(k.H,i,a,dy));v=P(blend(k.V,i,a,dy));fy=float(np.interp(q,np.arange(len(k.front)),k.front));t=f/30;k.fy=fy
         if k.wo:bpy.data.objects.remove(k.wo)
         up_=Y[:,None]>fy+k.B.ny*k.B.c-30;h2=np.where(up_,h,0);mud=np.where(up_,.97,0.)
-        if clean:dn=Y[:,None]<fy-2;h2=np.where(dn,np.maximum(k.river,0),h2)
+        flow(k.riv,(0,t*9,0));k.riv.hide_render=not clean
         k.wo=water(k.zs,h2,v+np.where(up_,0,6.)[None],np.broadcast_to(mud,h2.shape));flow(k.wo,(0,t*9,0));zb=k.B.make(k.zs,h,v,fy,f);k.zb=zb
         for o,tr,u in k.TB:
             yy=fy+(5+u[0]*9 if u[3]<.5 else 14+u[0]*120)+5*math.sin(t*2+u[1]*6);xx=float(river_x(yy))+(u[2]-.5)*56+3*math.sin(t*1.7+u[3]*6);z=float(zb(np.array([xx]),np.array([yy]))[0]);sc=(.75+.5*u[4]) if tr else 1.+3.*u[4]**2;w=t*(1.6+2.2*u[5]);o.location=(xx,yy,z+(.3 if tr else -.25*sc)+1.2*math.sin(t*4+u[6]*6));o.rotation_euler=(1.2+w if not tr else 1.35+.35*math.sin(w*1.7),w*.6+u[7]*6 if not tr else .5*math.sin(w),u[7]*6+w*.4);o.scale=(sc,)*3
