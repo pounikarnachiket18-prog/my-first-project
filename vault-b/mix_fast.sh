@@ -1,0 +1,4 @@
+#!/bin/bash
+# mix_fast.sh film_fast.mp4 sfx.wav out.mp4 seconds : as mix.sh, with voice and sounds played faster (same pitch) to fit
+D="$(cd "$(dirname "$0")" && pwd)"; K=$(python3 -c "print(80/$4)")
+ffmpeg -y -loglevel error -i "$1" -i "$D/audio/voiceover.mp3" -i "$2" -filter_complex "[1:a]aresample=48000,adelay=150:all=1,apad,atrim=0:80,rubberband=tempo=$K:formant=preserved:pitchq=quality,highpass=f=70,acompressor=threshold=-20dB:ratio=2.2:attack=8:release=100,loudnorm=I=-15:TP=-2:LRA=8,aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:$4,asplit[v][k];[2:a]atempo=$K,volume=-7dB,apad,atrim=0:$4[s];[s][k]sidechaincompress=threshold=0.03:ratio=3.6:attack=20:release=220[d];[v][d]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 224k -t $4 -movflags +faststart "$3"
