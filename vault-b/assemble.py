@@ -14,14 +14,14 @@ def when(k, t):
 def starts():
     return dict(S0), round(T * FPS)
 def seq(j):
-    k, src, size, tmp = j; cv2.setNumThreads(1); W, H = size; F = sorted(int(p[-8:-4]) for p in glob.glob(f'{src}/{k}_[0-9][0-9][0-9][0-9].png')); out = f'{tmp}/{k}.raw'; L = {}; G = dict(G=.80, N=.8, Q=.82, B=.95, V=.80, Y=.74, P=.9, R=.95, S=.84, H=.82, K=.74).get(k, .8); lut = (np.arange(256) / 255.)**G * 255
+    k, fr, size, tmp = j; cv2.setNumThreads(1); W, H = size; F = sorted(int(p[-8:-4]) for p in glob.glob(f'{fr}/{k}_[0-9][0-9][0-9][0-9].png')); out = f'{tmp}/{k}.raw'; L = {}; G = dict(G=.80, N=.8, Q=.82, B=.95, V=.80, Y=.74, P=.9, R=.95, S=.84, H=.82, K=.74).get(k, .8); lut = (np.arange(256) / 255.)**G * 255
     if os.path.exists(out) and os.path.getsize(out) == W * H * 3 * N[k]: return k
     def ld(i):
-        if i not in L: len(L) > 3 and L.pop(min(L)); L[i] = cv2.imread(f'{src}/{k}_{i:04d}.png')
+        if i not in L: len(L) > 3 and L.pop(min(L)); L[i] = cv2.imread(f'{fr}/{k}_{i:04d}.png')
         return L[i]
     dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); fl = {}
     with open(out + '.part', 'wb') as o:
-        for f in src(k, np.arange(N[k])):
+        for f in map(float, src(k, np.arange(N[k]))):
             a = max([i for i in F if i <= f], default=F[0]); b = min([i for i in F if i >= f], default=F[-1])
             if a == b: I = ld(a).astype(np.float32)
             else:
