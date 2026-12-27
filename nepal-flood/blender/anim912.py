@@ -171,7 +171,8 @@ else:
     def frame(f):
         t=f/30;li=ss((f-20)/40)*1.0;V1=1-V_;th=li*(1.30+.32*np.sin(t*5.2-V1*3.2))*np.clip(.35+V1*1.1,0,1)+.05*np.sin(t*2.2);dl=FGL/(nv-1);dx=np.sin(th)*dl;dz=-np.cos(th)*dl;X2=np.cumsum(dx[::-1],0)[::-1];Z2=np.cumsum(dz[::-1],0)[::-1]
         wv=(.030+.085*li)*np.sin(V1*7.5-t*(5+3*li)+U_*2.2)*V1**.7+(.020+.03*li)*np.sin(U_*9+t*4+V1*3)*V1+li*.42*V1**1.3
-        P=TOP+((U_-.5)*FGW*(1-.12*li*V1)+X2*.80)[...,None]*rt+(Z2+.0)[...,None]*upv+(wv+.33*X2)[...,None]*fw;setco(FG,P.reshape(-1,3));flow(wo,(0,t*5,0));p=PC[f];o_=C0+rt*p[0]+fw*p[1]+np.array([0,0,p[2]]);look(cam,o_+rt*sh(f*.12,0,.02),TG+[0,0,6*ss((f-60)/100)],0)
+        P=TOP+((U_-.5)*FGW*(1-.12*li*V1)+X2*.80)[...,None]*rt+(Z2+.0)[...,None]*upv+(wv+.33*X2)[...,None]*fw;p=PC[f];g_=ss((f-46)/26);P=P+fw*(p[1]*ss((f-46)/12))+(rt*1.5+upv*1.5)*g_**1.4 # the wind carries it up and out of frame
+        setco(FG,P.reshape(-1,3));flow(wo,(0,t*5,0));o_=C0+rt*p[0]+fw*p[1]+np.array([0,0,p[2]]);look(cam,o_+rt*sh(f*.12,0,.02),TG+[0,0,6*ss((f-60)/100)],0)
 os.makedirs(out,exist_ok=True)
 for f in range(f0,min(f1,NF),fs):
     p=f"{out}/f{f:04d}.png"
