@@ -1,1 +1,2 @@
 Cinzel (Cinzel.ttf): Copyright 2020 The Cinzel Project Authors, SIL Open Font License 1.1, https://openfontlicense.org, from github.com/google/fonts
+Baloo 2 (Baloo2-dev-800.woff2): Copyright 2019 The Baloo 2 Project Authors, SIL Open Font License 1.1, https://github.com/EkType/Baloo2
