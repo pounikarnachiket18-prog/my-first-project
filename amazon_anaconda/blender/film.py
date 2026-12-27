@@ -241,7 +241,7 @@ def flash(p, times):
 def _(L): return cockpit(L, lambda p, t: p.pose("shoot", .5 + t * .16, True), lambda t: orbit(t, math.radians(5)), lambda u, t: ((.44 - .03 * u, .98 - .06 * u, .35), (.07, .13, .43), 28), extra=lambda p: (openside(), flash(p, (.50, 1.05)))[1])
 @shot("F25", 55.8, 58.2, fogk=LOW, **SITE)
 def _(L):
-    pa = lambda t: (V3(19 - 6 * t, -47 + 29 * t, 44), 1.775, 0, .10)
+    pa = lambda t: (V3(11.5 - 3.4 * t, -42 + 23 * t, 44), 1.718, 0, .10)
     def cam(t): u = t / L; return (V3(0, -14, 92 - 9 * u), V3(0, -12.9, 0), 46)
     an, w, sn = snake_set(cam, L, n=4); p = Plane()
     def mv(t): an.at(t, speed=.6); w.at(t); q, yw, pi_, bk = pa(t); p.pose("shoot", t * .16, True); p.put(q, yw, pi_, bk); c = cam(t); return dict(cam=c, plane=p, upv=V3(-.35 + .14 * t, 1, 0))
