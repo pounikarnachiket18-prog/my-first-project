@@ -24,3 +24,4 @@ Giant scale: river about 160 m wide, dam 100 m high and about 450 m long, five s
 
 ## Film
 `blender/timeline.py` holds the 13 shots and their lengths (57.5 s, cut to the recorded voice). Render each with `scene.py SHOT frames/SHOT --w 720 --spp 4 --frames 0:N` (N = seconds x 24 + 8), then `python blender/edit.py frames film.mp4 [voice.mp3]`, which adds the synthesised sound effects, lowers them under the voice, and loops the end into shot 1. Output is enlarged from 720x1280 to 1080x1920.
+Captions: `python blender/captions.py voice.wav 45 cap.ass`, then `edit.py frames film.mp4 voice.wav 45 cap.ass`. Font: Mukta ExtraBold (SIL Open Font License, `assets/fonts/OFL.txt`).

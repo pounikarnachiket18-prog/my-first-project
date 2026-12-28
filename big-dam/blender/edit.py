@@ -1,17 +1,17 @@
-"""Joins the rendered frames and the sound into a 1080x1920 reel: edit.py FRAMES out.mp4 [voice.mp3 [SECONDS]]
+"""Joins the rendered frames and the sound into a 1080x1920 reel: edit.py FRAMES out.mp4 [voice.mp3 [SECONDS [captions.ass]]]
 SECONDS makes a faster cut: pauses in the voice are shortened first, the words sped up only as much as still needed (pitch kept), and every shot follows its line; 60 fps so no rendered frame is lost.
-The film opens 8 frames into shot 1; the last 8 frames dissolve from the city into those first 8, so the reel loops."""
+The film opens 8 frames into shot 1's lead-in; the last 8 frames dissolve from the city into those first 8, so the reel loops."""
 import sys, os, subprocess, tempfile
-from timeline import SEQ
-F, out = sys.argv[1:3]; vo = sys.argv[3] if len(sys.argv) > 3 else None; here = os.path.dirname(os.path.abspath(__file__)); L = 8; tmp = tempfile.mkdtemp(); n = 0
+from timeline import SEQ, LEAD
+F, out = sys.argv[1:3]; vo = sys.argv[3] if len(sys.argv) > 3 else None; here = os.path.dirname(os.path.abspath(__file__)); L = 8 - LEAD; X8 = 8; tmp = tempfile.mkdtemp(); n = 0
 def add(p):
     global n; os.symlink(os.path.abspath(p), f'{tmp}/{n:05d}.png'); n += 1
 fr = lambda k, i: f'{F}/{k}/{k}_{i:04d}.png'
 for k, d in SEQ:
     m = round(d * 24); o = L if k == SEQ[0][0] else 0; last = k == SEQ[-1][0]
     for i in range(m):
-        if last and i >= m - L:
-            j = i - (m - L); w = (j + 1) / (L + 1); w = w * w * (3 - 2 * w); p = f'{tmp}/x{j}.png'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', fr(k, i), '-i', fr(SEQ[0][0], j), '-filter_complex', f'[0]format=gbrp[a];[1]format=gbrp[b];[a][b]blend=all_expr=A*{1 - w}+B*{w}', p], check=True); add(p)
+        if last and i >= m - X8:
+            j = i - (m - X8); w = (j + 1) / (X8 + 1); w = w * w * (3 - 2 * w); p = f'{tmp}/x{j}.png'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', fr(k, i), '-i', fr(SEQ[0][0], j - LEAD), '-filter_complex', f'[0]format=gbrp[a];[1]format=gbrp[b];[a][b]blend=all_expr=A*{1 - w}+B*{w}', p], check=True); add(p)
         else: add(fr(k, i + o))
 wav = f'{tmp}/s.wav'; subprocess.run([sys.executable, f'{here}/sound.py', wav], check=True)
 fps = 24
@@ -34,5 +34,6 @@ if len(sys.argv) > 4:
     for i in range(n): k = min(np.searchsorted(new, i / fps, 'right') - 1, len(cut) - 2); j = cut[k] + (i / fps - new[k]) / (new[k + 1] - new[k]) * (cut[k + 1] - cut[k]); os.symlink(os.path.realpath(f'{tmp}/{min(int(j + 1e-6), m - 1):05d}.png'), f'{tmp}/q/{i:05d}.png')
     tmp += '/q'
 c = ['ffmpeg', '-v', 'error', '-y', '-framerate', str(fps), '-i', f'{tmp}/%05d.png', '-i', wav] + (['-i', vo] if vo else [])
+ass = (',ass=' + sys.argv[5] + ':fontsdir=' + here + '/../assets/fonts') if len(sys.argv) > 5 else ''
 af = '[1]loudnorm=I=-16:TP=-1.5,aresample=48000[a]' if not vo else '[2]aresample=48000,highpass=f=70,loudnorm=I=-15:TP=-2,aresample=48000,pan=stereo|c0=c0|c1=c0,apad=whole_dur=90,asplit[v][k];[1]loudnorm=I=-18:TP=-3,aresample=48000[x];[x][k]sidechaincompress=threshold=.04:ratio=4:attack=30:release=400[s];[s][v]amix=2:duration=first:normalize=0,alimiter=limit=.84:level=0[a]'
-subprocess.run(c + ['-filter_complex', '[0]scale=1080:1920:flags=lanczos,unsharp=5:5:.45:3:3:0,format=yuv420p[v0];' + af, '-map', '[v0]', '-map', '[a]', '-c:v', 'libx264', '-crf', '21', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-t', str(n / fps), '-movflags', '+faststart', out], check=True); print('film', n, 'frames', round(n / fps, 2), 's')
+subprocess.run(c + ['-filter_complex', '[0]scale=1080:1920:flags=lanczos,unsharp=5:5:.45:3:3:0' + ass + ',format=yuv420p[v0];' + af, '-map', '[v0]', '-map', '[a]', '-c:v', 'libx264', '-crf', '21', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-t', str(n / fps), '-movflags', '+faststart', out], check=True); print('film', n, 'frames', round(n / fps, 2), 's')
