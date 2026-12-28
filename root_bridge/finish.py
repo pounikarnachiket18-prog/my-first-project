@@ -7,7 +7,7 @@ op = ort.SessionOptions(); op.intra_op_num_threads = int(os.environ.get("THREADS
 def ten(im): h, w = im.shape[:2]; return (cv2.copyMakeBorder(im, 0, -h % 64, 0, -w % 64, cv2.BORDER_REPLICATE)[..., ::-1].astype(f4) / 255).transpose(2, 0, 1)[None]
 def enc(o): return subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", "30", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", o], stdin=subprocess.PIPE)
 yy, xx = np.mgrid[-1:1:H * 1j, -1:1:W * 1j]; VG = (1 - .15 * np.clip(xx * xx * .5 + yy * yy * .7 - .35, 0, 1))[..., None].astype(f4)
-RAIN = set("a_smash c_rain d_swept l_under".split()); LOOK = dict(rain=(1.005, 1.10, .50), sun=(1.022, 1.18, .50))     # warmth, colour, middle brightness
+RAIN = set("a_smash c_rain d_swept l_under".split()); LOOK = dict(rain=(1.000, 1.00, .47), sun=(1.022, 1.18, .40))     # warmth, colour, middle brightness
 G = np.random.default_rng(4); NR = 620; rx, ry, rz = G.random(NR) * 1.3 - .15, G.random(NR), G.random(NR) ** 1.6                 # rz 0 far .. 1 near
 def rain(im, f):
     lay = np.zeros((H, W), np.uint8); sp = 70 + 150 * rz; ln = 26 + 120 * rz; y = (ry * (H + 300) + f * sp) % (H + 300) - 150; x = rx * W - (y / H) * 90 * (.5 + rz)
@@ -19,7 +19,7 @@ for n, a, b in EDL:
     if only and n not in only: continue
     N = round(b * 30) - round(a * 30); F = {int(q[-8:-4]): q for q in glob.glob(f"{raw}/{n}_????.jpg")}; have = sorted(F)
     if not have: print(n, "NO FRAMES"); continue
-    p = enc(f"{out}/{n}.mp4"); wet = n in RAIN; wa, sa, mid = LOOK["rain" if wet else "sun"]; ref = np.stack([cv2.resize(cv2.imread(F[f]), (180, 320), interpolation=cv2.INTER_AREA) for f in have[::max(1, len(have) // 7)]]).astype(f4) / 255; lo, hi = np.percentile(ref, .4) * .85, max(np.percentile(ref, 99.7), .72); med = np.median(np.clip((ref - lo) / (hi - lo), 0, 1)); gm = float(np.clip(np.log(mid) / np.log(med), .60, 1.15)); gap = 0; C = {}
+    p = enc(f"{out}/{n}.mp4"); wet = n in RAIN; wa, sa, mid = LOOK["rain" if wet else "sun"]; ref = np.stack([cv2.resize(cv2.imread(F[f]), (180, 320), interpolation=cv2.INTER_AREA) for f in have[::max(1, len(have) // 7)]]).astype(f4) / 255; lo, hi = np.percentile(ref, .4) * .85, max(np.percentile(ref, 99.7), .72); med = np.median(np.clip((ref - lo) / (hi - lo), 0, 1)); gm = float(np.clip(np.log(mid) / np.log(med), .74, 1.15)); gap = 0; C = {}
     for f in range(N):
         i = max([q for q in have if q <= f], default=have[0]); j = min([q for q in have if q >= f], default=have[-1]); C = {q: C[q] if q in C else cv2.imread(F[q]) for q in {i, j}}; im = C[i]
         if i < f < j: gap = max(gap, j - i); h, w = im.shape[:2]; im = (net.run(None, dict(img0=ten(C[i]), img1=ten(C[j]), timestep=np.array([(f - i) / (j - i)], f4)))[0][0][:, :h, :w].clip(0, 1) * 255 + .5).astype(np.uint8).transpose(1, 2, 0)[..., ::-1]
