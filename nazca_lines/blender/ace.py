@@ -28,6 +28,15 @@ def headset(b, rig, C):
     z_ = eyes[1].z; phz = math.degrees(math.acos(max(-1, min(1, (z_ + .012 - c.z) / rz)))) if z_ + .012 > c.z else 90 + 60 * (c.z - z_ - .012) / (1.02 * rz)
     for h in (-.0065, 0, .0065): E.path([out_[1] + Vector((0, 0, h))] + [pt(t, phz, 1.035) + Vector((0, 0, h)) for t in np.linspace(1.30, 2 * math.pi - 1.30, 49)] + [out_[-1] + Vector((0, 0, h))], .0040, 8)
     rigid(E.done()); [rigid(q.done()) for q in (R_, L_, F_)]
+    # a silk scarf wound twice round the neck and tucked into the collar
+    nk = rig.data.bones["neck_01"].matrix_local.translation; bo = np.array([v.co for v in b.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices]); sl = bo[(np.abs(bo[:, 2] - nk.z - .035) < .012) & (np.abs(bo[:, 0]) < .09)]; cy = (sl[:, 1].min() + sl[:, 1].max()) / 2; ax_, ay_ = np.abs(sl[:, 0]).max(), (sl[:, 1].max() - sl[:, 1].min()) / 2; cy, ax_, ay_ = nk.y - .008, .064, .066; VV = []; FF = []; nu, nv = 128, 22
+    for w_, (z0_, rr, hh_, tl, sd) in enumerate(((-.012, .020, .024, .010, 1.), (.016, .014, .018, -.008, 2.6))):
+        i0 = len(VV)
+        for u in range(nu):
+            t = 2 * math.pi * u / nu; fr_ = max(0, math.cos(t)) ** 2; bx, by = (ax_ + .010) * math.sin(t), -(ay_ + .010) * math.cos(t); n_ = Vector((math.sin(t), -math.cos(t), 0))
+            for v in range(nv): a = 2 * math.pi * v / nv; fold = 1 + .13 * math.sin(3 * a + 2.2 * math.sin(t + sd) + sd) + .07 * math.sin(5 * a - 3 * t + sd); VV.append(Vector((bx, cy + by, nk.z + z0_ + tl * math.sin(t + sd) - .016 * fr_)) + n_ * (rr * (1 + .25 * fr_) * fold * math.cos(a)) + Vector((0, 0, hh_ * fold * math.sin(a))))
+        FF += [(i0 + u * nv + v, i0 + ((u + 1) % nu) * nv + v, i0 + ((u + 1) % nu) * nv + (v + 1) % nv, i0 + u * nv + (v + 1) % nv) for u in range(nu) for v in range(nv)]
+    me = bpy.data.meshes.new("scarf2"); me.from_pydata([tuple(v) for v in VV], [], FF); o = add("P1_scarf2", me, [silk()], C, b, rig); me.shade_smooth(); o.vertex_groups["neck_01"].add(range(len(VV)), .75, 'REPLACE'); o.vertex_groups["spine_03"].add(range(len(VV)), .25, 'REPLACE'); bpy.data.objects.remove(bpy.data.objects["P1_scarf"])
     for o in list(C.objects):
         if "short02" in o.name: bpy.data.objects.remove(o)
 if __name__ == "__main__":''')
