@@ -4,7 +4,7 @@ import sys, os, importlib
 from land import *
 from craft import softdisc
 import glyphs, mapi, huaca, andes, pampa
-FPS = 30; SH = {}; PI = math.pi; V3 = lambda *a: Vector(a); W_ = None
+AIR = dict(a_town=2.6, b_side=2.4, e_pilot=3., g_monkey=2., l_condor=2., q_mark=1.8); FPS = 30; SH = {}; PI = math.pi; V3 = lambda *a: Vector(a); W_ = None
 def shot(name, L, sun, expo, rot, shutter=.5):
     def d(f): SH[name] = dict(f=f, L=L, sun=sun, expo=expo, rot=rot, shutter=shutter); return f
     return d
@@ -12,6 +12,7 @@ ez = lambda u: ss(0, 1, u)
 def wob(t, seed=0): return .6 * math.sin(1.31 * t + seed * 1.7) + .3 * math.sin(2.27 * t + seed * 2.9) + .1 * math.sin(4.9 * t + seed)
 class Bi:
     """the red biplane with its pilot."""
+    k = 1.
     def __init__(s, clip="fly"):
         s.C, s.root = build(); O = bpy.data.objects; O["BI_blades"].hide_render = True; softdisc(O["BI_disc"]); s.root.rotation_mode = 'QUATERNION'
         with bpy.data.libraries.load(NAZ + "/assets/gen/aviator.blend") as (a, b): b.collections = a.collections
@@ -21,8 +22,10 @@ class Bi:
         if on: W = Matrix.Translation(SEAT) @ Matrix.Rotation(PI / 2, 4, 'Z') @ a.lerp(b, f); s.slr.location = W.translation; s.slr.rotation_quaternion = W.to_quaternion()
     def put(s, p, yaw, pitch=0., bank=0., t=0., air=1.):
         """nose-up pitch; bank + = left wing down. a little ordinary air is always added."""
+        s.S = Matrix.Rotation(yaw, 3, 'Z') @ Matrix.Rotation(-pitch, 3, 'Y') @ Matrix.Rotation(-bank, 3, 'X'); s.q = Vector(p); air *= s.k
         s.R = Matrix.Rotation(yaw + .008 * air * wob(t, 5), 3, 'Z') @ Matrix.Rotation(-pitch - .010 * air * wob(t * 1.2, 1), 3, 'Y') @ Matrix.Rotation(-bank - .024 * air * wob(t, 2), 3, 'X'); s.p = Vector(p) + V3(0, 0, .10 * air * wob(t * 1.3, 3)); s.root.location = s.p; s.root.rotation_quaternion = s.R.to_quaternion()
     def w(s, v): return s.p + s.R @ Vector(v)
+    def calm(s, v): return s.q + s.S @ Vector(v)          # the same place without the bumps: for a camera flying alongside
 lerp = lambda a, b, u: a + (b - a) * u
 def hand(t, k=1.): return V3(.05 * k * wob(t, 11), .05 * k * wob(t, 12), .04 * k * wob(t, 13))
 def screen(cam, u, v, d): return pampa.ray(cam[0], cam[1], cam[2], u, v, d)
@@ -47,7 +50,7 @@ def _(L):
 def _(L):
     a = V3(20, -470, 72); v = V3(-2, 42, 1.)
     def path(t): return a + v * t, PI / 2 + .05, .02, .06 + .14 * ez(t / L)
-    def cam(t, p): u = t / L; return (p.w((-7.4 + 2.4 * u, 6.6 - .4 * u, 2.3 + .3 * u)) + hand(t, .6), p.w((.9, -1.2, .35)), 52)
+    def cam(t, p): u = t / L; return (p.calm((9.2 - 3.6 * ez(u * .8 + .1), 4.6 + 1.9 * u, .5 + 1.0 * u)) + hand(t, 1.2), p.calm((1.1 - .9 * u, .1, .25)), 50)
     return follow(L, path, cam, lambda c: mapi.build(W_, c))
 @shot("c_andes", 3.4, **SA)
 def _(L):
@@ -67,7 +70,7 @@ def fill(p, e=26):
 def cockpit(L, only, path, clip, cv):
     desert(only); p = Bi(); fill(p)
     def mv(t):
-        p.put(*path(t), t=t); clip(p, t); a, b, f = cv(t / L, t); h = V3(.003 * wob(t, 1), .003 * wob(t, 2), .004 * wob(t, 3)); return dict(cam=(p.w(Vector(a) + h), p.w(Vector(b)), f), plane=p, up=p.R @ V3(0, 0, 1))
+        p.put(*path(t), t=t); clip(p, t); a, b, f = cv(t / L, t); v = Bi.k; h = V3(.003 * v * wob(t, 1), .003 * v * wob(t, 2), .004 * v * wob(t, 3) + .0008 * math.sin(61 * t)); return dict(cam=(p.w(Vector(a) + h), p.w(Vector(b)), f), plane=p, up=p.R @ V3(0, 0, 1))
     return mv
 LOWP = lambda t: (V3(-60 + 40 * t, -2050 + 6 * t, 62), .10, 0, .04)
 @shot("e_pilot", 2.4, **SP)
@@ -181,7 +184,7 @@ def main():
     for n in names:
         s = SH[n]; N = round(s["L"] * FPS); fr = [int(N * (step - 900) / 100)] if step >= 900 else sorted(set(list(range(0, N, step)) + [N - 1])); fr = [f for f in fr if not os.path.exists(f"{out}/{n}_{f:04d}.jpg")]
         if not fr: continue
-        T0 = time.time(); reset(); mapi.jungle.mats.__globals__['_m'].clear(); FOG.clear(); FOG.update(base); W_ = coll("W"); setup_render(w, h, spp, s["expo"], th); sc = bpy.context.scene; sc.render.use_persistent_data = True; cy = sc.cycles; cy.diffuse_bounces = 1; cy.glossy_bounces = 1; cy.max_bounces = 4; cy.transparent_max_bounces = 14; sky(s["rot"], 1., *s["sun"]); mv = s["f"](s["L"]); co = look_cam((0, 0, 0), (0, 1, 0), 50); co.data.clip_start = .03; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 96; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = s["shutter"]; print(n, "built", round(time.time() - T0, 1), len(fr), flush=True)
+        T0 = time.time(); Bi.k = AIR.get(n, 1.); reset(); mapi.jungle.mats.__globals__['_m'].clear(); FOG.clear(); FOG.update(base); W_ = coll("W"); setup_render(w, h, spp, s["expo"], th); sc = bpy.context.scene; sc.render.use_persistent_data = True; cy = sc.cycles; cy.diffuse_bounces = 1; cy.glossy_bounces = 1; cy.max_bounces = 4; cy.transparent_max_bounces = 14; sky(s["rot"], 1., *s["sun"]); mv = s["f"](s["L"]); co = look_cam((0, 0, 0), (0, 1, 0), 50); co.data.clip_start = .03; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 96; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = s["shutter"]; print(n, "built", round(time.time() - T0, 1), len(fr), flush=True)
         for f in fr:
             t1 = time.time(); Kc, Kp = [], []; r = None
             for j in (-1, 1, 0):
