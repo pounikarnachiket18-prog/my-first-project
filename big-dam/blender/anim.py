@@ -9,7 +9,7 @@ def cam(t):
 UPD.append(cam)
 
 # ---- water runs in every shot: sign and speed per shot (4 and 8a are mapped along the turn into the tunnel)
-FL = {'1_stones': .36, '2_washaway': .5, '4a_closing': .45, '4_river_turns': -.62, '8a_gate': -.5, '5_dry_bed': .10, '6_rising': .10, '8_lake': .06, '9_city': .30}.get(K, .2)
+FL = {'1_stones': .50, '2_washaway': .5, '4a_closing': .45, '4_river_turns': -.62, '8a_gate': -.5, '5_dry_bed': .10, '6_rising': .10, '8_lake': .06, '9_city': .30}.get(K, .2)
 UPD.append(lambda t: (drive('FLOW', FL * t), drive('BOIL', .25 * t), drive('RUSH', 3.6 * t)))
 
 def newpts(o, P, Sc=None):
@@ -61,15 +61,25 @@ if K == '1_stones':
     HIT = [(.75, 3.2, -4, 2.6), (1.75, -6.5, -14, 2.9), (2.75, -1.2, -24, 2.7)]; st_ = []; q = RS(4); par = []
     for i, (th_, x_, y_, r_) in enumerate(HIT):
         o = rocks.river_boulder(i); o.scale = (r_, r_ * .88, r_ * .84); st_.append(o); n = 7000; an = q.uniform(0, 6.283, n); up = q.rand(n)**1.5; sp_ = 1.6 + 4.2 * q.rand(n); lobes = .7 + .5 * np.sin(an * 5 + i) * np.sin(an * 3 + 2 * i); V0 = np.stack([np.cos(an) * sp_, np.sin(an) * sp_ - 1.5, (3 + 15 * up) * lobes], 1); P0_ = np.stack([x_ + np.cos(an) * r_ * .9, y_ + np.sin(an) * r_ * .9, 0 * an], 1); sz = .018 + .085 * q.rand(n)**4; de = q.uniform(0, .16, n); par.append((instancer(f'sp{i}', drops, P0_, q.uniform(0, 6, (n, 3)), 0 * sz), P0_, V0, sz, de))
+    wk_ = []      # spray thrown up round each stone while the river rolls it along
+    for i in range(3): n = 1500; an = q.uniform(0, 6.283, n); wk_.append((instancer(f'wk{i}', drops, np.zeros((n, 3)), q.uniform(0, 6, (n, 3)), np.zeros(n)), np.stack([np.cos(an) * 1.02, np.sin(an) * .95, 0 * an], 1), np.stack([np.cos(an) * 1.6 + q.normal(0, .5, n), np.sin(an) * 1.6 - 5.5, 1.5 + 5. * q.rand(n)**2], 1), q.rand(n), .015 + .07 * q.rand(n)**4))
+    def swept(i, a_):      # where the current has carried stone i, a_ seconds after it hit the water
+        th_, x_, y_, r_ = HIT[i]; run = 10.5 * (a_ - .55 * (1 - math.exp(-a_ / .55))); lift = ez(.25, .9, a_); z_ = -1.5 * r_ * ez(0, .16, a_) * (1 - lift) + lift * r_ * (-.40 + .34 * math.sin(3.4 * a_ + i * 1.7)); return x_ + (3.4, -1.0, -.4)[i] * ez(0, 34, run), y_ - run, z_
     def stones(t):
         z = 0 * px; fo = base.copy()
         for i, (th_, x_, y_, r_) in enumerate(HIT):
             a_ = t - th_; h_ = -.5 * 22 * (a_ * a_) * (1 if a_ > 0 else -1); vz = 17.
-            st_[i].location = (x_, y_ - .8 * max(a_, 0), (-vz * a_ - 6 * a_ * abs(a_)) if a_ < 0 else -vz * .45 * a_ - .5); st_[i].rotation_euler = (1.6 * t + i, .9 * t, i)
+            st_[i].location = (x_, y_, -vz * a_ - 6 * a_ * abs(a_)) if a_ < 0 else swept(i, a_); st_[i].rotation_euler = (1.6 * t + i + 2.3 * max(a_, 0), .9 * t, i)
             ps, P0_, V0, sz, de = par[i]; ag = np.maximum(a_ - de, 0); P = P0_ + V0 * ag[:, None]; P[:, 2] -= 5.6 * ag**2 * 1.3; newpts(ps, P, sz * (ag > 0) * (P[:, 2] > -.1))
             if a_ > 0:
-                cy_ = y_ - 6. * a_; r = np.hypot(px - x_, py - y_ + 2.5 * a_); c_ = r_ + 6.5 * a_; z += 1.0 * math.exp(-a_ / 1.1) * np.cos((r - c_) * 1.15) * np.exp(-((r - c_) / 3.6)**2) - 1.4 * math.exp(-(a_ / .22)**2) * np.exp(-(r / r_)**2)
+                cy_ = y_ - 10.8 * a_; r = np.hypot(px - x_, py - y_ + 2.5 * a_); c_ = r_ + 6.5 * a_; z += 1.0 * math.exp(-a_ / 1.1) * np.cos((r - c_) * 1.15) * np.exp(-((r - c_) / 3.6)**2) - 1.4 * math.exp(-(a_ / .22)**2) * np.exp(-(r / r_)**2)
                 rf = np.hypot(px - x_, py - cy_); R_ = r_ + 3.2 * a_**.7; fo = np.maximum(fo, (math.exp(-a_ / 2.2) * 1.2) * np.clip(np.exp(-((rf - R_) / 1.3)**2) + .85 * (rf < R_) * math.exp(-a_ / .9), 0, 1))
+        for i, (th_, x_, y_, r_) in enumerate(HIT):
+            a_ = t - th_; o_, S0, V1, ph_, sz_ = wk_[i]; k_ = ez(.35, .9, a_)
+            if a_ > 0:
+                sx_, sy_, sz0 = swept(i, a_); dx_, dy_ = px - sx_, py - sy_; r = np.hypot(dx_, dy_ * 1.05); fo = np.maximum(fo, k_ * np.clip(1.15 * np.exp(-((r - r_ * 1.12) / .8)**2) + .95 * np.exp(-(dx_ / (r_ * .75 + .16 * np.maximum(-dy_, 0)))**2) * (dy_ < 0) * np.exp(np.minimum(dy_, 0) / 9.), 0, 1))
+                z += k_ * (.75 * np.exp(-((dy_ - r_ * 1.2) / 1.3)**2 - (dx_ / (r_ * 1.1))**2) - .45 * np.exp(-((dy_ + r_ * 1.5) / 1.8)**2 - (dx_ / r_)**2)); ag = ((t / .7 + ph_) % 1) * .7; P = S0 * r_ + V1 * ag[:, None] + np.array([sx_, sy_, .1]); P[:, 2] -= 4.9 * ag**2; newpts(o_, P, sz_ * k_ * (P[:, 2] > -.05))
+            else: newpts(o_, S0, 0 * sz_)
         wd3[:, 0] = np.clip(fo, 0, 1); me = pond.data; me.vertices.foreach_set('co', np.stack([px, py, z * edge], 1).astype(np.float32).ravel()); me.attributes['wd'].data.foreach_set('color', np.c_[wd3, np.ones(len(px))].astype(np.float32).ravel()); me.update()
     UPD.append(stones)
 
