@@ -11,7 +11,7 @@ yy, xx = np.mgrid[-1:1:H * 1j, -1:1:W * 1j]; VG = (1 - .13 * np.clip(xx * xx * .
 WARM = dict(a=(1., 1.10), b=(1., 1.10), c=(1., 1.10), d=(1., 1.12), e=(1.015, 1.10), h=(1.015, 1.10), o=(1.015, 1.10), m=(1.03, 1.18), n=(1.03, 1.15))          # warmth, colour; the plain gets a sandy tint
 PR = os.environ.get("PROP")
 def propeller(im, n, f, at):
-    q = cv2.imread(f"{PR}/{n}_{f:04d}.png", cv2.IMREAD_UNCHANGED).astype(f4); x, y = at[str(f)]; h, w = q.shape[:2]; a = q[..., 3:] / 255; q[..., :3] *= a; q = cv2.GaussianBlur(np.dstack([q[..., :3], a]), (0, 0), .9); a = q[..., 3:]; c = im[y:y + h, x:x + w]; c[:] = (c * (1 - a) + q[..., :3] + .5).clip(0, 255).astype(np.uint8); return im
+    q = cv2.imread(f"{PR}/{n}_{f:04d}.png", cv2.IMREAD_UNCHANGED).astype(f4); x, y = at[str(f)]; q = q[:H - y, :W - x]; h, w = q.shape[:2]; a = q[..., 3:] / 255; q[..., :3] *= a; q = cv2.GaussianBlur(np.dstack([q[..., :3], a]), (0, 0), .9); a = q[..., 3:]; c = im[y:y + h, x:x + w]; c[:] = (c * (1 - a) + q[..., :3] + .5).clip(0, 255).astype(np.uint8); return im
 def grade(im, k, lo, hi, gm, wa, sa):
     im = cv2.addWeighted(im, 1.40, cv2.GaussianBlur(im, (0, 0), 1.7), -.40, 0).astype(f4) / 255; im = np.clip((im - lo) / (hi - lo), 0, 1.2) ** gm; im = np.where(im > .80, .80 + .20 * np.tanh((im - .80) / .20), im); im = im - .028 * np.sin(2 * np.pi * im); l = im.mean(2, keepdims=True); im = (l + (im - l) * sa) * np.array([2 - wa, 1, wa], f4); return ((im * VG).clip(0, 1) * 255 + .5).astype(np.uint8)
 for n, a, b in EDL:
