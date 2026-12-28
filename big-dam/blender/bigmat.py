@@ -23,9 +23,9 @@ def build():
     # river: fa = flow-aligned coordinates, wd = (foam, depth, speed), mud = suspended cement / silt
     s = Sh('bwater'); lp = s.n('ShaderNodeLightPath'); wd = s.n('ShaderNodeSeparateColor', {0: s.attr('wd', 'Color')}); foam, dep, spd = wd.outputs; A_ = s.attr('fa', 'Vector'); p = s.pos(); mud = s.attr('mud')
     w1 = s.noise(A_, .75, 3, .62, dist=.3); w2 = s.noise(s.scale(A_, (1, .6, 1)), 3.1, 3, .65); w3 = s.noise(p, .9, 3, .6); nb = s.bump(s.math('ADD', s.math('ADD', w1, s.math('MULTIPLY', w2, .5)), s.math('MULTIPLY', w3, .35)), s.math('ADD', .55, s.math('MULTIPLY', spd, .45)), 1.1)
-    r = s.n('ShaderNodeValToRGB', {0: dep}); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.10, .32, .27, 1); e[1].position = 1; e[1].color = (.004, .055, .085, 1)
-    for q, cc in ((.12, (.03, .22, .22, 1)), (.4, (.010, .125, .150, 1))): e.new(q).color = cc
-    c = s.mix(s.math('MULTIPLY', s.smooth(w1, .46, .66), .3), r.outputs[0], (.04, .27, .27)); mk = s.math('MULTIPLY', s.smooth(s.math('ADD', mud, s.math('MULTIPLY', s.math('SUBTRACT', s.noise(s.scale(p, (.22, .06, 1)), 1., 5, .62, dist=1.6), .5), 1.7)), .22, .85), s.smooth(mud, .02, .3)); c = s.mix(mk, c, s.mix(w2, (.10, .13, .13), (.25, .265, .255)))
+    r = s.n('ShaderNodeValToRGB', {0: dep}); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.16, .46, .38, 1); e[1].position = 1; e[1].color = (.006, .135, .170, 1)
+    for q, cc in ((.12, (.05, .34, .33, 1)), (.4, (.014, .215, .240, 1))): e.new(q).color = cc
+    c = s.mix(s.math('MULTIPLY', s.smooth(w1, .40, .75), .16), r.outputs[0], (.05, .38, .37)); mk = s.math('MULTIPLY', s.smooth(s.math('ADD', mud, s.math('MULTIPLY', s.math('SUBTRACT', s.noise(s.scale(p, (.22, .06, 1)), 1., 5, .62, dist=1.6), .5), 1.7)), .22, .85), s.smooth(mud, .02, .3)); c = s.mix(mk, c, s.mix(w2, (.10, .13, .13), (.25, .265, .255)))
     al = s.math('SUBTRACT', 1., s.math('EXPONENT', s.math('MULTIPLY', dep, -7.)), clamp=True); al = s.math('MAXIMUM', s.math('ADD', .25, s.math('MULTIPLY', al, .75)), mk)
     body = s.n('ShaderNodeMixShader', {0: al, 1: s.n('ShaderNodeBsdfTransparent', {0: (.62, .93, .90, 1)}).outputs[0], 2: s.n('ShaderNodeBsdfDiffuse', {0: c, 'Normal': nb}).outputs[0]}).outputs[0]
     sh = s.n('ShaderNodeMixShader', {0: s.math('MULTIPLY', s.n('ShaderNodeFresnel', {'IOR': 1.33, 'Normal': nb}).outputs[0], .9), 1: body, 2: s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': .09, 'Normal': nb}).outputs[0]}).outputs[0]
@@ -35,10 +35,14 @@ def build():
     M['bwater'] = s.out(s.n('ShaderNodeMixShader', {0: lp.outputs['Is Camera Ray'], 1: sd, 2: sh}).outputs[0])
     def pl(n, c, r=.45, me=0., spec=.5, em=None, es=0.): s = Sh(n); M[n] = s.out(s.bsdf(c, r, me, spec=spec, emit=em, es=es))
     s = Sh('cab_y'); c = s.mix(s.math('MULTIPLY', s.smooth(s.noise(s.objco(), 1.5, 5, .65), .5, .75), .5), (.80, .36, .02), (.30, .19, .09)); M['cab_y'] = s.out(s.bsdf(c, .42))
+    for n_, a_, b_ in (('palash', (.55, .09, .008), (.95, .26, .015)), ('gulmohar', (.45, .02, .01), (.85, .07, .02)), ('cassia', (.60, .13, .22), (.90, .34, .42))):
+        s = Sh(n_); c = s.mix(s.noise(s.objco(), 2.6, 1), a_, b_); M[n_] = s.out(s.n('ShaderNodeMixShader', {0: .35, 1: s.n('ShaderNodeBsdfDiffuse', {0: c}).outputs[0], 2: s.n('ShaderNodeBsdfTranslucent', {0: c}).outputs[0]}).outputs[0], simple=b_)
+    pl('egret', (.9, .9, .88), .6, em=(1, .97, .92), es=.45)
+    pl('redl', (1, .1, .05), .4, em=(1, .04, .02), es=18.)
     pl('crane_y', (.85, .45, .02), .45); pl('glass', (.02, .035, .045), .06, 0, .9); pl('tyre', (.022, .021, .020), .85); pl('vest', (.95, .25, .02), .7); pl('helmet', (.95, .75, .03), .35); pl('jeans', (.05, .07, .13), .8); pl('hose', (.03, .16, .45), .45); pl('gate_red', (.55, .05, .025), .4); pl('lampw', (1, 1, 1), .3, em=(1., .72, .38), es=22.); pl('head', (1, 1, 1), .3, em=(1., .92, .75), es=9.); pl('load', (.26, .20, .15), .95)
     for i, cc in enumerate(((.62, .56, .48), (.52, .40, .30), (.45, .48, .50), (.68, .60, .42))):
         s = Sh(f'bld{i}'); p = s.pos(); fl = s.n('ShaderNodeVectorMath', {0: s.scale(p, (1 / 3.2, 1 / 3.2, 1 / 3.3))}, operation='FLOOR').outputs[0]; fr = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeVectorMath', {0: s.scale(p, (1 / 3.2, 1 / 3.2, 1 / 3.3))}, operation='FRACTION').outputs[0]}); rn = s.n('ShaderNodeTexWhiteNoise', {'Vector': fl}); nz = s.n('ShaderNodeSeparateXYZ', {0: s.n('ShaderNodeNewGeometry').outputs['Normal']})
         def band(v, a, b): return s.math('MULTIPLY', s.math('GREATER_THAN', v, a), s.math('LESS_THAN', v, b))
-        u = s.n('ShaderNodeMix', {0: s.math('GREATER_THAN', s.math('ABSOLUTE', nz.outputs[0]), .5), 2: fr.outputs[0], 3: fr.outputs[1]}, data_type='FLOAT').outputs[0]; win = s.math('MULTIPLY', s.math('MULTIPLY', band(u, .30, .70), band(fr.outputs[2], .34, .76)), s.math('LESS_THAN', s.math('ABSOLUTE', nz.outputs[2]), .5)); lit = s.math('MULTIPLY', win, s.math('GREATER_THAN', rn.outputs[0], .36)); wc = s.mix(s.smooth(s.n('ShaderNodeSeparateColor', {0: rn.outputs[1]}).outputs[1], .75, .8), (1., .55, .20), (.85, .92, 1.))
-        M[f'bld{i}'] = s.out(s.bsdf(s.mix(win, cc, (.03, .035, .04)), .7, emit=wc, es=s.math('MULTIPLY', lit, 4.)))
+        u = s.n('ShaderNodeMix', {0: s.math('GREATER_THAN', s.math('ABSOLUTE', nz.outputs[0]), .5), 2: fr.outputs[0], 3: fr.outputs[1]}, data_type='FLOAT').outputs[0]; win = s.math('MULTIPLY', s.math('MULTIPLY', band(u, .30, .70), band(fr.outputs[2], .34, .76)), s.math('LESS_THAN', s.math('ABSOLUTE', nz.outputs[2]), .5)); lit = s.math('MULTIPLY', win, s.math('GREATER_THAN', rn.outputs[0], .36)); wc = s.mix(s.smooth(s.n('ShaderNodeSeparateColor', {0: rn.outputs[1]}).outputs[1], .75, .8), (1., .50, .17), (1., .80, .55))
+        M[f'bld{i}'] = s.out(s.bsdf(s.mix(win, cc, (.03, .035, .04)), .7, emit=wc, es=s.math('MULTIPLY', lit, 2.8)))
     return M
