@@ -99,6 +99,11 @@ def image(p, nc=False):
         if nc: im.colorspace_settings.name = 'Non-Color'
     return _img[p]
 
+VALS = {}
+def drive(name, v):
+    for nd in VALS.get(name, []):
+        if abs(nd.outputs[0].default_value - v) > 1e-7: nd.outputs[0].default_value = v
+
 class Sh:
     def __init__(s, name):
         s.mat = bpy.data.materials.new(name); s.mat.use_nodes = True
@@ -111,6 +116,9 @@ class Sh:
             if isinstance(v, bpy.types.NodeSocket): s.t.links.new(v, sk)
             elif v is not None: sk.default_value = v
         return nd
+    def val(s, name, v=0.):
+        """a number the frame loop can change without touching any mesh"""
+        nd = s.n('ShaderNodeValue'); nd.outputs[0].default_value = v; VALS.setdefault(name, []).append(nd); return nd.outputs[0]
     def math(s, op, a, b=None, c=None, clamp=False):
         i = {0: a}
         if b is not None: i[1] = b

@@ -2,10 +2,15 @@
 import sys, os, argparse, math, time, bpy, bmesh, numpy as np
 from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=48); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=48); ap.add_argument('--frames'); ap.add_argument('--budget', type=float, default=1e9); a = ap.parse_args()
 from common import fbm, ss, lerp; from big import *; from mesh import *; import bigmat, props, rocks, kit
 from materials import M
-RS = np.random.RandomState; T0 = time.time()
+PL = []; _pl = kit.place
+def _log(objs, loc, rz=0., pitch=0., s=1.):      # every placed prop is remembered so the frame loop can move it
+    o = _pl(objs, loc, rz, pitch, s); PL.append(dict(kind=objs[0].name.split('.')[0], obs=o, base=[c.matrix_world.copy() for c in o], loc=np.array(loc, float), rz=rz, s=s)); return o
+kit.place = _log; from timeline import DUR
+RS = np.random.RandomState; ANIM = bool(a.frames); UPD = []      # UPD: functions of the shot's own time in seconds, called before every frame
+T0 = time.time()
 # lvl: (upstream, downstream) water level, None = dry between cofferdams;  sun = (elevation, azimuth the light comes from, 0 = +y, 90 = +x)
 SHOTS = {
  '1_stones': dict(cam=((-10, -86, 21), (4, 60, 4)), fov=60, lvl=(0, 0), sun=(30, 262), ter={}),
@@ -18,6 +23,12 @@ SHOTS = {
  '8_lake': dict(cam=((-120, -330, 212), (8, 70, 44)), fov=60, lvl=(94, 0), sun=(36, 232), ter=dict(site=1)),
  '9_city': dict(cam=((-14, -800, 190), (0, -120, 34)), fov=50, lvl=(94, 0), sun=(3, 285), ter=dict(site=1), night=True),
 }
+SHOTS.update({      # extra animation shots
+ '3a_portal': dict(cam=((36, 262, 62), (134, 118, 8)), fov=50, lvl=(0, 0), sun=(38, 325), ter=dict(site=1, approach=1, plug=1)),
+ '4a_closing': dict(cam=((-46, 158, 50), (8, 58, 2)), fov=54, lvl=(1.5, 0), sun=(40, 300), ter=dict(site=1, approach=1)),
+ '8a_gate': dict(cam=((62, 196, 34), (134, 120, 13)), fov=52, lvl=(4.5, None), sun=(38, 325), ter=dict(site=1, approach=1, up=1, dn=1)),
+ '9a_turbine': dict(cam=((9, -15, -487), (-.6, 0, -501)), fov=56, lvl=(0, 0), sun=(38, 325), ter={}),
+})
 K = a.shot; S = SHOTS[K]; TER = S['ter']; cut = S.get('cut'); night = S.get('night'); built = K in ('7_pressure', '8_lake', '9_city')
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; bigmat.build(); H = lambda x, y: terrain(x, y, **TER)
 
@@ -45,7 +56,7 @@ for k_, y0, w_ in (('up', UC, 38), ('dn', DC, 28)):
     if TER.get(k_): fill = np.maximum(fill, ss(w_ + 3, w_ - 3, np.abs(Y - y0)) * (d < 4))
 near = np.exp(-np.maximum(d, 0) / 14); bedm = ss(3.5, .5, d) * (1 - fill) * ss(1700, 1550, Y); road = site * ss(11, 13.5, d + 5 * 0) * ss(29, 26, d) * ss(.7, .3, slp)
 dirt = np.clip(np.maximum(road, fill * .75) + site * .55 * ss(60, 20, d) * (d > 0) + (S.get('dry', 0)) * .55 * ss(2, -4, d) * ss(DC, DC + 20, Y) * ss(UC, UC - 20, Y), 0, 1)
-if TER.get('approach'): m = (ap_a > -120) & (ap_a < 60) & (np.abs(ap_c) < 75) & (d > 2); dirt = np.where(m, .25, dirt)
+if TER.get('approach'): m = (ap_a > -120) & (ap_a < 60) & (np.abs(ap_c) < 75) & (d > 2); dirt = np.where(m, .9 if K == '3a_portal' else .25, dirt)
 rock = np.clip(ss(.95, 1.5, slp) * (1 - .6 * road) + fill * .5 * ss(.3, .5, slp), 0, 1); wet = ss(2.2, .2, Z - np.where(S.get('dry') and 1, np.where((Y < UC) & (Y > DC), -8.5, wl), wl)) * (d < 25)
 q = lambda f, o, sd: np.clip(.5 + .5 * fbm(X * f, Y * f, o, sd), 0, 1)[..., None]; C = lambda *c: np.array(c); g = lerp(C(.030, .085, .012), C(.12, .20, .026), q(.03, 5, 201)); g = lerp(g, C(.018, .055, .009), ss(.4, .62, q(.11, 4, 202)))
 F = grid_faces(len(ys), len(xs)); hole = np.zeros(len(F), bool)
@@ -57,23 +68,33 @@ def river():
     Lu, Ld = S['lvl']; ox = spaced(-620 if Lu > 10 else -190, 620 if Lu > 10 else 190, 1., -86, 86, 1.05, 6); wy = spaced(-1300, 1800, 1., -140, 210, 1.03, 12); OX, WY = np.meshgrid(ox, wy); WX = xc(WY) + OX
     if cut is not None: WX = np.minimum(WX, cut)
     x, y = WX.ravel(), WY.ravel(); tz = H(x, y); gap = (y < 10) & (y > -88) if built else ((y < UC) & (y > DC) if TER.get('up') else np.zeros(len(x), bool)); z = np.where(y > 0, Lu, 0 if Ld is None else Ld).astype(float); dep = np.maximum(z - tz, 0)
-    foam = np.zeros(len(x)); mud = np.zeros(len(x)); spd = np.full(len(x), .5); dd = rd(x, y); foam += .35 * ss(-7, 0, dd) * (Lu < 10) + .5 * ss(.35, .75, fbm(x / 14, y / 45, 3, 7)); fa = np.stack([x * .16, y * .055, 0 * x], 1)
-    if K == '4_river_turns':
+    foam = np.zeros(len(x)); mud = np.zeros(len(x)); arr = np.zeros(len(x)); spd = np.full(len(x), .5); dd = rd(x, y); foam += .35 * ss(-7, 0, dd) * (Lu < 10) + .5 * ss(.35, .75, fbm(x / 14, y / 45, 3, 7)); fa = np.stack([x * .16, y * .055, 0 * x], 1)
+    if K in ('4_river_turns', '8a_gate'):
         from scipy.interpolate import CubicSpline
         P = np.array([(0, 900), (-6, 420), (-4, 300), (4, 235), (40, 208), (134 - 38, 160), (134, 120), (162, 90)], float); u = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; ug = np.arange(0, u[-1], 1.5); c = CubicSpline(u, P)(ug); from scipy.spatial import cKDTree; dn, i = cKDTree(c).query(np.stack([x, y], 1)); tg = np.gradient(c, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]; nn = (x - c[i, 0]) * -tg[i, 1] + (y - c[i, 1]) * tg[i, 0]
         e = u[-2] - ug[i]; w_ = lerp(25, 82, ss(50, 230, e)); fa = np.stack([nn / w_ * 5.5, ug[i] * .055, 0 * x], 1); core = ss(1.05, .55, np.abs(nn) / w_); fast = ss(230, 30, e); foam = np.clip(core * fast * .75 + .35 * ss(-6, 0, dd) + .6 * fast * ss(.5, .95, np.abs(nn) / w_) * core + .5 * ss(45, 5, e) * core, 0, 1.); spd = .3 + .7 * core * fast; z += core * fast * (.9 * fbm(nn / 4, ug[i] / 9, 3, 5)) - 2.6 * ss(70, 0, e) * core
         ed = ss(1, 7, np.abs(y - UC)); foam *= ed
+        arr = np.clip((235 - e) / 235, 0, 1) * 1.7 * (K == '4_river_turns')
     elif K == '2_washaway':
-        k = ss(5, -3, y); w_ = 3.4 + .10 * np.maximum(-y + 4, 0); cx_ = .10 * np.minimum(y, 0) - 1.2 * np.sin(y / 13.); mud = np.exp(-((x - cx_) / w_)**2) * k * (1.0 - .6 * ss(5, 75, -y)); r = np.hypot((x - 0) / 6.5, (y - 3) / 5); foam = np.maximum(foam, .95 * np.exp(-((r - 1) / .28)**2)); v = np.abs(np.abs(x) - 5.5 - .33 * np.maximum(4 - y, 0)); foam = np.maximum(foam, .5 * np.exp(-(v / 1.6)**2) * ss(9, 3, y) * ss(-45, 0, y)); z += .55 * np.exp(-((r - 1.05) / .3)**2) * ss(-2, 5, y) + .25 * fbm(x / 3, y / 5, 3, 6)
+        k = ss(5, -3, y); w_ = 3.4 + .10 * np.maximum(-y + 4, 0); cx_ = .10 * np.minimum(y, 0) - 1.2 * np.sin(y / 13.); arr = np.maximum(4 - y, 0) / 34.; mud = np.exp(-((x - cx_) / w_)**2) * k * (1.0 - .6 * ss(5, 75, -y)); r = np.hypot((x - 0) / 6.5, (y - 3) / 5); foam = np.maximum(foam, .95 * np.exp(-((r - 1) / .28)**2)); v = np.abs(np.abs(x) - 5.5 - .33 * np.maximum(4 - y, 0)); foam = np.maximum(foam, .5 * np.exp(-(v / 1.6)**2) * ss(9, 3, y) * ss(-45, 0, y)); z += .55 * np.exp(-((r - 1.05) / .3)**2) * ss(-2, 5, y) + .25 * fbm(x / 3, y / 5, 3, 6)
+    elif K == '1_stones' and ANIM: pass
     elif K == '1_stones':
         for (cx_, cy_, rr, am) in SPL: r = np.hypot(x - cx_, y - cy_); foam = np.maximum(foam, am * (np.exp(-((r - rr) / 1.1)**2) + .7 * np.exp(-((r - rr * 1.8) / .7)**2) + .8 * (r < rr))); z += am * (.55 * np.exp(-((r - rr) / .8)**2) + .22 * np.cos((r - rr) * 1.6) * np.exp(-np.abs(r - rr) / 5))
         z += .28 * fbm(x / 6, y / 11, 3, 6)
     elif built and cut is None: k = (night is not None) * np.exp(-(np.maximum(np.abs(x) - 42, 0) / 9)**2) * ss(-300, -125, y) * (y < 0); foam = np.maximum(foam * (y < 0), 1.1 * k); z += k * .9 * fbm(x / 5, y / 6, 3, 5)
-    z = np.where(gap | (dep <= 0) & (tz > z + 6), tz - 5, z); Fw = grid_faces(len(wy), len(ox)); al = (x[Fw].max(1) - x[Fw].min(1) > 1e-4) & (rd(x, y)[Fw].min(1) < (620 if Lu > 10 else 25) if True else True); al &= ~gap[Fw].any(1)
+    pa_, pc_ = portal_ac(x, y); inb = (pa_ > -4) & (pa_ < 75) & (np.abs(pc_) < TR + 1.5) if K in ('4_river_turns', '8a_gate') else np.zeros(len(x), bool)      # water carries on into the tunnel
+    z = np.where((gap | (dep <= 0) & (tz > z + 6)) & ~inb, tz - 5, z); Fw = grid_faces(len(wy), len(ox)); al = (x[Fw].max(1) - x[Fw].min(1) > 1e-4) & (rd(x, y)[Fw].min(1) < (620 if Lu > 10 else 25) if True else True); al &= ~gap[Fw].any(1)
     al |= (dep[Fw].max(1) > 0) & ~gap[Fw].any(1) & (x[Fw].max(1) - x[Fw].min(1) > 1e-4)
     al &= y[Fw].max(1) < 1720
-    if K == '3_tunnel': aa, cc = portal_ac(x, y); al &= ~((aa > -66) & (np.abs(cc) < 70))[Fw].any(1)
-    raw_mesh('river', np.stack([x, y, z], 1), Fw[al], M['bwater'], True, {'fa': (fa, 'FLOAT_VECTOR'), 'wd': (np.stack([foam, np.clip(dep / 9, 0, 1), spd], 1), 'FLOAT_COLOR'), 'mud': (mud, 'FLOAT')})
+    if inb.any(): al |= inb[Fw].all(1); al &= ~((pa_ > 5) & ~inb & (rd(x, y) > 0) & (np.abs(pc_) < 60))[Fw].any(1); dep = np.where(inb, 9., dep)
+    if K in ('3_tunnel', '3a_portal'): aa, cc = portal_ac(x, y); al &= ~((aa > -66) & (np.abs(cc) < 70))[Fw].any(1)
+    if K == '2_washaway': arr = np.where(np.hypot(x, y - 3) < 9.5, 0, arr)
+    if K == '4a_closing': g_ = np.exp(-(np.maximum(np.abs(x - 4) - 26, 0) / 8)**2); foam = np.maximum(foam, g_ * ss(82, 58, y) * ss(-70, 40, y) * 1.05)
+    if K == '1_stones' and ANIM: al &= ~((np.abs(x[Fw].mean(1) + 1) < 35) & (y[Fw].mean(1) > -60) & (y[Fw].mean(1) < 34))
+    yc_ = y[Fw].mean(1); cut_ = UC if K == '4a_closing' else 0 if built else None
+    for nm_, sel in ((('riverU', al & (yc_ > cut_)), ('riverD', al & (yc_ <= cut_))) if cut_ is not None else (('river', al),)):
+        if sel.any(): RIV[nm_] = raw_mesh(nm_, np.stack([x, y, z], 1), Fw[sel], M['bwater'], True, {'fa': (fa, 'FLOAT_VECTOR'), 'wd': (np.stack([foam, np.clip(dep / 9, 0, 1), spd], 1), 'FLOAT_COLOR'), 'mud': (mud, 'FLOAT'), 'arr': (arr, 'FLOAT')})
+RIV = {}
 SPL = [(-6.5, -14, 3.6, 1.), (3.2, -4, 2.4, .55)]
 river()
 if TER.get('approach') and not K == '4_river_turns' and S['lvl'][0] < 10 and K != '3_tunnel': pass
@@ -115,10 +136,10 @@ FALLS = [] if cut is not None or night else [(s_, y_, w_) for s_, y_, w_ in ((1,
 for s_, y_, w_ in FALLS: ok &= ~((np.sign(x - xc(y)) == s_) & (np.abs(y - y_) < w_ * .8 + 9) & (dd < 190))
 for i_, (s_, y_, w_) in enumerate(FALLS):      # cascades down the valley sides
     dn_ = np.linspace(-3, 170, 150); cr_ = np.linspace(-1, 1, 14); DN, CR_ = np.meshgrid(dn_, cr_, indexing='ij'); hw_ = w_ * (.62 - .25 * DN / 170); fy = y_ + 4 * np.sin(DN / 23 + i_) + CR_ * hw_; fx = xc(fy) + s_ * (hw(fy) + DN); mid = H(xc(fy[:, 6]) + s_ * (hw(fy[:, 6]) + dn_), fy[:, 6]); fz = np.maximum(H(fx, fy) + .8, mid[:, None] + 1.1 - .9 * CR_**2) + .5 * fbm(DN / 3, CR_ * 3 + i_ * 9, 3, 5)
-    raw_mesh('fall', np.stack([fx, fy, np.maximum(fz, S['lvl'][0] - .5)], -1).reshape(-1, 3), grid_faces(150, 14), M['rush'], True, {'st': (np.stack([CR_ * w_ / 5, -DN / 3.2, np.full(DN.shape, .85)], -1).reshape(-1, 3), 'FLOAT_VECTOR')})
+    raw_mesh('fall', np.stack([fx, fy, np.maximum(fz, 4 if ANIM and K == '8_lake' else S['lvl'][0] - .5)], -1).reshape(-1, 3), grid_faces(150, 14), M['rush'], True, {'st': (np.stack([CR_ * w_ / 5, -DN / 3.2, np.full(DN.shape, .85)], -1).reshape(-1, 3), 'FLOAT_VECTOR')})
 if cut is None:      # the great falls at the head of the valley, facing the camera
     for i_, (x_, w_) in enumerate(((-150, 34), (30, 60), (170, 40))):
-        yy = np.linspace(1660, 2230, 260); cr_ = np.linspace(-1, 1, 16); YY, CR_ = np.meshgrid(yy, cr_, indexing='ij'); xx = x_ + float(xc(1750)) + CR_ * w_ / 2; zz = np.maximum(H(xx, YY), H(np.full_like(yy, x_ + float(xc(1750))), yy)[:, None]) + 2.5; raw_mesh('greatfall', np.stack([xx, YY - 3, np.maximum(zz, S['lvl'][0] - 1)], -1).reshape(-1, 3), grid_faces(260, 16), M['rush'], True, {'st': (np.stack([CR_ * w_ / 14, zz / 9, np.full(YY.shape, .95)], -1).reshape(-1, 3), 'FLOAT_VECTOR')}); ok &= ~((np.abs(x - x_ - float(xc(1750))) < w_ * .7) & (y > 1600))
+        yy = np.linspace(1660, 2230, 260); cr_ = np.linspace(-1, 1, 16); YY, CR_ = np.meshgrid(yy, cr_, indexing='ij'); xx = x_ + float(xc(1750)) + CR_ * w_ / 2; zz = np.maximum(H(xx, YY), H(np.full_like(yy, x_ + float(xc(1750))), yy)[:, None]) + 2.5; raw_mesh('greatfall', np.stack([xx, YY - 3, np.maximum(zz, 4 if ANIM and K == '8_lake' else S['lvl'][0] - 1)], -1).reshape(-1, 3), grid_faces(260, 16), M['rush'], True, {'st': (np.stack([CR_ * w_ / 14, -zz / 9, np.full(YY.shape, .95)], -1).reshape(-1, 3), 'FLOAT_VECTOR')}); ok &= ~((np.abs(x - x_ - float(xc(1750))) < w_ * .7) & (y > 1600))
 nearc = np.hypot(x - CP[0], y - CP[1]) > 28; ok &= nearc; bl_ = q.rand(n) < .045 + .10 * (fbm(x / 60, y / 60, 2, 333) > .3); fs = q.uniform(.75, 1.3, n); PT = np.stack([x, y, z - .5], 1)
 ft = [props.tree(f'fl{i}', 40 + i, 11, 11, M[m], M['bark'], 1900, 11, .62) for i, m in enumerate(('palash', 'gulmohar', 'cassia'))]
 for o in ft: o.location = (0, 0, -900)
@@ -155,7 +176,8 @@ def wallP(h): return [(10, -14), (YD(-14), -14)] + ([(YD(h), h)] if h <= CR - 8 
 OG = [(y_, z_ + DZ) for y_, z_ in ((10, 44), (8.5, 48), (6, 50), (2.5, 49.4), (-2, 46.6), (-6, 42.8))] + [(YD(z) + .4, z) for z in np.linspace(38 + DZ, 8, 10)] + [(y_ + DY, z_) for y_, z_ in ((-37.5, 4.4), (-41, 2.4), (-45, 1.8), (-49, 2.6), (-52.5, 4.2))]
 def sheet(x0, x1, gate=1.):
     P = np.array(OG[1:], float); T_ = np.gradient(P, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; nr = np.stack([T_[:, 1], -T_[:, 0]], 1) * -1; nr[nr[:, 1] < 0] *= -1; P = P + nr * 1.1; e = P[-1]; tt = np.linspace(.12, 2.2, 22); jet = np.stack([e[0] - 17 * tt, e[1] + 7 * tt - 4.9 * tt * tt], 1); P = np.vstack([P, jet[jet[:, 1] > -1.5]]); u = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; g_ = np.arange(0, u[-1], .8); Q = np.stack([np.interp(g_, u, P[:, i]) for i in (0, 1)], 1); xx = np.linspace(x0, x1, 30); XX, G = np.meshgrid(xx, g_); jy = ss(120, 155, G); rip = .35 * fbm(XX / 1.3, G / 5, 3, 5) * (1 + 3 * jy); V = np.stack([XX + (XX - (x0 + x1) / 2) * .12 * jy, np.repeat(Q[:, :1], 30, 1), np.repeat(Q[:, 1:], 30, 1) + rip], -1)
-    raw_mesh('sheet', V.reshape(-1, 3), grid_faces(len(g_), 30), M['rush'], True, {'st': (np.stack([(XX / 3.2).ravel(), (G / 4.5).ravel(), np.clip(.35 + G / 140, 0, 1).ravel()], 1), 'FLOAT_VECTOR')})
+    return raw_mesh('sheet', V.reshape(-1, 3), grid_faces(len(g_), 30), M['rush'], True, {'st': (np.stack([(XX / 3.2).ravel(), (G / 4.5).ravel(), np.clip(.35 + G / 140, 0, 1).ravel()], 1), 'FLOAT_VECTOR')})
+SHEETS = []; GATES = []; ACT = []; FORMS = []
 def dam(done):
     for i in range(29):      # twelve wall blocks, five spillway doors, twelve wall blocks
         sp = 12 <= i < 17; x0 = -E + 15 * i if i < 12 else -SP + 18 * (i - 12) if sp else SP + 15 * (i - 17); x1 = x0 + (18 if sp else 15)
@@ -166,14 +188,14 @@ def dam(done):
         if not done: hgt = HS[i]; slab(x0 + .1, x1 - .1, wallP(hgt)); continue
         slab(x0 + .05, x1 - .05, [(10, -14), (-58 + DY, -14), (-58 + DY, 1), (-54.5 + DY, 3.5)] + OG[::-1] if sp else wallP(CR))
         if sp: 
-            if night: sheet(x0 + 1.6, x1 - 1.6)
+            if night: SHEETS.append(sheet(x0 + 1.6, x1 - 1.6))
     if not done: return
     mb = MB()
     if cut is None:
         for x in np.arange(-SP, SP + 1, 18.): prism_x(mb, x - 1.6, x + 1.6, [(12, 40 + DZ), (12, 63 + DZ), (-6, 63 + DZ), (-10, 52 + DZ), (-8, 42 + DZ)]); 
         for s in (-1, 1): prism_x(mb, s * (SP + 1.6) - .9, s * (SP + 1.6) + .9, [(2, 52 + DZ), (-8, 48 + DZ), (-44 + DY, 9), (-56 + DY, 9), (-56 + DY, -8), (-20, -8)])
         for i, x in enumerate(np.arange(-36, 37, 18.)):      # the five doors
-            up = 9.5 if night else 0; V = [(xx, 3.5 + 3.5 * math.cos(t_) , 55 + DZ + up + 5.6 * math.sin(t_)) for t_ in np.linspace(-1.2, 1.2, 9) for xx in (x - 7.4, x + 7.4)]; mb.add(V, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(8)], M['gate_red']); [mb.box((x, 3.2 + 3.5 * math.cos((k - 2) * .5) - .1, 55 + DZ + up + 5.6 * math.sin((k - 2) * .5)), (14.8, .7, .5), M['gate_red']) for k in range(5)]
+            up = 9.5 if night and not ANIM else 0; mg_ = mb; mb = MB(); V = [(xx, 3.5 + 3.5 * math.cos(t_) , 55 + DZ + up + 5.6 * math.sin(t_)) for t_ in np.linspace(-1.2, 1.2, 9) for xx in (x - 7.4, x + 7.4)]; mb.add(V, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(8)], M['gate_red']); [mb.box((x, 3.2 + 3.5 * math.cos((k - 2) * .5) - .1, 55 + DZ + up + 5.6 * math.sin((k - 2) * .5)), (14.8, .7, .5), M['gate_red']) for k in range(5)]; GATES.append(mb.obj('gate')); mb = mg_
         mb.box((0, 6, CR + 1.4), (2 * SP + 4, 8, 1.2), M['bigcon'])
         for x in np.arange(-36, 37, 18): mb.box((x, 9, CR + 5.5), (7, 4, 6), M['plaster_white']); mb.box((x, 9, CR + 8.8), (8, 5, .6), M['paint_red'])
         for x in np.r_[np.arange(-E + 2, -SP - 2, 11.), np.arange(SP + 3, E, 11.)]: mb.cyl((x, 3, CR), (x, 3, CR + 5), .09, M['steel_dark'], 6); mb.box((x, 4, CR + 5), (.4, 1.8, .2), M['lampw' if night else 'white'])
@@ -185,25 +207,27 @@ def dam(done):
     if cut is None: kit.logo((-86, YD(76) - .9 , 76), 40, (1, 0, 0), (0, .615, .788))
 def prism_x(mb, x0, x1, P): n = len(P); mb.add([(x0, y, z) for y, z in P] + [(x1, y, z) for y, z in P], [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], M['bigcon'])
 if built: dam(True)
-elif K == '6_rising': dam(False)
+elif K == '6_rising' and not ANIM: dam(False)
 
 # ---------------------------------------------------------------- shot dressing
 def pt(x, y, up=0.): return (x, y, float(H(x, y)) + up)
 drops = lod(rocks.river_boulder(0).data, 'drop', 60, M['drops'])
-def spray(P, r, seed=0): inst(f'spray{seed}', [drops], np.asarray(P, float), np.asarray(r, float), 1., seed)
+def spray(P, r, seed=0):
+    if ANIM: return
+    inst(f'spray{seed}', [drops], np.asarray(P, float), np.asarray(r, float), 1., seed)
 def crown(cx_, cy_, R0, h, n, seed):
     q = RS(seed); t_ = q.uniform(0, 6.28, n); u = q.rand(n)**.8; r = R0 * (1 + .75 * u) + q.normal(0, .25, n) * R0 * .35; z = h * 3.6 * u * (1 - u * .72) * q.rand(n)**1.6 * (.75 + .9 * fbm(np.cos(t_) * 2.2 + seed, np.sin(t_) * 2.2, 3, 5)); spray(np.stack([cx_ + r * np.cos(t_), cy_ + r * np.sin(t_), z], 1), .012 + .085 * q.rand(n)**4, seed)
-if K == '1_stones':
+if K == '1_stones' and not ANIM:
     for i, (p, r, ro) in enumerate((((-6.5, -14, .5), (2.5, 2.2, 2.0), (0, .2, 1)), ((3.2, -4, 2.6), (2.5, 2.1, 2.2), (.4, .3, 2)), ((-1.2, -20, 13.5), (2.4, 2.1, 2.1), (.9, .5, .4)))):
         o = rocks.river_boulder(i); o.location = p; o.scale = r; o.rotation_euler = ro
     crown(-6.5, -14, 2.7, 3.8, 26000, 1); crown(3.2, -4, 1.9, 1.7, 11000, 2); kit.place(kit.boat(), (17, 52, .15), 2.3, s=1.5)
 if K == '2_washaway':
-    me = rocks.river_boulder(2); me.location = (0, 3, -.6); me.scale = (4.6, 4.2, 2.9); me.data.materials.clear(); me.data.materials.append(M['fresh']); q = RS(3); mb = MB(); mb.lathe((0, 3, 15.4), (0, 3, 20.2), [(0, .75), (1.5, 2.1), (4.4, 2.2), (4.8, 2.25), (4.8, 2.0), (3.6, 1.9)], M['cab_y'], 28); mb.torus((0, 3, 20.1), (0, 0, 1), 2.22, .14, M['steel_dark'])
+    me = MOUND = rocks.river_boulder(2); me.location = (0, 3, -.6); me.scale = (4.6, 4.2, 2.9); me.data.materials.clear(); me.data.materials.append(M['fresh']); q = RS(3); mb = MB(); mb.lathe((0, 3, 15.4), (0, 3, 20.2), [(0, .75), (1.5, 2.1), (4.4, 2.2), (4.8, 2.25), (4.8, 2.0), (3.6, 1.9)], M['cab_y'], 28); mb.torus((0, 3, 20.1), (0, 0, 1), 2.22, .14, M['steel_dark'])
     for s in (-1, 1): mb.cyl((s * 2, 3, 20), (0, 3, 24), .09, M['steel_dark'], 6)
     mb.cyl((0, 3, 24), (0, 3, 60), .12, M['steel_dark'], 6); mb.box((0, 3, 24.2), (.9, .7, 1.2), M['paint_red']); mb.obj('bucket'); v_ = np.array([-20, -43.]); v_ /= np.hypot(*v_); kit.logo((v_[0] * 2.28, 3 + v_[1] * 2.28, 18.6), 2.7, (-v_[1], v_[0], 0))
     zz = np.linspace(15.6, 1.4, 60); th = np.linspace(0, 2 * np.pi, 33)[:-1]; V = [((.72 + .5 * ss(5, 1.4, z) + .16 * fbm(np.cos(th) * 2 + 5, np.sin(th) * 2 + z * .35, 3, 4)) * np.array([np.cos(th), np.sin(th)])).T for z in zz]; V = np.vstack([np.c_[v + [0, 3], np.full(32, z)] for v, z in zip(V, zz)]); raw_mesh('pour', V, np.array([(i * 32 + j, i * 32 + (j + 1) % 32, (i + 1) * 32 + (j + 1) % 32, (i + 1) * 32 + j) for i in range(59) for j in range(32)]), M['fresh'], True)
     n = 15000; t_ = q.uniform(0, 6.28, n); u = q.rand(n); spray(np.stack([(4.8 + 2.2 * u) * np.cos(t_), 3 + (4.4 + 2 * u) * np.sin(t_), 2.4 * q.rand(n) * 4 * u * (1 - u) * (.4 + .6 * (np.sin(t_) > 0)) * q.rand(n)**.8], 1), .012 + .09 * q.rand(n)**5, 4)
-if K in ('4_river_turns', '5_dry_bed', '6_rising', '3_tunnel'):
+if K in ('4_river_turns', '5_dry_bed', '6_rising', '3_tunnel', '3a_portal', '4a_closing', '8a_gate'):
     T_l, T_t, T_e = kit.truck(0), kit.truck(.72), kit.truck(0, False); E1, E2 = kit.excavator(), kit.excavator(.35, -1.0, -.5, .5); wk = [kit.worker(i, a_) for i, a_ in enumerate((0, .9, .4))]
     def crew(P, seed=0):
         q = RS(seed)
@@ -232,12 +256,12 @@ if K == '6_rising':
     kit.place(E1, pt(-14, -98, .1), 1.2); kit.place(E2, pt(30, -110, .1), 2.2); crew(zip(q.uniform(-66, 66, 60), q.uniform(-116, -92, 60)), 3)
     for x in (-66, -44, -20, 6, 30, 58): kit.place(T_l, (x, -127, 9.1), 0)
     mb = MB()
-    for i, h in enumerate(HS):
+    for i, h in enumerate([] if ANIM else HS):
         x0 = -E + 15 * i if i < 12 else -SP + 18 * (i - 12) if i < 17 else SP + 15 * (i - 17); y0 = YD(h)
         for y, s in ((y0 - .1, 1), (10.1, 1)): wd_ = 18 if 12 <= i < 17 else 15; mb.box((x0 + wd_ / 2, y, h + .8), (wd_ - .4, .2, 2.4), M['wood'])
         for k in range(28): mb.cyl((x0 + 1 + (k % 14) * 1.0, y0 + 2 + (k // 14) * 5, h - .2), (x0 + 1 + (k % 14) * 1.0, y0 + 2 + (k // 14) * 5, h + 2.), .05, M['steel_dark'], 4)
         for k in range(3): kit.place(wk[(i + k) % 3], (x0 + 3 + 4 * k + q.rand(), lerp(y0, 10, q.uniform(.3, .8)), h), q.uniform(0, 6), s=1.08)
-    mb.obj('forms'); kit.logo((-97.5, YD(38) - .8, 38), 14.5, (1, 0, 0), (0, .615, .788))
+    if not ANIM: mb.obj('forms'); kit.logo((-97.5, YD(38) - .8, 38), 14.5, (1, 0, 0), (0, .615, .788))
 if K == '3_tunnel':
     kit.place(E2, W3(47, 2.5, TF + .75), math.atan2(U[1], U[0]) + .5, s=1.05); kit.place(T_l, W3(26, -4.2, TF + .75), math.atan2(U[1], U[0]) ); q = RS(1)
     for a_, c_ in ((58, -3), (60, -4.2), (66, 5.2), (36, 4.5), (78, -5)): kit.place(wk[int(a_) % 3], W3(a_, c_, TF + .75), q.uniform(0, 6))
@@ -253,7 +277,7 @@ if K == '7_pressure':
     mb = MB(); y = np.r_[np.linspace(-340, 420, 800)]; zt = H(np.zeros_like(y), y) + .02; V = np.r_[np.c_[0 * y + .02, y, zt], np.c_[0 * y + .02, y, 0 * y - 110]]; n = len(y); raw_mesh('ground', V, np.array([(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]), M['bearth'], False)
     P = wallP(CR); mb.add([(.06, yy, z) for yy, z in P], [tuple(range(len(P)))], M['bigcut']); mb.obj('cutface'); y = np.linspace(10, 420, 160); zz = np.linspace(0, 1, 40); YY, G = np.meshgrid(y, zz); bt = np.minimum(H(np.zeros_like(y), y) - .3, 91); Zw = 92 + (bt[None] - 92) * G; raw_mesh('secw', np.stack([0 * YY.ravel() + .05, YY.ravel(), Zw.ravel()], 1), grid_faces(40, 160), M['sec_water'], False, {'dep': ((92 - Zw.ravel()) / 104, 'FLOAT'), 'tm': (np.zeros(YY.size), 'FLOAT')})
     for i, z in enumerate((82, 65, 48, 31, 14, -3)):
-        L = 8 + 7.6 * i; w_ = 1.25 + .22 * i; mb = MB(); yy = 11; mb.add([(1.2, yy, z), (1.2, yy + 3.4 + w_, z + 1.5 * w_ + .6), (1.2, yy + 3.4 + w_, z + .55 * w_), (1.2, yy + 4 + L, z + .55 * w_), (1.2, yy + 4 + L, z - .55 * w_), (1.2, yy + 3.4 + w_, z - .55 * w_), (1.2, yy + 3.4 + w_, z - 1.5 * w_ - .6)], [(0, 1, 2, 3, 4, 5, 6)], M['arrow']); o = mb.obj('arrow'); k_ = i / 5; o.color = (1., .62 - .5 * k_, .12 - .1 * k_, 1)
+        L = 8 + 7.6 * i; w_ = 1.25 + .22 * i; mb = MB(); yy = 11; mb.add([(1.2, yy, z), (1.2, yy + 3.4 + w_, z + 1.5 * w_ + .6), (1.2, yy + 3.4 + w_, z + .55 * w_), (1.2, yy + 4 + L, z + .55 * w_), (1.2, yy + 4 + L, z - .55 * w_), (1.2, yy + 3.4 + w_, z - .55 * w_), (1.2, yy + 3.4 + w_, z - 1.5 * w_ - .6)], [(0, 1, 2, 3, 4, 5, 6)], M['arrow']); o = mb.obj('arrow'); ACT.append(o); k_ = i / 5; o.color = (1., .62 - .5 * k_, .12 - .1 * k_, 1)
 if K == '8_lake':
     kit.place(kit.boat(), (-40, 130, 94.1), .5, s=2.2); kit.place(kit.boat(), (48, 260, 94.1), 2.0, s=2.2)
 if night:
@@ -279,7 +303,7 @@ if night:
     for x in (-24, 0, 24): l = bpy.data.lights.new('f', 'SPOT'); l.energy = 2.4e6; l.color = (1, .72, .42); l.spot_size = 1.5; l.shadow_soft_size = 2; o = bpy.data.objects.new('f', l); sc.collection.objects.link(o); o.location = (x * 4.6, -190, 14); o.rotation_euler = (Vector((x * 3.6, -20, 56)) - o.location).to_track_quat('-Z', 'Y').to_euler()
 
 # ---------------------------------------------------------------- egrets crossing the frame
-if K not in ('3_tunnel', '7_pressure', '9_city'):
+if K not in ('3_tunnel', '7_pressure', '9_city', '9a_turbine'):
     mb = MB(); V = [(.42, 0, .02), (-.30, 0, .02), (.34, 1.0, .72), (-.16, .95, .66), (-.30, 2.3, .95), (.34, -1.0, .72), (-.16, -.95, .66), (-.30, -2.3, .95)]; mb.add(V, [(0, 2, 3, 1), (2, 4, 3), (0, 1, 6, 5), (5, 6, 7)], M['egret']); mb.lathe((-1.0, 0, -.02), (1.1, 0, .05), [(0, .02), (.5, .07), (1.0, .11), (1.5, .05), (2.1, .01)], M['egret'], 8); bd = kit.stash([mb.obj('egret')])
     v_ = Vector(CT - CP); L__ = v_.length; v_.normalize(); rt = v_.cross(Vector((0, 0, 1))).normalized(); up_ = rt.cross(v_); q = RS(14); D_ = {'1_stones': 75, '2_washaway': 60}.get(K, 150); hf = D_ * math.tan(math.radians(S['fov'] / 2))
     for i in range(13): s_ = (i % 2) * 2 - 1; r_ = (i + 1) // 2; P = Vector(CP) + v_ * (D_ + 2.2 * r_) + rt * (hf * (.25 if K == '4_river_turns' else -.20) + (s_ * 2.4 * r_ + q.uniform(-.7, .7)) * D_ / 75) + up_ * (hf * (.84 if K == '4_river_turns' else .60) + (-1.5 * r_ + q.uniform(-.5, .5)) * D_ / 75); kit.place(bd, P, math.atan2(rt.y, rt.x) + 1.15 + q.uniform(-.15, .15), q.uniform(-.2, .1), s=.85 * D_ / 75)
@@ -287,6 +311,17 @@ if K not in ('3_tunnel', '7_pressure', '9_city'):
 # ---------------------------------------------------------------- camera and render
 c = bpy.data.cameras.new('cam'); co = bpy.data.objects.new('cam', c); sc.collection.objects.link(co); sc.camera = co; c.sensor_fit = 'VERTICAL'; c.angle = math.radians(S['fov']); c.clip_end = 6000; c.clip_start = .1; P, T = S['cam']; co.location = P; co.rotation_euler = (Vector(T) - Vector(P)).to_track_quat('-Z', 'Y').to_euler()
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x = a.w; r.resolution_y = a.w * 16 // 9; r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'
-y = sc.cycles; y.samples = a.spp; y.use_adaptive_sampling = True; y.adaptive_threshold = .03; y.use_denoising = True; y.denoiser = 'OPENIMAGEDENOISE'; y.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; y.max_bounces = 5; y.diffuse_bounces = 3 if K == '3_tunnel' else 2; y.glossy_bounces = 2; y.transparent_max_bounces = 8; y.caustics_reflective = y.caustics_refractive = False; y.sample_clamp_indirect = 3; y.sample_clamp_direct = 14
+y = sc.cycles; y.samples = a.spp; y.use_adaptive_sampling = True; y.adaptive_threshold = .03; y.adaptive_min_samples = 4; y.use_denoising = True; y.denoiser = 'OPENIMAGEDENOISE'; y.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; y.max_bounces = 5; y.diffuse_bounces = 3 if K == '3_tunnel' else 2; y.glossy_bounces = 2; y.transparent_max_bounces = 8; y.caustics_reflective = y.caustics_refractive = False; y.sample_clamp_indirect = 3; y.sample_clamp_direct = 14
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = 1.0 if night else (.9 if K == '3_tunnel' else .42)
-print('built', round(time.time() - T0, 1), flush=True); r.filepath = os.path.abspath(a.out); bpy.ops.render.render(write_still=True); print('done', round(time.time() - T0, 1))
+print('built', round(time.time() - T0, 1), flush=True)
+def look(P, T): co.location = P; co.rotation_euler = (Vector(T) - Vector(P)).to_track_quat('-Z', 'Y').to_euler()
+if ANIM: exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anim.py')).read(), 'anim.py', 'exec'), globals())
+if not ANIM: r.filepath = os.path.abspath(a.out); bpy.ops.render.render(write_still=True)
+else:
+    r.use_persistent_data = True; os.makedirs(a.out, exist_ok=True)
+    for f in range(*[int(v) for v in a.frames.split(':')]):
+        p = os.path.abspath(f'{a.out}/{K}_{f:04d}.png')
+        if os.path.exists(p): continue
+        if time.time() - T0 > a.budget: break
+        t1 = time.time(); [u(f / 24.) for u in UPD]; t2 = time.time(); y.seed = f + 7; r.filepath = p + '.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p + '.tmp.png', p); print('frame', f, round(t2 - t1, 2), round(time.time() - t2, 2), flush=True)
+print('done', round(time.time() - T0, 1))

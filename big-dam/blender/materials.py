@@ -137,7 +137,7 @@ def build_materials():
     M['water'] = s.out(sh)
     # rushing white water (spillway, jet, falls): attr st = (across, along - moving, foaminess)
     s = Sh('rush'); st = s.attr('st', 'Vector'); sp = s.n('ShaderNodeSeparateXYZ', {0: st})
-    v2 = s.n('ShaderNodeCombineXYZ', {0: s.math('MULTIPLY', sp.outputs[0], 5.5), 1: s.math('MULTIPLY', sp.outputs[1], .42)}).outputs[0]
+    v2 = s.n('ShaderNodeCombineXYZ', {0: s.math('MULTIPLY', sp.outputs[0], 5.5), 1: s.math('MULTIPLY', s.math('SUBTRACT', sp.outputs[1], s.val('RUSH')), .42)}).outputs[0]
     a = s.noise(v2, 1., 4, .62, dist=.6); b = s.noise(s.scale(v2, (3, 2.2, 1)), 1.3, 3, .6)
     k = s.math('ADD', s.math('MULTIPLY', a, .65), s.math('MULTIPLY', b, .35)); fk = s.smooth(s.math('ADD', k, s.math('MULTIPLY', s.math('SUBTRACT', sp.outputs[2], .5), .55)), .43, .62)
     nb = s.bump(k, .8, .16); c = s.mix(fk, (.055, .36, .43), (.86, .94, .96))

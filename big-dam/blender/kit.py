@@ -14,7 +14,9 @@ def logo(c, w, right, up=(0, 0, 1)):
 def place(objs, loc, rz=0., pitch=0., s=1.):
     """linked copies of objs at loc"""
     m = Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(pitch, 4, 'Y') @ Matrix.Scale(s, 4)
-    for o in objs: c = o.copy(); bpy.context.scene.collection.objects.link(c); c.matrix_world = m @ o.matrix_world; c.hide_render = False
+    out = []
+    for o in objs: c = o.copy(); bpy.context.scene.collection.objects.link(c); c.matrix_world = m @ o.matrix_world; c.hide_render = False; out.append(c)
+    return out
 def stash(objs):
     for o in objs: o.hide_render = True
     return objs
