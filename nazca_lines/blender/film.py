@@ -91,10 +91,10 @@ def rise(u, t): e = ez(u * .97 + .03); return (4 * (1 - e), -232 + 100 * e, 26 +
 shot("g_monkey", 4.8, **SP)(above("monkey", ("monkey",), rise, lambda u, t: (lerp(-.42, .22, ez(u)), lerp(.10, .74, ez(u * 1.15)), lerp(24, 44, ez(u))), lambda u: PI / 2 - .62 * ez(u * 1.1), lambda u: .10 - .40 * math.sin(PI * min(u * 1.15, 1)), .10))
 @shot("h_shock", 2.0, **SP)
 def _(L): return cockpit(L, ("monkey",), lambda t: (CEN["monkey"] + V3(-90 + 38 * t, -70, 120), .1, .02, .24 + .05 * t), lambda p, t: p.pose("shock", (t + .15) / 1.3), lambda u, t: ((.30 - .22 * u, .88 - .10 * u, .82), (-.90, .03, .55), 31))
-shot("i_spider", 2.4, **SP)(above("spider", ("spider",), lambda u, t: ((-13, -84 + 9 * u, 122 + 9 * u), (-19, 14, 0), 43 + 2 * u), lambda u, t: (lerp(-1.15, 1.05, u), .74 + .05 * math.sin(3 * u), 47), lambda u: .10 + .10 * u, lambda u: .30))
-shot("j_dog", 2.0, **SP)(above("dog", ("dog",), lambda u, t: ((8 - 9 * u, -78, 112 + 5 * u), (-2, 13, 0), 60), lambda u, t: (lerp(1.2, -1.0, u), .70 + .05 * u, 42), lambda u: PI - .12, lambda u: -.30))
-shot("k_bird", 3.6, **SP)(above("bird", ("bird",), lambda u, t: ((3, -152 + 26 * u, 122 + 22 * u), (3, 14 + 6 * u, 0), 49), lambda u, t: (lerp(-.95, .52, ez(u)), lerp(-.62, .73, u), lerp(23, 58, u)), lambda u: PI / 2 - .30 - .25 * u, lambda u: .22 * math.sin(4 * u + .4)))
-shot("l_condor", 2.2, **SP)(above("condor", ("condor",), lambda u, t: ((10 - 16 * u, -98, 172 + 8 * u), (0, 13, 0), 60), lambda u, t: (lerp(-1.15, .95, u), .78 - .04 * u, 46), lambda u: .12, lambda u: .26))
+shot("i_spider", 2.4, **SP)(above("spider", ("spider",), lambda u, t: ((-13, -84 + 9 * u, 122 + 9 * u), (-19, 14, 0), 47 + 2 * u), lambda u, t: (lerp(-1.15, 1.05, u), .74 + .05 * math.sin(3 * u), 47), lambda u: .10 + .10 * u, lambda u: .30))
+shot("j_dog", 2.0, **SP)(above("dog", ("dog",), lambda u, t: ((8 - 9 * u, -78, 112 + 5 * u), (-2, 13, 0), 65), lambda u, t: (lerp(1.2, -1.0, u), .70 + .05 * u, 42), lambda u: PI - .12, lambda u: -.30))
+shot("k_bird", 3.6, **SP)(above("bird", ("bird",), lambda u, t: ((3, -152 + 26 * u, 122 + 22 * u), (3, 14 + 6 * u, 0), 52), lambda u, t: (lerp(-.95, .52, ez(u)), lerp(-.62, .73, u), lerp(23, 58, u)), lambda u: PI / 2 - .30 - .25 * u, lambda u: .22 * math.sin(4 * u + .4)))
+shot("l_condor", 2.2, **SP)(above("condor", ("condor",), lambda u, t: ((10 - 16 * u, -98, 172 + 8 * u), (0, 13, 0), 64), lambda u, t: (lerp(-1.15, .95, u), .78 - .04 * u, 46), lambda u: .12, lambda u: .26))
 # ------------------------------------------------------------------ two thousand years ago
 class People:
     def __init__(s, cast, size=1.):
@@ -162,7 +162,7 @@ def _(L):
     desert(("mark",)); p = Bi(); c = CEN["mark"]; p.root.scale = (2.6,) * 3
     def path(u): th = math.radians(165 - 440 * u); return c + V3(60 * math.cos(th), 82 * math.sin(th) + 4, 33 + 5 * math.sin(6.28 * u))
     def mv(t):
-        u = t / L; v = path(u + .002) - path(u - .002); p.put(path(u), math.atan2(v.y, v.x), math.atan2(v.z, v.xy.length), -math.radians(35 + 2.5 * math.sin(9 * u)), t); e = ez(u); az = math.radians(-97 + 9 * e); el = math.radians(40 + 17 * e); d = 250 + 22 * e; return dict(cam=(c + V3(d * math.cos(el) * math.cos(az), d * math.cos(el) * math.sin(az), d * math.sin(el)), c + V3(0, 5 - 2 * e, 6), 62), plane=p)
+        u = t / L; v = path(u + .002) - path(u - .002); p.put(path(u), math.atan2(v.y, v.x), math.atan2(v.z, v.xy.length), -math.radians(35 + 2.5 * math.sin(9 * u)), t); e = ez(u); az = math.radians(-97 + 9 * e); el = math.radians(40 + 17 * e); d = 250 + 22 * e; return dict(cam=(c + V3(d * math.cos(el) * math.cos(az), d * math.cos(el) * math.sin(az), d * math.sin(el)), c + V3(0, 5 - 2 * e, 6), 65), plane=p)
     return mv
 # ------------------------------------------------------------------ renderer
 def key(o, K):
