@@ -33,3 +33,7 @@ for nm in ("upR", "upL", "loL", "loR"):
 im = Image.new("RGB", (900, 900), RED); d = ImageDraw.Draw(im)
 for k in range(5): y = 120 + k * 150; d.polygon([(0, y), (900, y - 60), (900, y + 10), (0, y + 70)], fill=CREAM if k % 2 == 0 else NAVY)
 im.name = T + "fin.png"; wear(im, 5)
+# round sleeve badge: navy cloth, cream stitched edge, the stacked logo in white
+N = 1024; im = Image.new("RGBA", (N, N), (0, 0, 0, 0)); d = ImageDraw.Draw(im); d.ellipse((8, 8, N - 8, N - 8), fill=(*CREAM, 255)); d.ellipse((62, 62, N - 62, N - 62), fill=(*NAVY, 255)); d.ellipse((92, 92, N - 92, N - 92), outline=(*RED, 255), width=12)
+l = Image.open(os.path.dirname(H) + "/konkan_aviation/assets/brand/jki_logo_white.png").convert("RGBA"); l = l.crop(l.getchannel("A").getbbox()); w = 700; l = l.resize((w, round(w * l.height / l.width)), Image.LANCZOS); q = Image.new("RGBA", l.size, (255, 255, 255, 255)); q.putalpha(l.getchannel("A")); im.paste(q, ((N - w) // 2, (N - l.height) // 2), q)
+im.save(T + "badge.png")

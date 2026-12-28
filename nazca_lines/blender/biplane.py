@@ -38,7 +38,7 @@ def build():
     def rim(x, s): _, w, zb, zt, p = f(x); t = math.radians(47); return (x, s * w * math.sin(t) ** (2 / p), (zb + zt) / 2 + (zt - zb) / 2 * math.cos(t) ** (2 / p) + .006)
     def cross(x): _, w, zb, zt, p = f(x); return [(x, w * math.copysign(abs(math.sin(t)) ** (2 / p), math.sin(t)), (zb + zt) / 2 + (zt - zb) / 2 * math.cos(t) ** (2 / p) + .006) for t in np.radians(np.linspace(-47, 47, 17))]
     B = Batch("BI_rim", lea, C); r = np.linspace(CK[0], CK[1], 12); B.path([rim(x, 1) for x in r], .026, 12); B.path([rim(x, -1) for x in r], .026, 12); [B.path(cross(x), .026, 12) for x in CK]; [B.ball(rim(x, s), .028, 12, 8) for x in CK for s in (1, -1)]
-    zt = f(CK[0])[3]; B.done(); hd = Batch("BI_rest", red, C); [hd.ball((CK[0] - .17 - q * .62, 0, zt - .02 - .05 * q), .15 * (1 - q) ** .55 + .012, 22, 14, (1.25, .85, 1.)) for q in np.linspace(0, .96, 16)]; hd.done(); B = Batch("BI_pad", lea, C); B.ball((CK[0] - .035, 0, zt + .060), .085, 20, 12, (.45, 1.0, .9)); B.done()
+    zt = f(CK[0])[3]; B.done(); hd = Batch("BI_rest", red, C); [hd.ball((CK[0] - .23 - q * .62, 0, zt - .02 - .05 * q), .15 * (1 - q) ** .55 + .012, 22, 14, (1.25, .85, 1.)) for q in np.linspace(0, .96, 16)]; hd.done(); B = Batch("BI_pad", lea, C); B.ball((CK[0] - .035, 0, zt + .060), .085, 20, 12, (.45, 1.0, .9)); B.done()
     # windscreen: three flat panes in a thin frame
     zf = f(CK[1] + .1)[3]; A_ = [(CK[1] + .10, -.30, zf - .055), (CK[1] + .27, -.13, zf - .005), (CK[1] + .27, .13, zf - .005), (CK[1] + .10, .30, zf - .055)]; T_ = [(CK[1] + .01, -.235, zf + .175), (CK[1] + .14, -.115, zf + .235), (CK[1] + .14, .115, zf + .235), (CK[1] + .01, .235, zf + .175)]; mesh("BI_screen", A_ + T_, [(i, i + 1, i + 5, i + 4) for i in range(3)], glass("bi_glass"), C, smooth=False); B = Batch("BI_sframe", met, C); B.path(A_, .008, 8); B.path(T_, .008, 8); [B.tube(a, b, .008, None, 8) for a, b in zip(A_, T_)]; B.done()
     # panel and stick
@@ -66,8 +66,10 @@ def build():
     # undercarriage: legs, spats
     G = Batch("BI_leg", red, C); Ty = Batch("BI_tyre", blk, C); Sp = Batch("BI_spat", red, C); Hb = Batch("BI_hub", met, C); ax = Vector((1.02, 0, -1.36))
     for s in (1, -1):
-        w = ax + Vector((0, s * .98, 0)); strut((1.10, s * .34, -.45), w + Vector((.03, -s * .05, .06)), .060); strut((.42, s * .36, -.50), w + Vector((-.05, -s * .05, .05)), .042); strut(w + Vector((0, -s * .08, .02)), (.95, -s * .10, -.58), .026); Ty.wheel(w, .33, .15, 40); Hb.tube(w - Vector((0, .08, 0)), w + Vector((0, .08, 0)), .10, None, 24)
-        for q in np.linspace(0, 1, 26): x = .46 - 1.15 * q; h = .245 * math.sin(math.pi * min(1, (.06 + .94 * q) ** .55)) ** .62 + .012; Sp.ball(w + Vector((x, 0, .10 - .02 * q)), h, 22, 14, (.75, .46, 1.))
+        w = ax + Vector((0, s * .98, 0)); strut((1.10, s * .34, -.45), w + Vector((.03, -s * .05, .06)), .060); strut((.42, s * .36, -.50), w + Vector((-.05, -s * .05, .05)), .042); strut(w + Vector((0, -s * .08, .02)), (.95, -s * .10, -.58), .026); Ty.wheel(w, .30, .11, 40); Hb.tube(w - Vector((0, .08, 0)), w + Vector((0, .08, 0)), .10, None, 24)
+        R_ = []; m = 36                      # spat: a lofted teardrop
+        for q in (1 - np.cos(np.linspace(0, np.pi, 44))) / 2: h = .285 * (q ** .5 * (1 - q) ** .85) / .5045 + .002; R_ += [w + Vector((.52 - 1.24 * q, .50 * h * math.cos(a), .13 - .03 * q + h * math.sin(a))) for a in np.linspace(0, 2 * np.pi, m, endpoint=False)]
+        Sp.add(R_, [(r_ * m + i, r_ * m + (i + 1) % m, (r_ + 1) * m + (i + 1) % m, (r_ + 1) * m + i) for r_ in range(43) for i in range(m)])
     tw = Vector((-4.12, 0, -.50)); Ty.wheel(tw, .12, .07, 24); G.tube((-3.75, 0, -.18), tw + Vector((0, .055, 0)), .018, None, 10); G.tube((-3.75, 0, -.18), tw - Vector((0, .055, 0)), .018, None, 10); G.tube(tw - Vector((0, .055, 0)), tw + Vector((0, .055, 0)), .02, None, 10); [b.done() for b in (B, W, G, Ty, Sp, Hb)]
     # tail
     fm = paint("bi_fin", TN + "fin.png", coat=.45, rough=.34); out = smooth_poly([(-3.55, .20), (-3.80, .52), (-4.08, .92), (-4.36, 1.16), (-4.68, 1.18), (-4.92, .98), (-5.04, .62), (-5.02, .22), (-4.84, -.10), (-4.58, -.10), (-4.1, .10)], 80); plate(out, .035, fm, "BI_fin", C, uvf=lambda v: ((v[0] + 5.1) / 1.6, (v[2] + .15) / 1.4))

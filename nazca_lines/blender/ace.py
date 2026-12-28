@@ -17,11 +17,28 @@ def headset(b, rig, C):
     dk = M("P1_dark", (.045, .020, .010), .5).m; bs = M("P1_brass", (.60, .40, .16), .25, 1.).m; gl = M("P1_lens", (.030, .028, .022), .04, Coat_Weight=1.).m; fur = M("P1_fur", (.55, .42, .27), .95, Sheen_Weight=.6).m; E = Batch("P1_edge", dk, C); E.path([pt(t, low(t), 1.012) for t in list(T) + [T[0]]], .0042, 8)
     for g in (1, -1): a = pt(g * 1.50, 112, 1.03); E.ball(a, .034, 22, 14, (.42, .95, 1.15))
     chin = min(v.z for v in hv if v.y < y0 + .06); a, d = pt(1.02, 140, 1.0), pt(-1.02, 140, 1.0); E.path([a, Vector((a.x * .78, a.y - .012, chin + .012)), Vector((0, a.y - .022, chin - .006)), Vector((d.x * .78, d.y - .012, chin + .012)), d], .0050, 8)
-    E.path([pt(t, 57 + 8 * (1 - math.cos(t)) / 2, 1.045) for t in np.linspace(0, 2 * math.pi, 73)], .0062, 8); rigid(E.done()); R_ = Batch("P1_rims", bs, C); L_ = Batch("P1_glass", gl, C); F_ = Batch("P1_cushion", dk, C)
+    ey = next(o for o in C.objects if "high-poly" in o.name); ev = ey.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; ec = np.array([v.co for v in ev.vertices]); eyes = {g: Vector(ec[ec[:, 0] * g > 0].mean(0)) for g in (1, -1)}; fr = min(ec[:, 1]); R_ = Batch("P1_rims", bs, C); L_ = Batch("P1_glass", glass("P1_lens", (.80, .70, .52), .16), C); F_ = Batch("P1_cushion", dk, C)
+    print("eyes", eyes, "front", fr, "head", c, rx, ry); out_ = {}
     for g in (1, -1):
-        o_ = pt(g * .36, 57, 1.10); nz = (o_ - pt(g * .36, 57, .5)).normalized(); xh = Vector((0, 0, 1)).cross(nz).normalized(); yh = nz.cross(xh); ring = lambda s_, d_: [o_ + xh * (.034 * s_ * math.cos(t)) + yh * (.026 * s_ * math.sin(t)) + nz * d_ for t in np.linspace(0, 2 * math.pi, 41)]; R_.path(ring(1, .010), .0032, 8); F_.path(ring(1.04, .001), .0075, 8); i = len(L_.v); q = ring(.98, .010)[:-1]; L_.add([o_ + nz * .0145] + q, [(0, 1 + j, 1 + (j + 1) % 40) for j in range(40)])
-    R_.tube(pt(.10, 57, 1.17), pt(-.10, 57, 1.17), .0035, None, 8); [rigid(q.done()) for q in (R_, L_, F_)]
+        nz = Vector((g * .20, -1, 0)).normalized(); xh = Vector((0, 0, 1)).cross(nz).normalized(); yh = nz.cross(xh); o_ = Vector((g * .0345, fr - .016, eyes[g].z + .001)); el_ = lambda s_, d_, a: o_ + xh * (.0300 * s_ * math.cos(a)) + yh * (.0255 * s_ * math.sin(a)) + nz * d_; A_ = np.linspace(0, 2 * math.pi, 49)
+        R_.path([el_(1, .004, a) for a in A_], .0030, 10); R_.path([el_(1.03, -.003, a) for a in A_], .0026, 8)
+        rows = [[el_(q, d_, a) for a in A_[:-1]] for q, d_ in ((1.00, .000), (1.08, -.005), (1.14, -.012), (1.16, -.020), (1.10, -.030))]; F_.add([v for r in rows for v in r], [(r * 48 + j, r * 48 + (j + 1) % 48, (r + 1) * 48 + (j + 1) % 48, (r + 1) * 48 + j) for r in range(4) for j in range(48)])
+        q = [el_(.98, .004, a) for a in A_[:-1]]; q2 = [el_(.55, .0085, a) for a in A_[:-1]]; L_.add(q + q2 + [el_(0, .010, 0)], [(j, (j + 1) % 48, 48 + (j + 1) % 48, 48 + j) for j in range(48)] + [(48 + j, 48 + (j + 1) % 48, 96) for j in range(48)]); side = 0 if xh.x * g > 0 else math.pi; out_[g] = el_(1.10, -.004, side); R_.ball(out_[g], .0060, 12, 8)
+    R_.tube(out_[1] * 0 + Vector((.0075, fr - .013, eyes[1].z + .004)), Vector((-.0075, fr - .013, eyes[1].z + .004)), .0032, None, 10)
+    z_ = eyes[1].z; phz = math.degrees(math.acos(max(-1, min(1, (z_ + .012 - c.z) / rz)))) if z_ + .012 > c.z else 90 + 60 * (c.z - z_ - .012) / (1.02 * rz)
+    for h in (-.0065, 0, .0065): E.path([out_[1] + Vector((0, 0, h))] + [pt(t, phz, 1.035) + Vector((0, 0, h)) for t in np.linspace(1.30, 2 * math.pi - 1.30, 49)] + [out_[-1] + Vector((0, 0, h))], .0040, 8)
+    rigid(E.done()); [rigid(q.done()) for q in (R_, L_, F_)]
     for o in list(C.objects):
         if "short02" in o.name: bpy.data.objects.remove(o)
 if __name__ == "__main__":''')
+P_ = os.path.dirname(os.path.dirname(os.path.dirname(SRC))) + "/khaali_jet/blender/pilot.py"; BADGE = '''    B_ = bpy.data.objects[N_ + "_rig"].data.bones; a_ = B_["upperarm_l"].matrix_local.translation; h_ = B_["hand_l"].matrix_local.translation; d_ = h_ - a_; d_.y = 0; d_.normalize()
+    al = m('ADD', m('MULTIPLY', sub(x, a_.x), d_.x), m('MULTIPLY', sub(z, a_.z), d_.z)); ou = m('ADD', m('MULTIPLY', sub(x, a_.x), -d_.z), m('MULTIPLY', sub(z, a_.z), d_.x)); u_ = m('ADD', m('DIVIDE', sub(y, a_.y), .116), .5); v_ = m('SUBTRACT', .5, m('DIVIDE', sub(al, .070), .116)); cb = k.node("CombineXYZ", {0: u_, 1: v_}); t_ = k.tex("%s", vec=cb.outputs[0], ext='CLIP')
+    bd = mul(t_.outputs[1], gt(x, 0.), gt(ou, 0.)); c = k.mix(bd, c, t_.outputs[0])
+''' % (NAZ + "/textures/badge.png")
+_find = __import__("importlib.util").util.spec_from_file_location; L_ = open(P_).read().split("\n"); i = next(n for n, l in enumerate(L_) if l.startswith("    al = sub(ax, xs")); assert L_[i + 1].startswith("    for o, q in T"); L_[i - 1:i + 2] = BADGE.rstrip("\n").split("\n")
+class _Pilot(__import__("importlib.abc").abc.Loader, __import__("importlib.abc").abc.MetaPathFinder):          # the suit without its tricolour, with the badge on the left sleeve
+    def find_spec(s, name, path, target=None): return __import__("importlib.util").util.spec_from_loader(name, s) if name == "pilot" else None
+    def create_module(s, spec): return None
+    def exec_module(s, mod): mod.__file__ = P_; exec(compile("\n".join(L_), P_, "exec"), mod.__dict__)
+sys.meta_path.insert(0, _Pilot())
 exec(compile(s, SRC, "exec"))
