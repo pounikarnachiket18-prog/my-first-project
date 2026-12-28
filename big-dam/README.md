@@ -23,4 +23,4 @@ About 50 s, 9:16, sequel to the village-dam film. Script A was chosen; voiceover
 Giant scale: river about 160 m wide, dam 100 m high and about 450 m long, five spillway doors. The doors stay closed while the lake fills and all open together in the last shot, above the lit city.
 
 ## Film
-`blender/timeline.py` holds the 13 shots and their lengths (52.5 s). Render each with `scene.py SHOT frames/SHOT --w 720 --spp 4 --frames 0:N` (N = seconds x 24 + 8), then `python blender/edit.py frames film.mp4 [voice.mp3]`, which adds the synthesised sound effects, lowers them under the voice, and loops the end into shot 1. Output is enlarged from 720x1280 to 1080x1920.
+`blender/timeline.py` holds the 13 shots and their lengths (57.5 s, cut to the recorded voice). Render each with `scene.py SHOT frames/SHOT --w 720 --spp 4 --frames 0:N` (N = seconds x 24 + 8), then `python blender/edit.py frames film.mp4 [voice.mp3]`, which adds the synthesised sound effects, lowers them under the voice, and loops the end into shot 1. Output is enlarged from 720x1280 to 1080x1920.

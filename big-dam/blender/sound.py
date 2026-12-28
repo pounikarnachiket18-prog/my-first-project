@@ -29,6 +29,7 @@ def rocks(a, b, n, g):
 def metal(at, g, f=330, pan=0.): t = tt(1.4); put(sum(np.sin(2 * np.pi * f * m * t) * np.exp(-t * (4 + 2.2 * i)) / (i + 1) for i, m in enumerate((1, 1.52, 2.31, 3.17, 4.4))), at, g, pan)
 def whoosh(at, g): d = .5; t = tt(d); put(norm(bp(nz(d), 350, 2600)) * np.sin(np.pi * t / d)**2, at - .28, g)
 bed('1_stones', 300, 3200, .10); [splash(t0['1_stones'] + h - 8 / 24, .50, p) for h, p in ((.75, .25), (1.75, -.3), (2.75, 0))]
+a = t0['1_stones']; d = 4.; x = np.interp(tt(d), [0, 1.4, 2.6, d], [0, .5, 1, .1]); put(env(norm(bp(nz(d), 200, 4200)) * x, .2, .5), a + 2.4, .30); put(env(norm(lp(nz(d), 130, 3)) * x, .2, .5), a + 2.4, .26); [thud(a + h, .14, 62, p) for h, p in ((3.2, -.3), (3.8, .2), (4.4, 0))]      # the current picks the stones up
 bed('2_washaway', 350, 3800, .13); d = D['2_washaway']; put(env(norm(lp(bp(nz(d), 90, 900) * (1 + .5 * np.sin(2 * np.pi * 9 * tt(d))), 800)), .15, .3), t0['2_washaway'], .20)
 engine('3a_portal', .10); bed('3a_portal', 400, 2400, .03); rocks(t0['3a_portal'], t0['3a_portal'] + 2.6, 16, .10)
 engine('3_tunnel', .13, 41); a = t0['3_tunnel']; rocks(a + .3, a + 4, 30, .16); [thud(a + x, .16, 70) for x in (.8, 2.1, 3.4)]

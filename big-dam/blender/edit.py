@@ -14,5 +14,5 @@ for k, d in SEQ:
         else: add(fr(k, i + o))
 wav = f'{tmp}/s.wav'; subprocess.run([sys.executable, f'{here}/sound.py', wav], check=True)
 c = ['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', f'{tmp}/%05d.png', '-i', wav] + (['-i', vo] if vo else [])
-af = '[1]loudnorm=I=-16:TP=-1.5,aresample=48000[a]' if not vo else '[2]aresample=48000,asplit[v][k];[1][k]sidechaincompress=threshold=.03:ratio=5:release=350[s];[s][v]amix=2:normalize=0,loudnorm=I=-14:TP=-1.5,aresample=48000[a]'
+af = '[1]loudnorm=I=-16:TP=-1.5,aresample=48000[a]' if not vo else '[2]aresample=48000,highpass=f=70,loudnorm=I=-15:TP=-2,aresample=48000,pan=stereo|c0=c0|c1=c0,apad=whole_dur=90,asplit[v][k];[1]loudnorm=I=-18:TP=-3,aresample=48000[x];[x][k]sidechaincompress=threshold=.04:ratio=4:attack=30:release=400[s];[s][v]amix=2:duration=first:normalize=0,alimiter=limit=.84:level=0[a]'
 subprocess.run(c + ['-filter_complex', '[0]scale=1080:1920:flags=lanczos,unsharp=5:5:.45:3:3:0,format=yuv420p[v0];' + af, '-map', '[v0]', '-map', '[a]', '-c:v', 'libx264', '-crf', '21', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-t', str(n / 24), '-movflags', '+faststart', out], check=True); print('film', n, 'frames', round(n / 24, 2), 's')
