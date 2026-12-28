@@ -52,7 +52,7 @@ def _(L):
 @shot("c_andes", 3.4, **SA)
 def _(L):
     def cam(t): u = t / L; return (V3(2320 - 34 * t, 5600 - 12 * t, 1050 + 2 * t) + hand(t), V3(150 - 60 * u, 0, 690), 50)
-    return glide(L, cam, lambda u: (lerp(-1.15, .62, u ** .85), lerp(.18, .50, u), lerp(33, 44, u)), lambda u: PI + .22 - .25 * u, lambda u: -.16 - .22 * math.sin(2.6 * u), lambda c: andes.build(W_, c), .06)
+    return glide(L, cam, lambda u: (lerp(-1.15, .62, max(u, 0.) ** .85), lerp(.18, .50, u), lerp(33, 44, u)), lambda u: PI + .22 - .25 * u, lambda u: -.16 - .22 * math.sin(2.6 * u), lambda c: andes.build(W_, c), .06)
 @shot("d_oasis", 3.4, **SH_)
 def _(L):
     d = V3(-.905, -.425, 0)
