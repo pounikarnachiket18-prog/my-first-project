@@ -89,10 +89,10 @@ class River:
     def tick(s, t):
         s.T.default_value = t; s.Z = s.level(t); s.o.data.vertices.foreach_set("co", np.stack([s.X, s.Y, s.Z], -1).astype(np.float32).ravel()); s.o.data.update()
         if s.foam is not None: s.o.data.attributes['foam'].data.foreach_set('value', s.foam.astype(np.float32).ravel())
-    def z(s, x, y): i = int(np.clip(np.searchsorted(s.y, y), 0, len(s.y) - 1)); j = int(np.argmin(np.abs(s.X[i] - x))); return float(s.Z[i, j])
+    def z(s, x, y): i = int(np.clip(np.searchsorted(s.y, y), 0, len(s.y) - 1)); j = int(np.argmin(np.abs(s.X[i] - x))); return float(s.Z[max(i - 4, 0):i + 5, max(j - 3, 0):j + 4].mean())
 # ------------------------------------------------------------------ the whole place
-def place(C, cams, flood=0., near=30, mid=95, clear=None, river=True, under_=True, sp=6.4):
-    seen = Seen(cams, pad=16.); land(C, 2.9 * flood); boulders(C); rv = River(C, flood) if river else None
+def place(C, cams, flood=0., near=30, mid=95, clear=None, river=True, under_=True, sp=6.4, fine=(-22, 26)):
+    seen = Seen(cams, pad=16.); land(C, 2.9 * flood); boulders(C); rv = River(C, flood, near=fine) if river else None
     cl = lambda x, y: (rdist(x, y) < 12.5) & (np.abs(y) < 30) | (rdist(x, y) < 8) | (clear(x, y) if clear else np.zeros(len(x), bool)); S0 = jungle.SPEC[:]; jungle.SPEC[:] = [(H * .62, R * .72, *r_) for H, R, *r_ in S0]
     forest(C, seen, (-330, 330, -330, 620), clear=cl, near_d=near, mid_d=mid, sp=sp, hf=height, far_max=800); jungle.SPEC[:] = S0
     if under_: under(C, seen, (-120, 120, -120, 220), clear=lambda x, y: (rdist(x, y) < 6.2) | ((rdist(x, y) < 11.) & (np.abs(y) < 45)) | (clear(x, y) if clear else np.zeros(len(x), bool)), sp=2.3, hf=height, dmax=170)

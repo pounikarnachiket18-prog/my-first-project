@@ -25,11 +25,25 @@ class Folk:
         if s.A is None: s.load()
         o = bpy.data.objects.new(f"man{len(s.L)}", s.src[n].data.copy()); s.C.objects.link(o); B = [bpy.data.objects.new(f"bk{len(s.L)}{i}", q.data) for i, q in enumerate(basket(s.C))] if bk else []; [s.C.objects.link(q) for q in B]; strap = None
         s.L.append(dict(o=o, n=n, c=c, ph=ph, yaw=yaw, pos=pos, B=B, v=v)); return s.L[-1]
-    def on(s, x, y, d, n, c, ph, basket=0, v=1.): return s._add(lambda t: (x + d * .95 * v * t, y, float(deckz(x + d * .95 * v * t)) + .012), n, c, ph, math.pi / 2 * d, basket, v)
+    def on(s, x, y, d, n, c, ph, basket=0, v=1.2, k=1., hue=None, zf=None): q = s._add(lambda t: (x + d * .80 * v * k * t, y, (zf(x) if zf else float(deckz(x + d * .80 * v * k * t)) + .012)), n, c, ph, math.pi / 2 * d, basket, v); q['k'] = k; hue is not None and s.dye(q['o'], n, hue); return q
+    def dye(s, o, n, hue):
+        """the same cut of clothes in another colour: (hue shift, saturation, value), one for the top and one for the wrap."""
+        for i, m in enumerate(o.data.materials):
+            h = hue[0] if m.name.endswith("_top") else hue[1] if m.name.endswith(("_skirt", "_sash", "_cap")) else None
+            if h is None: continue
+            m = m.copy(); o.data.materials[i] = m; b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); c = b.inputs['Base Color']; hs = m.node_tree.nodes.new("ShaderNodeHueSaturation"); hs.inputs[0].default_value = h[0]; hs.inputs[1].default_value = h[1]; hs.inputs[2].default_value = h[2]
+            if c.links: m.node_tree.links.new(c.links[0].from_socket, hs.inputs['Color'])
+            else: hs.inputs['Color'].default_value = c.default_value
+            m.node_tree.links.new(hs.outputs[0], c)
+    def file(s, xs, y, d, seed=1, v=1.2, wob_=.10, basket=.35, kids=.18):
+        """a line of people, no two alike."""
+        r = np.random.default_rng(seed); last = None
+        for x in xs:
+            n = r.choice([q for q in ("K1", "K2", "K3", "K4") if q != last]); last = n; k = r.uniform(.62, .74) if r.random() < kids else r.uniform(.94, 1.05); H = lambda: (.5 + r.uniform(-.5, .5), r.uniform(.55, 1.15), r.uniform(.7, 1.5)); s.on(x + r.uniform(-.12, .12), y + r.uniform(-wob_, wob_), d, n, "walk", r.random(), int(r.random() < basket and k > .9), v / k ** .5, k, (H(), H()))
     def stand(s, x, y, n, c, ph, yaw, basket=0, z=None): return s._add(lambda t: (x, y, gz(x, y) if z is None else z), n, c, ph, yaw, basket)
     def show(s, t=0.):
         for q in s.L:
-            A_ = s.A[f"{q['n']}_{q['c']}"]; k = len(A_); u = (q['ph'] + t * (.62 if q['c'] in ('walk', 'carry') else .45)) % 1 * k; i = int(u); g = u - i; co = A_[i] * (1 - g) + A_[(i + 1) % k] * g; o = q['o']; o.data.vertices.foreach_set("co", co); o.data.update(); o.location = q['pos'](t); o.rotation_euler = (0, 0, q['yaw']); V = co.reshape(-1, 3)
+            A_ = s.A[f"{q['n']}_{q['c']}"]; k = len(A_); u = (q['ph'] + t * (.62 * q['v'] if q['v'] else .30)) % 1 * k; i = int(u); g = u - i; co = A_[i] * (1 - g) + A_[(i + 1) % k] * g; o = q['o']; o.data.vertices.foreach_set("co", co); o.data.update(); o.location = q['pos'](t); o.rotation_euler = (0, 0, q['yaw']); o.scale = (q.get('k', 1.),) * 3; V = co.reshape(-1, 3)
             if q['B']:
-                hz = V[:, 2].max(); tor = V[(V[:, 2] > hz * .68) & (V[:, 2] < hz * .76) & (np.abs(V[:, 0]) < .10)]; by = tor[:, 1].max(); f = Matrix.Translation(o.location) @ Matrix.Rotation(q['yaw'], 4, 'Z') @ Matrix.Translation((float(tor[:, 0].mean()), by + .17, hz * .50)) @ Matrix.Rotation(-.16, 4, 'X')
+                hz = V[:, 2].max(); tor = V[(V[:, 2] > hz * .68) & (V[:, 2] < hz * .76) & (np.abs(V[:, 0]) < .10)]; by = tor[:, 1].max(); f = Matrix.Translation(o.location) @ Matrix.Rotation(q['yaw'], 4, 'Z') @ Matrix.Scale(q.get('k', 1.), 4) @ Matrix.Translation((float(tor[:, 0].mean()), by + .17, hz * .50)) @ Matrix.Rotation(-.16, 4, 'X')
                 for b in q['B']: b.matrix_world = f

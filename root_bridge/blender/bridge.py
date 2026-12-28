@@ -34,18 +34,18 @@ def across(S, y0, z0, amp, tw, r0, x0=-L_, x1=L_, n=90, phase=None, t=(0., 1.), 
 def plan(seed=4):
     S = Strands(seed); r = S.r
     for sd in (-1, 1):
-        for i in range(13): across(S, sd * W2, -.02, .16 + .05 * r.random(), .55 + .25 * r.random(), r.uniform(.045, .095), t=(.02 + .05 * r.random(), .34 + .1 * r.random()))
-        for i in range(9): across(S, sd * (W2 + .16), 1.02, .09 + .06 * r.random(), .8 + .3 * r.random(), r.uniform(.03, .062), t=(.15 + .05 * r.random(), .50 + .08 * r.random()), wander=.03)
-        for i in range(6): across(S, sd * (W2 + .10), .25 + .13 * i, .08, .7, r.uniform(.018, .034), t=(.3, .62), wander=.10)
+        for i in range(12): across(S, sd * W2, -.09, .14 + .05 * r.random(), .55 + .25 * r.random(), r.uniform(.045, .095), t=(.02 + .05 * r.random(), .34 + .1 * r.random()))
+        for i in range(9): across(S, sd * (W2 + .20), .74, .075 + .06 * r.random(), .8 + .3 * r.random(), r.uniform(.03, .062), t=(.15 + .05 * r.random(), .50 + .08 * r.random()), wander=.03)
+        for i in range(4): across(S, sd * (W2 + .12), .22 + .13 * i, .08, .7, r.uniform(.018, .034), t=(.3, .62), wander=.10)
         for x in np.arange(-L_ + .5, L_ - .3, .105):                               # the woven sides
-            a = x + r.normal(0, .10); b = a + r.choice([-1, 1]) * r.uniform(.05, .75); p = [(a, sd * (W2 + .18), float(deckz(a)) + 1.06), ((a + b) / 2 + r.normal(0, .07), sd * (W2 + .10 + r.normal(.02, .05)), float(deckz(a)) + .52), (b, sd * (W2 + .02), float(deckz(b)) - .06), (b + r.normal(0, .15), sd * (W2 - .30), float(deckz(b)) - .16)]; S.add(sm(p, 14), r.uniform(.012, .042) * (1 + (r.random() < .12)), 6, .48 + .12 * r.random(), .70 + .12 * r.random())
+            a = x + r.normal(0, .10); b = a + r.choice([-1, 1]) * r.uniform(.05, .75); p = [(a, sd * (W2 + .22), float(deckz(a)) + .78), ((a + b) / 2 + r.normal(0, .07), sd * (W2 + .10 + r.normal(.02, .05)), float(deckz(a)) + .38), (b, sd * (W2 + .02), float(deckz(b)) - .06), (b + r.normal(0, .15), sd * (W2 - .30), float(deckz(b)) - .16)]; S.add(sm(p, 14), r.uniform(.012, .042) * (1 + (r.random() < .12)), 6, .48 + .12 * r.random(), .70 + .12 * r.random())
     for i in range(26): across(S, r.uniform(-.62, .62), -.10 + .03 * r.normal(), .04, .5, r.uniform(.026, .068), t=(.05 + .2 * r.random(), .45 + .15 * r.random()), wander=.16)
     for x in np.arange(-L_ + .2, L_, .30): S.add(sm([(x + r.normal(0, .1), -W2 - .06, float(deckz(x)) - .02), (x + r.normal(0, .15), -.3, float(deckz(x)) - .13), (x + r.normal(0, .15), .3, float(deckz(x)) - .13), (x + r.normal(0, .1), W2 + .06, float(deckz(x)) - .02)], 12), r.uniform(.016, .036), 6, .42, .66)
     for i in range(150):                                                            # rootlets that hang below
         x = r.uniform(-L_, L_ * .8); y = r.uniform(-W2, W2); l = r.gamma(2., .45); z = float(deckz(x)) - .15; S.add(sm([(x, y, z), (x + r.normal(0, .06), y + r.normal(0, .06), z - l * .5), (x + r.normal(0, .10), y + r.normal(0, .10), z - l)], 9), np.linspace(.012, .004, 9), 5, .6, .9)
     # stays: aerial roots from the limbs of the fig down to the rails
     for i in range(22):
-        sd = r.choice([-1, 1]); x = -L_ + 1.5 + 13 * r.random() ** 1.5; z = float(deckz(x)) + 1.05; a = np.array([-L_ - .6 + r.normal(0, .5) + .32 * (x + L_), sd * r.uniform(.3, 1.6), z + 4.0 + 3.4 * r.random()]); b = np.array([x, sd * (W2 + .16), z]); c = (a * .45 + b * .55) + [r.normal(0, .2), sd * .12, -.45]; S.add(sm([a, c, b, b + [.5 + r.random(), 0, -.05 + .02]], 26), np.interp(np.linspace(0, 1, 26), [0, 1], [.095, .050]) * r.uniform(.6, 1.45), 6, .2 + .3 * r.random(), .62 + .1 * r.random())
+        sd = r.choice([-1, 1]); x = -L_ + 1.5 + 13 * r.random() ** 1.5; z = float(deckz(x)) + .77; a = np.array([-L_ - .6 + r.normal(0, .5) + .32 * (x + L_), sd * r.uniform(.3, 1.6), z + 4.0 + 3.4 * r.random()]); b = np.array([x, sd * (W2 + .16), z]); c = (a * .45 + b * .55) + [r.normal(0, .2), sd * .12, -.45]; S.add(sm([a, c, b, b + [.5 + r.random(), 0, -.05 + .02]], 26), np.interp(np.linspace(0, 1, 26), [0, 1], [.095, .050]) * r.uniform(.6, 1.45), 6, .2 + .3 * r.random(), .62 + .1 * r.random())
     return S
 TREE = (-L_ - 2.2, .4)
 def fig(C, seen=None, crown='near'):
