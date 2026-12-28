@@ -191,7 +191,7 @@ if K == '9a_turbine':
             for w_ in (0, 1): a_ = k * math.tau / 15 + .85 * u + .28 * w_; r_ = lerp(2.2, 6.1, u); V.append((r_ * math.cos(a_), r_ * math.sin(a_), -500.6 - 2.4 * w_ + .5 * u))
         rn_.add(V, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(8)], M['bright'], True)
     runner = rn_.obj('runner', 0); th = np.linspace(0, math.tau, 120); rr = np.linspace(2.4, 6.9, 24); TH, RR = np.meshgrid(th, rr, indexing='ij'); raw_mesh('swirl', np.stack([RR * np.cos(TH), RR * np.sin(TH), -503.3 + .26 * RR + .12 * np.sin(TH * 9 + RR * 3)], -1).reshape(-1, 3), grid_faces(120, 24), M['rush'], True, {'st': (np.stack([RR / 3, -TH * 5.0, np.full(TH.shape, .35)], -1).reshape(-1, 3), 'FLOAT_VECTOR')})
-    kit.logo((-7, 21.4, -497), 11, (1, 0, 0))
+    kit.logo((-19.5, 21.4, -499), 8, (1, 0, 0))
     for p, e_, c_, sz_ in (((10, -14, -476), 9000, (1, .85, .65), 7), ((-16, -8, -480), 5000, (.55, .75, 1), 6), ((4, -4, -492), 2500, (.5, .85, 1), 3)): l = bpy.data.lights.new('a', 'AREA'); l.energy = e_; l.color = c_; l.size = sz_; o = bpy.data.objects.new('a', l); sc.collection.objects.link(o); o.location = p; o.rotation_euler = (B - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
     q = RS(3); n = 2600; an = q.uniform(0, 6.283, n); emitter(n, np.stack([6.6 * np.cos(an), 6.6 * np.sin(an), 0 * an - 500.3], 1), np.stack([-np.sin(an) * 5 - np.cos(an) * 2, np.cos(an) * 5 - np.sin(an) * 2, .5 + 4 * q.rand(n)**2], 1), (.3, .8), (.012, .05), seed=9, floor=-502)
     UPD.append(lambda t: setattr(runner, 'rotation_euler', (0, 0, 7.5 * t)))
