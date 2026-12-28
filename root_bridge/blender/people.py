@@ -43,7 +43,7 @@ class Folk:
     def stand(s, x, y, n, c, ph, yaw, basket=0, z=None): return s._add(lambda t: (x, y, gz(x, y) if z is None else z), n, c, ph, yaw, basket)
     def show(s, t=0.):
         for q in s.L:
-            A_ = s.A[f"{q['n']}_{q['c']}"]; k = len(A_); u = (q['ph'] + t * (.62 * q['v'] if q['v'] else .30)) % 1 * k; i = int(u); g = u - i; co = A_[i] * (1 - g) + A_[(i + 1) % k] * g; o = q['o']; o.data.vertices.foreach_set("co", co); o.data.update(); o.location = q['pos'](t); o.rotation_euler = (0, 0, q['yaw']); o.scale = (q.get('k', 1.),) * 3; V = co.reshape(-1, 3)
+            A_ = s.A[f"{q['n']}_{q['c']}"]; k = len(A_); u = (q['ph'] + t * (.62 * q['v'] if q['v'] else .30)) % 1 * k; u = (q['ph'] + .030 * math.sin(1.9 * t + 7 * q['ph']) + .012 * math.sin(4.3 * t)) % 1 * k if q['c'] == 'carry' and not q['v'] else u; i = int(u); g = u - i; co = A_[i] * (1 - g) + A_[(i + 1) % k] * g; o = q['o']; o.data.vertices.foreach_set("co", co); o.data.update(); o.location = q['pos'](t); o.rotation_euler = (0, 0, q['yaw']); o.scale = (q.get('k', 1.),) * 3; V = co.reshape(-1, 3)
             if q['B']:
                 hz = V[:, 2].max(); tor = V[(V[:, 2] > hz * .68) & (V[:, 2] < hz * .76) & (np.abs(V[:, 0]) < .10)]; by = tor[:, 1].max(); f = Matrix.Translation(o.location) @ Matrix.Rotation(q['yaw'], 4, 'Z') @ Matrix.Scale(q.get('k', 1.), 4) @ Matrix.Translation((float(tor[:, 0].mean()), by + .17, hz * .50)) @ Matrix.Rotation(-.16, 4, 'X')
                 for b in q['B']: b.matrix_world = f

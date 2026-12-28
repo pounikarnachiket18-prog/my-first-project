@@ -46,7 +46,7 @@ def _(L):
     def go(t):
         tk(t); b.swept(t - .12, rv); u = t + .55; y = 7.5 - 8.2 * u + (0 if u < .95 else 3.2 * (u - .95)); lg.location = (.9 + .3 * u, y, rv.z(.9, y) + .28 + .5 * math.exp(-((u - .95) / .25) ** 2)); lg.rotation_euler = (.5 * u, -.25 * math.exp(-((u - .95) / .3) ** 2), 1.15 - .35 * u); S.tick(t)
     return go, cam
-@shot("b_zinda", 2.6)
+@shot("b_zinda", 2.6, fogk=dict(dens=.005))
 def _(L):
     cam = move(L, (7.4, -6.4, 8.6), (13.0, -15.2, 10.2), (-5.0, .2, 7.5), (-7.2, 2.0, 8.5), (52, 58), .6); rv, sn, F, tk = world(L, cam, NEAR); living(W_); moss_plants(); F.file((-10.5, -6.8, -5.2, -1.2, 2.6), .1, 1, 5); return tk, cam
 @shot("c_rain", 3.2, **{**RAIN_, "fogk": dict(RAIN_["fogk"], dist=700., dens=.0009)})
@@ -57,10 +57,10 @@ def _(L):
     cam = move(L, (4.6, -16.5, 6.7), (3.4, -19.5, 6.1), (-1.4, -4., 3.9), (-1.0, -8., 3.3), 60, 2., lambda u: u); rv, sn, F, tk = world(L, cam, lambda x, y: (y < 0) & (y > -44) & (rdist(x, y) < 12), fine=(-34, 14)); b = Bamboo(W_); lg = log(W_); fig(W_, None, 'mid'); S = Splash(W_, [(-3.4, -4.6, 3.3, -9, 9, 1.), (3.6, -12.5, 3.2, -9, 9, 1.1), (-4.4, -14.8, 3.2, -9, 9, 1.)])
     def go(t): tk(t); b.swept(t * .95 + .95, rv); y = -3. - 5.2 * t; lg.location = (-2.6, y, rv.z(-2.6, y) + .16); lg.rotation_euler = (.6 * t, .12 * math.sin(3 * t), .9 + .4 * t); S.tick(t)
     return go, cam
-@shot("e_tree", 2.8, strength=2.6)
+@shot("e_tree", 2.8, strength=2.6, fogk=dict(dens=.012))
 def _(L):
     cam = move(L, (-9.2, -7.2, 7.6), (-7.6, -10.6, 8.6), (-18.2, .4, 7.2), (-17.4, .6, 14.6), (50, 62), .6); rv, sn, F, tk = world(L, cam, lambda x, y: (y < 1) & (y > -14) & (x < 0) & (rdist(x, y) < 14)); fig(W_); mt = rootmat("young", (.42, .27, .16), .15); youth.young(W_, mt, -15.6); F.stand(-15.4, -2.5, "K1", "point", .1, -2.2 + PI); F.stand(-16.2, -3.4, "K4", "point", .5, 2.4) ; return tk, cam
-@shot("f_teach", 3.4, strength=3.0, expo=1.25)
+@shot("f_teach", 3.4, strength=3.0, expo=1.25, fogk=dict(dens=.012))
 def _(L):
     cam = move(L, (-9.2, -3.9, 8.5), (-9.9, -3.0, 8.15), (-14.4, -.1, 7.1), (-14.6, -.1, 7.0), (50, 45), .6); rv, sn, F, tk = world(L, cam, lambda x, y: (np.abs(y) < 9) & (x < 0) & (rdist(x, y) < 12)); fig(W_); youth.guides(W_); mt = rootmat("young", (.42, .27, .16), .15); z = float(deckz(-14.4)) - youth.PLAT + .01; F.stand(-13.5, -1.10, "K3", "carry", .2, PI, 0, z); F.stand(-15.0, 1.10, "K1", "carry", .6, .1, 0, z); F.stand(-15.4, -1.35, "K4", "point", .3, 2.5, 0, z); F.stand(-13.0, 1.12, "K2", "carry", .1, -.2, 0, z); Y = [None]
     def go(t): tk(t); Y[0] and bpy.data.meshes.remove(Y[0].data); Y[0] = youth.young(W_, mt, -12.4 + 1.15 * t)
@@ -70,15 +70,16 @@ def _(L):
     R = lambda t: -9.5 + 4.2 * t; cam = lambda t: (V3(R(t) + 2.6, -2.1, 9.5) + hand(t, .7), V3(R(t) - .5, .1, 6.5), 56.); rv, sn, F, tk = world(L, cam, NEAR); fig(W_, None, 'mid'); youth.guides(W_, x1=14.); mt = rootmat("young", (.42, .27, .16), .15); Y = [None]
     def go(t): tk(t); Y[0] and bpy.data.meshes.remove(Y[0].data); Y[0] = youth.young(W_, mt, R(t) + .6)
     return go, cam
-@shot("h_grow", 6.0)
+@shot("h_grow", 6.0, fogk=dict(dens=.005))
 def _(L):
-    cam = move(L, (10.8, -11.6, 8.5), (13.4, -15.8, 9.8), (-5.2, .8, 7.3), (-6.6, 1.6, 8.0), (54, 57), .35); rv, sn, F, tk = world(L, cam, NEAR); fig(W_); youth.guides(W_, x1=14.); mt = rootmat(); ym = rootmat("young", (.42, .27, .16), .15); S = plan(); O = []; G = youth.G_[:]; sun = bpy.data.objects["sun"]; q0 = sun.rotation_quaternion.copy(); sl = slabs(W_)
+    cam = move(L, (10.8, -11.6, 8.5), (13.4, -15.8, 9.8), (-5.2, .8, 7.3), (-6.6, 1.6, 8.0), (54, 57), .35); rv, sn, F, tk = world(L, cam, NEAR); fig(W_); GS, bm = youth.guides(W_, x1=14.); bpy.data.meshes.remove(youth.G_.pop().data); GL = GS.L[:]; off = np.random.default_rng(3).uniform(.30, .60, len(GL)); mt = rootmat(); ym = rootmat("young", (.42, .27, .16), .15); S = plan(); O = []; G = youth.G_[:]; sun = bpy.data.objects["sun"]; q0 = sun.rotation_quaternion.copy(); sl = slabs(W_)
     def go(t):
         tk(t); u = min(max((t - .1) / (L - .7), 0), 1); g = .09 + .91 * u ** .9
         while O: bpy.data.meshes.remove(O.pop().data)
-        O.append(S.build("bridge", W_, mt, g, lambda x: .28 + 1.35 * x)); O.append(youth.young(W_, ym, min(-13. + 40 * g, 14), thick=1.)); sink = float(ss(.40, .60, g)); [setattr(o, 'location', (0, 0, -.55 * sink)) or setattr(o, 'hide_render', sink > .98) for o in G]; sl.location = (0, 0, -.22 * (1 - float(ss(.70, .85, g)))); sl.hide_render = g < .70; a = math.radians(-34 + 68 * ((t / L * 3) % 1 if False else .5 - .5 * math.cos(2 * PI * t / L * 1.5))); sun.rotation_quaternion = Quaternion((0, 0, 1), a) @ q0
+        O.append(S.build("bridge", W_, mt, g, lambda x: .28 + 1.35 * x)); O.append(youth.young(W_, ym, min(-13. + 40 * g, 14), thick=1.)); GS.L = [(P, R * min((q - g) / .07, 1), *z) for (P, R, *z), q in zip(GL, off) if q - g > .006]; GS.L and O.append(GS.build('scaf', W_, bm)); [setattr(o, 'hide_render', g > .34 + .30 * i / len(G)) for i, o in enumerate(G)]   # the old bamboo rots away, pole by pole
+        sl.location = (0, 0, -.22 * (1 - float(ss(.70, .85, g)))); sl.hide_render = g < .70; a = math.radians(-34 + 68 * ((t / L * 3) % 1 if False else .5 - .5 * math.cos(2 * PI * t / L * 1.5))); sun.rotation_quaternion = Quaternion((0, 0, 1), a) @ q0
     return go, cam
-@shot("i_knit", 2.4)
+@shot("i_knit", 2.4, fogk=dict(dens=.006))
 def _(L):
     cam = move(L, (2.3, -4.1, 7.5), (.9, -3.5, 7.35), (.1, -.6, 6.95), (-.7, -.6, 6.9), 44, .4, lambda u: u); rv, sn, F, tk = world(L, cam, NEAR); fig(W_, None, 'mid'); mt = rootmat(); S = plan(); O = []; slabs(W_)
     def go(t):
@@ -86,10 +87,10 @@ def _(L):
         while O: bpy.data.meshes.remove(O.pop().data)
         O.append(S.build("bridge", W_, mt, .44 + .56 * ez(t / L * .98 + .02), lambda x: .28 + 1.35 * x))
     return go, cam
-@shot("j_walk", 3.2, strength=2.2, sun=(47, 168, 7.6))
+@shot("j_walk", 3.2, strength=2.2, fogk=dict(dens=.010), sun=(47, 168, 7.6))
 def _(L):
     cam = move(L, (11.6, .15, 8.25), (13.6, .15, 8.55), (-8., .25, 7.6), (-8., .25, 7.9), 50, .5); rv, sn, F, tk = world(L, cam); living(W_); moss_plants(); F.file((-8.6, -6.9, -5.6, -4.1, -2.6, -1.1, .6, 2.3, 4.2), .05, 1, 11, .85, .22); return tk, cam
-@shot("k_fifty", 3.0)
+@shot("k_fifty", 3.0, fogk=dict(dens=.006))
 def _(L):
     cam = move(L, (6.5, -7.6, 9.9), (3.2, -7.0, 9.6), (-1.2, .2, 7.0), (-3.4, .2, 7.1), 50, .5, lambda u: u); rv, sn, F, tk = world(L, cam, NEAR); living(W_); F.file(np.arange(-14, 10.5, 1.02), -.30, 1, 3, 1., .04, .3); F.file(np.arange(-11, 13.5, 1.12), .34, -1, 8, 1., .04, .3); return tk, cam
 @shot("l_under", 3.2, **RAIN_)

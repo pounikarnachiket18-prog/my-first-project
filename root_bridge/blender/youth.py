@@ -22,7 +22,7 @@ def guides(C, yr=(-.40, .0, .40), x1=9.):
         for y in (.95, 1.8): S.add([(-16.9, sd * y, pz - .12), (-11.4, sd * y, pz - .12)], .045, 8)
         for x in (-16., -14.2, -12.2):
             for y in (.95, 1.8): S.add([(x, sd * y, gz(x, sd * y) - .3), (x, sd * y, pz - .05)], .045, 8)
-    G_.append(S.build("scaf", C, bm))
+    G_.append(S.build("scaf", C, bm)); return S, bm
 def young(C, mat, reach, yr=(-.40, .0, .40), thick=1.):
     """the young roots, fed through by hand; reach is how far over the river the tips have come. Same roots every call."""
     Y = Strands(14); r = Y.r
