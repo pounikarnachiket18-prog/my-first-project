@@ -1,0 +1,35 @@
+"""Khasi villagers placed on the bridge and the paths, with the cone basket (khoh) carried from a head strap and the leaf rain shield (knup)."""
+from bridge import *
+def wicker(name, col): k = M(name, rough=.75); P = k.coord(); s = k.node("SeparateXYZ", {0: P}).outputs; m = k.math; a = m('MULTIPLY', m('ARCTAN2', s[1], s[0]), 9.); q = m('PINGPONG', a, .5); r = m('PINGPONG', m('MULTIPLY', s[2], 26.), .5); ch = m('ABSOLUTE', m('SUBTRACT', q, r)); k.base(k.mix(mapr(k, ch, .03, .30), (*[v * .35 for v in col], 1), (*col, 1))); k.bump(ch, .8, .01); return fog(k).m
+_p = {}
+def basket(C):
+    """khoh: a deep woven cone, wide at the top, carried on the back by a band over the head."""
+    if 'b' not in _p:
+        n = 40; V = []; F = []; R = [(.015, 0), (.07, .10), (.13, .25), (.185, .42), (.215, .55), (.225, .57), (.205, .56), (.17, .40), (.10, .30)]
+        for r, z in R: V += [(r * math.cos(a), r * math.sin(a), z) for a in np.linspace(0, 6.2832, n, endpoint=False)]
+        F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(R) - 1) for i in range(n)]; o = fmesh("khoh", V, F, wicker("khoh", (.50, .33, .14)), C); o.hide_render = True; _p['b'] = o
+        r = np.random.default_rng(2); P = r.normal(0, .075, (34, 3)) * [1, 1, .25] + [0, 0, .53]; L = Strands(6); k = M("betel", (.55, .24, .04), .45); me = []
+        import bmesh; bm = bmesh.new()
+        for p in P: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.030, matrix=Matrix.Translation(p) @ Matrix.Diagonal((1, 1, 1.25, 1)))
+        m_ = bpy.data.meshes.new("betel"); bm.to_mesh(m_); bm.free(); m_.materials.append(fog(k).m); m_.polygons.foreach_set("use_smooth", np.ones(len(m_.polygons), bool)); o = bpy.data.objects.new("betel", m_); C.objects.link(o); o.hide_render = True; _p['n'] = o
+    return _p['b'], _p['n']
+def knup(C): return None
+class Folk:
+    def __init__(s, C): s.C = C; s.L = []; s.A = None
+    def load(s):
+        s.A = dict(np.load(RB + "/assets/gen/khasi.npz"))
+        for k in s.A: a = s.A[k].copy(); z = np.percentile(a[:, 2::3], .05, axis=1); a[:, 2::3] -= z[:, None]; s.A[k] = a
+        with bpy.data.libraries.load(RB + "/assets/gen/khasi.blend") as (a, b): b.collections = a.collections
+        s.src = {c.name[2:]: c.objects[0] for c in b.collections}
+    def _add(s, pos, n, c, ph, yaw, bk, v=0.):
+        if s.A is None: s.load()
+        o = bpy.data.objects.new(f"man{len(s.L)}", s.src[n].data.copy()); s.C.objects.link(o); B = [bpy.data.objects.new(f"bk{len(s.L)}{i}", q.data) for i, q in enumerate(basket(s.C))] if bk else []; [s.C.objects.link(q) for q in B]; strap = None
+        s.L.append(dict(o=o, n=n, c=c, ph=ph, yaw=yaw, pos=pos, B=B, v=v)); return s.L[-1]
+    def on(s, x, y, d, n, c, ph, basket=0, v=1.): return s._add(lambda t: (x + d * .95 * v * t, y, float(deckz(x + d * .95 * v * t)) + .012), n, c, ph, math.pi / 2 * d, basket, v)
+    def stand(s, x, y, n, c, ph, yaw, basket=0, z=None): return s._add(lambda t: (x, y, gz(x, y) if z is None else z), n, c, ph, yaw, basket)
+    def show(s, t=0.):
+        for q in s.L:
+            A_ = s.A[f"{q['n']}_{q['c']}"]; k = len(A_); u = (q['ph'] + t * (.62 if q['c'] in ('walk', 'carry') else .45)) % 1 * k; i = int(u); g = u - i; co = A_[i] * (1 - g) + A_[(i + 1) % k] * g; o = q['o']; o.data.vertices.foreach_set("co", co); o.data.update(); o.location = q['pos'](t); o.rotation_euler = (0, 0, q['yaw']); V = co.reshape(-1, 3)
+            if q['B']:
+                hz = V[:, 2].max(); tor = V[(V[:, 2] > hz * .68) & (V[:, 2] < hz * .76) & (np.abs(V[:, 0]) < .10)]; by = tor[:, 1].max(); f = Matrix.Translation(o.location) @ Matrix.Rotation(q['yaw'], 4, 'Z') @ Matrix.Translation((float(tor[:, 0].mean()), by + .17, hz * .50)) @ Matrix.Rotation(-.16, 4, 'X')
+                for b in q['B']: b.matrix_world = f
