@@ -1,0 +1,18 @@
+"""The Nazca pampa: real plain and hills, dark varnished stones over pale ground, and the figures scraped into them."""
+from land import *
+import glyphs
+OY = -1500.; SIZE = 2400.; Z0 = 0.
+def wash(x, y): return np.clip(1 - np.abs(fbm(x * .55 + y * .35, y * .8 - x * .3, .0042, 4, 17) * 2 - 1) * 9, 0, 1)          # dry washes crossing the plain
+def shape(x, y, z): e = np.hypot(x, (y - OY) * .9); return z + 1.2 * (fbm(x, y, .012, 4, 3) - .5) - 3.4 * wash(x, y) * ss(85, 190, e) - Z_
+Z_ = 0.; LAND = Land("nazca", 0., 2.5); Z_ = float(LAND([0.], [OY])[0]); LAND.shape = shape
+def ground():
+    k = M("pampa", rough=.97, Specular_IOR_Level=.12); p = k.pos(); m = k.math; c = satcolour(k, "nazca", .74, 1.18, 1.25); n1, n2, n3 = k.noise(.02, 7, p, .65), k.noise(.9, 6, p, .75), k.noise(7., 4, p, .75)
+    c = k.mix(mapr(k, n1, .36, .66, 0, .5), c, k.mix(1., c, (.74, .66, .60, 1), 'MULTIPLY')); vo = k.node("TexVoronoi", {"Vector": p, "Scale": 1.9}); st = mapr(k, k.node("SeparateColor", {0: vo.outputs[1]}).outputs[0], .55, 1.); near = m('SUBTRACT', 1., mapr(k, k.node("CameraData").outputs["View Distance"], 250, 1300)); c = k.mix(m('MULTIPLY', mapr(k, n2, .40, .66), .45), c, (.120, .070, .045, 1)); c = k.mix(m('MULTIPLY', m('MULTIPLY', st, .5), near), c, (.060, .036, .026, 1))
+    c = k.mix(m('MULTIPLY', k.node("Attribute", attribute_name="wash").outputs[2], .8), c, k.mix(n2, (.25, .18, .125, 1), (.38, .29, .20, 1))); c = k.mix(mapr(k, k.noise(.11, 6, p, .7), .45, .72, 0, .38), c, (.34, .235, .16, 1))
+    v = k.node("VectorMath", {0: p}, operation='MULTIPLY_ADD'); v.inputs[1].default_value = (1 / SIZE, 1 / SIZE, 0); v.inputs[2].default_value = (.5, .5 - OY / SIZE, 0); wb = k.node("VectorMath", {0: v.outputs[0]}, operation='ADD'); nz = k.node("TexNoise", {"Vector": p, "Scale": .5, "Detail": 3.}); of = k.node("VectorMath", {0: nz.outputs[1]}, operation='MULTIPLY_ADD'); of.inputs[1].default_value = (.00025,) * 3; of.inputs[2].default_value = (-.000125,) * 3; k.link(of.outputs[0], wb.inputs[1]); t = k.tex(TN + "lines.png", True, wb.outputs[0], ext='CLIP', interp='Cubic').outputs[0]
+    for n, (q, w_) in glyphs.FIG.items(): f = k.node("VectorMath", {0: p}, operation='MULTIPLY_ADD'); c0 = (q.min(0) + q.max(0)) / 2; f.inputs[1].default_value = (1 / glyphs.BOX, 1 / glyphs.BOX, 0); f.inputs[2].default_value = (.5 - c0[0] / glyphs.BOX, .5 - (c0[1] + OY) / glyphs.BOX, 0); fw = k.node("VectorMath", {0: f.outputs[0]}, operation='ADD'); k.link(of.outputs[0], fw.inputs[1]); t = m('MAXIMUM', t, k.tex(TN + f"fig_{n}.png", True, fw.outputs[0], ext='CLIP', interp='Cubic').outputs[0])
+    ln = m('MULTIPLY', t, mapr(k, n2, .30, .55, .72, 1.)); edge = mapr(k, m('ABSOLUTE', m('SUBTRACT', t, .38)), .0, .30, 1., 0.); pale = k.mix(n2, (.58, .43, .29, 1), (.78, .62, .45, 1)); c = k.mix(m('MULTIPLY', edge, .45), c, (.050, .030, .022, 1)); c = k.mix(mapr(k, ln, .32, .72), c, pale); k.base(c)
+    k.bump(m('ADD', m('ADD', m('MULTIPLY', n1, 2.5), m('MULTIPLY', n2, .30)), m('ADD', m('MULTIPLY', n3, .05), m('MULTIPLY', edge, .22))), .8, 1.); return fog(k).m
+def build(C, cam, tr=True):
+    FOG.update(col=(.66, .73, .82), low=(.90, .86, .80), dist=36000., h=60., dens=.000015, maxi=.90); g = ground(); at = lambda X, Y, Z: dict(wash=wash(X, Y) * ss(85, 190, np.hypot(X, (Y - OY) * .9))); LAND.patch("pp_fine", -900, 900, OY - 700, OY + 1500, 2.5, g, C, attrs=at); LAND.patch("pp_near", -5900, 5900, -5900, 5900, 12., g, C, holes=((-888, 888, OY - 688, OY + 1488),), attrs=at, sink=.3); LAND.patch("pp_far", -27900, 27900, -27900, 27900, 62., g, C, holes=((-5830, 5830, -5830, 5830),), sink=5.)
+VIEWS = dict(bird=dict(cam=((-22, OY - 150, 118), (4, OY + 22, 0), 50), sun=(27, 235, 7.5), expo=.35, rot=40, plane=((-13.5, OY - 112, 101.5), 1.05, .04, .38)))

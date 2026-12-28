@@ -9,7 +9,7 @@ from rasterio.windows import from_bounds
 from rasterio.warp import transform
 from scipy.ndimage import map_coordinates, gaussian_filter
 H = os.path.dirname(os.path.abspath(__file__)); G = H + "/assets/geo/"; os.makedirs(G, exist_ok=True); B = "https://sentinel-cogs.s3.us-west-2.amazonaws.com/"; E = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/"
-P = dict(mapi=(-13.1610, -72.5455), huaca=(-14.0875, -75.7633), nazca=(-14.6970, -75.1300)); NEAR, FAR = 12., 56.          # km across
+P = dict(mapi=(-13.1610, -72.5455), huaca=(-14.0875, -75.7633), nazca=(-14.6970, -75.1300), andes=(-13.3340, -72.5450)); NEAR, FAR = 12., 56.          # km across
 def get(u):
     for k in range(4):
         try: return U.urlopen(u, timeout=30).read()
