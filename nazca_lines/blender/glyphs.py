@@ -33,16 +33,19 @@ def astronaut():
     return [np.array(o, float), ring(-2.1, -13.2, 1.3), ring(2.1, -13.2, 1.3), np.array([(-1.4, -10.4), (1.4, -10.4)], float)]
 TR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/textures/"
 F = {n: split(np.load(TR + n + ".npy")) for n in ("spider", "monkey")}
-FIG = dict(bird=(lay([smooth(BIRD)], .135, (0, 0), 90), .62), monkey=(lay(F["monkey"], .098, (-265, 190), -8), .72), spider=(lay(F["spider"], .082, (225, 215), 0), .60), condor=(lay([smooth(q, 2) for q in condor()], 1.08, (-20, 420), 14), .58), dog=(lay([smooth(q, 2) for q in dog()], 1.25, (250, -60), -18), .50), astronaut=(lay([smooth(q, 2) for q in astronaut()], 1.7, (-230, -70), 6), .60))     # metres; a little over life size so they read on a phone
+FIG = dict(bird=(lay([smooth(BIRD)], .135, (0, 0), 90), .62), monkey=(lay(F["monkey"], .098, (-265, 190), -8), .72), spider=(lay(F["spider"], .082, (225, 215), 0), .60), condor=(lay([smooth(q, 2) for q in condor()], 1.08, (-20, 420), 14), .58), dog=(lay([smooth(q, 2) for q in dog()], 1.25, (250, -60), -18), .50), mark=([ring(110, 740, 80, 160)], 1.1), astronaut=(lay([smooth(q, 2) for q in astronaut()], 1.7, (-230, -70), 6), .60))     # metres; a little over life size so they read on a phone
 BOX, PXF = 170., 4096                                                       # each figure has its own fine drawing, BOX metres square
 SIZE, PX = 2400., 8192                                                       # the square of ground the straight lines cover
 def centre(L): A = np.vstack(L); return (A.min(0) + A.max(0)) / 2
-def drawing(L, w, seed):
+def drawing(L, w, seed, name=''):
     """R how far the stones are cleared, G height of the ground (.5 = level): a shallow furrow between two low banks of thrown-out stones, worn away in places."""
     from scipy.ndimage import zoom
     q = PXF; c = centre(L); m = q / BOX; im = np.full((q, q), 255, np.uint8)
     for p in L: u = np.stack([((p[:, 0] - c[0]) / BOX + .5) * q, (.5 - (p[:, 1] - c[1]) / BOX) * q], 1); cv2.polylines(im, [np.round(u * 16).astype(np.int32)], False, 0, 1, cv2.LINE_8, 4)
-    d = cv2.distanceTransform(im, cv2.DIST_L2, 5) / m; r = np.random.default_rng(seed); nz = lambda k: zoom(r.normal(0, 1, (k, k)), q / k, order=1).astype(np.float32); near = nz(256); wear = np.clip(.80 + .22 * nz(28) + .12 * nz(110), .28, 1.); hw = w / 2 * (1 + .16 * nz(170)) + .035 * near; e = d + .05 * nz(1024); clear = np.clip((hw - e) / .10 + .5, 0, 1) * wear; bank = np.exp(-((e - hw - .13) / .15) ** 2) * wear * (1 + .35 * near); z = .5 - .30 * np.clip((hw - d) / .15 + .5, 0, 1) * wear + .42 * bank; return np.stack([np.zeros_like(d), np.clip(z, 0, 1), clear], -1)
+    d = cv2.distanceTransform(im, cv2.DIST_L2, 5) / m
+    if name == "mark":                                                         # the stacked logo, its solid shapes cleared of stones, inside the ring
+        g = cv2.imread(os.path.dirname(H) + "/konkan_aviation/assets/brand/jki_logo_white.png", -1)[..., 3]; y, x = np.where(g > 40); g = g[y.min():y.max() + 1, x.min():x.max() + 1]; W = round(140 * m); g = cv2.resize(g, (W, round(W * g.shape[0] / g.shape[1])), interpolation=cv2.INTER_CUBIC); b = np.zeros((q, q), np.uint8); y0, x0 = (q - g.shape[0]) // 2 - round(4 * m), (q - W) // 2; b[y0:y0 + g.shape[0], x0:x0 + W] = g; b = (b > 128).astype(np.uint8); sd = (cv2.distanceTransform(1 - b, cv2.DIST_L2, 5) - cv2.distanceTransform(b, cv2.DIST_L2, 5)) / m; d = np.minimum(d, np.maximum(sd + w / 2, 0))
+    r = np.random.default_rng(seed); nz = lambda k: zoom(r.normal(0, 1, (k, k)), q / k, order=1).astype(np.float32); near = nz(256); wear = np.clip(.80 + .22 * nz(28) + .12 * nz(110), .28, 1.); hw = w / 2 * (1 + .16 * nz(170)) + .035 * near; e = d + .05 * nz(1024); clear = np.clip((hw - e) / .10 + .5, 0, 1) * wear; bank = np.exp(-((e - hw - .13) / .15) ** 2) * wear * (1 + .35 * near); z = .5 - .30 * np.clip((hw - d) / .15 + .5, 0, 1) * wear + .42 * bank; return np.stack([np.zeros_like(d), np.clip(z, 0, 1), clear], -1)
 def main():
     im = np.zeros((PX, PX), np.uint8); s = PX / SIZE; T = lambda p: np.round(np.stack([(p[:, 0] / SIZE + .5) * PX, (.5 - p[:, 1] / SIZE) * PX], 1) * 16).astype(np.int32); r = np.random.default_rng(3)
     line = lambda p, w, v: cv2.polylines(im, [T(np.asarray(p, float))], False, int(v), max(1, round(w * s)), cv2.LINE_AA, 4)
@@ -53,7 +56,8 @@ def main():
         if r.random() < .55: line(q + np.stack([-np.sin(h), np.cos(h)], 1) * 1.9, .35, v)
     keep = np.zeros_like(im)
     for L, w in FIG.values(): cv2.fillPoly(keep, [cv2.convexHull(T(np.vstack(L)))], 255, cv2.LINE_AA, 4)
-    k = np.clip(cv2.GaussianBlur(keep, (0, 0), 34).astype(np.float32) / 255 * 1.7, 0, 1); wear = cv2.resize(np.clip(r.normal(.8, .25, (300, 300)), .25, 1).astype(np.float32), (PX, PX), interpolation=cv2.INTER_CUBIC); cv2.imwrite(H + "/textures/lines.png", (im * wear * (1 - .45 * k)).clip(0, 255).astype(np.uint8))
-    for i, (n, (L, w)) in enumerate(FIG.items()): cv2.imwrite(H + f"/textures/fig_{n}.png", (drawing(L, w, i) * 255).astype(np.uint8))
+    own = np.zeros_like(im); cv2.circle(own, tuple(T(np.array([[110., 740.]]))[0].tolist()), round(86 * s * 16), 255, -1, cv2.LINE_AA, 4); own = cv2.GaussianBlur(own, (0, 0), 5).astype(np.float32) / 255
+    k = np.clip(cv2.GaussianBlur(keep, (0, 0), 34).astype(np.float32) / 255 * 1.7, 0, 1); wear = cv2.resize(np.clip(r.normal(.8, .25, (300, 300)), .25, 1).astype(np.float32), (PX, PX), interpolation=cv2.INTER_CUBIC); cv2.imwrite(H + "/textures/lines.png", (im * wear * (1 - .45 * k) * (1 - own)).clip(0, 255).astype(np.uint8))
+    for i, (n, (L, w)) in enumerate(FIG.items()): cv2.imwrite(H + f"/textures/fig_{n}.png", (drawing(L, w, i, n) * 255).astype(np.uint8))
     v = np.full((900, 1000), 60, np.uint8); [cv2.polylines(v, [np.round(np.stack([(p[:, 0] + 380) * 1.25, (520 - p[:, 1]) * 1.25], 1) * 16).astype(np.int32)], False, 255, 1, cv2.LINE_AA, 4) for L, w in FIG.values() for p in L]; cv2.imwrite(os.environ.get("PLAN", "/dev/null.png"), v)
 if __name__ == "__main__": main()

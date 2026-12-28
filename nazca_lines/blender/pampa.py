@@ -3,7 +3,7 @@ from land import *
 import glyphs
 OY = -1500.; SIZE = 2400.; Z0 = 0.
 def wash(x, y): return np.clip(1 - np.abs(fbm(x * .55 + y * .35, y * .8 - x * .3,   .0062, 5, 17) * 2 - 1) * 8, 0, 1)          # dry washes crossing the plain
-def away(x, y): return np.prod([ss(55, 120, np.hypot(x - c[0], y - OY - c[1])) for c in (glyphs.centre(L) for L, w in glyphs.FIG.values())], 0)
+def away(x, y): return np.prod([ss(70, 135, np.hypot(x - c[0], y - OY - c[1])) for c in (glyphs.centre(L) for L, w in glyphs.FIG.values())], 0)
 def shape(x, y, z): return z + 2.6 * (fbm(x, y, .011, 5, 3) - .5) - wash(x, y) * (3.6 * away(x, y) + .35) - Z_
 Z_ = 0.; LAND = Land("nazca", 0., 2.5); Z_ = float(LAND([0.], [OY])[0]); LAND.shape = shape
 ONLY = None
@@ -27,4 +27,4 @@ def ray(pos, target, fov, u, v, d):
     f = (Vector(target) - Vector(pos)).normalized(); r = f.cross(Vector((0, 0, 1))).normalized(); t = math.tan(math.radians(fov) / 2); return Vector(pos) + (f + r * u * t * 9 / 16 + r.cross(f) * v * t).normalized() * d
 def over(n, back, up, aim=(0, 0), plane=(.25, .55, 38, 1.05, .04, .35), fov=50, side=0., sun=(17, 235, 11.), expo=.45):
     c = glyphs.centre(glyphs.FIG[n][0]) + [0, OY]; a, b = (c[0] + side + aim[0], c[1] - back, up), (c[0] + aim[0], c[1] + aim[1], 0); return dict(cam=(a, b, fov), sun=sun, expo=expo, rot=40, plane=(ray(a, b, fov, *plane[:3]), *plane[3:]))
-VIEWS = dict(bird=over("bird", 140, 140, (4, 20), (.30, .66, 40, 1.05, .04, .38), 46), monkey=over("monkey", 125, 205, (0, 22), (.2, .70, 42, 2.5, .03, .34), 57), spider=over("spider", 85, 128, (-19, 14), (.15, .78, 44, 2.5, .03, .32), 42), condor=over("condor", 95, 175, (0, 12), (-.35, .76, 42, .7, .04, .36), 60), dog=over("dog", 70, 105, (0, 14), (.2, .66, 38, 2.6, .04, .35), 58), astronaut=over("astronaut", 55, 82, (0, 11), (-.2, .74, 40, .5, .04, .35), 52))
+VIEWS = dict(bird=over("bird", 140, 140, (4, 20), (.30, .66, 40, 1.05, .04, .38), 46), monkey=over("monkey", 125, 205, (0, 22), (.2, .70, 42, 2.5, .03, .34), 57), spider=over("spider", 85, 128, (-19, 14), (.15, .78, 44, 2.5, .03, .32), 42), condor=over("condor", 95, 175, (0, 12), (-.35, .76, 42, .7, .04, .36), 60), dog=over("dog", 70, 105, (0, 14), (.2, .66, 38, 2.6, .04, .35), 58), astronaut=over("astronaut", 55, 82, (0, 11), (-.2, .74, 40, .5, .04, .35), 52), mark=over("mark", 120, 185, (0, 10), (.42, .52, 60, 2.75, .02, .55), 58), low=over("mark", 190, 95, (0, 10), (-.30, .42, 62, .35, .02, .5), 52, 40))
