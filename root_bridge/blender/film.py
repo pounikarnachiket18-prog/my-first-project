@@ -35,7 +35,7 @@ class Splash:
 def spray(cam, spots, dens=.5, col=(.86, .86, .84)):
     pf = puffmat("spray", col, dens); [card(W_, p, w, h, pf, cam) for p, w, h in spots]
 def log(C, r=.34, l=7.5):
-    S = Strands(3); x = np.linspace(-l / 2, l / 2, 20); S.add(np.stack([x, .1 * np.sin(x), .06 * np.cos(x * 1.3)], 1), np.interp(x, [-l / 2, l / 2], [r, r * .7]), 12); [S.add([(q, 0, 0), (q + .5, .3 * g, .8), (q + .9, .5 * g, 1.3)], np.array([.09, .06, .03]), 6) for q, g in ((-1., 1), (1.6, -1), (2.7, 1))]; return S.build("log", C, rootmat("log", (.20, .14, .09), .2))
+    S = Strands(3); x = np.linspace(-l / 2, l / 2, 20); S.add(np.stack([x, .1 * np.sin(x), .06 * np.cos(x * 1.3)], 1), np.interp(x, [-l / 2, -l / 2 + .5, l / 2 - .5, l / 2], [.03, r, r * .75, .03]), 12); [S.add([(q, 0, 0), (q + .5, .3 * g, .8), (q + .9, .5 * g, 1.3)], np.array([.09, .06, .03]), 6) for q, g in ((-1., 1), (1.6, -1), (2.7, 1))]; return S.build("log", C, rootmat("log", (.20, .14, .09), .2))
 def moss_plants(n=170):
     """ferns that have settled on the old bridge."""
     L = [o for o in bpy.data.objects if o.name.startswith("ph_") and "fern" in o.name.lower()] or [o for o in bpy.data.objects if o.name.startswith("ph_")][:4]; r = np.random.default_rng(23); x = r.uniform(-L_, L_, n); sd = r.choice([-1, 1], n); up_ = r.random(n) < .45; scatter("ferns", np.stack([x, sd * (W2 + np.where(up_, .16, .10)), deckz(x) + np.where(up_, .80, -.06)], 1), r.integers(0, len(L), n), r.uniform(0, 6.28, n), r.uniform(.16, .42, n), L, W_, r.random(n), r.normal(0, .5, (n, 2)))
@@ -54,8 +54,8 @@ def _(L):
     cam = move(L, (9., -58., 33.), (5., -40., 21.), (-1., 6., 7.), (-1., 6., 4.5), 54, .8, lambda u: u); rv, sn, F, tk = world(L, cam, fine=(-46, 40), keep=7.); b = Bamboo(W_); b.rest(); fig(W_, None, 'mid'); spray((8, -50, 28), [((rx(y) + 0., y, 7.), 26, 9) for y in (34, 56, 80)], .26, (.84, .87, .87)); return tk, cam
 @shot("d_swept", 2.8, **RAIN_)
 def _(L):
-    cam = move(L, (4.2, -25.5, 6.2), (3.2, -27., 5.9), (-1.2, -6., 3.6), (-.8, -9., 3.2), 56, 2., lambda u: u); rv, sn, F, tk = world(L, cam, lambda x, y: (y < 0) & (y > -44) & (rdist(x, y) < 12), fine=(-34, 14)); b = Bamboo(W_); lg = log(W_); fig(W_, None, 'mid'); S = Splash(W_, [(-3.4, -4.6, 3.3, -9, 9, 1.), (3.6, -12.5, 3.2, -9, 9, 1.1), (-4.4, -14.8, 3.2, -9, 9, 1.), (0, -9, 3.1, -9, 9, .7), (1.5, -18, 3.1, -9, 9, .7)])
-    def go(t): tk(t); b.swept(t + .75, rv); y = -7. - 4.6 * t; lg.location = (2.4, y, rv.z(2.4, y) + .12); lg.rotation_euler = (.6 * t, .12 * math.sin(3 * t), .9 + .4 * t); S.tick(t)
+    cam = move(L, (4.6, -16.5, 6.7), (3.4, -19.5, 6.1), (-1.4, -4., 3.9), (-1.0, -8., 3.3), 60, 2., lambda u: u); rv, sn, F, tk = world(L, cam, lambda x, y: (y < 0) & (y > -44) & (rdist(x, y) < 12), fine=(-34, 14)); b = Bamboo(W_); lg = log(W_); fig(W_, None, 'mid'); S = Splash(W_, [(-3.4, -4.6, 3.3, -9, 9, 1.), (3.6, -12.5, 3.2, -9, 9, 1.1), (-4.4, -14.8, 3.2, -9, 9, 1.)])
+    def go(t): tk(t); b.swept(t * .95 + .95, rv); y = -3. - 5.2 * t; lg.location = (-2.6, y, rv.z(-2.6, y) + .16); lg.rotation_euler = (.6 * t, .12 * math.sin(3 * t), .9 + .4 * t); S.tick(t)
     return go, cam
 @shot("e_tree", 2.8, strength=2.6)
 def _(L):
