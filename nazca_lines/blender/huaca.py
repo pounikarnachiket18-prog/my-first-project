@@ -19,6 +19,8 @@ def spa(C):
         q = 1.62 + R.uniform(0, .10); x, y = 112 * q * math.cos(a), 50 * q * 1.12 * math.sin(a); L, D, H = R.uniform(16, 27), R.uniform(9, 12), R.choice([4.2, 7.4], p=[.6, .4]); z = float(LAND([x], [y])[0]); yaw = math.atan2(-y * 2.2, -x); Rm = Matrix.Rotation(yaw, 3, 'Z'); f = lambda *v: Vector((x, y, z)) + Rm @ Vector(v); B = Batch(f"spa{i}", W[i % 5], C); B.box(f(0, 0, H / 2 - 1), (D, L, H + 2), Rm); B.done(); T = Batch(f"roof{i}", tl, C); o = .8; T.add([f(-D / 2 - o, -L / 2 - o, H), f(D / 2 + o, -L / 2 - o, H), f(D / 2 + o, L / 2 + o, H), f(-D / 2 - o, L / 2 + o, H), f(0, -L / 2 + D * .45, H + D * .26), f(0, L / 2 - D * .45, H + D * .26)], [(0, 1, 4), (1, 2, 5, 4), (2, 3, 5), (3, 0, 4, 5), (3, 2, 1, 0)]); T.done(); Q = Batch(f"open{i}", dk, C)
         for fl in range(1 if H < 5 else 2):
             for s in np.arange(-L / 2 + 1.8, L / 2 - 1., 3.1): Q.box(f(D / 2 + .02, s, 1.55 + fl * 3.3), (.06, 1.15, 2.1), Rm)
+            for j, s in enumerate(np.arange(-L / 2 + 2., L / 2 - 1., 3.1)): door = fl == 0 and j % 4 == 1; Q.box(f(-D / 2 - .02, s, (1.15 if door else 1.75) + fl * 3.3), (.06, 1.2, 2.3 if door else 1.4), Rm)
+            for e_ in (-1, 1): [Q.box(f(s, e_ * (L / 2 + .02), 1.75 + fl * 3.3), (1.1, .06, 1.4), Rm) for s in (-D / 4, D / 4)]
         Q.done(); P.append((x, y))
     return np.array(P)
 def palms(C, houses):
