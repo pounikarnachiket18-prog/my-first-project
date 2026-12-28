@@ -85,7 +85,7 @@ if K == '1_stones':
 
 # ---------------------------------------------------------------- 2: concrete dissolves before it can set
 if K == '2_washaway':
-    def wash(t): drive('POUR', 13 * t); drive('REV', .25 + 1.15 * t); g_ = .55 + .45 * ez(0, .8, t) - .5 * ez(2., D, t); b_ = 1 + .03 * math.sin(t * 9); MOUND.scale = (4.6 * g_ * b_, 4.2 * g_, 2.9 * g_ / b_); MOUND.location = (0, 3 - 1.2 * ez(2, D, t), -.6 - .5 * ez(2, D, t))
+    def wash(t): drive('POUR', 13 * t); drive('REV', .25 + 1.15 * t); g_ = .55 + .45 * ez(0, .8, t) - .5 * ez(2., D, t); b_ = 1 + .03 * math.sin(t * 9); MOUND.scale = (4.6 * g_ * b_, 4.2 * g_, 2.9 * g_ / b_); MOUND.location = (0, 3 - .5 * ez(2, D, t), -.6 - .5 * ez(2, D, t))
     UPD.append(wash); n = 7000; an = RS(3).uniform(0, 6.283, n); q = RS(8); emitter(n, np.stack([4.8 * np.cos(an), 3 + 4.4 * np.sin(an), 0 * an + .1], 1), np.stack([np.cos(an) * 2.4, np.sin(an) * 2 - 2, 2 + 4.5 * q.rand(n)**2], 1), (.4, .95), (.015, .085), seed=2, floor=0)
 
 # ---------------------------------------------------------------- 3a: the mouth of the tunnel
