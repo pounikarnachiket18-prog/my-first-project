@@ -51,7 +51,7 @@ def _(L):
     cam = move(L, (7.4, -6.4, 8.6), (13.0, -15.2, 10.2), (-5.0, .2, 7.5), (-7.2, 2.0, 8.5), (52, 58), .6); rv, sn, F, tk = world(L, cam, NEAR); living(W_); moss_plants(); F.file((-10.5, -6.8, -5.2, -1.2, 2.6), .1, 1, 5); return tk, cam
 @shot("c_rain", 3.2, **{**RAIN_, "fogk": dict(RAIN_["fogk"], dist=700., dens=.0009)})
 def _(L):
-    cam = move(L, (9., -58., 33.), (5., -40., 21.), (-1., 6., 7.), (-1., 6., 4.5), 54, .8, lambda u: u); rv, sn, F, tk = world(L, cam, fine=(-46, 40), keep=7.); b = Bamboo(W_); b.rest(); fig(W_, None, 'mid'); spray((8, -50, 28), [((rx(y) + 0., y, 7.), 26, 9) for y in (34, 56, 80)], .26, (.84, .87, .87)); return tk, cam
+    cam = move(L, (9., -33., 15.5), (6., -21., 9.), (-1.5, 4., 4.5), (-1.5, 2., 4.2), 54, .8, lambda u: u); rv, sn, F, tk = world(L, cam, fine=(-46, 40), keep=7.); b = Bamboo(W_); b.rest(); fig(W_, None, 'mid'); spray((8, -50, 28), [((rx(y) + 0., y, 7.), 26, 9) for y in (34, 56, 80)], .26, (.84, .87, .87)); return tk, cam
 @shot("d_swept", 2.8, **RAIN_)
 def _(L):
     cam = move(L, (4.6, -16.5, 6.7), (3.4, -19.5, 6.1), (-1.4, -4., 3.9), (-1.0, -8., 3.3), 60, 2., lambda u: u); rv, sn, F, tk = world(L, cam, lambda x, y: (y < 0) & (y > -44) & (rdist(x, y) < 12), fine=(-34, 14)); b = Bamboo(W_); lg = log(W_); fig(W_, None, 'mid'); S = Splash(W_, [(-3.4, -4.6, 3.3, -9, 9, 1.), (3.6, -12.5, 3.2, -9, 9, 1.1), (-4.4, -14.8, 3.2, -9, 9, 1.)])
@@ -59,7 +59,7 @@ def _(L):
     return go, cam
 @shot("e_tree", 2.8, strength=2.6, fogk=dict(dens=.012))
 def _(L):
-    cam = move(L, (-9.2, -7.2, 7.6), (-7.6, -10.6, 8.6), (-18.2, .4, 7.2), (-17.4, .6, 14.6), (50, 62), .6); rv, sn, F, tk = world(L, cam, lambda x, y: (y < 1) & (y > -14) & (x < 0) & (rdist(x, y) < 14)); fig(W_); mt = rootmat("young", (.42, .27, .16), .15); youth.young(W_, mt, -15.6); F.stand(-15.4, -2.5, "K1", "point", .1, -2.2 + PI); F.stand(-16.2, -3.4, "K4", "point", .5, 2.4) ; return tk, cam
+    cam = move(L, (-9.2, -7.2, 7.6), (-7.6, -10.6, 8.6), (-18.2, .4, 7.2), (-17.4, .6, 10.), (50, 56), .6); rv, sn, F, tk = world(L, cam, lambda x, y: (y < 1) & (y > -14) & (x < 0) & (rdist(x, y) < 14)); fig(W_); mt = rootmat("young", (.42, .27, .16), .15); youth.young(W_, mt, -15.6); F.stand(-15.4, -2.5, "K1", "point", .1, -2.2 + PI); F.stand(-16.2, -3.4, "K4", "point", .5, 2.4) ; return tk, cam
 @shot("f_teach", 3.4, strength=3.0, expo=1.25, fogk=dict(dens=.012))
 def _(L):
     cam = move(L, (-9.2, -3.9, 8.5), (-9.9, -3.0, 8.15), (-14.4, -.1, 7.1), (-14.6, -.1, 7.0), (50, 45), .6); rv, sn, F, tk = world(L, cam, lambda x, y: (np.abs(y) < 9) & (x < 0) & (rdist(x, y) < 12)); fig(W_); youth.guides(W_); mt = rootmat("young", (.42, .27, .16), .15); z = float(deckz(-14.4)) - youth.PLAT + .01; F.stand(-13.5, -1.10, "K3", "carry", .2, PI, 0, z); F.stand(-15.0, 1.10, "K1", "carry", .6, .1, 0, z); F.stand(-15.4, -1.35, "K4", "point", .3, 2.5, 0, z); F.stand(-13.0, 1.12, "K2", "carry", .1, -.2, 0, z); Y = [None]
