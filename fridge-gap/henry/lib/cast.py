@@ -42,7 +42,7 @@ def arthur_hide(C, J, armw):
     hand_zone = np.zeros(len(C), bool)
     for s in "lr":
         a, b = J[f"joint-{s}-elbow"], J[f"joint-{s}-hand"]; d = (b-a)/np.linalg.norm(b-a)
-        hand_zone |= ((C-b)@d > -.03) & (np.linalg.norm(C-b, axis=1) < .3) & hand
+        hand_zone |= ((C-b)@d > -.13) & (np.linalg.norm(C-b, axis=1) < .3) & hand
     return low & ~hand_zone
 
 def arthur_wardrobe(ctx):
