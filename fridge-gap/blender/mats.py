@@ -6,7 +6,7 @@ def simple(name, col, rough=.5, metal=0., spec=.5, coat=0., bump=None, **kw):
 def heat_col(s, f):      # 0 dull red .. 1 yellow-white
     r = s.n('ShaderNodeValToRGB', {0: f}); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.35, .008, .002, 1); e[1].position = 1; e[1].color = (1, .40, .07, 1); e.new(.35).color = (1, .06, .008, 1); e.new(.7).color = (1, .16, .012, 1); return r.outputs[0]
 def build():
-    simple('body', (.012, .075, .27), .24, coat=1.); simple('door', (.012, .085, .32), .15, coat=1.); simple('liner', (.86, .90, .92), .32); simple('black', (.012, .012, .014), .38); simple('rubber', (.02, .02, .022), .7)
+    simple('body', (.83, .845, .85), .26, coat=1.); simple('door', (.87, .885, .89), .17, coat=1.); simple('liner', (.86, .90, .92), .32); simple('black', (.012, .012, .014), .38); simple('rubber', (.02, .02, .022), .7)
     simple('chrome', (.85, .86, .88), .12, 1.); simple('steel', (.72, .73, .75), .22, 1., bump=(260, .05, .002)); simple('brass', (.86, .58, .22), .22, 1.); simple('copper', (.92, .42, .24), .2, 1.); simple('dark', (.035, .037, .042), .5)
     simple('teal', (.62, .54, .40), .32, coat=.4); simple('cream', (.80, .72, .58), .4); simple('clay', (.50, .20, .10), .75, bump=(40, .3, .004)); simple('mari', (1., .30, .015), .7); simple('mari2', (1., .62, .03), .7); simple('leaf', (.05, .20, .03), .5); simple('red', (.62, .02, .02), .3, coat=.6)
     simple('milk', (.93, .92, .88), .25, coat=.5); simple('juice', (.95, .36, .02), .18, coat=.6); simple('sauce', (.55, .02, .01), .2, coat=.6); simple('grn', (.10, .38, .08), .25, coat=.6); simple('paper', (.90, .89, .84), .8); simple('ink', (.05, .06, .12), .7); simple('winding', (.80, .30, .10), .28, 1.)

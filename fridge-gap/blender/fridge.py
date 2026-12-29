@@ -36,8 +36,8 @@ def coil_path(n=15, x0=-.25, x1=.25, z0=.40, z1=1.56, y=.022):
 def fridge(door=0., fdoor=0., food=True, cut=False):
     """returns every part, so the whole fridge can be moved together"""
     before = set(bpy.data.objects); yb = -.006
-    for s in (-1, 1): box('side', (s * (W / 2 - T / 2), -DP / 2 + .03, H / 2 + .03), (T, DP - .06, H - .06), 'body', .008)
-    box('top', (0, -DP / 2 + .029, H - T / 2 - .0015), (W - 2 * T + .002, DP - .064, T), 'body', 0); box('mid', (0, -DP / 2 + .03, ZF), (W - 2 * T, DP - .07, .05), 'liner'); box('base', (0, -DP / 2 + .03, .34), (W - 2 * T, DP - .07, .02), 'liner', 0); box('kick', (0, -DP + .10, .10), (W - .02, .03, .10), 'dark'); box('recess', (0, -.29, .2), (W - 2 * T, .02, .28), 'dark', 0)
+    for s in (-1, 1): box('side', (s * (W / 2 - T / 2), -.2855, H / 2 + .03), (T, .571, H - .06), 'body', .008)
+    box('top', (0, -.2845, H - T / 2 - .0015), (W - 2 * T + .002, .567, T), 'body', 0); box('mid', (0, -.285, ZF), (W - 2 * T, .566, .05), 'liner'); box('base', (0, -DP / 2 + .03, .34), (W - 2 * T, DP - .07, .02), 'liner', 0); box('kick', (0, -DP + .10, .10), (W - .02, .03, .10), 'dark'); box('recess', (0, -.29, .2), (W - 2 * T, .02, .28), 'dark', 0)
     box('back', (0, -.012, (H + .34) / 2), (W - .01, .02, H - .36), 'panel', 0); box('linerb', (0, -.045, (H + .34) / 2), (W - 2 * T, .02, H - .38), 'liner', 0)
     for s in (-1, 1): box('linerS', (s * (W / 2 - T - .003), -DP / 2 + .02, (H + .34) / 2), (.006, DP - .10, H - .38), 'liner', 0)
     for x in (-.26, .26):
@@ -47,7 +47,7 @@ def fridge(door=0., fdoor=0., food=True, cut=False):
     box('crisp', (0, -.27, .60), (W - 2 * T - .02, .38, .004), 'glass', 0); box('crispF', (0, -.465, .47), (W - 2 * T - .02, .008, .22), 'jar', .003); box('crispH', (0, -.474, .55), (.16, .014, .014), 'chrome', .003); box('lightF', (0, -.30, ZF - .029), (.30, .12, .006), 'cabin', 0); box('lightT', (0, -.30, H - T - .006), (.24, .08, .006), 'cabin', 0); box('fshelf', (0, -.27, 1.42), (W - 2 * T - .014, .38, .006), 'glass', 0)
     # doors swing about their right edge
     def door_(z0, z1, ang, rack):
-        b4 = set(bpy.data.objects); zc = (z0 + z1) / 2; h = z1 - z0 - .008; bev(box('door', (0, -DP - .005, zc), (W, .055, h), 'door', 0), .016, 5); box('gasket', (0, -DP + .026, zc), (W - .03, .010, h - .03), 'rubber', 0); box('dl', (0, -DP + .034, zc), (W - .08, .012, h - .07), 'liner', .004)
+        b4 = set(bpy.data.objects); zc = (z0 + z1) / 2; h = z1 - z0 - .008; bev(box('door', (0, -DP - .005, zc), (W, .055, h), 'door', 0), .016, 5); box('gasket', (0, -DP + .0245, zc), (W - .024, .008, h - .024), 'rubber', 0); box('dl', (0, -DP + .034, zc), (W - .08, .012, h - .07), 'liner', .004)
         zh = z0 + h * (.62 if rack else .42); mb = MB(); mb.tube([(-W / 2 + .05, -DP - .035, zh - .16), (-W / 2 + .05, -DP - .068, zh - .15), (-W / 2 + .05, -DP - .072, zh), (-W / 2 + .05, -DP - .068, zh + .15), (-W / 2 + .05, -DP - .035, zh + .16)], .009, M['chrome'], 14); mb.obj('handle')
         if rack:
             for i, z in enumerate((z0 + .10, z0 + .40, z0 + .64)): box('rack', (0, -DP + .125, z), (W - .11, .008, .07), 'jar', .003); box('rackb', (0, -DP + .08, z - .033), (W - .11, .09, .005), 'jar', 0); box('rackt', (0, -DP + .125, z + .037), (W - .11, .011, .007), 'chrome', .002)
