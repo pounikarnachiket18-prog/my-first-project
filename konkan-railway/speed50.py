@@ -6,6 +6,7 @@ D = os.path.dirname(os.path.abspath(__file__)); T, FPS, SR = 50., 30, 48000; SRC
 TL = json.load(open(f'{D}/timeline.json')); N = {k: round(l * TL['fps']) for k, l in TL['shots']}; ORDER = [k for k, _ in TL['shots']]
 #  spoken line starts in the recording, shots under it, and how the line's time is shared between them
 LINES = [(0, 'ABCD', (1.8, 1.4, 1.5, 3.2)), (11.59, 'E', (1,)), (16.66, 'F', (1,)), (23.13, 'G', (1,)), (25.28, 'HI', (1, .9)), (29.55, 'JP', (1.2, 1)), (34.96, 'K', (1,)), (39.20, 'L', (1,)), (45.09, 'Q', (1,)), (48.71, 'W', (1,)), (51.19, 'R', (1,)), (54.03, 'U', (1,)), (57.44, 'M', (1,)), (61.64, 'N', (1,)), (67.07, 'O', (1,))]
+OVER = None                                         # reel.py puts its text here
 TRIM = dict(W=.78, R=.86, M=.92)                    # these end early rather than run too fast
 GAP_LINE, GAP_IN, TAIL = .13, .045, .30             # pause between lines, inside a line, after the last word
 def voice():
@@ -35,8 +36,8 @@ def audio():
     for k, (a, b) in plan().items(): print(k, '%6.2f %6.2f' % (a / FPS, b / FPS), 'x%.2f' % (N[k] * TRIM.get(k, 1) / 24 / ((b - a) / FPS)))
 def frames(src, out, part):
     from scipy.interpolate import PchipInterpolator as Pch
-    a, n = map(int, part.split('/')); sys.argv = ['assemble.py', src, os.devnull]; txt = open(f'{D}/assemble.py').read(); ns = {'__file__': f'{D}/assemble.py'}; exec(txt[:txt.index('TOT = ')], ns); import cv2; cv2.setNumThreads(1); rain = ns['rain']; LIFT = ns['LIFT']; W, H = 1080, 1920; X = 4
-    P = plan(); tot = int(T * FPS); lo, hi = tot * (a - 1) // n, tot * a // n; dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); w0, h0 = 648, 1152; gx, gy = np.meshgrid(np.arange(w0, dtype=np.float32), np.arange(h0, dtype=np.float32)); mem = {}
+    a, n = (0, 0) if ':' in part else map(int, part.split('/')); sys.argv = ['assemble.py', src, os.devnull]; txt = open(f'{D}/assemble.py').read(); ns = {'__file__': f'{D}/assemble.py'}; exec(txt[:txt.index('TOT = ')], ns); import cv2; cv2.setNumThreads(1); rain = ns['rain']; LIFT = ns['LIFT']; W, H = 1080, 1920; X = 4
+    P = plan(); tot = int(T * FPS); lo, hi = map(int, part.split(':')) if ':' in part else (tot * (a - 1) // n, tot * a // n); dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); w0, h0 = 648, 1152; gx, gy = np.meshgrid(np.arange(w0, dtype=np.float32), np.arange(h0, dtype=np.float32)); mem = {}
     ease = {'F': Pch([0, .35, .66, 1], [0, .46, .89, 1])}       # the map settles early so the 741 km sign can be read
     def get(k, f):
         if (k, f) not in mem:
@@ -59,6 +60,6 @@ def frames(src, out, part):
         i = next(j for j, k in enumerate(ORDER) if P[k][0] <= n_ < P[k][1]); k = ORDER[i]; s, e = P[k]; t = n_ / FPS; I = shot(k, n_ - s, t)
         if i and n_ - s < X: c = (n_ - s + X + .5) / (2 * X); j = ORDER[i - 1]; I = I * c + shot(j, n_ - P[j][0], t) * (1 - c)
         elif i < len(ORDER) - 1 and n_ >= e - X: c = (n_ - e + X + .5) / (2 * X); I = I * (1 - c) + shot(ORDER[i + 1], n_ - e, t) * c
-        w.stdin.write(np.clip(I + .5, 0, 255).astype(np.uint8).tobytes())
+        I = np.clip(I + .5, 0, 255).astype(np.uint8); w.stdin.write((OVER(I, t) if OVER else I).tobytes())
     w.stdin.close(); assert w.wait() == 0
 if __name__ == '__main__': audio() if sys.argv[1] == 'audio' else frames(*sys.argv[2:5])

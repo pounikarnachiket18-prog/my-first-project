@@ -24,6 +24,7 @@ SH = {
  'M': (5.4, [(0, (-364, -3.2, 70.5), (-392, 3.8, 72.5), 60), (1, (-368.5, -3.6, 68.6), (-393, 2.8, 69.8), 58)]),
  'N': (6.0, [(0, (-640, -4.6, 66.9), (-690, -.6, 66.8), 52), (.5, (-643, -5.4, 69.6), (-690, -.6, 66.4), 52), (1, (-638, -5.6, 71.6), (-684, .3, 67.2), 54)]),
  'O': (6.4, [(0, (-86, 24, 72), (-124, 0, 65.5), 50), (.35, (-128, 92, 96), (-70, -10, 56), 54), (1, (-262, 232, 176), (10, -70, 42), 58)]),
+ 'V': (3.2, [(0, (108, -78, 84), (30, 0, 73), 58), (1, (118, -56, 77), (44, 0, 73), 58)]),      # opening of the 50 s reel: the train crosses the viaduct towards us
 }
 T0 = {}; _t = 0.
 for k, v in SH.items(): T0[k] = _t; _t += v[0]
@@ -33,7 +34,7 @@ def build(s):
     if s == 'F': from mapset import Map; return Map()
     if s == 'I': from heading import Heading; return Heading()
     if s == 'U': from heading import Soft; return Soft()
-    w = Konkan(1, pre=s in 'ABCDG', rail=True, catenary=s == 'O', keep=lambda x, y, z: keep(s, x, y, z)); globals()['set_' + s](w); s in 'ABCDEJLO' and w.windmills(s == 'O', [cam(s, u)[0] for u in (0, .5, 1)]); return w
+    w = Konkan(1, pre=s in 'ABCDG', rail=True, catenary=s == 'O', keep=lambda x, y, z: keep(s, x, y, z)); globals()['set_' + s](w); return w       # no wind turbines: this is the 1990s
 def cam(s, u):
     k = SH[s][1]
     if s == 'C':
@@ -50,7 +51,7 @@ def keep(s, x, y, z):
     ok = np.ones(len(x), bool)
     for u in np.linspace(-.05, 1.05, 24):
         P, T, F = cam(s, u); d = np.hypot(x - P[0], y - P[1]); ok &= ~((d < 11) & (z + 15 > P[2] - 5))
-        for k in np.linspace(.04, .45 if s in 'GHLMNKRW' else .10, 9): Q = P + (np.asarray(T, float) - P) * k; ok &= ~((np.hypot(x - Q[0], y - Q[1]) < 6 + 9 * k) & (z + 13 > Q[2] - 3 - 6 * k))
+        for k in np.linspace(.04, .45 if s in 'GHLMNKRWV' else .10, 9): Q = P + (np.asarray(T, float) - P) * k; ok &= ~((np.hypot(x - Q[0], y - Q[1]) < 6 + 9 * k) & (z + 13 > Q[2] - 3 - 6 * k))
     if s == 'G': ok &= ~((np.abs(y) < 19) & (x > 200) & (x < 262))
     if s == 'W': ok &= ~((x > -272) & (x < -226) & (y > -14) & (y < 15 + .8 * (x + 250) * (x < -250)))
     if s == 'H': ok &= ~((y < 0) & (y > -34) & (x > -450) & (x < -350))
@@ -155,6 +156,7 @@ def set_K(w):
     q = np.random.RandomState(3); E = K.excavator(); E['base'].location = (62, -26, float(height(62, -26))); E['base'].rotation_euler = (0, 0, 1.); w.up.append(lambda t, S: K.dig(E, .25 * t))
 def set_L(w):
     train(w, lambda u: lerp(-165, 150, u), 12); x, y = -38.5, -21; z = float(height(x, y)); mb = MB(); n = np.array([-.55, -.83, 0]); r = np.array([.83, -.55, 0]); c = np.array([x, y, z + 6.8]); [mb.cyl(np.r_[(c + r * s)[:2], z - 1], np.r_[(c + r * s)[:2], z + 8.5], .12, M['steel'], 8) for s in (-3, 3)]; mb.obj('posts'); picture(c + n * .2, r, (0, 0, 1), 8.2, 'viaduct', .2)
+def set_V(w): train(w, lambda u: lerp(22, 80, u), 12)
 def set_M(w):
     w.monsoon(); w.clip_track(1185); X0 = -389.; q = np.random.RandomState(8)
     ys = np.linspace(17., -4.4, 90); xs = np.arange(X0 - 9, X0 + 9.1, .22); X, Y = np.meshgrid(xs, ys); B = height(X, Y, 1.); s = np.r_[0, np.cumsum(np.hypot(np.diff(ys), np.diff(height(X0, ys))))] ; s = s / s[-1]; Sg = s[:, None]; n = fbm(X / 1.6, Y / 1.6, 4, 81); wd = np.exp(-(np.abs(X - X0 + .9 * fbm(Y / 3, X * 0, 2, 5)) / (3.6 + 3.2 * Sg))**4); pile = ss(8.6, 3., Y) * ss(-4.4, -.5, Y); o = raw_mesh('mud', np.stack([X, Y, B], -1).reshape(-1, 3), grid_faces(len(ys), len(xs)), M['hill'], True, {'lat': (np.ones(X.size), 'FLOAT'), 'gcol': (np.ones((X.size, 3)), 'FLOAT_COLOR'), 'rcol': (np.ones((X.size, 3)), 'FLOAT_COLOR')})
