@@ -107,6 +107,7 @@ def _(L):
     rv, sn, F, tk = world(L, cam, lambda x, y: (y < 0) & (y > -34) & (rdist(x, y) < 13), fine=(-40, 34), keep=7.); living(W_); moss_plants(); F.file((-12, -9.4, -6.6, -4.9, -2.2, .8, 3.4, 5.2, 8.), .05, 1, 13, 1.1, .15); b = Flock(W_, 16, (-16, 18, 17), -.9, seed=4, spread=9, t0=1.0, speed=9.)
     def go(t): tk(t); b.at(t)
     return go, cam
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "voiced_shots.py")).read(), "voiced_shots.py", "exec"))
 def key(o, K):
     o.animation_data_clear(); o.rotation_mode = 'QUATERNION'; q0 = K[-1][2]
     for j, p, q in K:
@@ -117,10 +118,11 @@ def main():
     out, which, w, h, spp, step = sys.argv[1], sys.argv[2], *[int(v) for v in sys.argv[3:7]]; th = int(sys.argv[7]) if len(sys.argv) > 7 else 4; os.makedirs(out, exist_ok=True)
     for n in (sorted(SH) if which == "all" else which.split(",")):
         s = CUR = SH[n]; N = round(s["L"] * FPS); fr = [min(int(N * (step - 900) / 100), N - 1)] if step >= 900 else sorted(set(list(range(0, N, step)) + [N - 1])); fr = [f for f in fr if step >= 900 or not os.path.exists(f"{out}/{n}_{f:04d}.jpg")]
+        if os.environ.get("RANGE"): r0, r1, r2 = [int(v) for v in os.environ["RANGE"].split(":")]; fr = [f for f in fr if r0 <= f < r1 and f % r2 == 0]
         if not fr: continue
         T0 = time.time(); reset(); [d.clear() for d in (jungle._m, gorge._b, people._p)]; youth.G_.clear(); jungle.FT.clear(); FOG.update(dist=1500., dens=.0022, h=30., col=(.60, .74, .84), low=(.88, .93, .92)); FOG.update(s["fogk"]); W_ = coll("W"); sc = setup_render(w, h, spp, s["expo"], th); cy = sc.cycles; cy.diffuse_bounces = 1; cy.glossy_bounces = 1; cy.max_bounces = 4; cy.transparent_max_bounces = 14; sky(s["rot"], s["st"], *s["sun"]); go, cam = s["f"](s["L"]); co = look_cam((0, 0, 0), (0, 1, 0), 50); co.data.clip_start = .03; sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 96; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = s["shutter"]; print(n, "built", round(time.time() - T0, 1), flush=True)
         for f in fr:
             t1 = time.time(); K = []
             for j in (-1, 1, 0): c = cam((f + j) / FPS); d = (Vector(c[1]) - Vector(c[0])).normalized(); x = d.cross(V3(0, 0, 1)).normalized(); y = x.cross(d); K.append((j, Vector(c[0]), Matrix((x, y, -d)).transposed().to_quaternion()))
-            go(f / FPS); key(co, K); co.data.angle = math.radians(c[2]); sc.frame_set(10); tmp = f"{out}/tmp_{n}.jpg"; sc.render.filepath = tmp; bpy.ops.render.render(write_still=True); os.replace(tmp, f"{out}/{n}_{f:04d}.jpg"); print(n, f, round(time.time() - t1, 1), flush=True)
+            go(f / FPS); key(co, K); co.data.angle = math.radians(c[2]); sc.frame_set(10); tmp = f"{out}/tmp_{n}{os.getpid()}.jpg"; sc.render.filepath = tmp; bpy.ops.render.render(write_still=True); os.replace(tmp, f"{out}/{n}_{f:04d}.jpg"); print(n, f, round(time.time() - t1, 1), flush=True)
 if __name__ == "__main__": main()
