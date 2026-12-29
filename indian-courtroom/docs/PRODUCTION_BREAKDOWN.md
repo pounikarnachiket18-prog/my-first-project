@@ -150,3 +150,10 @@ All synthesised for this project. Court room tone, ceiling fan, mute click, pape
 5. Final render, sound mix, grade, export at 1080×1920, 30 fps.
 
 **Render time, measured on this machine (4 CPU cores, no GPU):** 19.6 s per frame at 720×1280 with 8 samples, measured on shot S09 once the scene is loaded. At that rate the 2,029 frames take about 11 hours, then the film is enlarged to 1080×1920. Wide shots and the monitor feeds may differ.
+
+## Stories-channel cut (@justknowitstories.co)
+Composition `Story` (`remotion/src/Story.tsx`, `story.json`) and still `StoryCover`. The first version (`Film`) is kept as it was.
+1. `audio/story_timeline.py VO_DIR OUT` lays out hook, faster voice, subtitles and payoff; `TIMELINE=OUT/timeline.json audio/build_audio.py OUT OUT/mix` makes the sound (copy `film.wav` to `remotion/public/audio/story.wav`).
+2. `tools/render_story.sh` renders the new shots (`blender/lib/story.py`: hook, judge, same-house reveal and pistol with an unbranded carpet, arrest, family).
+3. `tools/story_shots.py` cuts every segment at the new pace; Remotion renders `Story`.
+The subtitles use the lines as written in the script; fiction, no real case, names or court.

@@ -4,7 +4,7 @@ import film from './film.json';
 
 type Bub = {src: string; from: number; cx: number; cy: number; rx: number; ry: number; tail: [number, number]; w: number; y: number};
 // Thought bubbles, in frame pixels. They swell in puff by puff, drift gently, and close with the cut.
-const BUBBLES: Record<string, Bub> = {
+export const BUBBLES: Record<string, Bub> = {
   S07: {src: 'fam', from: 8, cx: 400, cy: 420, rx: 300, ry: 235, tail: [600, 770], w: 830, y: 14},
   S27: {src: 'bubw', from: 14, cx: 540, cy: 350, rx: 270, ry: 235, tail: [540, 830], w: 640, y: 30},
 };
@@ -19,7 +19,7 @@ const cloud = (b: Bub, f: number, grow: number) => {
   }
   return {p, pop};
 };
-const Bubble: React.FC<{b: Bub}> = ({b}) => {
+export const Bubble: React.FC<{b: Bub}> = ({b}) => {
   const f = useCurrentFrame(), drift = 5 * Math.sin(f / 22), inner = cloud(b, f, 0), outer = cloud(b, f, 13), y0 = b.cy + b.ry * 1.2;
   const dots = [[0.92, 13], [0.6, 21], [0.25, 31]].map(([t, r], i) => ({x: b.cx + (b.tail[0] - b.cx) * t, y: y0 + (b.tail[1] - y0) * t, r: Math.max(0, r * outer.pop(i * 2))}));
   return <AbsoluteFill style={{transform: `translateY(${drift}px)`}}>

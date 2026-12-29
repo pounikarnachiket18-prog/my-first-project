@@ -2,7 +2,7 @@
 build_audio.py VO_DIR OUT_DIR -> film.wav (mix)"""
 import numpy as np, sys, os, json, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve, resample_poly
-MUSIC = float(os.environ.get('MUSIC', .74)); SR = 48000; vo, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(7); R = os.path.dirname(os.path.abspath(__file__)); F = json.load(open(R+"/../remotion/src/film.json")); fps = F["fps"]; D = F["frames"]/fps; N = int(D*SR); T = np.arange(N)/SR
+MUSIC = float(os.environ.get('MUSIC', .74)); SR = 48000; vo, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); rng = np.random.default_rng(7); R = os.path.dirname(os.path.abspath(__file__)); F = json.load(open(os.environ.get("TIMELINE") or R+"/../remotion/src/film.json")); fps = F["fps"]; D = F["frames"]/fps; N = int(D*SR); T = np.arange(N)/SR
 S = {s["id"]: s["start"]/fps for s in F["shots"]}; E = {s["id"]: (s["start"]+s["frames"])/fps for s in F["shots"]}; HOME = [(S["S06"], E["S07"]), (S["S11"], E["S12"]), (S["S14"], E["S14"]), (S["S18"], E["S20"]), (S["S22"], E["S25"])]
 MP = {s["id"]: s["map"] for s in F["shots"]}
 def at(k, a): return S[k]+np.interp(a, [q[1] for q in MP[k]], [q[0] for q in MP[k]])       # film time of a moment of the acting
@@ -16,7 +16,8 @@ def rev(x, sec, wet): t = np.arange(int(sec*SR))/SR; ir = filt(rng.normal(size=(
 t_ = lambda d: np.arange(int(d*SR))/SR
 def beat(v): t = t_(.34); return np.sin(2*np.pi*(44*t+7*(1-np.exp(-t*30))))*np.exp(-t*13)*np.minimum(1, t/.004)*v
 from score import score
-mus = score(S, E, D, SR)
+P = F.get("payoff"); mus = score(S, E, P+.5 if P else D, SR)
+if P: mus = np.pad(mus, ((0, max(0, N-len(mus))), (0, 0)))[:N]; from score_payoff import warm; mus = mus+warm(P, D, SR)[:N]
 # rooms
 amb = filt(rng.normal(size=(N, 2)), 60, 320)*.010; fan = filt(rng.normal(size=(N, 2)), 120, 900)*(1+.5*np.sin(2*np.pi*3.1*T))[:,None]*.0035; hm = np.zeros(N)
 for a, b in HOME: hm[int(a*SR):int(b*SR)] = 1
@@ -39,7 +40,7 @@ t = t_(.10); put(fx, np.sin(2*np.pi*2600*t)*np.exp(-t*60)+np.sin(2*np.pi*3900*t)
 V = np.zeros((N, 2))
 for l in F["lines"]:
     x, sr = sf.read(f"{vo}/{l['id']}.wav"); x = resample_poly(x, SR, sr); x = filt(x, 80); x /= np.sqrt((x[np.abs(x) > .02]**2).mean())
-    if l["id"] in ("L06",): x = filt(x, 260, 5200)*1.1
+    if l["id"] in ("L06", "P06"): x = filt(x, 260, 5200)*1.1
     if l["who"] == "J": x = x+.5*filt(x, None, 180)
     put(V, x, l["start"], .105)
 V = rev(V, .5, .05); env = np.sqrt(np.convolve((V[::480]**2).sum(1), np.ones(40)/40, 'same')); duck = 1-.42*np.minimum(1, env/.05); duck = np.interp(np.arange(N), np.arange(len(duck))*480, duck)
