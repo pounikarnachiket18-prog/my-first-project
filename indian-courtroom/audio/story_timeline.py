@@ -6,9 +6,10 @@ F = json.load(open(R+"/remotion/src/film.json")); TX = {l["id"]: l["text"] for l
 # id, line, words from..to, gap before (s), rate. A gap in brackets below is a beat without speech that carries an on-screen line.
 P = [("P01a", "L01", 0, 13, .50, K), ("P01b", "L01", 13, 20, .55, K), ("P02", "L02", 0, 19, 1.95, K), ("P03", "L03", 0, 20, .10, K), ("P04", "L04", 0, 9, .10, K), ("P05", "L05", 0, 7, .20, K), ("P06", "L06", 0, 4, .08, K), ("P07", "L07", 0, 2, .12, 1.25), ("P08", "L08", 0, 9, .12, K), ("P09", "L09", 0, 15, .20, K), ("P10", "L10", 0, 8, .18, K), ("P11", "L11", 0, 13, .10, K),
      ("P12", "L12", 0, 13, .18, K), ("P13", "L13", 0, 8, .10, K), ("P14", "L14", 0, 10, .15, K), ("P15", "L15", 0, 15, .72, K), ("P16a", "L16", 0, 3, .18, K), ("P16b", "L16", 3, 10, .14, K), ("P16c", "L16", 10, 17, 1.30, K), ("P17", "L17", 0, 8, .22, K), ("P18", "L18", 0, 17, .22, 1.27)]
+FIX = {"L11": [[.04, .5], [.9, 1.26], [1.70, 1.92], [1.92, 2.1], [2.1, 2.3], [2.3, 2.46], [2.96, 3.24], [3.24, 3.5], [3.92, 4.36], [4.36, 4.72], [4.72, 5.05], [5.05, 5.5], [5.5, 5.85]]}   # measured: the judge pauses inside "theek ... hai"
 Q = {}; t = 0
 for pid, l, a, b, gap, k in P:
-    x, sr = sf.read(f"{vo}/{l}.wav"); x = x if x.ndim == 1 else x.mean(1); w = lipsync.line(TX[l], x, sr)["words"]; n = len(w); i0 = 0. if a == 0 else (w[a-1][1]+w[a][0])/2; i1 = len(x)/sr if b >= n else (w[b-1][1]+w[b][0])/2; ws = [[u-i0, v-i0] for u, v in w[a:b]]; x = x[int(i0*sr):int(i1*sr)].copy()
+    x, sr = sf.read(f"{vo}/{l}.wav"); x = x if x.ndim == 1 else x.mean(1); w = lipsync.line(TX[l], x, sr)["words"]; w = FIX.get(l, w); n = len(w); i0 = 0. if a == 0 else (w[a-1][1]+w[a][0])/2; i1 = len(x)/sr if b >= n else (w[b-1][1]+w[b][0])/2; ws = [[u-i0, v-i0] for u, v in w[a:b]]; x = x[int(i0*sr):int(i1*sr)].copy()
     if a or b < n:                                                      # cut phrases: trim to the sound
         nz = np.nonzero(np.abs(x) > .008)[0]; c0, c1 = max(0, nz[0]-int(.02*sr)), min(len(x), nz[-1]+int(.05*sr)); x = x[c0:c1]; ws = [[max(0, u-c0/sr), v-c0/sr] for u, v in ws]
     f = int(.008*sr); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
