@@ -147,11 +147,11 @@ def home():
     return f
 # ---------------------------------------------------------------- 17 one train on the flag
 def patch_():
-    dawnset(); sea = Sea(CALM, (0, 0), 'bay'); s = Sub(sea, flag=False); m = image_mat('battle', os.path.join(HERE, '..', 'textures', 'battle_flag.png'), .8); w, h = 1.72, 1.12; nx, ny = 44, 26; U = np.array([(i/nx, j/ny) for i in range(nx+1) for j in range(ny+1)]); o = mesh('battle', np.zeros((len(U), 3)), [(i*(ny+1)+j, (i+1)*(ny+1)+j, (i+1)*(ny+1)+j+1, i*(ny+1)+j+1) for i in range(nx) for j in range(ny)], m, uv=U, smooth=True, parent=s.root); P = [aboard(cast('sailor_ben'), s, -7, -.98, 1.72, -90), aboard(cast('sailor_joe'), s, -7, .98, 1.72, -90), aboard(cast('captain'), s, -6.35, 0, 1.72, -90)]; L = crewon(s, [(2, 'happy', -5.6, -.8, 1.72, -88), (4, 'happy', -5.6, .85, 1.72, -92)]); key((-12, -2, 5), (-7, 0, 2.6), 260, '#ffe9cf', 2.4); c = camera((-11, 0, 3), (-7, 0, 3), 40)
+    dawnset(); hn = nut((0, 0, 0), .062); sea = Sea(CALM, (0, 0), 'bay'); s = Sub(sea, flag=False); m = image_mat('battle', os.path.join(HERE, '..', 'textures', 'battle_flag.png'), .8); w, h = 1.72, 1.12; nx, ny = 44, 26; U = np.array([(i/nx, j/ny) for i in range(nx+1) for j in range(ny+1)]); o = mesh('battle', np.zeros((len(U), 3)), [(i*(ny+1)+j, (i+1)*(ny+1)+j, (i+1)*(ny+1)+j+1, i*(ny+1)+j+1) for i in range(nx) for j in range(ny)], m, uv=U, smooth=True, parent=s.root); P = [aboard(cast('sailor_ben'), s, -7, -.98, 1.72, -90), aboard(cast('sailor_joe'), s, -7, .98, 1.72, -90), aboard(cast('captain'), s, -6.35, 0, 1.72, -90)]; L = crewon(s, [(2, 'happy', -5.6, -.8, 1.72, -88), (4, 'happy', -5.6, .85, 1.72, -92)]); key((-12, -2, 5), (-7, 0, 2.6), 260, '#ffe9cf', 2.4); c = camera((-11, 0, 3), (-7, 0, 3), 40)
     def f(t):
         s.at(t, 0, 0, 0, 1.5); sea.at(t, (0, 0)); X = -7.42; u, v = U[:, 0], U[:, 1]; top = 1.72+1.10; pin = 4*u*(1-u); dep = .06*np.sin(u*9+t*2.2)*(.3+pin)*(1.1-v)+.05*np.sin(u*15-t*3.1+v*4)*(1-v)-.10*pin; o.data.vertices.foreach_set('co', np.stack([X+dep, -(u-.5)*w*-1 if False else (.5-u)*w, top-.07*pin-(1-v)*h], -1).astype(np.float32).ravel()); o.data.update()
         for p, sd in ((P[0], 1), (P[1], -1)): p.place((-7.05, -sd*1.0, 1.72), -90); q = (sd*.14, -.36, 1.10); (p.pose(hr=q, hl=(-.34, -.05, .68)) if sd > 0 else p.pose(hl=q, hr=(.34, -.05, .68)))
-        [act(p, t, [(0, 'happy')], look=((0, (k, -.5)),)) for p, k in zip(P, (.5, -.5, 0))]; P[2].pose(hl=(-.36, -.05, .7), hr=(.2, -.28, 1.5) if t < 0 else (.36, -.05, .7), lean=(6, 0, 0)); [p.pose(hl=(-.4, -.1, 1.5), hr=(.36, -.1, .7)) for p in L]; fly(c, s.w((-11.6+.3*sm(t, 0, 4), .1, 3.15)), s.w((-7, 0, 2.62)), 37)
+        P[0].pose(hr=(.14, -.36, 1.10), hl=(-.30, -.34, 1.20)); bpy.context.view_layer.update(); hn.location = P[0].root.matrix_world@Vector((-.30, -.37, 1.33)); [act(p, t, [(0, 'happy')], look=((0, (k, -.5)),)) for p, k in zip(P, (.5, -.5, 0))]; P[2].pose(hl=(-.36, -.05, .7), hr=(.2, -.28, 1.5) if t < 0 else (.36, -.05, .7), lean=(6, 0, 0)); [p.pose(hl=(-.4, -.1, 1.5), hr=(.36, -.1, .7)) for p in L]; fly(c, s.w((-11.6+.3*sm(t, 0, 4), .1, 3.15)), s.w((-7, 0, 2.62)), 37)
     return f
 # ---------------------------------------------------------------- the dramatic beats
 def clang():      # the spade strikes the rail; nobody breathes
@@ -186,6 +186,70 @@ def sky_():      # wagons against the moon
     sea, tr = coastnight(6, k=2.4, az=-30); disc_moon((-66, 420, 172), 24); X = Blast((-1, Y_T, Z_T), 1.05, 40, 5); c = camera((0, -2, 2), (0, Y_T, 9), 34)
     def f(t):
         u = t+.05; X.toss(tr, 13, u, 1.05); X.at(u, 9e4); sea.at(t, (0, -50)); fly(c, (1.5, -14, 1.9), (-8.2, Y_T, 9.2), 34, 4+1.2*math.exp(-u*2)*math.sin(t*31))
+    return f
+# ---------------------------------------------------------------- version two: Ben's story
+def alone():      # one sailor, one bomb, one light
+    sea, tr = coastnight(5, k=2.0, az=-35); b = cast('sailor_ben'); sphere(.5, (0, Y_T, Z_T-.16), mat('hole', '#1c130c', .3, 1.), 20, (1, .9, .25)); ch = charge(None, (.12, Y_T+.05, Z_T+.02), 1.05); L = bpy.data.lights.new('red', 'POINT'); L.color = hx('#ff4a28')[:3]; L.shadow_soft_size = .03; l = link(bpy.data.objects.new('red', L)); l.location = (.35, Y_T-.05, Z_T+.52); key((3, Y_T-2.5, Z_T+3), (0, Y_T+.4, Z_T+.9), 60, s=1.2); c = camera((3, Y_T, 3), (0, Y_T, 3), 34)
+    def f(t):
+        tr.at(lambda q: -33+9*q, t); L.energy = 9*(.3+.7*(math.sin(t*8) > 0)); k = sm(t, .9, .35); sh = .012*math.sin(t*39); b.place((-.42, Y_T+.10, Z_T-.02), 82); kneel(b, (-.18+sh, -.44, .58), (.20, -.46+sh, .56), low=.25, lean=20, nod=-4, look=-30*k); act(b, t, [(0, 'strain'), (.95, 'terror')], look=((0, (0, -.8)), (.95, (-.8, .3)))); fly(c, (2.25-.15*t, Y_T-.72, Z_T+.72), (-.62, Y_T+.02, Z_T+.92), 31); focus(c, (-.3, Y_T, Z_T+.9), 5.)
+    return f
+def soldier(n, e): p = cast(n); return p
+def cargo():      # what the trains were carrying
+    A = dawn(20, 40, 5.2, key='#ffd9a0', warm='#f0d9b0', cool='#a9bfca', top='#5d88a8', dist=420, strength=.95); land(); track(); forest(clear=lambda x, y: y < 17 and abs(x) < 12); tr = Train(5, .0); tr.beam.hide_render = True; dk = planks('flatdk', '#6d4a30', .2, 3, .7); ir = mat('gunm', '#4b5a4a', .25, .45, metal=.3); dkr = mat('gund', '#2b322e', .2, .5); cr = mat('crate', '#8f6a3e', .35, .75); bn = mat('crateb', '#5a4128', .3, .8); G = []
+    bpy.context.view_layer.update()
+    for j in (2, 3):
+        g = tr.U[j][0]
+        for o in list(g.children_recursive):
+            if o.type == 'MESH' and min((o.matrix_local@Vector(q)).z for q in o.bound_box) > 1.05: o.hide_render = True
+        ink(box((6.4, 2.3, .16), (-3.2, 0, 1.22), dk, .02, parent=g, uvm=True), .012); G.append(g)
+    g = G[0]; q = empty('field', (-3.4, 0, 1.3), g); [ink(tube([(.62*math.cos(a), y, .62+.62*math.sin(a)) for a in np.linspace(0, 6.283, 29)], .07, dkr, 8, q), .008) for y in (-.66, .66)]; [tube([(0, y, .62), (.6*math.cos(a), y, .62+.6*math.sin(a))], .035, ir, 6, q) for y in (-.66, .66) for a in np.arange(0, 6.2, .785)]; ink(tube([(0, -.66, .62), (0, .66, .62)], .07, dkr, 10, q), .006); ink(box((.08, 1.35, .95), (.32, 0, 1.0), ir, .03, parent=q), .012); ink(tube([(-.5, 0, .95), (.6, 0, 1.1), (2.6, 0, 1.42)], [.17, .13, .085], ir, 16, q), .012); [ink(tube([(-.2, y*.4, .6), (-2.2, y*1.4, .08)], .07, ir, 8, q), .008) for y in (-.4, .4)]
+    r = random.Random(3)
+    for x, y, z, k in ((-1.0, -.45, 1.3, .85), (-1.0, .5, 1.3, .8), (-1.05, -.2, 2.12, .7), (-5.3, -.4, 1.3, .85), (-5.2, .55, 1.3, .8), (-5.3, .0, 2.12, .72)):
+        g = G[1]; ink(box((k*1.2, k, k*.95), (x, y, z+k*.475), cr, .02, parent=g), .01); [ink(box((.09, k+.03, k*.97), (x+s_*k*.42, y, z+k*.475), bn, .01, parent=g), .006) for s_ in (-1, 1)]
+    M = []
+    for n, g, x, y, yw in (('jp_officer', G[0], -.8, -.55, 8), ('jp_sailor', G[0], -5.6, -.45, -10), ('jp_scout', G[1], -2.6, -.6, 6), ('jp_sailor', G[1], -3.7, -.45, -12)): p = cast(n); p.root.parent = g; M.append((p, x, y, yw))
+    fm = MATS['jpflag']; g = G[0]; ink(tube([(-6.25, -.6, 1.3), (-6.25, -.6, 4.3)], .03, bn, 8, g), .006); n = 14; U = np.array([(i/n, j) for i in range(n+1) for j in (0, 1)], float); FL = mesh('bigflag', np.zeros((len(U), 3)), [(2*i, 2*i+2, 2*i+3, 2*i+1) for i in range(n)], fm, uv=U, smooth=True, parent=g)
+    for x, y, z, k in ((-1.0, -.45, 1.3, .85), (-5.3, -.4, 1.3, .85)): h_ = k*.62; zc = z+k*.475; mesh('mark', [(x-h_/2, y-k/2-.02, zc-h_/3), (x+h_/2, y-k/2-.02, zc-h_/3), (x+h_/2, y-k/2-.02, zc+h_/3), (x-h_/2, y-k/2-.02, zc+h_/3)], [(0, 1, 2, 3)], fm, uv=[(0, 0), (1, 0), (1, 1), (0, 1)], parent=G[1])
+    c = camera((0, 8, 3.4), (0, Y_T, 4), 34)
+    def f(t):
+        X = lambda q: 14.6+3.2*q; tr.at(X, t)
+        for i, (p, x, y, yw) in enumerate(M): p.place((x, y, 1.30), yw); p.pose(hl=(-.34, -.08, .72), hr=(.34, -.16, .80), lean=(0, 0, 1.6*math.sin(t*2.3+i)), head=(0, 0, 10*math.sin(t*.8+i*2))); act(p, t, [(0, 'stern')])
+        u, v = U[:, 0], U[:, 1]; FL.data.vertices.foreach_set('co', np.stack([-6.28-1.45*u, -.6+.17*u*np.sin(u*7-t*8), 3.28+.97*v-.12*u*u], -1).astype(np.float32).ravel()); FL.data.update()
+        x = X(t)-15.6; fly(c, (x+5.2+.2*t, Y_T-7.6, Z_T+2.7), (x-2.4, Y_T, Z_T+2.25), 33); focus(c, (x, Y_T-1, Z_T+2), 8)
+    return f
+def table(cx=0): T = planks('tabletop', '#8a5a34', .2, 2, .5); ink(box((2.0, .7, .07), (cx, -.62, .86), T, .02, uvm=True), .01)
+def how():      # stop them. but how?
+    room(); table(); cp = cast('captain'); M = [cast('senior'), cast('sailor_joe')]; m, t = newmat('chart'); im = t.node('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.join(ISL, '..', 'textures', 'war_chart.png')); b = t.node('ShaderNodeBsdfPrincipled'); t.l.new(im.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .8; finish(t, b.outputs[0]); mesh('chart', [(-.72, -.93, .90), (.72, -.93, .90), (.72, -.31, .90), (-.72, -.31, .90)], [(0, 1, 2, 3)], m, uv=[(0, 0), (1, 0), (1, 1), (0, 1)]); c = camera((0, -3, 1.5), (0, 0, 1.4), 40)
+    def f(t):
+        a = swing(t, .2, .3); cp.place((0, -.06, 0), 0); cp.pose(hl=(-.32, -.36, .90), hr=mixv((.30, -.36, 1.12), (.26, -.40, .92), a), lean=(8, 0, 0), head=(0, 0, 5*math.sin(t*1.2))); act(cp, t, [(0, 'stern'), (.2, 'shout')]); M[0].place((-.98, .50, 0), 22); M[0].pose(lean=(5, 0, 0), head=(6, 0, 0)); act(M[0], t, [(0, 'worry')], look=((0, (.4, -.6)),)); M[1].place((1.0, .55, 0), -24); M[1].pose(hl=(-.1, -.3, .9), hr=(.08, -.34, 1.18), lean=(4, 0, 0)); act(M[1], t, [(0, 'worry')], look=((0, (-.4, -.6)),)); fly(c, (0, -3.7+.05*t, 1.72), (0, 0, 1.27), 43); focus(c, (0, -.2, 1.4), 3.4)
+    return f
+def nutdown():      # a small brown thing on the captain's table
+    room(False); table(); b = cast('sailor_ben'); cp = cast('captain'); h = nut((0, 0, 0), .062); c = camera((0, -3, 1.1), (0, -.6, 1), 40); key((-1.2, -2.2, 2.4), (0, -.7, 1), 38, '#ffe2b4', .5)
+    def f(t):
+        k = sm(t, .1, .5); z = 1.12-.155*k; b.place((.10, .02, 0), 0); hd = Vector((-.12, -.60, (z+.02)/.96)); b.pose(hl=hd[:], hr=(.34, -.28, .92), lean=(10, 0, 0), head=(4, 0, 0)); act(b, t, [(0, 'stern'), (.7, 'smirk')], look=((0, (-.3, -.8)), (.9, (-.4, .3)))); h.location = (-.02, -.70, z); cp.place((-.95, .30, 0), 26); cp.pose(hl=(-.3, -.2, .8), hr=(.2, -.42, .98), lean=(9, 0, 0), head=(4, 0, 0)); act(cp, t, [(0, 'awe')], look=((0, (.6, -.8)),)); fly(c, (-.30, -2.55+.06*t, 1.42), (-.16, -.45, 1.13), 38); focus(c, (0, -.62, 1.0), 4.)
+    return f
+def warned():      # if they catch you, I cannot come for you
+    night(2.8, 20, 34); disc_moon((-205, 370, 150), 15); sea = Sea(CALM, (0, 0), 'storm'); s = Sub(sea); cp = aboard(cast('captain'), s, 7.55, .42, 1.72, -36); b = aboard(cast('sailor_ben'), s, 8.45, -.05, 1.72, -118); L = crewon(s, [(2, 'worry', 6.8, 1.3, 1.72, 10), (7, 'worry', 9.6, 1.25, 1.72, -30)]); key((9.5, -4.5, 5.2), (8, 0, 2.9), 200, s=1.8); c = camera((8, -4, 3), (8, 0, 3), 34)
+    def f(t):
+        a = swing(t, .2, .5); s.at(t, 0, 0, 0, 0); sea.at(t, (0, 0)); cp.pose(hl=(-.34, -.06, .7), hr=mixv((.32, -.12, .74), (.28, -.46, 1.02), a), lean=(6, 0, 0), head=(3, 0, 26)); act(cp, t, [(0, 'worry')], look=((0, (.5, -.3)),)); b.pose(hl=(-.10, -.30, .80), hr=(.12, -.30, .78), lean=(1, 0, 0), head=(-4, 0, 66)); act(b, t, [(0, 'worry'), (1.6, 'stern')], look=((0, (-.5, .3)),)); [p.pose(lean=(5, 0, 2*math.sin(t+i))) for i, p in enumerate(L)]; fly(c, s.w((8.15+.05*t, -3.9, 3.15)), s.w((8.02, 0, 3.02)), 37); focus(c, s.w((8, 0, 3)), 4.)
+    return f
+def wire():      # just one wire. the others are already running
+    sea, tr = coastnight(5, k=2.5, az=-35); tr.at(lambda q: -400, 0); b = cast('sailor_ben'); e = cast('senior'); L = [sailor(2, 'terror'), sailor(4, 'terror')]; ch = charge(None, (.12, Y_T-.95, Z_T-.02), 1.15); key((1.8, Y_T-4, 5), (0, Y_T-.6, 3.2), 130, s=1.2); w1 = mat('wirer', '#c02a22', .1, .5); W = tube([(0, 0, 0)]+[(i*.05, 0, 0) for i in range(1, 9)], .013, w1, 7); V0 = np.empty(len(W.data.vertices)*3); W.data.vertices.foreach_get('co', V0); V0 = V0.reshape(-1, 3); sp = Droplets(24, '#ffd27a', 14., 3); q = np.random.RandomState(6).rand(24, 4); c = camera((3, Y_T, 3), (0, Y_T, 3), 34)
+    def f(t):
+        sh = .010*math.sin(t*43); b.place((-.02, Y_T-.38, Z_T-.02), 2); k = sm(t, .5, .8); A = Vector((.20+.18*(1-k)+sh, -.50, .58+.10*(1-k))); kneel(b, (-.16, -.48, .50), A[:], low=.25, lean=22, nod=4); act(b, t, [(0, 'strain')], look=((0, (.2, -.9)),)); bpy.context.view_layer.update(); p0 = b.root.matrix_world@(A+Vector((0, -.03, .03))); p1 = Vector((.26, Y_T-.93, Z_T+.27)); u = np.clip(V0[:, 0]/.4, 0, 1)[:, None]; P = np.array(p0)*(1-u)+np.array(p1)*u+np.array([0, 0, .16])*np.sin(u*math.pi)+V0*np.array([0, 1, 1]); W.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); W.data.update()
+        y = Y_T+1.35; e.place((-1.25-.1*t, Y_T+1.3, Z_T-.16), 30); ph = t*11; e.pose(hl=(-.30, -.2, 1.05), hr=(.50, -.30, 1.22+.08*math.sin(ph)), lean=(12, 0, 4), head=(0, 0, -6)); act(e, t, [(0, 'shout')], look=((0, (.6, -.2)),))
+        for i, p in enumerate(L): s_ = math.sin(ph+i*2); p.place((1.15+.75*i+.0*t, Y_T+2.5+.5*i, Z_T-.2), 70); p.pose(hl=(-.3, -.28*s_-.1, .86), hr=(.3, .28*s_-.1, .86), fl=(-.09, .34*s_, .1), fr=(.09, -.34*s_, .1), lean=(16, 0, 0), head=(0, 0, -50))
+        fly(c, (.22, Y_T-3.55, Z_T+1.0), (-.10, Y_T-.2, Z_T+.86), 33, .8*math.sin(t*5)); focus(c, (0, Y_T-.7, Z_T+.7), 4.)
+    return f
+def seven():      # five, six, seven. and then nobody
+    dawnset(); sea = Sea(CALM, (0, 0), 'bay'); s = Sub(sea); cp = aboard(cast('captain'), s, -8.1, .15, 1.72, -76); P = [aboard(cast(n), s, x, y, 1.72, yw) for n, x, y, yw in (('sailor_eli', -7.0, 1.55, -96), ('sailor_joe', -6.6, .55, -92), ('senior', -7.1, -1.05, -70))]; L = crewon(s, [(2, 'worry', -5.8, -.35, 1.72, -84), (0, 'worry', -5.9, 1.2, 1.72, -98), (4, 'worry', -6.0, -1.75, 1.72, -70), (7, 'worry', -5.4, .45, 1.72, -92)]); key((-14, -2.5, 5.5), (-7.5, 0, 2.8), 330, '#ffe0bd', 2.4); c = camera((-13, 0, 3), (-7, 0, 3), 34)
+    def f(t):
+        a = swing(t, .3, .4); s.at(t, 0, 0, 0, .5); sea.at(t, (0, 0)); cp.pose(hl=(-.34, -.05, .72), hr=mixv((.3, -.2, .8), (.36, -.44, 1.24), a), lean=(4, 0, 0), head=(0, 0, -10)); act(cp, t, [(0, 'worry')], look=((0, (-.5, -.2)),)); [p.pose(lean=(3, 0, 1.5*math.sin(t*1.4+i)), head=(5, 0, -8)) for i, p in enumerate(P+L)]; [act(p, t, [(0, 'worry')], look=((0, (-.4, -.6)),)) for p in P]; fly(c, s.w((-12.0, .1, 3.75)), s.w((-7.4, .05, 3.0)), 34)
+    return f
+def eight():      # a hat comes over the edge of the deck
+    dawnset(); sea = Sea(CALM, (0, 0), 'bay'); s = Sub(sea); b = aboard(cast('sailor_ben'), s, -8, -2.05, 1.0, -10); cp = aboard(cast('captain'), s, -7.15, -.95, 1.72, -30); j = aboard(cast('sailor_joe'), s, -9.05, -1.0, 1.72, 28); L = crewon(s, [(2, 'happy', -8.0, .6, 1.72, 0), (0, 'happy', -6.6, .7, 1.72, -10), (4, 'happy', -9.5, .55, 1.72, 10)]); r = Raft(sea, []); key((-8.5, -9, 5), (-8, -1.5, 2.6), 330, '#ffe0bd', 2.4); c = camera((-8, -8, 3), (-8, 0, 3), 34)
+    def f(t):
+        k = sm(t, .1, .8); s.at(t, 0, 0, 0, .2); r.at(t, lambda q: (-8.2, -4.2), 4, row=0); sea.at(t, (0, 0)); b.place((-8, -2.0+.15*k, 1.05+.62*k), -14); b.pose(hl=(-.42, -.14, 1.36+.08*math.sin(t*6)), hr=(.30, .05, 1.05), lean=(3, 0, 4*math.sin(t*3)), head=(-4, 0, 6)); act(b, t, [(0, 'happy')]); cp.pose(hl=(-.34, -.34, 1.02), hr=(.40, -.1, 1.30), lean=(8, 0, 0), head=(3, 0, 0)); act(cp, t, [(0, 'awe'), (.5, 'happy')], look=((0, (-.6, -.3)),)); j.pose(hl=(-.40, -.1, 1.5), hr=(.36, -.36, 1.1), lean=(6, 0, 0)); act(j, t, [(0, 'happy')], look=((0, (.6, -.2)),)); [p.pose(hl=(-.42, -.1, 1.5+.08*math.sin(t*7+i)), hr=(.42, -.1, 1.5-.08*math.sin(t*7+i))) for i, p in enumerate(L)]; fly(c, s.w((-8.0, -7.4, 3.0)), s.w((-8.02, 0, 2.85)), 37)
     return f
 if __name__ == '__main__':
     what, out = sys.argv[1:3]; a, b, st = [int(x) for x in sys.argv[3:6]]; w, h, spp, th = [int(x) for x in (sys.argv[6:10] or (720, 1280, 6, 2))]; t0 = time.time(); reset(); shot = globals()[what](); print('built', round(time.time()-t0, 1), 'inks', split_ink(), flush=True); film(shot, out, range(a, b, st), w, h, spp, th)

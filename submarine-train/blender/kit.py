@@ -89,6 +89,18 @@ class Train:
                 for x in (-.15, -2.25, -4.15, -6.25): box((.12, .08, 2.05), (x, y, 2.15), blk, parent=c)
                 s_ = box((.10, .08, 2.2), (-1.2, y, 2.15), blk, parent=c); s_.rotation_euler = (0, .75, 0)
             [s.wheel(c, .42, x, y, red) for x in (-1.0, -1.9, -4.5, -5.4) for y in (-.8, .8)]
+        # whose train it is: the national flag on the wagons and the engine's nose, the railway's name on the cab
+        FL_ = image_mat('jpflag', os.path.join(HERE, '..', 'textures', 'jp_flag.png'), .75); PL = image_mat('jpplate', os.path.join(HERE, '..', 'textures', 'jp_plate.png'), .5, .25)
+        def decal(g, m, x, y, z, w, h):
+            for sd in (-1, 1): mesh('mark', [(x+sd*w/2, sd*y, z-h/2), (x-sd*w/2, sd*y, z-h/2), (x-sd*w/2, sd*y, z+h/2), (x+sd*w/2, sd*y, z+h/2)], [(0, 1, 2, 3)], m, uv=[(0, 0), (1, 0), (1, 1), (0, 1)], parent=g)
+            [setattr(o, 'visible_shadow', False) for o in g.children if o.name.startswith('mark')]
+        for c, o in s.U[2:]: decal(c, FL_, -3.2, 1.165, 2.22, 1.35, .90)
+        decal(g, PL, -6.25, 1.095, 1.98, 1.35, .45); decal(tn, FL_, -2.1, 1.065, 1.80, 1.2, .8)
+        for sd in (-1, 1):
+            a, b = Vector((.06, sd*.10, 1.18)), Vector((.12, sd*1.02, 2.62)); ink(tube([a, b], .022, br, 8, g), .005); u = (b-a).normalized(); v = Vector((0, sd*u.z, -sd*u.y))*1.; W, H = .86, .58; P = [b-u*H, b, b+v*W, b+v*W-u*H]; n = 10; V = []; UV = []
+            for i in range(n+1):
+                for j in (0, 1): q = i/n; w_ = Vector((.05*math.sin(q*6+sd), 0, -.06*q*q)); V.append((b-u*H if j == 0 else b)+v*W*q+w_); UV.append((q, j))
+            mesh('nose', V, [(2*i, 2*i+2, 2*i+3, 2*i+1) for i in range(n)], FL_, uv=UV, smooth=True, parent=g)
         for c, o in s.U: c.location = (o, Y_T, Z_T+.08)
         s.sm = Puffs(46)
     def wheel(s, g, r, x, y, m):

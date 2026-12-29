@@ -1,9 +1,10 @@
 """Storyboard: finished frames with the Hindi line of each moment, plus overview sheets. usage: board.py <frames root> <out dir> <bold ttf>"""
 import sys, os, glob, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-B = [('hook', 'एक submarine ने... train उड़ा दी!'), ('hunt45', '1945। एक American submarine दुश्मन के जहाज़ ढूँढ रही थी।'), ('peri', 'समंदर ख़ाली था...'), ('glassview', 'पर किनारे पर दिखी... एक train।'), ('trainhisahi', 'जहाज़ नहीं मिला? तो train ही सही!'),
- ('walnuts', 'एक sailor बचपन में पटरी के नीचे अख़रोट रखता था... और train उन्हें तोड़ देती थी।'), ('idea', 'कप्तान! इस बार अख़रोट नहीं... bomb रखेंगे!'), ('rowin', 'आधी रात। आठ sailors छोटी नावों में निकले।'), ('dig', 'वो पटरी के नीचे खोद ही रहे थे... कि तभी...'), ('clang', 'टन्न! ...सब जम गए।'), ('hide', 'Train आ रही है! छुप जाओ!'), ('pastus', 'Train पास से निकल गई।'), ('driver', 'Driver ने बाहर झाँका...'), ('setit', 'Bomb लगाया, और नावों की तरफ़ भागे।'),
- ('dash', 'भागो!'), ('second', 'वो समंदर में ही थे... कि दूसरी train आ गई।'), ('row_', 'चप्पू चलाओ! तेज़! और तेज़!'), ('wheel', 'बस... कुछ ही सेकंड...'), ('bang', 'एक धमाका... और पूरी train हवा में!'), ('sky_', ''), ('glow', ''), ('home', 'आठ गए थे... और आठों ज़िंदा लौट आए।'), ('patch_', 'और submarine के झंडे पर... एक train भी बन गई।')]
+B = [('alone', 'Ben के पास... सिर्फ़ कुछ सेकंड थे।'), ('cargo', 'ये trains दुश्मन के सैनिक और हथियार...'), ('glassview', '...जापान के बाक़ी हिस्सों तक पहुँचाती थीं।'), ('how', 'इन्हें रोकना होगा! पर submarine से train... कैसे?'), ('nutdown', 'तभी Ben ने मेज़ पर रखा... एक अख़रोट।'), ('walnuts', 'बचपन में मैं इन्हें पटरी के नीचे रखता था... train ख़ुद तोड़ देती थी!'),
+ ('idea', 'तो bomb भी... train ख़ुद फोड़ेगी!'), ('warned', 'पकड़े गए... तो मैं बचाने नहीं आ पाऊँगा।'), ('rowin', 'आधी रात। आठ sailors नावों में उतरे।'), ('clang', 'वो खोद ही रहे थे... कि तभी...'), ('hide', 'Train आ रही है! छुप जाओ!'), ('pastus', ''),
+ ('driver', 'Driver ने बाहर झाँका... ठीक Ben के ऊपर।'), ('dig', 'Train निकल गई। पर bomb का आख़िरी तार... अभी बाक़ी था।'), ('wire', 'Ben! भागो!  —  बस... एक तार!'), ('dash', 'तार जुड़ा...'), ('second', '...और दूसरी train आ गई।'), ('row_', 'चप्पू चलाओ! तेज़! और तेज़!'),
+ ('wheel', ''), ('bang', ''), ('sky_', ''), ('glow', ''), ('seven', 'पाँच... छह... सात...'), ('eight', 'आठ, कप्तान!'), ('patch_', 'और submarine के झंडे पर... एक train भी बन गई।')]
 root, out, ttf = sys.argv[1:4]; os.makedirs(out, exist_ok=True); F = lambda s: ImageFont.truetype(ttf, s, layout_engine=ImageFont.Layout.RAQM); T = []
 def wrap(d, s, f, w):
     L = ['']
