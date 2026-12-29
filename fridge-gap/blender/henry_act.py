@@ -8,7 +8,7 @@ class Henry:
     def __init__(s, loc, rz=0.):
         with bpy.data.libraries.load(os.environ['DAM_ASSETS'] + '/henry.blend') as (a, b): b.collections = ['HENRY']
         c = b.collections[0]; bpy.context.scene.collection.children.link(c); s.objs = list(c.all_objects); s.rig = next(o for o in s.objs if o.type == 'ARMATURE'); s.body = next(o for o in s.objs if o.name.endswith('_body')); s.kb = s.body.data.shape_keys.key_blocks; s.rig.hide_render = True
-        s.mw = Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(SC, 4); s.rig.matrix_world = s.mw; s.P = an.Pose(s.rig)
+        Henry.last = s; s.mw = Matrix.Translation(loc) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Scale(SC, 4); s.rig.matrix_world = s.mw; s.P = an.Pose(s.rig)
     def face(s, **k):
         for b in s.kb[1:]: b.value = 0
         for n, v in k.items():
@@ -51,17 +51,17 @@ def lungi(h, na=200, nz=64, bottom=.15):
     from mesh import Sh, raw_mesh, grid_faces, image
     s = Sh('lungi'); x = s.n('ShaderNodeTexImage', {'Vector': s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); x.image = image(HERE + '/../assets/art/lungi.png'); m = s.out(s.n('ShaderNodeBsdfPrincipled', {'Base Color': x.outputs[0], 'Roughness': .85, 'Sheen Weight': .2, 'Normal': s.bump(s.noise(s.objco(), 700, 2), .2, .001)}).outputs[0], haze=False)
     o = raw_mesh('lungi', W, grid_faces(nz, na + 1), m); li = np.zeros(len(o.data.loops), int); o.data.loops.foreach_get('vertex_index', li); R_ = V.reshape(nz, na + 1, 3); sl = np.linalg.norm(np.diff(R_[..., :2], axis=1), axis=2); cu = np.concatenate([np.zeros((nz, 1)), np.cumsum(sl, 1)], 1); cu = cu / 1.9; g = np.stack([cu.ravel(), np.repeat(np.linspace(1, 0, nz), na + 1)], 1); o.data.uv_layers.new(name='uv').data.foreach_set('uv', g[li].astype(np.float32).ravel()); k = o.modifiers.new('t', 'SOLIDIFY'); k.thickness = .003; return o
-def push(h, hands_y, zc=1.28, eff=1.):
+def push(h, hands_y, zc=1.28, eff=1., s=0., step=0., lift=0., pitch=-18, yaw=-30, br=0.):
     """leaning hard into something at rig y = hands_y"""
-    P = h.P; P.reset(); r = P.rest; P.move('root', (0, -.10, -.115)); P.rot('root', x=14)
+    P = h.P; P.reset(); r = P.rest; P.move('root', (0, -.10 - s * .92, -.115 - .02 * br)); P.rot('root', x=14 + 2.5 * br)
     for n, w in (('spine05', .2), ('spine04', .25), ('spine03', .25), ('spine02', .2), ('spine01', .1)): P.rot(n, x=15 * w)
     for S, y, x, pt in (('L', -.26, .13, 0), ('R', .50, -.12, 34)):
-        a = r['foot.' + S].to_translation(); P.ik('upperleg01.' + S, 'lowerleg01.' + S, 'foot.' + S, Vector((x, a.y + y, a.z + (.075 if pt else 0))), (x * .4, -1, .1)); P.orient('foot.' + S, Matrix.Rotation(math.radians(pt), 3, 'X').to_quaternion())
+        a = r['foot.' + S].to_translation(); P.ik('upperleg01.' + S, 'lowerleg01.' + S, 'foot.' + S, Vector((x, a.y + y - (step if pt else 0), a.z + (.075 + lift if pt else 0))), (x * .4, -1, .1)); P.orient('foot.' + S, Matrix.Rotation(math.radians(pt), 3, 'X').to_quaternion())
         if pt: [P.rot(f'toe{k}-1.{S}', x=-pt * .8) for k in range(1, 6)]
-    for S in 'LR': sg = 1 if S == 'L' else -1; an.hand(P, S, (sg * .21, hands_y + .035, zc), pole=(sg * 1., .25, -.75), point=(-sg * .12, -.08, 1), normal=(0, -1, 0), curl=6, thumb=4, shrug=9)
-    an.head_look(P, pitch=-18, yaw=-30, roll=4, eyes=(-6, 0)); h.done()
-def worry(h, seat=.50):
+    for S in 'LR': sg = 1 if S == 'L' else -1; an.hand(P, S, (sg * .21, hands_y + .035 - s, zc), pole=(sg * 1., .25, -.75), point=(-sg * .12, -.08, 1), normal=(0, -1, 0), curl=6, thumb=4, shrug=9)
+    an.head_look(P, pitch=pitch, yaw=yaw, roll=4 + 3 * br, eyes=(-6, 0)); h.done()
+def worry(h, seat=.50, wipe=0., shake=0., br=0., nod=0.):
     """sat at the table: one hand on his forehead, the other holding out money"""
-    P = h.P; P.reset(); an.sit(P, seat=seat, hands=False, lean=7); an.head_look(P, pitch=-3, yaw=-3, roll=-6, eyes=(4, 9)); e = (P.head('eye.L') + P.head('eye.R')) / 2
-    an.hand(P, 'R', e + Vector((-.185, -.085, -.035)), pole=(-1, -.2, -.9), point=(.72, .05, .55), normal=(.25, 1, -.1), curl=16, thumb=10, shrug=10)
+    P = h.P; P.reset(); an.sit(P, seat=seat, hands=False, lean=7, breath=br); an.head_look(P, pitch=-3 + nod, yaw=-3 + shake, roll=-6, eyes=(4 - shake, 9 - nod)); e = (P.head('eye.L') + P.head('eye.R')) / 2
+    an.hand(P, 'R', e + Vector((-.185 + .045 * wipe, -.085 - .012 * wipe, -.035 + .012 * wipe)), pole=(-1, -.2, -.9), point=(.72, .05, .55), normal=(.25, 1, -.1), curl=16, thumb=10, shrug=10)
     an.hand(P, 'L', (.31, -.44, seat + .43), pole=(1, .5, -.6), point=(-.12, -.95, -.15), normal=(-.3, .1, -1), curl=34, thumb=26, shrug=4); h.done(); return e

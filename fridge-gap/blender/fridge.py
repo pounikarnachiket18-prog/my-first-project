@@ -33,6 +33,8 @@ def coil_path(n=15, x0=-.25, x1=.25, z0=.40, z1=1.56, y=.022):
         z = z1 - i * dz; a, b = (x0, x1) if i % 2 == 0 else (x1, x0); s = 1 if b > a else -1; P += [(a + s * r, y, z), (b - s * r, y, z)]
         if i < n: P += [(b - s * r + s * r * math.sin(t), y, z - r + r * math.cos(t)) for t in np.linspace(.35, math.pi - .35, 7)]
     return np.array(P)
+DOORS = []      # (parts, hinge angle) of the big door and the freezer door, for animation
+def hinge(ang): return Matrix.Translation((W / 2, -DP + .02, 0)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Translation((-W / 2, DP - .02, 0))
 def fridge(door=0., fdoor=0., food=True, cut=False):
     """returns every part, so the whole fridge can be moved together"""
     before = set(bpy.data.objects); yb = -.006
@@ -58,6 +60,7 @@ def fridge(door=0., fdoor=0., food=True, cut=False):
         R = Matrix.Translation((W / 2, -DP + .02, 0)) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Translation((-W / 2, DP - .02, 0))
         for o in set(bpy.data.objects) - b4: o.matrix_world = R @ o.matrix_world
         if not rack: L_ = logo((.03, -DP - .0345, zc + .03), .27); L_.matrix_world = R @ L_.matrix_world
+        DOORS.append(([o for o in set(bpy.data.objects) - b4], ang))
     door_(.06 + .04, ZF, door, True); door_(ZF, H, fdoor, False)
     if food:
         q = RS(4); bz = .37

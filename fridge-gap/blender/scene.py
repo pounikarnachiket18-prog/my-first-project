@@ -2,7 +2,7 @@
 import bpy, sys, os, math, argparse, time, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Matrix, Vector
-ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=48); a = ap.parse_args(); K = a.shot; T0 = time.time()
+ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=48); ap.add_argument('--frames'); ap.add_argument('--budget', type=float, default=1e9); a = ap.parse_args(); K, _, VAR = a.shot.partition('@'); ANIM = bool(a.frames); UPD = []; T0 = time.time()
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 from mesh import *; import mats; from mats import M; mats.build(); from fridge import *
 S = {'2_cutaway': ((1.18, 1.22, 1.42), (-.03, .03, 1.0), 25, 5.6, (.1, .03, 1.1), 1.), '3_ice': ((-.10, -.62, 1.44), (.015, .02, 1.33), 42, 5.6, (0, .01, 1.25), 0), '4_blast': ((-.75, -3.0, 1.15), (.02, -.6, 1.12), 27, 5.6, (0, -.6, 1.1), .004), '5_story': ((.30, -3.05, 1.45), (.44, -.8, 1.20), 36, 3.2, (.6, -1.15, 1.6), .15), '9_spark': ((-.13, -1.12, 1.13), (.115, -.4, 1.06), 36, 5.6, (.18, -.48, 1.08), .06), '10_freezer': ((-1.38, -1.12, 1.72), (-.02, -.86, 1.40), 34, 4., (-.1, -.95, 1.5), .06), '12_leak': ((-.42, -1.75, 1.42), (.04, -.3, 1.12), 31, 5.6, (0, -.35, 1.3), .06), '15_window': ((-.28, -2.75, 1.55), (-1.45, -.45, 1.48), 30, 4., (-1.6, -1., 1.6), .13),
@@ -64,7 +64,7 @@ def kitchen(wall=True):
     mb.lathe((2.13, -.31, .995), (2.13, -.31, 1.2), [(0, .10), (.01, .115), (.13, .115), (.14, .122), (.155, .12), (.18, .07), (.19, .012), (.215, .012)], M['steel'], 48); mb.box((2.13, -.47, 1.135), (.03, .17, .025), M['black']); mb.obj('cooker'); model('brass_pan_01', (1.78, -.31, .992), w=.34, rz=2.2); mb = MB(); mb.lathe((-.62, -.27, .895), (-.62, -.27, 1.3), [(0, .06), (.02, .09), (.10, .15), (.17, .165), (.24, .14), (.29, .075), (.32, .07), (.335, .085)], M['clay'], 48); mb.lathe((-.62, -.27, 1.225), (-.62, -.27, 1.25), [(0, .09), (.008, .09), (.02, .02)], M['steel'], 32); mb.lathe((-.62, -.27, 1.245), (-.62, -.27, 1.34), [(0, .028), (.09, .036)], M['steel'], 28); mb.obj('matka')
     model('wicker_basket_01', (-1.75, -.30, .895), w=.36); model('potted_plant_04', (-2.3, -.04, 1.33), .28);  model('tea_set_01', (2.75, -.32, .895), w=.42)
     for x in (-1.5, .55): 
-        mb = MB(); mb.cyl((x, -1.15, 2.8), (x, -1.15, 2.33), .004, M['black'], 8); mb.lathe((x, -1.15, 2.18), (x, -1.15, 2.4), [(0, .15), (.02, .145), (.09, .07), (.15, .03), (.16, .012)], M['brass'], 40, caps=False); mb.lathe((x, -1.15, 2.19), (x, -1.15, 2.28), [(0, .003), (.03, .035), (.06, .03), (.08, .01)], M['lamp'], 24); mb.obj('lamp'); light('POINT', (x, -1.15, 2.14), (x, -1.15, 0), 9 if night else 8 if K == '5_story' and x > 0 else 26, (1, .66, .36), .06)
+        mb = MB(); mb.cyl((x, -1.15, 2.8), (x, -1.15, 2.33), .004, M['black'], 8); mb.lathe((x, -1.15, 2.18), (x, -1.15, 2.4), [(0, .15), (.02, .145), (.09, .07), (.15, .03), (.16, .012)], M['brass'], 40, caps=False); mb.lathe((x, -1.15, 2.19), (x, -1.15, 2.28), [(0, .003), (.03, .035), (.06, .03), (.08, .01)], M['lamp'], 24); mb.obj('lamp'); light('POINT', (x, -1.15, 2.14), (x, -1.15, 0), 9 if night else 1.5 if K == '5_story' and x > 0 else 26, (1, .66, .36), .06)
 
 G = S[5] if S else 0
 if K == '3_pipe':
@@ -84,6 +84,7 @@ else:
     if not behind and K not in ('8_hand', '8_gap', '2_inside', '6_trapped', '4_blast'): F_ += fridge_top()
     O = Matrix.Translation((0, -.032 - G if not behind else 0, 0))
     for o in F_: o.matrix_world = O @ o.matrix_world
+    for o in F_: o['fr'] = 1
     YB = -.032 - G if not behind else 0.; q = RS(11)
     drive('HEAT', {'1_hook': 1., '6_trapped': 1., '8_gap': .62, '9_kitchen': .3, '5_coils': .8, '4_compressor': .7, '7_meter': 1., '2_cutaway': 1.}.get(K, .5)) if K != '3_ice' else 0
     import story; story.shot(K, globals(), O, YB)
@@ -136,7 +137,7 @@ if K == '10_bill':
     q = RS(3); pts = [(e.x + q.uniform(-.075, .085), e.y - .4, e.z + q.uniform(.035, .10)) for _ in range(46)] + [(e.x + s * q.uniform(.045, .085), e.y - .4, e.z + q.uniform(-.09, .03)) for s in (1, 1, -1) for _ in range(9)] + [(e.x + q.uniform(-.02, .02), e.y - .4, e.z - .03 + q.uniform(-.03, .02)) for _ in range(4)]
     s = Sh('sweat'); gl = s.n('ShaderNodeBsdfGlossy', {0: (1, 1, 1, 1), 'Roughness': .06}).outputs[0]; fr = s.n('ShaderNodeLayerWeight', {0: .3}).outputs['Facing']; M['sweat'] = s.out(s.n('ShaderNodeMixShader', {0: s.math('ADD', s.math('MULTIPLY', fr, .5), .13), 1: s.n('ShaderNodeBsdfTransparent', {0: (.93, .95, .97, 1)}).outputs[0], 2: gl}).outputs[0], haze=False); bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=1); D = bpy.context.object; bpy.ops.object.shade_smooth(); D.data.materials.append(M['sweat']); D.hide_render = True
     for i, (p, n) in enumerate(h.skin_hits(pts)):
-        o = bpy.data.objects.new('drop', D.data); sc.collection.objects.link(o); r0 = q.uniform(.0014, .0034); run = q.rand() < .3; up = Vector((0, 0, 1)); up = (up - n * up.dot(n)).normalized(); R = Matrix((up.cross(n), up, n)).transposed().to_4x4(); o.matrix_world = Matrix.Translation(p) @ R @ Matrix.Diagonal((r0, r0 * (3.2 if run else 1.15), r0 * .75, 1))
+        o = bpy.data.objects.new('drop', D.data); o['up'] = 0.; sc.collection.objects.link(o); r0 = q.uniform(.0014, .0034); run = q.rand() < .3; up = Vector((0, 0, 1)); up = (up - n * up.dot(n)).normalized(); R = Matrix((up.cross(n), up, n)).transposed().to_4x4(); o.matrix_world = Matrix.Translation(p) @ R @ Matrix.Diagonal((r0, r0 * (3.2 if run else 1.15), r0 * .75, 1))
     # the bill: down the wall side of the table, across it, over the front edge
     X = TX + .01; L = [(TY + .22 - .5 * t, TZ + .004 + .012 * math.sin(t * 7) ** 2) for t in np.linspace(0, 1, 40)] + [(TY - .28 - .035 * math.sin(t), TZ + .004 - .035 * (1 - math.cos(t))) for t in np.linspace(.1, math.pi / 2, 10)] + [(TY - .317 - .02 * math.sin(t * 5), TZ - .035 - .42 * t) for t in np.linspace(0, 1, 30)]; sheet(L, X - .125, X + .125, pic('bill'))
     nt = pic('note'); hw = h.w(an.grip(h.P, 'L'))
@@ -151,4 +152,14 @@ if K == '10_bill':
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.10, .13, .22, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .12 if night or K in ('3_pipe', '4_compressor', '5_coils', '2_cutaway', '3_ice') else .26
 c = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', c); sc.collection.objects.link(co); sc.camera = co; co.location = S[0]; co.rotation_euler = (Vector(S[1]) - Vector(S[0])).to_track_quat('-Z', 'Y').to_euler(); c.sensor_fit = 'VERTICAL'; c.sensor_height = 36; c.lens = S[2]; c.clip_start = .003; c.dof.use_dof = True; c.dof.aperture_fstop = S[3]; c.dof.focus_distance = (Vector(S[4]) - Vector(S[0])).length
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x = a.w; r.resolution_y = a.w * 16 // 9; y = sc.cycles; y.samples = a.spp; y.adaptive_threshold = .03; y.use_denoising = True; y.denoiser = 'OPENIMAGEDENOISE'; y.max_bounces = 6; y.diffuse_bounces = 3; y.glossy_bounces = 3; y.transparent_max_bounces = 40; y.caustics_reflective = False; y.caustics_refractive = False; y.sample_clamp_indirect = 4.; r.threads_mode = 'AUTO'
-sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = .3; r.filepath = os.path.abspath(a.out); t1 = time.time(); bpy.ops.render.render(write_still=True); print('done', K, 'build', round(t1 - T0, 1), 'render', round(time.time() - t1, 1))
+if ANIM: [setattr(m.cycles, 'emission_sampling', 'NONE') for m in bpy.data.materials]; y.use_light_tree = False; y.adaptive_threshold = .06; y.denoising_prefilter = 'FAST'; y.denoising_quality = 'BALANCED'; y.max_bounces = 4; y.diffuse_bounces = 2; y.glossy_bounces = 2; y.transparent_max_bounces = 64
+sc.view_settings.view_transform = 'Filmic'; sc.view_settings.look = 'Medium High Contrast'; sc.view_settings.exposure = .3; t1 = time.time()
+if ANIM:
+    exec(compile(open(HERE + '/anim.py').read(), 'anim.py', 'exec'), globals()); r.use_persistent_data = True; os.makedirs(a.out, exist_ok=True); r.image_settings.color_mode = 'RGB'
+    for f in range(*[int(v) for v in a.frames.split(':')]):
+        p = os.path.abspath(f'{a.out}/{a.shot}_{f:04d}.png')
+        if os.path.exists(p): continue
+        if time.time() - T0 > a.budget: break
+        t1 = time.time(); [u(f / 24.) for u in UPD]; t2 = time.time(); y.seed = f + 7; r.filepath = p + '.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p + '.tmp.png', p); print('frame', f, round(t2 - t1, 2), round(time.time() - t2, 2), flush=True)
+else: r.filepath = os.path.abspath(a.out); bpy.ops.render.render(write_still=True)
+print('done', K, 'build', round(t1 - T0, 1), 'render', round(time.time() - t1, 1))
