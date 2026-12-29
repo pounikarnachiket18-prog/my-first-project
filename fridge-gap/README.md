@@ -15,3 +15,7 @@ Vertical 9:16 film for JUST KNOW IT, original 3D made in Blender. About 67 s; sc
 `blender/timeline.py` is the running order (clip, seconds, line). Motion lives in `anim.py`.
 1. `python henry/build.py DIR/henry.blend`, then `python scene.py CLIP frames/CLIP --w 576 --spp 4 --frames 0:N` for every clip (N = seconds x 24 + 8; finished frames are skipped on a restart).
 2. `python edit.py frames film.mp4 [voice.mp3]` adds captions and the synthesised sound effects.
+
+## Paused on 2026-12-29
+`clips/` holds the frames rendered so far (near-lossless, 24 fps, numbered from 0). Complete: `0_push`, `0_push@b`, `3_ice`, `3_ice@b`, `4_blast`, `5_story`; any others there are only partly rendered.
+To go on: unpack each clip to `film/CLIP/CLIP_%04d.png` (`ffmpeg -i clips/CLIP.mp4 -start_number 0 ...`), rebuild `henry.blend` and the assets, correct the paths in `blender/render_all.sh` and run it; it skips frames that exist. The recorded voiceover is still to come.
