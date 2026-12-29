@@ -1,7 +1,7 @@
 """The submarine that blew up a train (USS Barb, 23 July 1945), about 70 s, 9:16. Film order: (voice, tone, words, pause after in s). python3 script.py -> times it and writes one paste-ready text per voice."""
 import re, os
 N, C, F, Y = 'narrator', 'captain', 'officer', 'sailor'
-L = [(N, 'whisper', 'Ben के पास... सिर्फ़ कुछ सेकंड थे।', .3), (N, '', 'और ये कहानी सच्ची है।', .4),
+L = [(N, 'whisper', 'Ben के पास... सिर्फ़ कुछ सेकंड थे।', .3), (N, '', 'ये एक सच्ची घटना पर आधारित है।', .4),
 (N, '', 'उन्नीस सौ पैंतालीस। ये trains दुश्मन के सैनिक और हथियार... जापान के बाक़ी हिस्सों तक पहुँचाती थीं।', .3),
 (C, 'grim', 'इन्हें रोकना होगा! पर submarine से train... कैसे?', .4), (N, 'low', 'सब चुप। तभी Ben ने मेज़ पर रखा... एक अख़रोट।', .3),
 (Y, 'eager', 'बचपन में मैं इन्हें पटरी के नीचे रखता था... train ख़ुद तोड़ देती थी!', .2), (Y, 'sly', 'तो bomb भी... train ख़ुद फोड़ेगी!', .5),
