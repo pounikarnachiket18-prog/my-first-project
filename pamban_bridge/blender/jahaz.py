@@ -1,0 +1,39 @@
+"""A 58 m coastal cargo ship: +x is the bow, z = 0 the waterline."""
+from steel import *
+L, B = 58., 9.6
+def hull(C, blue, red, dk):
+    xs = np.linspace(-L / 2, L / 2, 61); u = xs / (L / 2); nz = 15; V = []; mz = []
+    sheer = 3.3 + 1.9 * ss(.55, 1., u) + .35 * ss(-.7, -1., u)
+    for x, q, sh in zip(xs, u, sheer):
+        zs = np.r_[np.linspace(-2.6, .55, 5), .85, np.linspace(.85, sh, nz - 5)[1:]]; flare = np.clip((zs + 2.6) / (sh + 2.6), 0, 1); rake = 3.4 * flare * float(ss(.55, 1, q)); w = B / 2 * (1 - np.clip((q - .42) / .58, 0, 1) ** (1.7 + 1.5 * flare)) * (1 - .34 * np.clip((-q - .72) / .28, 0, 1) ** 2); w = w * (1 - (1 - flare) ** 4 * .75); w = np.maximum(w, .06)
+        V.append(np.stack([x + rake, w, zs], 1))
+    V = np.array(V); n = len(xs); P = np.concatenate([V.reshape(-1, 3), (V * [1, -1, 1]).reshape(-1, 3)]); g = grid(np.arange(n), np.arange(nz)); F = np.concatenate([g[:, ::-1], g + n * nz]); o = fmesh("hull", P, F, [blue, red, paint("bootline", (.85, .86, .84), .4, 0, .2)], C); z = P[F][:, :, 2].mean(1); m = np.where(z < .55, 1, np.where(z < .84, 2, 0)); o.data.polygons.foreach_set("material_index", m.astype(np.int32)); o.data.set_sharp_from_angle(angle=math.radians(35))
+    tr = V[0]; b = Bt("transom", blue, C); b.add([*map(tuple, tr), *[(p[0], -p[1], p[2]) for p in tr[::-1]]], [tuple(range(2 * nz))]); d = Bt("deck", dk, C); [d.add([(V[i][-1][0], V[i][-1][1] - .08, V[i][-1][2] - .55), (V[i + 1][-1][0], V[i + 1][-1][1] - .08, V[i + 1][-1][2] - .55), (V[i + 1][-1][0], -V[i + 1][-1][1] + .08, V[i + 1][-1][2] - .55), (V[i][-1][0], -V[i][-1][1] + .08, V[i][-1][2] - .55)], [(0, 3, 2, 1)]) for i in range(n - 1)]
+    r = Bt("bulw", paint("bulwark", (.80, .82, .82), .5, 0, .35, .2), C); [r.beam((V[i][-1][0], s * (V[i][-1][1] - .02), V[i][-1][2]), (V[i + 1][-1][0], s * (V[i + 1][-1][1] - .02), V[i + 1][-1][2]), .26, .14) for i in range(n - 1) for s in (-1, 1)]; return [o, b.done(), d.done(), r.done()], V
+def flagmat(): k = M("tiranga", rough=.8); z = k.node("SeparateXYZ", {0: k.coord("UV")}).outputs[1]; c = k.mix(k.math('GREATER_THAN', z, .667), k.mix(k.math('GREATER_THAN', z, .333), (.02, .22, .03, 1), (.85, .85, .82, 1)), (.90, .25, .02, 1)); k.base(c); return haze(k).m
+class Ship:
+    def __init__(s, C, hullcol=(.012, .050, .135)):
+        blue = paint("hullblue", hullcol, .32, 0., .4, .25); red = paint("hullred", (.36, .035, .022), .5, 0., .4, .2); dk = paint("deckgreen", (.05, .17, .10), .7, 0, .5, .25); wh = paint("superwhite", (.82, .84, .83), .42, 0., .28, .12); gl = haze(M("shglass", (.015, .035, .05), .06)).m; yl = paint("crane", (.82, .46, .03), .42, 0., .4, .2); gy = paint("shgrey", (.30, .33, .35), .5, .2, .4, .2); og = paint("lifeboat", (.85, .20, .02), .4, 0, .2)
+        O, V = hull(C, blue, red, dk); w, g, y, d, o = (Bt(n, m, C) for n, m in (("s_w", wh), ("s_g", gl), ("s_y", yl), ("s_d", gy), ("s_o", og))); dz = 2.85
+        # accommodation block aft
+        for i, (x0, x1, hw, h) in enumerate(((-26., -13.2, 4.2, 2.7), (-25., -13.8, 3.9, 2.6), (-23.6, -14.4, 3.7, 2.6), (-21.6, -14.6, 3.9, 2.6))):
+            z = dz + sum((2.7, 2.6, 2.6)[:i]); w.box(((x0 + x1) / 2, 0, z + h / 2), (x1 - x0, 2 * hw, h)); w.box(((x0 + x1) / 2, 0, z + h + .06), (x1 - x0 + 1.2, 2 * hw + 1.3, .16)); y0 = hw + .6; w.rail([(x0 - .5, -y0, z + h + .1), (x0 - .5, y0, z + h + .1), (x1 + .5, y0, z + h + .1), (x1 + .5, -y0, z + h + .1), (x0 - .5, -y0, z + h + .1)], 1.05, .028, 1.5)
+            if i < 3: [g.tube((x, e * (hw - .01), z + 1.5), (x, e * (hw + .04), z + 1.5), .24, n=14) for x in np.arange(x0 + 1.3, x1 - .8, 1.55) for e in (-1, 1)]; [g.tube((x1 - .01, q, z + 1.5), (x1 + .04, q, z + 1.5), .24, n=14) for q in np.arange(-hw + 1, hw - .5, 1.35)]
+            else: g.box((x1 + .02, 0, z + 1.65), (.06, 2 * hw - .35, 1.0)); [g.box(((x0 + x1) / 2, e * (hw + .02), z + 1.65), (x1 - x0 - .8, .06, 1.0)) for e in (-1, 1)]; [w.box((x1 + .06, q, z + 1.65), (.06, .12, 1.05)) for q in np.linspace(-hw + .3, hw - .3, 7)]; [w.box((x, e * (hw + .06), z + 1.65), (.12, .06, 1.05)) for x in np.linspace(x0 + .5, x1 - .5, 5) for e in (-1, 1)]; tp = z + h
+        y.tube((-22.6, 0, tp - 2.4), (-23.0, 0, tp + 2.7), 1.15, 1.0, 22); d.tube((-22.98, 0, tp + 1.7), (-23.0, 0, tp + 2.75), 1.05, 1.01, 22); [d.tube((-23 + a, b, tp + 2.5), (-23.1 + a, b, tp + 3.4), .16, n=8) for a, b in ((.3, .3), (-.3, -.2))]
+        w.beam((-17.2, 0, tp), (-17.6, 0, tp + 6.0), .32, .42); [w.beam((-17.4, -1.9 * k, tp + q), (-17.4, 1.9 * k, tp + q), .14, .14, (1, 0, 0)) for q, k in ((2.4, 1.), (4.1, .7))]; s.radar = Bt("radar", wh, C); s.radar.box((0, 0, 0), (.22, 2.5, .30)); s.radar = s.radar.done(); s.radar.location = (-17.4, 0, tp + 4.6); w.tube((-17.6, 0, tp + 6), (-17.6, 0, tp + 8.1), .04, n=6); w.ball((-19.8, 2., tp + .9), .7); w.ball((-19.8, -2., tp + .7), .5)
+        for e in (-1, 1): o.ball((-20.6, e * 5.0, dz + 7.0), 1., 16, 10, (2.6, .95, .85)); [d.beam((-20.6 + a, e * 4.2, dz + 5.4), (-20.6 + a, e * 5.3, dz + 8.7), .16, .2, (1, 0, 0)) for a in (-1.7, 1.7)]
+        # hatches, cargo, cranes
+        for x in (-5.5, 5.4, 15.2): L_ = 9.2 if x < 15 else 7.6; d.box((x, 0, dz + .55), (L_, 6.7, 1.1)); [w.box((x + a, 0, dz + 1.2), (L_ / 5 - .08, 7.0, .24)) for a in np.linspace(-L_ * .4, L_ * .4, 5)]
+        cols = [(.50, .05, .035), (.03, .14, .34), (.62, .30, .03), (.05, .26, .15), (.62, .62, .58)]; r = np.random.default_rng(4); K = [Bt(f"cont{i}", paint(f"cont{i}", c, .5, 0, .45, .25), C) for i, c in enumerate(cols)]
+        for x, L_ in ((-5.5, 6.1), (5.4, 6.1)):
+            for j in range(3):
+                for lv in range(2 if j != 1 or x > 0 else 1): b = K[r.integers(5)]; c = (x, (j - 1) * 2.35, dz + 1.33 + 1.28 + 2.58 * lv); b.box(c, (L_, 2.22, 2.5)); [b.box((c[0] + a, c[1] + e * 1.125, c[2]), (.14, .05, 2.3)) for a in np.arange(-L_ / 2 + .2, L_ / 2, .3) for e in (-1, 1)]
+        for x in (-.1, 10.4): y.beam((x, 0, dz), (x, 0, dz + 7.6), 1.0, 1.0); y.box((x, 0, dz + 7.9), (1.7, 1.9, 1.3)); y.beam((x + .4, 0, dz + 8.2), (x + 8.8, 0, dz + 10.4), .7, .85, (0, 1, 0), .4); d.tube((x - .4, 0, dz + 9.3), (x + 8.4, 0, dz + 10.6), .035, n=5); g.box((x + .6, 1.02, dz + 7.9), (.8, .06, .8)); d.tube((x + 8.6, 0, dz + 10.2), (x + 8.6, 0, dz + 6.4), .03, n=5); d.box((x + 8.6, 0, dz + 6.2), (.3, .3, .5))
+        w.beam((23.6, 0, dz + 1.), (23.6, 0, dz + 8.2), .28, .28); [d.tube((26.2, a, dz + 1.6), (26.2, a + .9, dz + 1.6), .5, n=16) for a in (-1.7, .8)]; w.rail([(p[-1][0], p[-1][1] - .2, p[-1][2]) for p in V[46:60:2]], .95, .026, 1.4); w.rail([(p[-1][0], -p[-1][1] + .2, p[-1][2]) for p in V[46:60:2]], .95, .026, 1.4); w.rail([(-28.6, a, 3.1) for a in (-3.4, 3.4)], 1., .026, 1.2); w.rail([(-28.6, 3.4, 3.1), (-14, 4.6, 3.1)], 1., .026, 1.5); w.rail([(-28.6, -3.4, 3.1), (-14, -4.6, 3.1)], 1., .026, 1.5)
+        w.beam((-28.4, 0, 3.), (-29.4, 0, 6.6), .08, .08); s.fv = np.array([(x, 0, z) for x in np.linspace(0, 1, 15) for z in (0, 1)], float); s.flag = fmesh("flag", s.fv, [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(14)], flagmat(), C, uv=[(p[0], p[2]) for p in s.fv]); s.flag.location = (-29.2, 0, 4.9)
+        s.o = parent(O + [q.done() for q in (w, g, y, d, o, *K)] + [s.radar, s.flag], "SHIP", C); s.tick(0.)
+    def tick(s, t):
+        s.radar.rotation_euler[2] = 2.4 * t; x = s.fv[:, 0]; y = .22 * x * np.sin(5.2 * x - 7. * t); s.flag.data.vertices.foreach_set("co", np.stack([-2.4 * x, y * 1.6, s.fv[:, 2] * 1.6 - .22 * x + .05 * np.sin(6 * x - 6 * t) * x], 1).astype(np.float32).ravel()); s.flag.data.update()
+    def at(s, x, y, a, t, sea=None):
+        z = 0. if sea is None else .6 * float(np.mean([sea.level(np.array([x + d * math.cos(a)]), np.array([y + d * math.sin(a)]), t)[0] for d in (-16, 0, 16)])); s.o.location = (x, y, z); s.o.rotation_euler = (.012 * math.sin(.8 * t), -.010 * math.sin(.63 * t + 1), a); s.tick(t)
