@@ -1,5 +1,5 @@
 """Instagram reel, 50 s: speed50.py with a train opening, no wind turbines, hook text, Hinglish subtitles and the follow line.
-reel.py plan | reel.py frames framesdir out.mp4 i/n (or a:b) | reel.py still framesdir outdir 0,3,15 | reel.py cover framesdir out.jpg frame"""
+reel.py plan | reel.py frames framesdir out.mp4 i/n (or a:b) | reel.py still framesdir outdir 0,3,15 | reel.py cover trainframe.png out.jpg"""
 import sys, os, subprocess, numpy as np, speed50 as S
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S.N['V'] = 77; S.ORDER = list('VCDBEFGHIJPKLQWRUMNO'); S.LINES = [(0, 'VCDB', (2.75, 1., 1.45, 2.27))] + S.LINES[1:]; S.TRIM = dict(S.TRIM, C=.62, D=.74)
@@ -38,12 +38,16 @@ def put(I, c, y, k=1., s=1.):       # I is BGR
     h, w = c.shape[:2]
     if s < 1: a = np.asarray(Image.fromarray(c.astype(np.uint8)).resize((int(w * s), int(h * s)), Image.BICUBIC)).astype(np.float32); c = np.zeros_like(c); y0, x0 = (h - a.shape[0]) // 2, (w - a.shape[1]) // 2; c[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = a
     a = c[..., 3:] / 255 * k; I[y:y + h] = (I[y:y + h] * (1 - a) + c[..., 2::-1] * a + .5).astype(np.uint8)
+def wrap(txt, size=92, width=820):      # a line that would have to shrink a lot goes on two lines instead; yellow phrases are never split
+    f = ImageFont.truetype(FP, size); W = lambda q: f.getlength(q.replace('*', '')); w = txt.split()
+    if W(txt) <= width * 1.15: return [txt]
+    return min(([' '.join(w[:i]), ' '.join(w[i:])] for i in range(1, len(w)) if ' '.join(w[:i]).count('*') % 2 == 0), key=lambda p: max(map(W, p)))
 HOOK, HOOK_T = [('741 KM.', 250), ('91 TUNNEL.', 420), ('2,000 PUL!', 590)], 3.4
 def hook(I, k=1.): [put(I, line('*' + t + '*', 168, 940, 240, 10), y, k) for t, y in HOOK]
 def over(I, t):
     if t < HOOK_T: hook(I, min(1., (HOOK_T - t) / .2))
     k = next((k for k in range(len(SUB)) if T0[k] <= t < END[k]), None)
-    if k is not None: u = 1. if k == 0 else min((t - T0[k]) / .12, 1.); put(I, line(SUB[k][1], 92, 820), 1350 if MAP[0] <= t < MAP[1] else 1210, 1., .86 + .14 * (1 - (1 - u)**3))
+    if k is not None: u = 1. if k == 0 else min((t - T0[k]) / .12, 1.); R = wrap(SUB[k][1]); [put(I, line(r, 92, 820), (1350 if MAP[0] <= t < MAP[1] else 1210) - 104 * (len(R) - 1 - j), 1., .86 + .14 * (1 - (1 - u)**3)) for j, r in enumerate(R)]
     if t >= S.T - 2: put(I, line('Follow @justknowit.co', 50, 900, 120, 5), 1425, min((t - S.T + 2) / .2 + .2, 1.))
     return I
 S.OVER = over; MAP = [f / 30 for f in S.plan()['F']]        # on the map the words sit lower, clear of the 741 km sign and the Thokur board
@@ -56,3 +60,5 @@ if __name__ == '__main__':
     elif m == 'still':
         os.makedirs(A[2], exist_ok=True)
         for t in A[3].split(','): f = min(round(float(t) * 30), 1499); p = f'{A[2]}/preview_{float(t):04.1f}s'; S.frames(A[1], p + '.mp4', f'{f}:{f + 1}'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p + '.mp4', '-frames:v', '1', p + '.png'], check=True); os.remove(p + '.mp4')
+    elif m == 'cover':          # cover trainframe.png out.jpg
+        import cv2; I = cv2.resize(cv2.imread(A[1]), (1080, 1920), interpolation=cv2.INTER_AREA); hook(I); cv2.imwrite(A[2], I, [cv2.IMWRITE_JPEG_QUALITY, 95])
