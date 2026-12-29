@@ -5,7 +5,7 @@ def saws(f, n, k=5, cents=9., vib=0.):
     for i in range(k):
         g = f * 2 ** (GD.normal(0, cents) / 1200); ph = g * t + GD.random() + (vib * g / 5.4 * np.sin(2 * np.pi * 5.4 * t + GD.uniform(0, 6)) if vib else 0); x = 2 * (ph % 1) - 1; p = GD.uniform(.15, .85); o += np.stack([x * p, x * (1 - p)])
     return o / k ** .5
-def put(bus, x, t0, g=1.): i = int(t0 * SR); n = min(x.shape[1], N - i); n > 0 and bus.__setitem__((slice(None), slice(i, i + n)), bus[:, i:i + n] + g * x[:, :n])
+def put(bus, x, t0, g=1.): i = int((t0 - SHIFT) * SR); n = min(x.shape[1], N - i); n > 0 and bus.__setitem__((slice(None), slice(i, i + n)), bus[:, i:i + n] + g * x[:, :n])
 lpf = lambda x, hi, lo=None: np.stack([flt(c, lo, hi) for c in x])
 _sp = {}
 def spic(m, t0, g, d=.17, hi=3200):
@@ -43,10 +43,13 @@ def slam(t0, g=1.):
 def rise(a, b, g):
     n = int((b - a) * SR); u = np.arange(n) / n; x = GD.standard_normal(n); y = sum(flt(x, 250 * 2 ** k, 500 * 2 ** k) * np.clip(1 - np.abs(u * 4.5 - k), 0, 1) for k in range(5)); f = 110 * 2 ** (u * 2); z = np.sin(2 * np.pi * np.cumsum(f) / SR) * .5 + np.sin(2 * np.pi * np.cumsum(f * 1.498) / SR) * .35; put(st, np.stack([y, np.roll(y, 300)]) * u ** 2 + (z * u ** 2.4)[None] * .55, a, g)
 Dm, Bb, F_, C_, Gm, A_, D_, G_ = (50, 53, 57, 62), (46, 50, 53, 58), (53, 57, 60, 65), (48, 52, 55, 60), (43, 46, 50, 55), (45, 49, 52, 57), (50, 54, 57, 62), (43, 47, 50, 55); up12 = lambda c: tuple(q + 12 for q in c)
-# 0 the dive
-slam(0, .9); braam(38, 0., .30); pad((38, 45), 0, 5., .16, 700, .1, .1); ost(.6, 5., (Dm, Dm, Bb, A_), .15, .05, .13); [drum('big', x, .35 + .06 * i) for i, x in enumerate(np.arange(.6, 4.4, .6))]; braam(34, 2.4, .20); roll(3.9, 5.0, .55); rise(2.8, 5.03, .30)
+# 0 the dive: straight in, and it only gets faster
+from fast_open import D as EARLIER
+SHIFT = 0.
+slam(0, 1.1); braam(38, 0., .32); pad((38, 45), 0, 3.15, .16, 700, .05, .1); ost(.15, 3.2, (Dm, Dm, Bb, A_), .15, .07, .16, bar=5); [drum('big', x, .45 + .07 * i) for i, x in enumerate(np.arange(.6, 2.6, .45))]; braam(34, 1.6, .24, 1.6); roll(2.3, 3.18, .65); rise(1.5, 3.2, .34)
 # "zinda hai!" - then everything stops on "kaise?"
-slam(5.05, 1.2); braam(38, 5.05, .34); choir((62, 65, 69, 74), 5.05, 6.3, .55, .08, .35); pad(up12(Dm), 5.05, 6.3, .20, 4200, .05, .3); drum('big', 6.58, .6); pad((69, 70), 6.6, 7.4, .045, 5000, .3, .1, .7); rise(6.6, 7.4, .22)
+slam(3.2, 1.3); braam(38, 3.2, .34, 1.1); choir((62, 65, 69, 74), 3.2, 3.95, .58, .05, .25); pad(up12(Dm), 3.2, 3.95, .20, 4200, .05, .2); drum('big', 4.12, .6); pad((69, 70), 4.12, 4.74, .045, 5000, .2, .1, .7); rise(4.1, 4.76, .22)
+SHIFT = EARLIER                                                                   # from here the times are those of the first recording
 # the flood
 slam(7.4, 1.); braam(38, 7.4, .26); war(7.4, 15.1, .85); ost(7.4, 15.1, (Dm, Dm, Bb, Gm, Dm, Bb, A_), .15, .085, .14, bar=16); pad((38, 45, 50), 7.4, 11.7, .13, 900); [horns(c, x, 1.0, .16) for x, c in ((8.6, (50, 57)), (9.8, (46, 53)), (11., (45, 52)))]; choir((57, 62, 65), 9.8, 11.7, .32); rise(10.4, 11.7, .24)
 slam(12.05, 1.25); braam(34, 12.05, .34); choir((58, 62, 65, 70), 12.05, 13.6, .50, .1); slam(13.6, .9); braam(33, 13.6, .30); choir((57, 61, 64, 69), 13.6, 15.0, .55, .1, .3); roll(14.4, 15.2, .5)
