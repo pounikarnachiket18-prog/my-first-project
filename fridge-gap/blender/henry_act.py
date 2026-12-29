@@ -31,19 +31,21 @@ class Henry:
             a = inv @ s.w(p); v = (inv.to_3x3() @ (s.mw.to_3x3() @ Vector(d))).normalized(); ok, q, n, _ = o.ray_cast(a, v)
             if ok: out.append((o.matrix_world @ q, (o.matrix_world.to_3x3() @ n).normalized()))
         return out
-_lm = []
+def s_objs(h): return h.objs
 def lungi(h, na=200, nz=64, bottom=.15):
     """checked cotton lungi draped round the posed legs: every ring is the hull of what it hangs from"""
     P = h.P; ball = []; H_ = lambda b: np.array(P.head(b)); hl, hr = H_('upperleg01.L'), H_('upperleg01.R'); hc = (hl + hr) / 2
     for S in 'LR':
         for a, b, r0, r1 in (('upperleg01.', 'lowerleg01.', .112, .082), ('lowerleg01.', 'foot.', .080, .062)): A, B = H_(a + S), H_(b + S); ball += [(*(A + (B - A) * t), r0 + (r1 - r0) * t) for t in np.linspace(0, 1, 22)]
-    up = np.array(P.head('spine04')) - hc; up /= np.linalg.norm(up); ball += [(*(hc + up * k + np.array([x, y, 0])), .128) for k in np.linspace(-.05, .12, 8) for x in np.linspace(-.066, .066, 5) for y in (-.040, .004)]; ball = np.array(ball); top = hc[2] + up[2] * .125; th = np.linspace(0, math.tau, na, endpoint=False); D = np.stack([np.sin(th), -np.cos(th)], 1); T = np.stack([np.cos(th), np.sin(th)], 1); V = np.zeros((nz, na, 3)); Q = ball[:, :2] @ D.T; Z = np.linspace(top, bottom / SC, nz); sup = np.zeros((nz, na))
-    for i, z in enumerate(Z):
-        dz = ball[:, 2] - z; r = ball[:, 3]; ok = dz > -r; rr = np.where(np.abs(dz) < r, np.sqrt(np.maximum(r * r - dz * dz, 0)), np.where(dz >= 0, r - .10 * (dz - r), 0)); rr = np.where(dz > 0, np.maximum(rr, r - .10 * dz), rr); sup[i] = (Q + rr[:, None])[ok].max(0)
+    up = np.array(P.head('spine04')) - hc; up /= np.linalg.norm(up); so = next(o for o in s_objs(h) if o.name.endswith('_shirt')).evaluated_get(bpy.context.evaluated_depsgraph_get()); co = np.zeros(len(so.data.vertices) * 3); so.data.vertices.foreach_get('co', co); m = np.array(h.mw.inverted() @ so.matrix_world); sv = co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]; k = (sv - hc) @ up; sv = sv[(k < .17) & (k > -.12) & (np.abs(sv[:, 0] - hc[0]) < .24)]      # the shirt he tucks in
+    ball = np.array(ball + [(*p, .005) for p in sv[::3]]); WH = .10; th = np.linspace(0, math.tau, na, endpoint=False); V = np.zeros((nz, na, 3)); sup = np.zeros((nz, na)); tt = np.linspace(0, 1, nz); c0 = hc + up * WH; bz = bottom / SC; FR = []; ez = np.array([0, 0, 1.])
+    for i, t in enumerate(tt):      # the cut planes start square to his waist and end level with the floor
+        q = min(1, t / .42); q = q * q * (3 - 2 * q); n = up * (1 - q) + ez * q; n /= np.linalg.norm(n); c = c0 + np.array([hc[0] - c0[0], hc[1] - c0[1], 0]) * min(1, t / .16) + np.array([0, 0, (bz - c0[2]) * t]); e1 = np.array([1., 0, 0]); e1 -= n * (e1 @ n); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1); D = np.sin(th)[:, None] * e1 - np.cos(th)[:, None] * e2; T = np.cos(th)[:, None] * e1 + np.sin(th)[:, None] * e2; FR.append((c, D, T)); rel = ball[:, :3] - c; dz = rel @ n; Q = rel @ D.T; r = ball[:, 3]; ok = dz > -r
+        rr = np.where(np.abs(dz) < r, np.sqrt(np.maximum(r * r - dz * dz, 0)), 0); rr = np.where(dz > 0, np.maximum(np.where(dz < r, rr, -9), r - (.10 + .9 * (1 - q)) * dz), rr); sup[i] = (Q + rr[:, None])[ok].max(0)
     for _ in range(5): sup[1:-1] = (sup[:-2] + 2 * sup[1:-1] + sup[2:]) / 4
     for _ in range(3): sup = (np.roll(sup, 1, 1) + 2 * sup + np.roll(sup, -1, 1)) / 4
     ds = (np.roll(sup, -1, 1) - np.roll(sup, 1, 1)) / (2 * math.tau / na); t = np.linspace(0, 1, nz)[:, None]
-    fl = .008 + .013 * np.exp(-((t - .035) / .022) ** 2) + t ** 1.2 * (.012 * np.sin(th * 9 + 1.3 * np.sin(th * 2)) + .007 * np.sin(th * 17 + 2)) + .017 * np.where((th > .12) & (th < 2.2), 1, 0) * np.clip((2.2 - th) / 2, 0, 1); V[..., :2] = (sup + fl)[..., None] * D + ds[..., None] * T; V[..., 2] = Z[:, None] - .012 * t * np.sin(th * 2 + .6)
+    fl = .004 + .008 * np.exp(-((t - .03) / .02) ** 2) + t ** 1.2 * (.012 * np.sin(th * 9 + 1.3 * np.sin(th * 2)) + .007 * np.sin(th * 17 + 2)) + .009 * np.where((th > .12) & (th < 2.2), 1, 0) * np.clip((2.2 - th) / 2, 0, 1); V = np.stack([FR[i][0] + (sup + fl)[i][:, None] * FR[i][1] + ds[i][:, None] * FR[i][2] for i in range(nz)]); V[..., 2] -= .012 * t * np.sin(th * 2 + .6)
     V = np.concatenate([V, V[:, :1]], 1); mw = np.array(h.mw); W = V.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]; old = bpy.data.objects.get('lungi')
     if old: old.data.vertices.foreach_set('co', W.astype(np.float32).ravel()); old.data.update(); return old
     from mesh import Sh, raw_mesh, grid_faces, image
