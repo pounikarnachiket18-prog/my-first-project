@@ -13,7 +13,7 @@ def wrap(d, s, f, w):
         else: L[-1] = n
     return L
 for i, (k, s) in enumerate(B, 1):
-    im = Image.open(glob.glob(f'{root}/f_{k}/p/*.png')[0]).convert('RGB'); d = ImageDraw.Draw(im); f = F(74); L = wrap(d, s, f, 930); h = 96; y = 1500-h*len(L)//2
+    im = Image.open(glob.glob(f'{root}/f_{k}/p/*.png')[0]).convert('RGB'); d = ImageDraw.Draw(im); f = F(74); L = wrap(d, s, f, 930); h = 96; y = (330 if k in ('second', 'bang') else 1520)-h*len(L)//2
     sh = Image.new('L', im.size, 0); e = ImageDraw.Draw(sh); [e.text((540, y+j*h), l, font=f, fill=255, anchor='ma', stroke_width=12, stroke_fill=255) for j, l in enumerate(L)]; im.paste('#000000', (0, 0), sh.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v*.75))); d = ImageDraw.Draw(im)
     [d.text((540, y+j*h), l, font=f, fill='#ffffff', anchor='ma', stroke_width=6, stroke_fill='#101014') for j, l in enumerate(L)]; im.save(f'{out}/{i:02d}.jpg', quality=93); T.append(im)
 W, H, G = 450, 800, 24

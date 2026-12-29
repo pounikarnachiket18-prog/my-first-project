@@ -87,7 +87,7 @@ def idea():
 def rowin():
     night(3.0, -8, 30, warm='#4c7498'); disc_moon((26, -420, 118), 15); sea = Sea(CALM, (0, -30), 'storm'); s = Sub(sea); a, b, A, B = rafts(sea); key((4, 3, 5), (0, -7, .8), 420, s=3.); c = camera((0, 0, 2), (0, -10, 1), 34); crewon(s, [(2, 'calm', 4.6, 0, s.FL, 90)])
     def f(t):
-        s.at(t, 1.5, -58, 28, 0); a.at(t, lambda q: (-.75, -7.2+1.1*q), 90, .7, [10, -14, 6, -6]); b.at(t+.4, lambda q: (2.3, -14.0+1.1*(q-.4)), 90, .7); sea.at(t, (0, -34)); act(A[0], t, [(0, 'stern')]); [act(p, t, [(0, e)]) for p, e in zip(A[1:], ('worry', 'stern', 'worry'))]; fly(c, (.75, 1.0, 2.3), (.78, -9, 2.2), 31)
+        s.at(t, 1.5, -58, 28, 0); a.at(t, lambda q: (-.75, -7.2+1.1*q), 90, .7, [10, -14, 6, -6]); b.at(t+.4, lambda q: (2.3, -14.0+1.1*(q-.4)), 90, .7); sea.at(t, (0, -34)); act(A[0], t, [(0, 'stern')]); [act(p, t, [(0, e)]) for p, e in zip(A[1:], ('worry', 'stern', 'worry'))]; fly(c, (.30, 2.4, 2.4), (.26, -9, 2.3), 32)
     return f
 # ---------------------------------------------------------------- 9 under the rails
 def dig():
