@@ -24,3 +24,9 @@ for i in range(6):
     for j in range(6):
         x, y = 175 + i * 110, 175 + j * 110; [d.ellipse((x + 26 * math.cos(a) - 13, y + 26 * math.sin(a) - 13, x + 26 * math.cos(a) + 13, y + 26 * math.sin(a) + 13), fill=(180, 30, 30) if (i + j) % 2 else (20, 70, 90)) for a in [k * math.tau / 6 for k in range(6)]]; d.ellipse((x - 11, y - 11, x + 11, y + 11), fill=(210, 130, 20))
 im.save(O + '/cloth.png')
+# lungi: blue Madras checks with a border
+im = Image.new('RGB', (2400, 1200), (22, 52, 120)); ov = np = __import__('numpy'); a = np.array(im).astype(float)
+def band(ax, period, off, w, col, al):
+    n = a.shape[ax]; k = ((np.arange(n) - off) % period) < w; ix = (slice(None), k) if ax else (k,); a[ix] = a[ix] * (1 - al) + np.array(col) * al
+for ax in (0, 1): band(ax, 150, 0, 62, (14, 26, 62), .55); band(ax, 150, 28, 7, (240, 236, 220), .75); band(ax, 150, 92, 5, (226, 170, 60), .8); band(ax, 150, 118, 14, (120, 24, 36), .6)
+a[1060:1110] = (236, 226, 200); a[1072:1098] = (150, 24, 34); a[1125:1140] = (226, 170, 60); a *= 1 + np.random.RandomState(1).normal(0, .03, a.shape[:2])[..., None]; Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(O + '/lungi.png')

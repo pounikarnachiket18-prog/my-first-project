@@ -14,7 +14,7 @@ class Henry:
         for n, v in k.items():
             n = n.replace('_', '-')
             for q in ([n.replace('BOTH', 'left'), n.replace('BOTH', 'right')] if 'BOTH' in n else [n]): s.kb[q].value = v
-    def done(s, f=1): s.P.key(f); bpy.context.scene.frame_set(f); bpy.context.view_layer.update()
+    def done(s, f=1): s.P.key(f); bpy.context.scene.frame_set(f); bpy.context.view_layer.update(); lungi(s)
     def w(s, p): return s.mw @ Vector(p)
     def r(s, p): return s.mw.inverted() @ Vector(p)
     def flush(s, amt, col=(.62, .05, .03)):
@@ -23,7 +23,7 @@ class Henry:
             if m and 'skin' in m.name:
                 for n in m.node_tree.nodes:
                     if n.type == 'MATH' and n.operation == 'MULTIPLY' and abs(n.inputs[1].default_value - .55) < .001 and any('blush' == getattr(l.from_node, 'attribute_name', '') for l in n.inputs[0].links): n.inputs[1].default_value = amt
-                b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); old = b.inputs['Base Color'].links[0].from_socket; mx = m.node_tree.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[0].default_value = min(.5, amt * .22); mx.inputs[7].default_value = (*col, 1); m.node_tree.links.new(old, mx.inputs[6]); m.node_tree.links.new(mx.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .30
+                b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); old = b.inputs['Base Color'].links[0].from_socket; mx = m.node_tree.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.inputs[0].default_value = min(.5, amt * .10); mx.inputs[7].default_value = (*col, 1); m.node_tree.links.new(old, mx.inputs[6]); m.node_tree.links.new(mx.outputs[2], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .30
     def skin_hits(s, pts, d=(0, 1, 0)):
         """rays in rig space on to his posed skin -> world point, normal"""
         dg = bpy.context.evaluated_depsgraph_get(); o = s.body.evaluated_get(dg); inv = o.matrix_world.inverted(); out = []
@@ -31,6 +31,24 @@ class Henry:
             a = inv @ s.w(p); v = (inv.to_3x3() @ (s.mw.to_3x3() @ Vector(d))).normalized(); ok, q, n, _ = o.ray_cast(a, v)
             if ok: out.append((o.matrix_world @ q, (o.matrix_world.to_3x3() @ n).normalized()))
         return out
+_lm = []
+def lungi(h, na=200, nz=64, bottom=.15):
+    """checked cotton lungi draped round the posed legs: every ring is the hull of what it hangs from"""
+    P = h.P; ball = []; H_ = lambda b: np.array(P.head(b)); hl, hr = H_('upperleg01.L'), H_('upperleg01.R'); hc = (hl + hr) / 2
+    for S in 'LR':
+        for a, b, r0, r1 in (('upperleg01.', 'lowerleg01.', .112, .082), ('lowerleg01.', 'foot.', .080, .062)): A, B = H_(a + S), H_(b + S); ball += [(*(A + (B - A) * t), r0 + (r1 - r0) * t) for t in np.linspace(0, 1, 22)]
+    up = np.array(P.head('spine04')) - hc; up /= np.linalg.norm(up); ball += [(*(hc + up * k + np.array([x, y, 0])), .128) for k in np.linspace(-.05, .12, 8) for x in np.linspace(-.066, .066, 5) for y in (-.040, .004)]; ball = np.array(ball); top = hc[2] + up[2] * .125; th = np.linspace(0, math.tau, na, endpoint=False); D = np.stack([np.sin(th), -np.cos(th)], 1); T = np.stack([np.cos(th), np.sin(th)], 1); V = np.zeros((nz, na, 3)); Q = ball[:, :2] @ D.T; Z = np.linspace(top, bottom / SC, nz); sup = np.zeros((nz, na))
+    for i, z in enumerate(Z):
+        dz = ball[:, 2] - z; r = ball[:, 3]; ok = dz > -r; rr = np.where(np.abs(dz) < r, np.sqrt(np.maximum(r * r - dz * dz, 0)), np.where(dz >= 0, r - .10 * (dz - r), 0)); rr = np.where(dz > 0, np.maximum(rr, r - .10 * dz), rr); sup[i] = (Q + rr[:, None])[ok].max(0)
+    for _ in range(5): sup[1:-1] = (sup[:-2] + 2 * sup[1:-1] + sup[2:]) / 4
+    for _ in range(3): sup = (np.roll(sup, 1, 1) + 2 * sup + np.roll(sup, -1, 1)) / 4
+    ds = (np.roll(sup, -1, 1) - np.roll(sup, 1, 1)) / (2 * math.tau / na); t = np.linspace(0, 1, nz)[:, None]
+    fl = .008 + .013 * np.exp(-((t - .035) / .022) ** 2) + t ** 1.2 * (.012 * np.sin(th * 9 + 1.3 * np.sin(th * 2)) + .007 * np.sin(th * 17 + 2)) + .017 * np.where((th > .12) & (th < 2.2), 1, 0) * np.clip((2.2 - th) / 2, 0, 1); V[..., :2] = (sup + fl)[..., None] * D + ds[..., None] * T; V[..., 2] = Z[:, None] - .012 * t * np.sin(th * 2 + .6)
+    V = np.concatenate([V, V[:, :1]], 1); mw = np.array(h.mw); W = V.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]; old = bpy.data.objects.get('lungi')
+    if old: old.data.vertices.foreach_set('co', W.astype(np.float32).ravel()); old.data.update(); return old
+    from mesh import Sh, raw_mesh, grid_faces, image
+    s = Sh('lungi'); x = s.n('ShaderNodeTexImage', {'Vector': s.n('ShaderNodeUVMap', uv_map='uv').outputs[0]}); x.image = image(HERE + '/../assets/art/lungi.png'); m = s.out(s.n('ShaderNodeBsdfPrincipled', {'Base Color': x.outputs[0], 'Roughness': .85, 'Sheen Weight': .2, 'Normal': s.bump(s.noise(s.objco(), 700, 2), .2, .001)}).outputs[0], haze=False)
+    o = raw_mesh('lungi', W, grid_faces(nz, na + 1), m); li = np.zeros(len(o.data.loops), int); o.data.loops.foreach_get('vertex_index', li); R_ = V.reshape(nz, na + 1, 3); sl = np.linalg.norm(np.diff(R_[..., :2], axis=1), axis=2); cu = np.concatenate([np.zeros((nz, 1)), np.cumsum(sl, 1)], 1); cu = cu / 1.9; g = np.stack([cu.ravel(), np.repeat(np.linspace(1, 0, nz), na + 1)], 1); o.data.uv_layers.new(name='uv').data.foreach_set('uv', g[li].astype(np.float32).ravel()); k = o.modifiers.new('t', 'SOLIDIFY'); k.thickness = .003; return o
 def push(h, hands_y, zc=1.28, eff=1.):
     """leaning hard into something at rig y = hands_y"""
     P = h.P; P.reset(); r = P.rest; P.move('root', (0, -.10, -.115)); P.rot('root', x=14)

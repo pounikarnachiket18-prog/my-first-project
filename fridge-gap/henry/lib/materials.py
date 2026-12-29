@@ -67,6 +67,17 @@ def skin(nm, sp):
     if sp.get("scalp"):
         sm = N(nt, 'ShaderNodeMath', operation='MULTIPLY'); L.new(attr(nt, "scalpmask").outputs['Fac'], sm.inputs[0]); sm.inputs[1].default_value = .75
         c = mix(nt, c, srgb(sp["scalp"]), sm.outputs[0])
+    if sp.get("tilak"):      # three lines of vibhuti and a kumkum dot, painted on in rest space
+        sx = N(nt, 'ShaderNodeSeparateXYZ'); L.new(rc, sx.inputs[0]); hs, fz = sp["head"], sp["_eyez"]
+        def mm(op, *v):
+            n = N(nt, 'ShaderNodeMath', operation=op)
+            for i, q in enumerate(v): L.new(q, n.inputs[i]) if hasattr(q, "links") else setattr(n.inputs[i], "default_value", q)
+            return n.outputs[0]
+        def st(x, a, b): n = N(nt, 'ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); L.new(x, n.inputs[0]); n.inputs[1].default_value = a; n.inputs[2].default_value = b; return n.outputs[0]
+        front = mm('LESS_THAN', sx.outputs[1], -.06); ax = mm('ABSOLUTE', sx.outputs[0]); nz = noise(nt, 260, 3, rc).outputs[0]; ln = None; zz = mm('ADD', sx.outputs[2], mm('MULTIPLY', mm('MULTIPLY', ax, ax), 1.6))
+        for k in (.0375, .0455, .0535): d = mm('ABSOLUTE', mm('SUBTRACT', zz, fz+k*hs)); q = st(d, .0026*hs, .0017*hs); ln = q if ln is None else mm('MAXIMUM', ln, q)
+        ash = mm('MULTIPLY', mm('MULTIPLY', mm('MULTIPLY', ln, st(ax, .030*hs, .026*hs)), front), mm('ADD', mm('MULTIPLY', nz, .5), .55)); c = mix(nt, c, (.86, .84, .78), ash)
+        dz = mm('SUBTRACT', sx.outputs[2], fz+.0415*hs); r2 = mm('SQRT', mm('ADD', mm('MULTIPLY', ax, ax), mm('MULTIPLY', dz, dz))); c = mix(nt, c, (.56, .008, .006), mm('MULTIPLY', st(r2, .0062*hs, .0052*hs), front))
     L.new(c, b.inputs['Base Color'])
     val(b, Roughness=.52, Subsurface_Weight=.22, Subsurface_Scale=.010); b.inputs['Subsurface Radius'].default_value = (1, .32, .18)
     b.inputs['Specular IOR Level'].default_value = .38

@@ -293,7 +293,7 @@ def build(sp):
     cr = sum(np.exp(-((C-(eyeL*[s, 1, 1]+np.array([s*.026, .006, -.002])*hs))**2).sum(1)/(2*(.0085*hs)**2)) for s in (1, -1))
     for nm, a in (("wrinkle", wr), ("crow", cr), ("blush", bl), ("lipmask", lipw), ("nails", nailw), ("scalpmask", scalp)):
         at = body.data.attributes.new(nm, 'FLOAT', 'POINT'); at.data.foreach_set("value", np.clip(a, 0, 1).astype(np.float32))
-    body.data.materials.clear()
+    body.data.materials.clear(); sp['_eyez'] = float(eyeL[2])
     for m in (M.skin(N, sp), M.simple(N+"_teeth", (.80, .76, .68), .25), M.simple(N+"_tongue", (.45, .12, .11), .4), M.simple(N+"_lash", sp["lash_col"], .7)): body.data.materials.append(m)
     pv = np.array([lab[p.vertices[0]] for p in body.data.polygons]); body.data.polygons.foreach_set("material_index", pv); body.data.polygons.foreach_set("use_smooth", np.ones(len(pv), bool))
     _keep(body, keep)

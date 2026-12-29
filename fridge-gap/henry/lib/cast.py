@@ -120,7 +120,7 @@ def arthur_groom(ctx):
     lipd = np.sqrt((x/(.0265*hs))**2+((z-m[2])/(.0100*hs))**2); chinw = ((z < line) & (lipd > 1)).astype(float)*jaw
     under = (z < m[2]-.045*hs); chinw *= np.where(under, .5, 1)
     st = ((z > m[2]+.006*hs) & (z < nt[2]-.006*hs) & (np.abs(x) < .030*hs) & (y < cen[1]-.05)).astype(float)
-    bw = np.clip(chinw+st*1.3, 0, 1.5)*(z > ctx["neck"][2]+.02); lips = np.array([a.value for a in b.data.attributes["lipmask"].data]); bw *= (lips < .3)
+    bw = np.clip(chinw*(.8 if sp.get('mous') else 1)+st*1.3*sp.get('mous', 1), 0, 3)*(z > ctx["neck"][2]+.02); lips = np.array([a.value for a in b.data.attributes["lipmask"].data]); bw *= (lips < .3)
     P, Nn, uv = sample(b, bw, 13000, 2)
     # crisp edges
     lipd = np.sqrt((P[:,0]/(.0255*hs))**2+((P[:,2]-m[2])/(.0085*hs))**2); ok = lipd > 1; P, Nn, uv = P[ok], Nn[ok], uv[ok]
@@ -128,7 +128,7 @@ def arthur_groom(ctx):
         s = np.sign(p[0]) or 1
         if p[2] > m[2]+.004*hs and abs(p[0]) < .034*hs: return np.array([s*1.0, -.10, -.62])+n*.22
         return np.array([-p[0]*3.0, -.16, -1.0])+n*(.42*(1-t))
-    bl = lambda p: ((.0135 if (p[2] > m[2]+.004*hs and abs(p[0]) < .034*hs) else .016+.014*math.exp(-(p[0]/(.03*hs))**2)*(p[2] < m[2])))*hs*sp.get("beard_len", 1)
+    bl = lambda p: ((.0135*(sp.get('mous', 1)**1.0)/(sp.get('beard_len', 1) if sp.get('mous') else 1) if (p[2] > m[2]+.004*hs and abs(p[0]) < .034*hs) else .016+.014*math.exp(-(p[0]/(.03*hs))**2)*(p[2] < m[2])))*hs*sp.get("beard_len", 1)
     hair(b, ctx["rig"], ctx["N"]+"_beard", P, Nn, uv, bflow, bl, 700, .00030, bm, steps=7, clump=.34, lift=.003, seed=2, jitter=.16)
     brows(ctx, M.hairmat(ctx["N"]+"_brow", sp.get("brow", sp["hair"]), sp.get("brow", sp["hair_tip"]), sp["grey"]*.4), n=430, thick=.0068, length=.016, arch=.25)
 
