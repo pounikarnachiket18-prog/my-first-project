@@ -78,7 +78,7 @@ def ribbon(name, P, w, col, C, lift):
     """a strip of colour lying on the ground along a path."""
     P = np.asarray(P, float); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; n = np.stack([-d[:, 1], d[:, 0]], 1) * w / 2; V = np.empty((2 * len(P), 3)); V[0::2, :2], V[1::2, :2] = P + n, P - n; V[:, 2] = pampa.LAND(V[:, 0], V[:, 1]) + lift; k = M(name, rough=.95); k.base(k.mix(k.noise(3., 6, k.pos(), .7), tuple(c * .72 for c in col[:3]) + (1,), col)); m = fog(k).m
     me = bpy.data.meshes.new(name); me.from_pydata(V.tolist(), [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(P) - 1)]); me.materials.append(m); o = bpy.data.objects.new(name, me); C.objects.link(o); return o
-@new("ho_rope", PAST, sun=(46, 235, 10.), expo=.45)
+@new("ho_rope", PAST, sun=(42, 235, 10.), expo=.15)
 def _(L):
     """stakes and cord: every point of the small drawing is carried out along a straight cord to the same point of the big one."""
     desert(("spider",)); A = np.vstack(glyphs.FIG["spider"][0]) + [0, pampa.OY]; O = np.array([SPC.x - 17, SPC.y - 82.]); K = .24; sm_ = O + (A - O) * K; ribbon("smallbank", sm_[::3], .66, (.085, .064, .050, 1), film.W_, .05); ribbon("small", sm_[::3], .30, PALE, film.W_, .09)
