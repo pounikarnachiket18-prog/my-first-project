@@ -6,14 +6,14 @@ from cut import new, AT, LEN, END
 from script import SUBS
 import os
 H = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); DEV = H + "/konkan_aviation/assets/fonts/mukta-dev-800.ttf"; LAT = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"; YEL, WHT, INK = (255, 214, 10), (255, 255, 255), (10, 10, 12); W, Hh = 1080, 1920
-T0 = [max(new(t) - .04, 0) for t, _ in SUBS]; T1 = T0[1:] + [END]
+T0 = [0.] + [new(t) - .04 for t, _ in SUBS[1:]]; T1 = T0[1:] + [END]
 F = lambda p, s: ImageFont.truetype(p, s, layout_engine=ImageFont.Layout.RAQM)
 def runs(s, col=WHT): return [(p, YEL if i % 2 else col) for i, p in enumerate(s.split("*")) if p]
 def line(im, sh, x, y, rs, sz, st, mid=True, bg=.66):
     """a line of coloured runs; Hindi and Latin letters each in their own font."""
     parts = []
     for tx, c in rs:
-        for q in re.findall(r"[ -~]+|[^ -~]+(?: +[^ -~]+)*", tx): parts.append((q, c, F(LAT, round(sz * .84)) if re.search(r"[A-Za-z@]", q) or sz < 0 else F(DEV, sz)))
+        for q in re.findall(r"[\u0900-\u097F]+(?: +[\u0900-\u097F]+)*|[^\u0900-\u097F]+", tx): parts.append((q, c, F(DEV, sz) if re.search("[\u0900-\u097F]", q) else F(LAT, round(sz * .84))))
     L = [f.getlength(q) for q, c, f in parts]; x0 = x - sum(L) / 2 if mid else x; d, s = ImageDraw.Draw(im), ImageDraw.Draw(sh); X = x0
     for (q, c, f), l in zip(parts, L): s.text((X + 2, y + 5), q, font=f, fill=(0, 0, 0, round(255 * bg)), stroke_width=st + 5, stroke_fill=(0, 0, 0, round(255 * bg)), anchor="ls"); X += l
     X = x0
@@ -54,7 +54,7 @@ def draw(im, t):
     q = new(55.026) - .05
     if t >= q: lay(im, card("fol", 90, lambda i, s: line(i, s, W / 2, 62, [("Follow @justknowit.co", WHT)], 58, 5)), 600, min((t - q) / .15, 1))
     k = next((k for k in range(len(SUBS)) if T0[k] <= t < T1[k]), None)
-    if k is not None: lay(im, sub(k), 1250, 1., pop(t - T0[k]) if k else 1.)
+    if k is not None: lay(im, sub(k), 1300, 1., pop(t - T0[k]) if k else 1.)
     return im
 load = lambda p: np.asarray(Image.open(p).convert("RGB").resize((W, Hh), Image.LANCZOS)).copy()
 if __name__ == "__main__":

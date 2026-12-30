@@ -115,6 +115,6 @@ def _(L):
     """back to the monkey: the last picture is the first one, so the reel closes on itself."""
     desert(("monkey",)); p = film.Bi(); c = CEN["monkey"]
     def mv(t):
-        u = t / L; e = ez(u); a, b, f = TOP(0.); q = 1 - e; cm = (c + V3(*a) + V3(-16 * q, 26 * q, -62 * q) + hand(t, 3) * q + hand(0, 3) * e, c + V3(*b) + V3(0, -2 * q, 0), f); p.put(screen(cm, lerp(-1.0, 1.9, u * 1.25), lerp(.66, .80, u), 60), .15, .03, .28, t); return dict(cam=cm, plane=p)
+        u = t / L; e = ez(u); a, b, f = TOP(0.); q = 1 - e; cm = (c + V3(*a) + V3(-16 * q, 26 * q, -62 * q) + hand(t, 3) * q + hand(0, 3) * e, c + V3(*b) + V3(0, -2 * q, 0), f); p.put(screen(cm, lerp(-1.0, 1.9, u * 1.25), lerp(-.78, -.84, u), 74), .15, .03, .28, t); return dict(cam=cm, plane=p)
     return mv
 if __name__ == "__main__": film.main()
