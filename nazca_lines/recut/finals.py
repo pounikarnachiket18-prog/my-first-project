@@ -38,7 +38,7 @@ def pill(tx):
     return card(("p", tx), 120, d)
 MK, SP, HB = "Bandar — 93 metre", "Makdi — 46 metre", "Hummingbird — 93 metre"
 A = AT; E = lambda n: AT[n] + LEN[n]
-LABEL = [(new(2.826) - .1, E("ha_monkey"), MK, 640), (A["hf_monkey"], E("hf_monkey"), MK, 420), (A["hg_spider"], E("hg_spider"), SP, 420), (A["hh_bird"], E("hh_bird"), HB, 420), (A["ho_rope"] + .5, E("ho_rope"), SP, 300), (A["photo"] + .25, E("photo"), HB, 300)]
+LABEL = [(new(2.826) - .1, E("ha_monkey"), MK, 1450), (A["hf_monkey"], E("hf_monkey"), MK, 420), (A["hg_spider"], E("hg_spider"), SP, 420), (A["hh_bird"], E("hh_bird"), HB, 420), (A["ho_rope"] + .5, E("ho_rope"), SP, 300), (A["photo"] + .25, E("photo"), HB, 300)]
 def lay(im, c, y, a=1., s=1.):
     if s != 1.: h, w = c.shape[:2]; q = np.asarray(Image.fromarray(c.astype(np.uint8)).resize((round(w * s), round(h * s)), Image.BICUBIC)).astype(np.float32); c = np.zeros_like(c); y0, x0 = (h - q.shape[0]) // 2, (w - q.shape[1]) // 2; c[y0:y0 + q.shape[0], x0:x0 + q.shape[1]] = q
     k = c[..., 3:] / 255 * a; h = min(c.shape[0], Hh - y); im[y:y + h] = (im[y:y + h] * (1 - k[:h]) + c[:h, :, :3] * k[:h] + .5).astype(np.uint8)
