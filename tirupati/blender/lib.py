@@ -203,6 +203,7 @@ def MAT(name):
     elif name=='paint': m.base(C); m.set(Roughness=.3,Specular_IOR_Level=.5,Coat_Weight=.4)
     elif name=='glass': m.base((.02,.03,.04,1)); m.set(Roughness=.06,Specular_IOR_Level=.8)
     elif name=='metal': m.base(C); m.set(Metallic=.7,Roughness=.4)
+    elif name=='skin': m.base(C); m.set(Roughness=.52,Specular_IOR_Level=.4,Subsurface_Weight=.12,Subsurface_Scale=.01); m.bump(m.noise(900,2),.10,.0006)
     elif name=='deity': m.base(C); m.set(Roughness=.30,Specular_IOR_Level=.6,Metallic=.0,Coat_Weight=.3,Coat_Roughness=.2); sp=m.n('ShaderNodeSeparateColor'); m.l(C,sp.inputs[0]); m.l(m.rng(sp.outputs[0],.60,.80),m.b.inputs['Metallic'])
     elif name=='silver': m.base(C); m.set(Metallic=1.,Roughness=.28); m.bump(m.noise(14,2),.25,.02)
     elif name=='polish':

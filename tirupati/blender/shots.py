@@ -4,7 +4,7 @@ from people import *
 import temple
 from temple import tw,wt
 FPS=30
-SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('sc',156),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
+SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('sc',156),('sp',162),('sb',150),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
 FULL={'s13':318}            # frames to render when a shot is used in two pieces
 ALIAS={'s13e':('s13',160)}  # s13e = s13 from frame 161 on
 TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
@@ -498,3 +498,21 @@ def sc(sc_,nf):
     import checkpost as cp; cp.build(nf); q=cp.lp
     world('kloofendal_48d_partly_cloudy_puresky.hdr',1.45,120,(118,40),4.8,(1,.88,.70),.8,horizon=((.80,.87,.96),.10)); haze((.66,.78,.92),300,9000)
     camera([(0,q(-118,30,38),q(0,-20,9)),(.24,q(-62,10,15),q(0,-2,6)),(.42,q(-27,.6,3.3),q(-3,2.0,2.3)),(.57,q(-10.5,-.7,2.3),q(-2.2,4.2,1.35)),(.70,q(-3.6,-.5,2.5),q(5,1.6,2.0)),(.82,q(11,0,3.2),q(40,-6,6)),(1,q(33,2,13),q(100,-58,40))],nf,26,mono=True,clear=1.)
+def sp(sc_,nf):         # a sea of pilgrims in kurta and lungi leaving the check post; the camera settles on one
+    import checkpost as cp,pilgrims as pg; cp.build(nf,walk=True); q=cp.lp; r=np.random.default_rng(21)
+    U,Vv=np.meshgrid(np.arange(-9,50,1.45),np.arange(-15,15.1,1.0));U=(U+(np.arange(U.shape[0])%2)[:,None]*.72).ravel();Vv=Vv.ravel();k=r.random(len(U))<.62;U=U[k]+r.uniform(-.28,.28,k.sum());Vv=Vv[k]+r.uniform(-.2,.2,k.sum())
+    cam=(U>21.3)&(U<37)&(np.abs(Vv-.25)<1.15);k=~cam&~((np.abs(U-22)<1.0)&(np.abs(Vv)<.8))&~((U<10)&(np.abs((Vv/cp.PI-.5)%1-.0)<.16))&~((U<10)&(np.abs((Vv/cp.PI-.5)%1-1.)<.16));U=U[k];Vv=Vv[k];n=len(U);sp_=1.0*r.uniform(.96,1.04,n);o=r.uniform(0,5,n);wob=r.uniform(-.06,.06,n);print('pilgrims',n)
+    W=r.random(n)<.13;who=r.integers(0,len(pg.MEN),n);lad=np.array([0,3,5,7,11,13,16,19])
+    def base(f,m): t=(f-1)/FPS;return q(U[m]+sp_[m]*t,Vv[m],.05),cp.TH+wob[m],o[m]+sp_[m]*t
+    pg.crowd('menx',pg.library(),who[~W],lambda f:base(f,~W))
+    Crowd(library(.02),lad[who[W]%8],lambda f:(*base(f,W),np.zeros(W.sum(),bool)),'ladies')
+    pg.hero(lambda f:(q(22+1.0*(f-1)/FPS,0,.05),1.0*(f-1)/FPS),cp.TH)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,120,(222,36),4.6,(1,.88,.70),.8,horizon=((.80,.87,.96),.10)); haze((.66,.78,.92),300,9000)
+    T_=nf/FPS;h=lambda t:22+T_*t
+    camera([(0,q(66,7,15),q(4,0,4.5)),(.26,q(47,3.2,7.5),q(10,0,4)),(.50,q(h(.50)+5.2,.9,2.45),q(h(.50),0,1.5)),(.70,q(h(.70)+1.65,.34,1.72),q(h(.70),0,1.50)),(.86,q(h(.86)+.98,.22,1.64),q(h(.86),0,1.53)),(1,q(h(1)+.80,.17,1.64),q(h(1),0,1.56))],nf,28,mono=True,clear=.1)
+    d=bpy.context.scene.camera.data.dof;d.use_dof=True;d.aperture_fstop=1.1
+    for t,v in((0,40),(.26,24),(.50,5.3),(.70,1.72),(.86,1.02),(1,.84)): d.focus_distance=v;d.keyframe_insert('focus_distance',frame=1+t*(nf-1))
+def sb(sc,nf):          # drone around a moving Tirumala bus on the ghat road, rising to show the bends
+    u,db=ghat(sc,60.)
+    at=lambda t,l,z,ah=0.:u.at(np.array([db+9*t*nf/FPS+ah]),l)[0][0]+V(0,0,z)
+    camera([(0,at(0,.2,2.3,15),at(0,1.9,2.0,3)),(.24,at(.24,-3.2,3.2,12),at(.24,1.9,1.9,2)),(.46,at(.46,-13,8,3),at(.46,1.9,1.8,0)),(.68,at(.68,-20,24,-16),at(.68,2,3,8)),(1,at(1,-50,95,-62),at(1,6,0,50))],nf,28,mono=True,clear=1.7)

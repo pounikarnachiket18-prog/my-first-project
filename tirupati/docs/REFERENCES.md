@@ -36,6 +36,8 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 - **Alipiri check post** (`checkpost.py`). Position, 75 x 52 m size and angle are the mapped "Toll Gate" footprint. The [13 lanes](https://www.deccanchronicle.com/southern-states/andhra-pradesh/ttd-planning-dedicated-bus-lanes-at-alipiri-to-ease-tirumala-traffic-rush-1955899), [luggage scanning and vehicle checks](https://gotirupati.com/?p=64959) and the nearby [Garuda statue with folded hands](https://www.wikiwand.com/en/articles/Tirumala_ghat_roads) come from published descriptions (search summaries, not site photos). The roof, towers, booths, machines, uniforms, sign wording and the exact place of the Garuda are our own design.
 
 ## Invented
+
+- Every pilgrim, including the elder in the close-up (`pilgrims.py`), is invented and not based on a real person. Large crowds walking across the toll plaza, and the "Welcome to Tirumala" sign on its far side, are staging for the film.
 - **Alipiri bazaar street.** The gopuram is based on photos; the shops, their names and the blocks around them are made up in a South Indian style. Building heights in both towns are estimated.
 - Pilgrims, vehicles and their positions.
 

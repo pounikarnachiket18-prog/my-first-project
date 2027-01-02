@@ -32,7 +32,7 @@ def garuda():
             a=math.radians(74-q*15);L=.80-.035*q;o=np.array([-.14-.004*q,s*(.20+.012*q),.92-.018*q]);e=o+np.array([-.10,s*L*math.cos(a),L*math.sin(a)*.85]);S.cap(o,e,.060,.074,[GR,RD,GD][q%3],.02)
         for q in range(6): a=math.radians(64-q*20);o=np.array([-.11,s*.2,.92]);S.cap(o,o+np.array([-.05,s*.42*math.cos(a),.42*math.sin(a)*.85]),.075,.080,GD if q%2 else GR,.02)
     V,F,C=S.mesh(.016);return np.asarray(V,'f8'),F,np.asarray(C)
-def build(nf):
+def build(nf,walk=False):
     u0=way_u();T=Terrain(C0[0],C0[1],R=9000,N=950,sharp=5.2,flats=[(inside,ZP-.06,45)],ways=[u0])
     av=lambda x,y:(inside(x,y)<6)|(np.hypot(loc(x,y)[0]+30,loc(x,y)[1]+56)<30)|(u0.tree.query(np.c_[np.ravel(x),np.ravel(y)])[0].reshape(np.shape(x))<8)
     forest(T,C0[0],C0[1],420,1.1,1,3,avoid=av);forest(T,C0[0],C0[1],5600,.95,2,4,rmin=420,avoid=av,scale=1.35)
@@ -57,12 +57,14 @@ def build(nf):
     g=Geo();B=lambda u,v,z,d,m,col:g.box(lp(u,v,z),d,m,col,rz=TH)
     for q in range(25): v=-37+q*3.08;(temple.kalasam(g,tuple(lp(-13,v,7.25)),1.15) if min(abs(v),abs(v-27),abs(v+27))>4.4 else 0)
     quad('cps',lp(-13.72,0,6.66),19.5,1.5,sign('అలిపిరి తనిఖీ కేంద్రం','ALIPIRI CHECK POST  •  TIRUMALA',(140,20,16),(255,220,130),2048,200),TH+math.pi,.4)
+    quad('cpb',lp(12.72,0,6.66),19.5,1.5,sign('తిరుమలకు స్వాగతం','WELCOME TO TIRUMALA',(140,20,16),(255,220,130),2048,200),TH,.4)
     for k in range(-6,7):                     # lane number and green arrow lamps
         ok=k not in(1,);quad(f'ln{k}',lp(-13.75,k*PI if abs(k)>1 else k*PI,5.55),1.5,.72,sign(f'{k+7:02d}',None,(8,70,30) if ok else (120,14,10),(210,255,215) if ok else (255,220,200),256,128),TH+math.pi,1.3)
     # marigold swags along the front
     from festive import Beads
     D=Beads()
     for q in range(22): v=-38.5+q*3.5;D.swag(tuple(lp(-13.8,v,6.15)),tuple(lp(-13.8,v+3.5,6.15)),.55,[0,1][q%2],.12,alt=3);D.drop(tuple(lp(-13.8,v,6.15)),.95,[2,4,0][q%3],.12)
+    for q in range(22): v=-38.5+q*3.5;D.swag(tuple(lp(12.8,v,6.15)),tuple(lp(12.8,v+3.5,6.15)),.55,[1,0][q%2],.12,alt=3);D.drop(tuple(lp(12.8,v,6.15)),.95,[4,2,0][q%3],.12)
     o=D.build('cpfl');o.location=(0,0,0);o.rotation_euler=(0,0,0)
     # booths on the islands
     booths=[v for v in isl if abs(v-8.1)>1 and abs(v-2.7)>1]
@@ -101,9 +103,11 @@ def build(nf):
     n0=len(k)
     for q in range(8): k.append([0,3,7,5,1,6,4,8][q]);u_.append(18+q*9.);v_.append([-3,2,-2,1,3,-1,2,0][q]*PI*max(.0,1-q*.11));sp.append(7.)
     k.append(5);u_.append(-15.);v_.append(0.);sp.append(0.);hero=len(k)-1
-    k,u_,v_,sp=map(np.array,(k,u_,v_,sp));st_=lambda f:ss(.30,.95,(f-1)/nf)
+    k,u_,v_,sp=map(np.array,(k,u_,v_,sp));
+    if walk: u_[n0:]-=4000.;sp[:]=0.;u_[:n0]-=6.
+    st_=lambda f:ss(.30,.95,(f-1)/nf)
     def pose(f):
-        t=(f-1)/FPS_;u=u_+sp*t;v=v_.copy();u[hero]=-15+78*st_(f);up=np.arange(len(k))>=n0;f_=np.clip((90-u)/70,0,1);v=np.where(up,v*f_,v);P=lp(u,v,.05);return P,np.c_[np.zeros((len(k),2)),np.full(len(k),TH)]
+        t=(f-1)/FPS_;u=u_+sp*t;v=v_.copy();u[hero]=-4000. if walk else -15+78*st_(f);up=np.arange(len(k))>=n0;f_=np.clip((90-u)/70,0,1);v=np.where(up,v*f_,v);P=lp(u,v,.05);return P,np.c_[np.zeros((len(k),2)),np.full(len(k),TH)]
     P,R=pose(1);o=scatter('cars',vehicles(),P,k,R,1.)
     bpy.app.handlers.frame_change_pre.append(lambda s,*a,cars=o:move(cars,pose(s.frame_current)[0]))
     # boom arms (pivot on the island, lifting for the car ahead)
