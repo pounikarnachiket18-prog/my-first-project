@@ -29,8 +29,8 @@ def garuda():
     for s in(1,-1):
         S.cap(P(0,s*.25,.89),P(.13,s*.31,.66),.075,.06,SKN,.03);S.cap(P(.13,s*.31,.66),P(.33,s*.05,.80),.055,.042,SKN,.02);S.cap(P(.33,s*.025,.79),P(.37,s*.018,.97),.036,.020,SKN,.01);S.ell(P(.05,s*.28,.80),[.085,.085,.03],GD,.01)
         for q in range(9):      # layered flight feathers, fanned
-            a=math.radians(74-q*15);L=.80-.035*q;o=np.array([-.14-.004*q,s*(.20+.012*q),.92-.018*q]);e=o+np.array([-.10,s*L*math.cos(a),L*math.sin(a)*.85]);S.cap(o,e,.050,.038,[GR,RD,GD][q%3],.012)
-        for q in range(6): a=math.radians(64-q*20);o=np.array([-.11,s*.2,.92]);S.cap(o,o+np.array([-.05,s*.42*math.cos(a),.42*math.sin(a)*.85]),.048,.042,GD if q%2 else GR,.015)
+            a=math.radians(74-q*15);L=.80-.035*q;o=np.array([-.14-.004*q,s*(.20+.012*q),.92-.018*q]);e=o+np.array([-.10,s*L*math.cos(a),L*math.sin(a)*.85]);S.cap(o,e,.060,.074,[GR,RD,GD][q%3],.02)
+        for q in range(6): a=math.radians(64-q*20);o=np.array([-.11,s*.2,.92]);S.cap(o,o+np.array([-.05,s*.42*math.cos(a),.42*math.sin(a)*.85]),.075,.080,GD if q%2 else GR,.02)
     V,F,C=S.mesh(.016);return np.asarray(V,'f8'),F,np.asarray(C)
 def build(nf):
     u0=way_u();T=Terrain(C0[0],C0[1],R=9000,N=950,sharp=5.2,flats=[(inside,ZP-.06,45)],ways=[u0])
