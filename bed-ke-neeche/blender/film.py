@@ -5,7 +5,7 @@ from shots import *
 from base import IMG
 from rooms import lathe, chai
 FPS = 24; DUR = 70.2
-LINES = [("R", 0., 2.6), ("R", 4.2, 4.9), ("M", 9.6, 11.1), ("M", 13.2, 15.0), ("R", 18.9, 19.6), ("R", 20.5, 22.2), ("M", 22.7, 24.8), ("M", 29.3, 31.8), ("R", 32.3, 34.3), ("R", 43.0, 43.5), ("R", 44.0, 45.6), ("M", 46.0, 47.4), ("M", 47.7, 48.9), ("M", 51.0, 51.7), ("R", 58.1, 58.8), ("R", 59.5, 61.5)]
+LINES = [("R", 0., 2.6), ("R", 4.2, 4.9), ("M", 9.6, 11.1), ("M", 13.2, 15.0), ("R", 18.9, 19.6), ("R", 20.5, 22.2), ("M", 22.7, 24.8), ("M", 29.3, 31.8), ("R", 32.3, 34.3), ("R", 43.0, 43.5), ("R", 44.0, 45.6), ("M", 46.0, 47.4), ("M", 47.7, 48.9), ("M", 51.0, 51.7), ("R", 58.1, 58.8), ("R", 59.5, 61.5), ("M", 300.1, 300.5), ("M", 300.75, 301.15), ("M", 301.4, 302.35)]
 ss = lambda a, b, t: (lambda u: u*u*(3-2*u))(max(0., min(1., (t-a)/(b-a))))
 lp = lambda a, b, u: V(a).lerp(V(b), u)
 def wob(t, s=0., a=1.): return a*(math.sin(t*1.7+s*3.1)+.6*math.sin(t*2.9+s*5.3)+.3*math.sin(t*5.1+s))/1.9
@@ -101,7 +101,7 @@ def door(ang=0., bolt=1., rattle=0.): bpy.data.objects["cdoor"].rotation_euler[2
 @sh(40., 40.5, "corridor", ("RIYA",))
 def a20(A, t, d, T): u = ss(0, .42, t); door(62*(1-u), 0); r = A["Riya"]; stand(r, (.28, -.62, 0), math.pi-.35, 6); r.look(V((-.3, 0, 1.15)), .8); r.mix({"fear": .9}, {}, 0); a = math.radians(62*(1-u)); hd = V((.46-.82*math.cos(a), -.06+.82*math.sin(a), 1.05)); r.hand("R" if False else "L", hd if hd.y < .25 else V((-.1, .2, 1.05)), (-.3, 1, 0), (0, 0, 1), 46); return hand_cam(dict(cam=(.72, -1.95, 1.52), at=(-.02, 0, 1.22), lens=30, f=6, focus=(0, -.3, 1.2), ev=.4), T, .014)
 @sh(40.5, 41.3, "corridor", ("RIYA",))
-def a21(A, t, d, T): u = ss(.08, .30, t); door(0, u, .004*math.sin(t*60)*(t > .42)); r = A["Riya"]; stand(r, (.12, -.62, 0), math.pi, 4); x = -.305-.10*u; r.hand("L", (x+.115+.05*ss(.45, .8, t), -.15-.08*ss(.45, .8, t), 1.275), (-1, .45, .1), (.3, -1, .2), 52, elbow=(.6, -.6, -.6)); return dict(cam=(-.30, -.62, 1.36), at=(-.33, 0, 1.30), lens=34, f=4, focus=(-.36, -.05, 1.30), ev=.5)
+def a21(A, t, d, T): u = ss(.08, .30, t); door(0, u, .004*math.sin(t*60)*(t > .42)); r = A["Riya"]; stand(r, (.0, -.50, 0), math.pi, 2); x = -.305-.10*u; r.hand("L", (x+.080+.05*ss(.45, .8, t), -.125-.08*ss(.45, .8, t), 1.285), (-1, .45, .1), (.3, -1, .2), 52, elbow=(.6, -.6, -.6)); return dict(cam=(-.30, -.62, 1.36), at=(-.33, 0, 1.30), lens=34, f=4, focus=(-.36, -.05, 1.30), ev=.5)
 @sh(41.3, 42.8, "corridor", ("RIYA",))
 def a22(A, t, d, T): door(0, 1, .003*math.sin(t*70)*(math.sin(t*9) > .2)); u = ss(0, 1.1, t); r = A["Riya"]; stand(r, (.20, -.62-.42*u, 0), math.pi+.1, 1); step(r, -t*.55, .22*(1-u)+.02); r.look(V((-.2, 0, 1.2)), .8); r.mix({"fear": .9}, {"a": .3}, 0); return hand_cam(dict(cam=(.86, -2.15, 1.60), at=(-.05, -.2, 1.15), lens=29, f=6, focus=(.1, -.8, 1.3), ev=.4), T, .007)
 def rd(A, T, loc, rz, ex, at, gz, roll=-3, lean=2): r = A["Riya"]; stand(r, loc, rz, lean+wob(T, 1, .6)); r.look(V(at)+V((wob(T, 2, .04), 0, wob(T, 3, .03))), .8, roll=roll+wob(T, 4, 1), gaze=V(gz)); r.mix(ex, talk("R", T), blink(T)); tear(r); return r
@@ -151,6 +151,26 @@ def g01(A, t, d, T):
 def g02(A, t, d, T):
     """over his shoulder: two men on the screen, the second one looks up at the camera"""
     screen(T); g = A["Guard"]; sit(g, (.02, .05, 0), 0, seat=.50, lean=17, feet=-.35); g.look(V((.20, -.86, 1.0)), .7); g.mix({"shock": .8}, {}, 0); g.hand("L", (.26, -.50, .775), (.1, -1, -.05), UP, 14, elbow=(.9, .2, -.5)); u = ss(.1, .5, t); g.hand("R", V((-.10, -.52, .80)).lerp(V((.02, -.70, 1.03)), u), (.45, -1, .1), (0, .2, 1), 30, elbow=(-.9, .2, -.5)); p = V((-.42, -.80, .757)); chai().location = p; steam(p, T); k = ss(0, d, t); return hand_cam(dict(cam=lp((.36, .10, 1.42), (.24, -.16, 1.10), k), at=lp((.17, -.86, .98), (.20, -.86, 1.0), k), lens=30, f=5, focus=(.2, -.86, 1.), ev=.35), T, .003)
+# ---------- NEW: both of them understand at the same moment. Rendered at t=100 / t=200, joined as a split screen inserted at 62 s (see captions.py)
+@sh(100., 102.5, "mother", ("MUMMY",))
+def s01(A, t, d, T):
+    """mummy: eyes, gasp, hand to mouth; the diya goes out behind her"""
+    u = ss(.18, .42, t); h = ss(.55, .95, t); m = mm(A, T, {"pleading": .5*(1-u), "shock": 1.05*u, "fear": .8*u}, roll=3-5*u, lean=2-7*u+2*ss(.5, 2.4, t), bl=0 if t > .18 else .9*ss(.02, .1, t), gz=(-.1, -1.6, 1.42)); m.mix({"pleading": .5*(1-u), "shock": 1.05*u, "fear": .8*u}, {"A": .75*u*(1-.5*h)}, 0); e = m.eyes(); m.hand("L", V((.30, -.05, .95)).lerp(V((e.x+.085, e.y-.085, e.z-.175)), h), (-.55*h, -.1, 1), (-.25, 1, .1), 26, elbow=(.9, -.2, -.7))
+    for o in bpy.data.objects:
+        if o.name.startswith("flm"): o.hide_render = t > .95
+    if t > .95: [steam(V((x, 1.262, 1.25)), T+x) for x in (-.52, -.33)]
+    k = ss(.15, .5, t)*.7+.3*ss(.5, 2.5, t); return hand_cam(dict(cam=lp((-.12, -1.10, 1.44), (-.07, -.80, 1.46), k), at=(-.03, e.y, e.z-.05), lens=44, f=3.5, focus=e, ev=.3), T, .003+.010*u*(1-ss(.5, 1.1, t)))
+@sh(200., 202.5, "corridor", ("RIYA", "SAAYA"))
+def s02(A, t, d, T):
+    """riya: hears the breath behind her"""
+    door(); u = ss(.30, .55, t); saaya(A, -.30, -2.90+.10*ss(.9, 2.4, t), .1, .03); r = rd(A, T, (.10, -1.55, 0), math.pi, {"fear": .5*(1-u)+.9*u, "shock": 1.05*u}, (.02, .4, 1.42), (-.05, .1, 1.45) if t < 1.25 else (-1.0, .1, 1.42), lean=2-5*u); r.mix({"fear": .5+.4*u, "shock": 1.05*u}, {"A": .85*u*(1-.45*ss(1., 2., t))}, 0); e = r.eyes(); k = ss(.25, .6, t)*.7+.3*ss(.6, 2.5, t); return hand_cam(dict(cam=lp((.06, -.62, 1.48), (.06, -.82, 1.48), k), at=(e.x-.05, e.y, e.z-.04), lens=44, f=5, focus=e, ev=.45), T, .003+.010*u*(1-ss(.6, 1.2, t)))
+@sh(300., 302.5, "mother", ("MUMMY",))
+def s03(A, t, d, T):
+    """mummy panics: turns this way and that, hand to her forehead, shouting into the phone"""
+    for o in bpy.data.objects:
+        if o.name.startswith('flm'): o.hide_render = True
+    m = A["Mummy"]; x = .07*math.sin(t*3.6); stand(m, (x, .22+.03*math.sin(t*5), 0), .06+.22*math.sin(t*3.6+.6), 5+3*math.sin(t*4.4)); g = ss(1.25, 1.55, t); side = math.sin(t*5.2); m.look(lp((.9*side, -1.4, 1.30), (-.1, -1.6, 1.42), g), .8, roll=5*math.sin(t*4.1)+wob(T, 4, 2), gaze=lp((1.3*side, -1.4, 1.25), (-.1, -1.6, 1.42), g)); m.mix({"fear": 1., "pleading": .75, "shock": .25}, {k: min(1., v*1.15) for k, v in talk("M", T).items()}, .8*max(0, math.sin(t*6.5+1))**12); tear(m, "R", "#1d3f6e"); e = m.eyes(); k = ss(.15, .5, t)*(1-ss(1.35, 1.7, t))
+    m.hand("L", V((.20+.03*math.sin(t*13), -.24, 1.20+.03*math.sin(t*11))).lerp(V((e.x+.10, e.y-.075, e.z+.015+.006*math.sin(t*30))), k), lp((-.25, -.4, 1), (-.75, .05, .8), k), lp((0, -1, .2), (-.2, 1, -.1), k), 22, elbow=(.95, -.2, -.5)); u = ss(0, d, t); return hand_cam(dict(cam=lp((-.10, -1.30, 1.43), (-.06, -.92, 1.45), u), at=(e.x*.5-.02, e.y, e.z*.5+1.39*.5-.08), lens=42, f=4, focus=e, ev=.3), T*2.2, .016)
 F.sort(key=lambda q: q[1])
 if __name__ == "__main__":
     ids, pc, spp, stp, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; os.makedirs(out, exist_ok=True); cur = None

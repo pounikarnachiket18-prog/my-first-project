@@ -7,3 +7,7 @@ Added at the user's request: the guard's angle, under Mummy's line at 52 s (he s
 Reference cuts (s): 1.1 2.7 3.6 5.3 9.5 11.2 12.0 13.1 15.4 22.7 25.2 27.0 29.3 32.0 34.4 36.2 38.4 39.3 40.0 40.5 41.3 42.8 46.0 48.8 50.2 54.7 62.0 63.8 65.3 67.3
 
 Build: `blender/pics.py`, `blender/build.py bedroom mother corridor gate RIYA MUMMY CHOR SAAYA GUARD`, `blender/shots.py ID,ID scale spp`.
+
+## Added at the user's request
+- After "दूसरी दवाई भी... यहीं रखी है": split screen, Mummy and Riya are shocked at the same moment, Mummy's diya goes out (2.5 s).
+- Then Mummy panics: "रिया! रिया! कुछ तो बोल बेटा!" (2.5 s). The film is now 75.2 s.

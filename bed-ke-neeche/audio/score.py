@@ -1,11 +1,12 @@
 """Original suspense bed and effects for the 70.2 s film, synthesised here. Writes assets/build/music.wav (48 kHz stereo)."""
 import numpy as np, wave, os
 from numpy.fft import rfft, irfft, rfftfreq
-SR, D = 48000, 70.2; N = int(SR*D); t = np.arange(N)/SR; rng = np.random.default_rng(7); out = np.zeros((N, 2))
+SR, D = 48000, 75.2; N = int(SR*D); t = np.arange(N)/SR; rng = np.random.default_rng(7); out = np.zeros((N, 2))
+INS = 5.      # the split-screen shock and mummy's panic, inserted at 62 s
 def band(x, lo, hi): X = rfft(x); f = rfftfreq(len(x), 1/SR); return irfft(X/(1+(f/hi)**6)*(1-1/(1+(f/max(lo, 1))**6)), len(x))
 def put(x, at, g=1., pan=0.):
-    i = int(at*SR); x = x[:max(0, N-i)]; out[i:i+len(x), 0] += x*g*(1-max(0, pan)); out[i:i+len(x), 1] += x*g*(1+min(0, pan))
-def env(P): return np.interp(t, [p[0] for p in P], [p[1] for p in P])
+    at += INS if at >= 62 else 0; i = int(at*SR); x = x[:max(0, N-i)]; out[i:i+len(x), 0] += x*g*(1-max(0, pan)); out[i:i+len(x), 1] += x*g*(1+min(0, pan))
+def env(P): return np.interp(t, [p[0]+(INS if p[0] >= 62 else 0) for p in P], [p[1] for p in P])
 E = env([(0, .5), (5, .3), (9, .6), (15, .5), (22, .7), (34, .85), (39.9, 1.25), (41.3, 1.2), (42.8, .22), (50.2, .16), (51, .4), (54.7, .9), (61, 1.1), (65, 1.25), (69.6, 1.3), (70.2, 0)])
 for f, g in ((41.2, .30), (43.65, .22), (61.7, .12), (82.4, .07)): out += (np.sin(2*np.pi*f*t+.6*np.sin(2*np.pi*.11*t))*g*E*.42)[:, None]
 air = band(rng.normal(size=N), 180, 700); air /= np.abs(air).max(); out += (air*.10*E*(.7+.3*np.sin(2*np.pi*.17*t)))[:, None]
@@ -39,5 +40,11 @@ def down(d=.7): u = np.arange(int(SR*d))/SR; return np.sin(2*np.pi*(150*u-85*u*u
 for a, b in ((56.45, 57.25), (60.85, 61.45)): i, j = int((a-.02)*SR), int(b*SR); out[i:j] *= .22; put(buzz(.25), a-.25, .10); put(clank(900), a, .35); put(down(), a, .28); put(clank(1200), b, .30); put(buzz(.22), b, .10); put(thud(48), a+.28, .5); put(thud(44), a+.45, .4)
 put(clank(2600), 52.72, .16); u = np.arange(int(SR*1.65))/SR; put(.5*np.sin(2*np.pi*50*u)+.3*np.sin(2*np.pi*150*u)+.25*rng.normal(size=len(u)), 53.05, .035); put(np.sin(2*np.pi*1180*u[:4000]), 53.08, .07)
 fan = band(rng.normal(size=N), 90, 420); out += (fan/np.abs(fan).max()*.035*(.6+.4*np.sin(2*np.pi*2.3*t))*(t < 40))[:, None]
+def raw(x, at, g): i = int(at*SR); x = x[:N-i]; out[i:i+len(x)] += (x*g)[:, None]
+i, j = int(62.0*SR), int(64.5*SR); out[i:j] *= np.linspace(.55, .30, j-i)[:, None]; u = np.arange(int(SR*2.1))/SR; raw(hit(34, 2.4), 62.30, 1.0); raw(slide(.22), 61.95, .22)
+raw(sum(np.sin(2*np.pi*f*(1+.012*u)*u+1.8*np.sin(2*np.pi*6.5*u+q))*w for q, (f, w) in enumerate(((622, 1), (659, 1), (932, .8), (988, .8), (1397, .5))))*np.minimum(1, u/.02)*np.exp(-u*1.5), 62.30, .075); raw(rise(.28), 62.02, .22); raw(slide(.45), 62.92, .10)
+raw(hit(44, 1.2), 64.5, .55); raw(rise(2.3), 64.6, .17)
+for k in range(9): raw(clank(4300+300*(k % 3))[:5000], 64.62+k*.27, .05)
+for x in (63.35, 63.52, 64.05, 64.22, *[64.62+k*.40+q for k in range(6) for q in (0, .15)]): raw(thud(48), x, .5)
 fade = np.minimum(1, t/.05)*np.minimum(1, (D-t)/.25); out *= fade[:, None]; out = np.tanh(out*1.15); out *= .80/np.abs(out).max()
 w = wave.open(os.path.join(os.path.dirname(__file__), "..", "assets", "build", "music.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes()); w.close()

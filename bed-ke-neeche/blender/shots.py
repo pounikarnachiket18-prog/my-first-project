@@ -8,7 +8,9 @@ from lib import render as R, materials as M
 from lib.sets import box, plane_img, imgmat, link
 import places as P
 def phone(n="Ph", col="#a8242e"):
-    o = box(n, (0, 0, 0), (.075, .009, .158), M.simple(n+"_c", M.srgb(col), .3), .004); q = plane_img(n+"_s", (0, -.0050, 0), .069, .150, imgmat(n+"_call", base.IMG("call"), 1.1, .2)); q.parent = o; return o
+    o = box(n, (0, 0, 0), (.075, .009, .158), M.simple(n+"_c", M.srgb(col), .3), .004); q = plane_img(n+"_s", (0, -.0050, 0), .069, .150, imgmat(n+"_call", base.IMG("call"), 1.1, .2)); q.parent = o
+    for k, (x, y, z, w, d, h, c) in enumerate(((.018, .0060, .056, .030, .005, .036, "#3a0d12"), (.018, .0088, .064, .012, .002, .012, "#050507"), (.018, .0088, .048, .012, .002, .012, "#050507"), (-.008, .0060, .064, .006, .003, .006, "#f4efe0"))): b = box(f"{n}_b{k}", (x, y, z), (w, d, h), M.simple(f"phb{c}", M.srgb(c), .12), .0015 if k else .003); b.parent = o
+    return o
 def ear(a, S="R", col="#a8242e"): to_ear(a, S, phone(a.rig.name[:3]+"Ph", col), off=.088, d=.004, w=(.050, .018, -.050), curl=46)
 def lying(a, loc, yaw=0, roll=0):
     """on the side, head towards -x, face towards -y"""

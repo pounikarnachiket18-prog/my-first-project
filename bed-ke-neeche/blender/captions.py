@@ -59,19 +59,28 @@ C = """0 1|*Ek second* Mummy,
 65.5 66.4|/Ab main...
 66.4 67.2|/*jaaun kahan?*
 67.5 68.4|*Part 2* dekhna hai?
-68.4 70.2|Toh *follow* kar lo."""
+68.4 70.2|Toh *follow* kar lo.
+300.1 300.7|*Riya!*
+300.7 301.35|*Riya!*
+301.35 302.5|Kuch toh *bol beta!*"""
 L = [(float(a.split()[0]), float(a.split()[1]), b) for a, b in (q.split("|") for q in C.split("\n"))]
 P = "/usr/share/fonts/opentype/inter/"; fn = {}
 def font(it, s): return fn.setdefault((it, s), ImageFont.truetype(P+("Inter-ExtraBoldItalic.otf" if it else "Inter-ExtraBold.otf"), s))
 def burn(im, T):
     for a, b, x in L:
         if a <= T < b:
-            W, H = im.size; it = x[0] == "/"; x = x.lstrip("/"); k = min(1, (T-a)/.10); S = 3; f = font(it, round(W*.046*S)); seg = x.split("*"); w = sum(f.getlength(q) for q in seg); ov = Image.new("RGBA", (W*S, round(H*.07)*S), 0); d = ImageDraw.Draw(ov); px = (W*S-w)/2; st = round(W*.0065*S)
+            W, H = im.size; it = x[0] == "/"; x = x.lstrip("/"); k = min(1, (T-a)/.10); S = 3; f = font(it, round(W*.054*S)); seg = x.split("*"); w = sum(f.getlength(q) for q in seg); ov = Image.new("RGBA", (W*S, round(H*.07)*S), 0); d = ImageDraw.Draw(ov); px = (W*S-w)/2; st = round(W*.0065*S)
             for n in (0, 1):
                 qx = px
                 for i, q in enumerate(seg): d.text((qx, ov.height/2), q, font=f, anchor="lm", fill=((255, 214, 51) if i % 2 else (255, 255, 255)) if n else (0, 0, 0), stroke_width=0 if n else st, stroke_fill=(0, 0, 0)); qx += f.getlength(q)
             ov = ov.resize((W, ov.height//S), Image.LANCZOS); ov.putalpha(ov.getchannel("A").point(lambda v: int(v*(.5+.5*k)))); im.paste(ov, (0, round(H*.73-ov.height/2)), ov)
     return im
+CUT = 62*24      # the split screen goes in here and lasts 2.5 s, then 2.5 s of mummy panicking
+def split(a, b, t):
+    """mummy above, riya below; the halves slam in from either side"""
+    W, H = a.size; h = H//2; u = 1-(1-min(1, (t+.04)/.20))**3; im = Image.new("RGB", (W, H)); y = round(H*.16); x = round(W*(1-u)); im.paste(a.crop((0, y, W, y+h)), (-x, 0)); y = round(H*.10); im.paste(b.crop((0, y, W, y+h)), (x, h)); g = max(2, round(H*.0035)); ImageDraw.Draw(im).rectangle((0, h-g, W, h+g), fill=(255, 214, 51)); return im
 if __name__ == "__main__":
     src, dst, step, W = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); os.makedirs(dst, exist_ok=True)
-    for i, p in enumerate(sorted(glob.glob(src+"/*.jpg"))): k = int(os.path.basename(p)[:5]); im = Image.open(p).convert("RGB"); im = im.resize((W, round(W*16/9/2)*2), Image.LANCZOS); burn(im, k/24).save(f"{dst}/{i:05d}.jpg", quality=95)
+    H = round(W*16/9/2)*2; P_ = {int(os.path.basename(p)[:5]): p for p in glob.glob(src+"/*.jpg")}; rd = lambda k: Image.open(P_[k]).convert("RGB").resize((W, H), Image.LANCZOS)
+    order = [k for k in sorted(P_) if k < CUT]+[k for k in sorted(P_) if 2400 <= k < 2460]+[k for k in sorted(P_) if 7200 <= k < 7260]+[k for k in sorted(P_) if CUT <= k < 2400]
+    for i, k in enumerate(order): (split(rd(k), rd(k+2400), (k-2400)/24) if 2400 <= k < 2460 else burn(rd(k), k/24)).save(f"{dst}/{i:05d}.jpg", quality=95)
