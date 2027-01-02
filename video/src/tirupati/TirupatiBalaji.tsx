@@ -95,7 +95,7 @@ const TAGS: T_[] = [
   { s: "s05", a: 14, b: 126, en: "Gali Gopuram", te: "గాలి గోపురం", sub: "The gateway on the ridge" },
   { s: "s06", a: 22, b: 206, en: "Tirumala Ghat Road", sub: "Hairpin by hairpin to the top" },
   { s: "s07", a: 16, b: 112, en: "Seshachalam Hills", te: "శేషాచలం", sub: "Eastern Ghats, Andhra Pradesh" },
-  { s: "s08", a: 14, b: 112, en: "Mokalla Parvatham", te: "మోకాళ్ళ పర్వతం", sub: "The steepest stretch" },
+  { s: "s08", a: 14, b: 112, en: "Mokalla Parvatham", te: "మోకాళ్ళ పర్వతం", sub: "The final steep climb" },
   { s: "s10", a: 34, b: 176, en: "Akasa Ganga", te: "ఆకాశ గంగ", sub: "Sacred waterfall of Tirumala" },
   { s: "s10b", a: 8, b: 74, en: "Papavinasanam", te: "పాపవినాశనం", sub: "Sacred bathing spouts" },
   { s: "s11", a: 6, b: 62, en: "Silathoranam", te: "శిలాతోరణం", sub: "Natural rock arch" },
