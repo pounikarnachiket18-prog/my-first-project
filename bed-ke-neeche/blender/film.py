@@ -62,7 +62,7 @@ def dark(y=.50):
     """nothing can be seen past this: only a hand comes out through it"""
     m = bpy.data.materials.get("dk") or M.simple("dk", (0, 0, 0), 1.); m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0; box("TMP_dark", (-.1, y, .238), (2.4, .01, .476), m, 0)
 PHU = V((-.30, .20, .0055))
-VO_HELLO = ((.15, .55), (.75, 1.15), (1.35, 1.80))      # Mummy's "hello... hello? Riya?" in o4
+VO_HELLO = ((.12, .48), (.72, 1.10), (1.35, 1.81))      # Mummy's "hello... hello? Riya?" in o4
 def live(c, talk_=False):
     """the call on the screen: c = seconds since the phone fell"""
     i = bpy.data.images.load(IMG(f"lc{max(0, min(7, int(c)))}{1+int(c*9) % 3 if talk_ else 0}"), check_existing=True)
