@@ -37,7 +37,7 @@ def bus(c1,c2,stripe):
         for k in range(8): g.box((-L/2+.85+k*1.12,y+s*.01,2.05),(.98,.03,.95),'glass'); g.box((-L/2+.85+k*1.12,y+s*.02,2.0),(.05,.03,.95),'metal',(.5,.5,.5)); g.box((-L/2+.85+k*1.12,y+s*.03,1.8),(.98,.02,.03),'metal',(.6,.6,.6))
         g.box((L/2-1.15,y+s*.01,1.9),(.95,.03,1.25),'glass'); g.box((L/2+.12,s*1.45,2.2),(.08,.2,.4),'plain',(.02,.02,.02))
         g.lathe((L/2+.0,s*.9,1.0),[(.01,-.17),(.17,0),(.01,.17)],'emit',(1,.95,.8),n=8,sx=.25); g.box((-L/2-.01,s*.95,1.1),(.04,.28,.3),'emit',(.55,.02,.01))
-        for x in(-L/2+2.4,L/2-2.3): wheel(g,x,s*(Wd/2-.14)); g.box((x,y,.62),(1.25,.03,.75),'plain',(.02,.02,.02))
+        for x in(-L/2+2.4,L/2-2.3): wheel(g,x,s*(Wd/2-.09)); an=np.arange(17)/16*math.pi; g.add(np.r_[[[x,y+s*.006,.5]],np.c_[x+.64*np.cos(an),np.full(17,y+s*.006),.5+.62*np.sin(an)],[[x-.64,y+s*.006,.3],[x+.64,y+s*.006,.3]]],[[0,q,q+1][::-s] for q in range(1,19)]+[[0,19,1][::-s]],'plain',(.02,.02,.02))
     g.add([[L/2+.02,-1.1,1.62],[L/2+.02,1.1,1.62],[L/2-.17,1.1,2.72],[L/2-.17,-1.1,2.72]],[[0,1,2,3]],'glass'); g.box((L/2-.20,0,2.95),(.12,1.7,.27),'plain',(.05,.05,.05)); g.box((L/2-.12,0,2.95),(.03,1.5,.18),'emit',(1,.45,.05))
     g.box((-L/2-.015,0,2.25),(.03,2.0,.9),'glass'); g.box((-L/2-.02,0,.95),(.04,2.2,.5),'paint',c2); g.box((L/2+.03,0,.62),(.15,2.4,.28),'plain',(.05,.05,.05)); g.box((0,0,.6),(L-.3,2.3,.3),'plain',(.03,.03,.03))
     g.box((-1,0,3.3),(5.5,1.9,.06),'metal',(.4,.4,.4)); g.box((1,0,3.35),(.9,.9,.16),'paint',c1)
@@ -74,7 +74,16 @@ class Traffic:
         a2=np.array([s.w.at(np.array([dd]),l)[0][0] for dd,l in zip(d+h*s.dir,s.lane)]);b2=np.array([s.w.at(np.array([dd]),l)[0][0] for dd,l in zip(d-h*s.dir,s.lane)])
         t=a2-b2; R=np.c_[np.zeros(len(d)),-np.arctan2(t[:,2],np.hypot(t[:,0],t[:,1])),np.arctan2(t[:,1],t[:,0])]; return (a2+b2)/2+[0,0,.06],R
     def upd(s,sc,*a):
-        P,R=s.pose(sc.frame_current); me=s.o.data; me.vertices.foreach_set('co',P.astype('f4').ravel()); me.attributes['irot'].data.foreach_set('vector',R.astype('f4').ravel()); me.update(); s.o.update_tag()
+        P,R=s.pose(sc.frame_current_final); me=s.o.data; me.vertices.foreach_set('co',P.astype('f4').ravel()); me.attributes['irot'].data.foreach_set('vector',R.astype('f4').ravel()); me.update(); s.o.update_tag()
+def bus_boards(tr,i=0):
+    """Telugu/English destination boards that ride with one bus of a Traffic."""
+    from mathutils import Matrix
+    f=sign('తిరుమల','TIRUMALA',(150,18,18),(255,214,120),900,230); g_=sign('తిరుపతి  •  తిరుమల',None,(150,18,18),(255,255,255),1400,150); L=VL[tr.k[i]]
+    B=[(quad('bb0',(0,0,0),1.75,.45,f,0,.35),(L/2+.06,0,2.98),0.),(quad('bb1',(0,0,0),3.6,.36,g_,0,.3),(1.2,-1.33,2.86),-math.pi/2),(quad('bb2',(0,0,0),3.6,.36,g_,0,.3),(1.2,1.33,2.86),math.pi/2)]
+    def up(sc,*a):
+        P,R=tr.pose(sc.frame_current_final); M=Matrix.Translation(P[i])@Matrix.Rotation(R[i][2],4,'Z')@Matrix.Rotation(R[i][1],4,'Y')
+        for o,l,z in B: o.matrix_world=M@Matrix.Translation(l)@Matrix.Rotation(z,4,'Z')
+    up(bpy.context.scene); bpy.app.handlers.frame_change_pre.append(up)
 # ---------- roads ----------
 def strip(g,way,d0,d1,o0,o1,dz,mat,col,step=2.,dz2=None,dash=None):
     d=np.arange(d0,d1,step); A,_=way.at(d,o0);B,_=way.at(d,o1); A=A+[0,0,dz];B=B+[0,0,dz if dz2 is None else dz2]; n=len(d); i=np.arange(n-1)

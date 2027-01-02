@@ -1,24 +1,27 @@
 # Voice-over script (Hinglish), timed to the film
 
-Total 74.9 s. Read calmly, at about two words a second. Leave the gaps empty so the music and bells come through.
+Total 88.6 s. Warm and conversational, like a guide talking to a fellow traveller. Leave the gaps empty so the music and bells come through.
 
 | Time | On screen | Line |
 |---|---|---|
-| 0:00.5 – 0:04.8 | Seven Hills, sunrise | Saat pahaadiyan... aur unke upar, Bhagwan Venkateswara ka dhaam. |
-| 0:05.3 – 0:09.3 | Alipiri | Safar shuru hota hai Alipiri se, pahaad ke neeche. |
-| 0:09.8 – 0:13.8 | Footpath from above | Yahan se Tirumala tak, lagbhag 3,550 seedhiyan. |
-| 0:14.3 – 0:19.2 | Climbing the steps | Bhakt har seedhi par haldi aur kumkum lagate hain, aur chadhte jaate hain. |
-| 0:19.8 – 0:23.7 | Gali Gopuram | Pahaad ki choti par dikhta hai Gali Gopuram. |
-| 0:24.3 – 0:31.0 | Ghat road | Jo paidal nahi jaate, unke liye hai ghat road. Mod ke baad mod, baadalon ki taraf. |
-| 0:31.6 – 0:35.0 | Forest gorge | Chaaron taraf Seshachalam ke ghane jungle. |
-| 0:35.6 – 0:39.2 | Mokalla Parvatham | Phir aata hai Mokalla Parvatham, aakhri kathin chadhai. |
-| 0:39.8 – 0:44.4 | Map | Ye hai poora raasta. Alipiri se Tirumala, saat pahaadiyon ke beech. |
-| 0:45.0 – 0:50.5 | Akasa Ganga | Upar milti hai Akasa Ganga, ek pavitra jaldhaara. |
-| 0:51.2 – 0:53.5 | Papavinasanam | Aur Papavinasanam. |
-| 0:54.0 – 0:59.4 | Silathoranam, Tirumala | Silathoranam, kudrat ka banaya pathar ka toran. Aur phir, Tirumala. |
-| 1:00.0 – 1:03.8 | Pushkarini, crowd | Swami Pushkarini ke paas, hazaaron bhakt, ek hi naam. |
-| 1:04.5 – 1:08.0 | Temple reveal | *(silence, let the bells play)* |
-| 1:08.0 – 1:11.5 | Final frame | Sri Venkateswara Swami Mandir. |
-| 1:12.0 – 1:14.5 | End card | Govinda... Govinda. |
+| 0:00.5 – 0:04.6 | Seven Hills, sunrise | Tirupati Balaji chalna hai? Toh aaiye, hamare saath. |
+| 0:05.4 – 0:10.2 | Alipiri, flower stall | Ye hai Alipiri. Balaji ke liye tulsi ki maala le lete hain. |
+| 0:10.9 – 0:14.6 | Footpath from above | Yahan se Tirumala tak, lagbhag 3,550 seedhiyan. |
+| 0:15.2 – 0:20.0 | Climbing the steps | Bhakt seedhiyon par haldi-kumkum lagate hue chadhte hain. |
+| 0:20.8 – 0:24.5 | Gali Gopuram | Wo upar dikh raha hai, Gali Gopuram. |
+| 0:25.3 – 0:31.8 | Ghat road, bus | Chal nahi sakte? Koi baat nahi. Ghat road se bus bhi jaati hai. |
+| 0:32.6 – 0:35.6 | Height gauge | Unchai se darr toh nahi lagta? |
+| 0:36.4 – 0:39.6 | Forest gorge | Ye hain Seshachalam ke jungle. |
+| 0:40.3 – 0:43.7 | Mokalla Parvatham | Aur ye, Mokalla Parvatham. Aakhri kathin chadhai. |
+| 0:44.5 – 0:48.9 | Map | Ye raha poora raasta, saat pahaadiyon ke beech. |
+| 0:49.8 – 0:55.0 | Akasa Ganga | Upar behti hai Akasa Ganga, ek pavitra jaldhaara. |
+| 0:55.8 – 0:58.0 | Papavinasanam | Aur ye hai Papavinasanam. |
+| 0:58.6 – 1:04.0 | Silathoranam, Tirumala | Silathoranam, kudrat ka banaya toran. Aur lo, aa gaya Tirumala. |
+| 1:04.6 – 1:07.0 | Swami Pushkarini | Ye hai Swami Pushkarini. |
+| 1:07.5 – 1:11.3 | Crowd | Hazaaron log aate hain, bas ek jhalak ke liye. |
+| 1:12.0 – 1:15.5 | Clouds part, temple | *(silence, let the bells play)* |
+| 1:15.8 – 1:19.8 | Main gopuram | Sri Venkateswara Swami Mandir. |
+| 1:20.3 – 1:23.0 | Golden Vimana | Aur ye sona, Ananda Nilayam. |
+| 1:24.5 – 1:28.0 | Final frame | Govinda... Govinda! |
 
-The step count is the commonly published figure. The turmeric and kumkum marks are shown in the step shots.
+The step count is the commonly published figure.

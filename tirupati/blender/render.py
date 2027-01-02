@@ -2,7 +2,7 @@ import sys,os,json,time; sys.path.insert(0,os.path.dirname(os.path.abspath(__fil
 import argparse; ap=argparse.ArgumentParser(); ap.add_argument('shot');ap.add_argument('--frames',default='all');ap.add_argument('--pct',type=int,default=67);ap.add_argument('--spp',type=int,default=12);ap.add_argument('--out');ap.add_argument('--tracks',action='store_true');ap.add_argument('--threads',type=int,default=0);ap.add_argument('--blur',type=int,default=1)
 A=ap.parse_args()
 import shots; from lib import *
-n=dict(shots.SHOTS)[A.shot]; nf=n+shots.TAIL; sc=reset(); t=time.time(); getattr(shots,A.shot)(sc,nf); print('build',round(time.time()-t,1),flush=True)
+n=shots.FULL.get(A.shot,dict(shots.SHOTS)[A.shot]); nf=n+shots.TAIL; sc=reset(); t=time.time(); getattr(shots,A.shot)(sc,nf); print('build',round(time.time()-t,1),flush=True)
 sc.render.resolution_percentage=A.pct; sc.cycles.samples=A.spp; sc.render.use_motion_blur=bool(A.blur)
 if A.threads: sc.render.threads_mode='FIXED'; sc.render.threads=A.threads
 out=A.out or f'{ROOT}/render/{A.shot}'; os.makedirs(out,exist_ok=True)

@@ -132,22 +132,22 @@ def gate(segs):
     x=np.arange(N)/SR;o=np.zeros(N)
     for a,b,g in segs:o=np.maximum(o,g*np.clip((x-a+fade/2)/fade,0,1)*np.clip((b+fade/2-x)/fade,0,1))
     return o[:,None]
-w=bp(no(),90,750);sl=lp(R.normal(size=(N,1)),.35,1);sl/=np.abs(sl).max();amb+=w*(.65+.6*sl)*gate([(*T['s01'],.50),(*T['s03'],.24),(*T['s05'],.34),(*T['s06'],.26),(*T['s07'],.50),(*T['s08'],.30),(*T['s09'],.34),(*T['s11'],.30),(*T['s12'],.1),(*T['s13'],.12)])
+w=bp(no(),90,750);sl=lp(R.normal(size=(N,1)),.35,1);sl/=np.abs(sl).max();amb+=w*(.65+.6*sl)*gate([(*T['s01'],.50),(*T['s03'],.24),(*T['s05'],.34),(*T['s06'],.26),(*T['s07'],.50),(*T['s08'],.30),(*T['s09'],.34),(*T['s11'],.30),(*T['s12'],.1),(T['s13'][0],DUR,.12),(*T['s06b'],.28),(*T['s12a'],.14)])
 for _ in range(95):   # birds
     a=R.choice(['s01','s03','s04','s05','s07','s07','s08','s08','s10','s11']);t=R.uniform(*T[a]);f=R.uniform(2300,4600);pn=R.uniform(-.9,.9);g=R.uniform(.012,.04)
     for k in range(int(R.integers(2,6))): d=R.uniform(.05,.13);x=tt(d);ff=f*(1+R.uniform(-.12,.2)*x/d+.03*np.sin(2*np.pi*38*x));put(amb,np.sin(2*np.pi*np.cumsum(ff)/SR)*np.sin(np.pi*x/d)**1.5,t,g,pn);t+=d+R.uniform(.03,.09)
 mur=np.zeros((N,2))    # crowd murmur: many formant bursts
 for _ in range(1500):
-    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8)][R.choice(5,p=[.3,.1,.1,.25,.25])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
+    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5)][R.choice(7,p=[.26,.08,.08,.2,.14,.17,.07])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
 amb+=mur*1.1
 def step(stone=1): d=.13;x=tt(d);return (bp(R.normal(size=len(x)),240,1900)*np.exp(-x*42)*.8+np.sin(2*np.pi*88*x)*np.exp(-x*36)*.5)
-for sh,den,g in(('s02',7,.05),('s04',0,.0),('s08',5,.10),('s12',9,.05),('s13',5,.03)):
+for sh,den,g in(('s02',7,.05),('s04',0,.0),('s08',5,.10),('s12',9,.05),('s13',5,.03),('s13b',8,.05)):
     a,b=T[sh]
     for _ in range(int((b-a)*den)): put(amb,step(),R.uniform(a,b),g*R.uniform(.5,1.2),R.uniform(-.7,.7))
 for w_,(o,pn) in enumerate(((0.,-.5),(.27,.0),(.48,.5))):  # the three lead climbers, locked to stride 1.32 m / 0.62 m/s with the 2.05 phase gain
     t=T['s04'][0]+o
     while t<T['s04'][1]: put(amb,step(),t,.30*(1 if t<at('s04',.45) else .5),pn);t+=.52
-eng=sum(np.sin(2*np.pi*(f*np.arange(N)/SR)+.9*np.sin(2*np.pi*3.1*np.arange(N)/SR+f))*a for f,a in((46,1),(92,.7),(138,.45),(184,.3),(231,.2)))[:,None]*np.ones((1,2)); amb+=(lp(eng,420)*.10+bp(no(),60,330)*.5)*env([(0,0),(at('s06',.22),0),(at('s06',.38),1),(at('s06',.66),1),(at('s06',.85),.12),(at('s07'),0),(DUR+2,0)])*.75
+eng=sum(np.sin(2*np.pi*(f*np.arange(N)/SR)+.9*np.sin(2*np.pi*3.1*np.arange(N)/SR+f))*a for f,a in((46,1),(92,.7),(138,.45),(184,.3),(231,.2)))[:,None]*np.ones((1,2)); amb+=(lp(eng,420)*.10+bp(no(),60,330)*.5)*env([(0,0),(at('s06',.20),0),(at('s06',.36),.7),(at('s06',.49),1.15),(at('s06',.66),.7),(at('s06',.85),.12),(at('s06b')-.05,.3),(at('s06b')+.15,1),(at('s06b',.45),1),(at('s06b',.9),.15),(at('s07'),0),(DUR+2,0)])*.75
 for tt_,f in((at('s06',.47),392),(at('s06',.47)+.28,466)):  # bus horn, distant
     x=tt(.24);put(amb,lp(sum(np.sin(2*np.pi*f*h*x)/h for h in range(1,8)),2400)*np.clip(x/.02,0,1)*np.clip((.24-x)/.05,0,1),tt_,.045,.3)
 fall=bp(no(),220,7500)*.5+bp(no(),60,300)*.9;amb+=fall*env([(0,0),(at('s10'),0),(at('s10',.35),.10),(at('s10',.7),.28),(at('s10b')-.1,.34),(at('s10b')+.25,.0),(DUR+2,0)])

@@ -88,9 +88,38 @@ const MapLayer: React.FC<{ len: number }> = ({ len }) => {
   );
 };
 
+/** Height gauge for the ghat road. Heights come from the elevation model: Alipiri 203 m, temple 854 m. */
+const LOW = 670, HIGH = 2800;
+const Gauge: React.FC<{ len: number }> = ({ len }) => {
+  const t = useCurrentFrame();
+  const v = vis(t, len, 14, 10);
+  const k = interpolate(t, [10, len - 22], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.inOut(Easing.cubic) });
+  const X = 948, Y0 = 1260, Y1 = 470, y = Y0 + (Y1 - Y0) * k;
+  const pill = (top: number, a: string, b: string, o = 1, hot = false) => (
+    <div style={{ position: "absolute", right: 1080 - X + 44, top, transform: "translateY(-50%)", opacity: o, background: hot ? GOLD : "rgba(14,12,10,.72)", color: hot ? "#1c1206" : "#fff", borderRadius: 16, padding: "8px 22px 9px", textAlign: "center", fontFamily: "Mukta", whiteSpace: "nowrap", lineHeight: 1.15 }}>
+      {a ? <div style={{ fontWeight: 500, fontSize: 32 }}>{a}</div> : null}
+      <div style={{ fontWeight: 700, fontSize: 42 }}>{b}</div>
+    </div>
+  );
+  const mid = Math.min(interpolate(k, [0.1, 0.17], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), interpolate(k, [0.84, 0.9], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  return (
+    <AbsoluteFill style={{ opacity: v }}>
+      <svg width={1080} height={1920} style={{ position: "absolute" }}>
+        <line x1={X} x2={X} y1={Y0} y2={Y1} stroke="rgba(255,255,255,.6)" strokeWidth={4} />
+        {Array.from({ length: 21 }, (_, i) => <line key={i} x1={X} x2={X + (i % 5 ? 14 : 26)} y1={Y0 + ((Y1 - Y0) * i) / 20} y2={Y0 + ((Y1 - Y0) * i) / 20} stroke="rgba(255,255,255,.75)" strokeWidth={3} />)}
+        <line x1={X} x2={X} y1={Y0} y2={y} stroke={GOLD} strokeWidth={8} strokeLinecap="round" />
+        <circle cx={X} cy={Y0} r={10} fill={GOLD} /><circle cx={X} cy={y} r={15} fill="#fff" stroke={GOLD} strokeWidth={6} />
+      </svg>
+      {pill(Y0, "Alipiri", `${LOW} ft`)}
+      {pill(y, "", `${(Math.round((LOW + (HIGH - LOW) * k) / 10) * 10).toLocaleString("en-US")} ft`, mid, true)}
+      {pill(Y1, "Tirumala", `${HIGH.toLocaleString("en-US")} ft`, interpolate(k, [0.9, 0.97], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }))}
+    </AbsoluteFill>
+  );
+};
+
 type T_ = { s: string; a: number; b: number; en: string; te?: string; sub?: string };
 const TAGS: T_[] = [
-  { s: "s02", a: 34, b: 132, en: "Alipiri", te: "అలిపిరి", sub: "Where the climb begins" },
+  { s: "s02", a: 14, b: 78, en: "Alipiri", te: "అలిపిరి", sub: "Where the climb begins" },
   { s: "s03", a: 12, b: 124, en: "Alipiri Footpath", sub: "About 3,550 steps to Tirumala" },
   { s: "s05", a: 14, b: 126, en: "Gali Gopuram", te: "గాలి గోపురం", sub: "The gateway on the ridge" },
   { s: "s06", a: 22, b: 206, en: "Tirumala Ghat Road", sub: "Hairpin by hairpin to the top" },
@@ -100,8 +129,9 @@ const TAGS: T_[] = [
   { s: "s10b", a: 8, b: 74, en: "Papavinasanam", te: "పాపవినాశనం", sub: "Sacred bathing spouts" },
   { s: "s11", a: 6, b: 62, en: "Silathoranam", te: "శిలాతోరణం", sub: "Natural rock arch" },
   { s: "s11", a: 92, b: 178, en: "Tirumala", te: "తిరుమల", sub: "On Venkatadri, the seventh hill" },
-  { s: "s12", a: 4, b: 52, en: "Swami Pushkarini", te: "స్వామి పుష్కరిణి", sub: "The temple tank" },
-  { s: "s13", a: 96, b: 226, en: "Sri Venkateswara Temple", te: "శ్రీ వేంకటేశ్వర స్వామి ఆలయం", sub: "Tirumala" },
+  { s: "s12a", a: 6, b: 78, en: "Swami Pushkarini", te: "స్వామి పుష్కరిణి", sub: "The temple tank" },
+  { s: "s13c", a: 8, b: 88, en: "Ananda Nilayam", te: "ఆనంద నిలయం", sub: "The golden Vimana" },
+  { s: "s13", a: 66, b: 152, en: "Sri Venkateswara Temple", te: "శ్రీ వేంకటేశ్వర స్వామి ఆలయం", sub: "Tirumala" },
 ];
 
 export const TirupatiBalaji: React.FC<{ clean?: boolean }> = ({ clean = false }) => {
@@ -117,6 +147,7 @@ export const TirupatiBalaji: React.FC<{ clean?: boolean }> = ({ clean = false })
           <AbsoluteFill style={{ background: "linear-gradient(180deg,rgba(0,0,0,.26) 0%,rgba(0,0,0,0) 13%)" }} />
           <Sequence from={14} durationInFrames={118}><Title len={118} /></Sequence>
           {TAGS.map((g) => <Sequence key={g.en} from={S(g.s).from + g.a} durationInFrames={g.b - g.a}><Tag {...g} len={g.b - g.a} /></Sequence>)}
+          <Sequence from={S("s06b").from} durationInFrames={S("s06b").len}><Gauge len={S("s06b").len} /></Sequence>
           <Sequence from={S("s09").from} durationInFrames={S("s09").len}><MapLayer len={S("s09").len} /></Sequence>
           <AbsoluteFill style={{ background: `linear-gradient(180deg,rgba(10,6,2,${0.7 * k}) 0%,rgba(10,6,2,${0.28 * k}) 42%,rgba(10,6,2,${0.1 * k}) 100%)` }} />
           <AbsoluteFill style={{ alignItems: "center", paddingTop: 250, opacity: k }}>

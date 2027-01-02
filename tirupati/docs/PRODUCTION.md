@@ -1,6 +1,6 @@
 # The Journey to Tirupati Balaji: production notes
 
-1080x1920, 30 fps, 74.9 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
+1080x1920, 30 fps, 88.6 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
 
 | # | Shot | Reference film moment it mirrors | Camera |
 |---|---|---|---|
@@ -10,13 +10,16 @@
 | 4 | `s04` Climbing the steps | close pilgrim shots | low at the steps, then up and back |
 | 5 | `s05` Gali Gopuram path | wide path sweep | diagonal sweep |
 | 6 | `s06` Ghat road | river and road flyover | top-down, behind the bus, wide, pull-back |
+| 6b | `s06b` Bus side run with height gauge | second reference, 0:20-0:23 | side track, then rise |
 | 7 | `s07` Forest gorge | valley plunge | dive and pull back |
 | 8 | `s08` Mokalla Parvatham | paved path with railings | low tracking, then rise |
 | 9 | `s09` Map | satellite map with route | overhead to 3D relief |
 | 10 | `s10`, `s10b` Akasa Ganga, Papavinasanam | river and water | aerial to close; oblique to spouts |
 | 11 | `s11` Silathoranam, Tirumala | town approach | ground to aerial |
-| 12 | `s12` Pushkarini and plaza | crowd rise | tank to ground level to overhead |
-| 13-14 | `s13` Temple reveal and final frame | symmetrical temple push-in | push-in on the temple axis, small pull-back |
+| 12 | `s12a` Swami Pushkarini, `s12` plaza | water close-ups, crowd rise | low glide on water; ground level to overhead |
+| 13 | `s13` Temple reveal through parting cloud | second reference, 0:54-0:58 | push-in on the temple axis |
+| 13b | `s13b` Main gopuram, `s13c` golden Vimana | temple close-ups | ground-level walk-up; aerial arc |
+| 14 | `s13e` Final symmetrical frame (rest of `s13`) | both references' last shot | push-in, small pull-back, petals |
 
 ## Rebuild
 ```
@@ -28,3 +31,5 @@ python3 audio/make_audio.py && python3 blender/sync.py
 cd ../video && npx remotion render TirupatiBalaji out/tirupati.mp4
 ```
 The soundtrack is synthesised from scratch in `audio/make_audio.py` (raga Mohanam). It contains no recordings.
+
+Two reference films were studied: Kedarnath (69.6 s) and Badrinath (64 s, no hard cuts). From the second came the close bus pass, the height gauge, the flower-stall pass and the cloud reveal. Clouds and petals are added in `assemble.py`; everything else is in the 3D scene.
