@@ -249,6 +249,24 @@ def lights(sc):
     for i, x in enumerate(LX): L(f'flood{i}', 'SPOT', 0, (1., .94, .82), (x, -3.80, 8.15), (x*.92, -1.6, 11.4), spot_size=math.radians(118), spot_blend=.9, shadow_soft_size=.12)
     L('bulb', 'POINT', 0, (1., .66, .34), (.9, 0, 11.12), shadow_soft_size=.06); L('tvglow', 'AREA', 0, (.55, .78, 1.), (.45, .72, 9.93), (.9, -1.0, 9.6), size=.9); L('fill', 'AREA', 0, (1., .62, .34), (5.2, 0, 13.0), (1.5, 0, 9.6), size=2.2); L('moon', 'SUN', 0, (.50, .66, 1.), (0, 0, 30), (-8, 10, 0), angle=.02)
     for i, x in enumerate((-2.5, 1.5, 4.)): L(f'fairyl{i}', 'AREA', 0, (1., .70, .36), (x, 0, 12.7), (x, 0, 9), size=2.4)
+def eyes():
+    """the painted eyes as layers, so they can look around, blink and wink"""
+    y = -G-.03; W, I, MO = mats.pic_mat('eyewhite', .42, alpha=True), mats.pic_mat('eyeiris', .42, alpha=True), mats.pic_mat('moustache', .42, alpha=True); mats.pl('lidskin', (.86, .42, .03), .45); mats.pl('lash', (.010, .016, .05), .5)
+    for k, x in (('L', -2.3), ('R', 2.3)):
+        put('eyew'+k, quad('eyew'+k, (x, y-.006, WIN[1]), (1, 0, 0), (0, 0, 1), 3., 3., W)); q = quad('iris'+k, (0, 0, 0), (1, 0, 0), (0, 0, 1), 2.2, 2.2, I); q.location = (x, y-.011, WIN[1]); put('iris'+k, q)
+        R = 1.515; n = 48; rows = 9; B, C = [], []
+        for j in range(rows+1):
+            for i in range(n+1):
+                u = -R+2*R*i/n; h = math.sqrt(max(0, R*R-u*u)); v = j/rows if j < rows else 1.; lo = -.86*h; s = j/(rows-1) if j < rows else 1.; z = h+(lo-h)*s-(.085*(h/R)**.5 if j == rows else 0); B.append((u, 0, h)); C.append((u, 0, z))
+        F = [(j*(n+1)+i, (j+1)*(n+1)+i, (j+1)*(n+1)+i+1, j*(n+1)+i+1) for j in range(rows) for i in range(n)]; me = bpy.data.meshes.new('lid'+k); me.from_pydata(B, [], F); [me.materials.append(M[q_]) for q_ in ('lidskin', 'lash')]
+        for p in me.polygons: p.material_index = 1 if p.index >= (rows-1)*n else 0
+        o = bpy.data.objects.new('lid'+k, me); bpy.context.scene.collection.objects.link(o); o.location = (x, y-.016, WIN[1]); o.shape_key_add(name='Basis'); g = o.shape_key_add(name='shut'); [setattr(g.data[i], 'co', Vector(c)) for i, c in enumerate(C)]; put('lid'+k, o)
+    put('tash', quad('tash', (0, y-.021, 13.9-1400/320), (1, 0, 0), (0, 0, 1), 4.0, 1.25, MO))
+def growpole():
+    """inner pole that stays on the ground while the hoarding climbs, with height-chart plates"""
+    m = MB(); m.lathe((0, 0, 0), (0, 0, 9), [(0, .50), (8.3, .50)], M['trim'], 40); [m.lathe((0, 0, z), (0, 0, 20), [(0, .506), (.09, .506)], M['toolred'], 40, False) for z in np.arange(.6, 8.3, .6)]; m.obj('FOOTpole')
+    r = Vector((.53, .85, 0)).normalized(); f = Vector((.85, -.53, 0)).normalized()
+    for i in range(6): q = quad(f'FOOTft{i}', (0, 0, 0), r, (0, 0, 1), 3.0, 1.09, mats.pic_mat(f'ft{i}')); q.location = f*.62+Vector((0, 0, 3.0+1.28*i)); put(f'ft{i}', q)
 def build(sc):
-    extra_mats(); frame(); skins(); floor(); [truss(i, x) for i, x in enumerate((3.6, .9, -1.9, -4.4))]; tarp(); water(); home(); tools(); rain(); ladder(); ropeladder(); h = bpy.data.objects.new('HOARD', None); sc.collection.objects.link(h); O['HOARD'] = h
+    extra_mats(); frame(); skins(); floor(); [truss(i, x) for i, x in enumerate((3.6, .9, -1.9, -4.4))]; tarp(); water(); home(); tools(); rain(); ladder(); ropeladder(); eyes(); growpole(); h = bpy.data.objects.new('HOARD', None); sc.collection.objects.link(h); O['HOARD'] = h
     return O

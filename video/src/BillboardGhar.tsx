@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from "remotion";
 
 // Billboard Ghar: the Blender picture, the sound mix, the channel logo and an optional closing line.
-export const BILLBOARD_GHAR_FRAMES = 1746; // 58.2 s at 30 fps
+export const BILLBOARD_GHAR_FRAMES = 1866; // 62.2 s at 30 fps
 
 export type BillboardGharProps = { closingLine: string; showLogo: boolean };
 
@@ -11,8 +11,8 @@ const font = `@font-face{font-family:Mukta;font-weight:800;src:url(${staticFile(
 
 export const BillboardGhar: React.FC<BillboardGharProps> = ({ closingLine, showLogo }) => {
   const frame = useCurrentFrame();
-  const line = interpolate(frame, [1700, 1712], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const out = interpolate(frame, [1738, 1745], [0, 1], clamp);
+  const line = interpolate(frame, [1822, 1834], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const out = interpolate(frame, [1858, 1865], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
       <style>{font}</style>

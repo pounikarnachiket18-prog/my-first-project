@@ -2,7 +2,7 @@
 python sound.py -> out/mix.wav, out/sfx.wav, out/music.wav"""
 import os, subprocess, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
-P = os.path.dirname(os.path.abspath(__file__)); SR = 48000; DUR = 58.2; N = int(SR*DUR); rg = np.random.default_rng(7); os.makedirs(P+'/out', exist_ok=True)
+P = os.path.dirname(os.path.abspath(__file__)); SR = 48000; DUR = 62.2; N = int(SR*DUR); rg = np.random.default_rng(7); os.makedirs(P+'/out', exist_ok=True)
 def load(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{P}/assets/sfx/{n}.flac', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
 L = {n: load(n) for n in 'bed1 bed2 birds boom car1 carhwy fall1 horn idle rain1 rain2 semi1 thunder whoosh wind'.split()}; L = {k: v/(np.sqrt(np.mean(v**2))+1e-9)*.1 for k, v in L.items()}
 fx, mu = np.zeros((N, 2)), np.zeros((N, 2)); T = lambda d: np.arange(int(d*SR))/SR; ns = lambda d: rg.normal(0, 1, int(d*SR))
@@ -36,7 +36,7 @@ def crowd(d, up): t = T(d); e = np.interp(t, *zip(*up)); return (flt(ns(d), 350,
 # ---- ambience by scene
 loop('bed2', 0, 21.5, .30, fi=.02); loop('birds', 0, 19.8, .20, 900, fi=.05); loop('wind', 0, 8.6, .16, hi=1000); loop('wind', 11.9, 15.7, .85, hi=1600, fi=.5, fo=.5)
 loop('rain2', 20.0, 24.5, .55, fi=.25, fo=1.2); loop('rain1', 20.0, 26.9, .38, fi=.25, fo=.9); put(L['thunder'], 19.9, 1.3); loop('bed2', 26.4, 32.4, .30); loop('birds', 26.6, 32.0, .24, 900, fi=.6)
-loop('bed1', 32.0, 46.9, .22, hi=2600, fi=.5); crick(32.3, 46.6, .024); loop('bed2', 46.5, 58, .32, fi=.4, fo=.8); loop('birds', 46.7, 58, .24, 900)
+loop('bed1', 32.0, 46.9, .22, hi=2600, fi=.5); crick(32.3, 46.6, .024); loop('bed2', 46.5, 62.2, .32, fi=.4, fo=.8); loop('birds', 46.7, 62.2, .24, 900)
 # ---- traffic seen on screen
 for n, t, g, p in (('semi1', .6, .75, -.2), ('horn', 2.1, .45, .3), ('car1', 1.2, .45, .2), ('car1', 12.4, .25, .4), ('carhwy', 17.0, .18, -.3), ('carhwy', 28.0, .25, .3), ('semi1', 33.0, .6, .2), ('carhwy', 46.9, .5, .2), ('semi1', 46.6, .6, -.3), ('horn', 48.1, .45, -.2), ('car1', 52.6, .2, .4), ('carhwy', 56.2, .25, .2)): put(L[n], t, g, p)
 # ---- camera flights
@@ -72,6 +72,17 @@ put(whoosh(.45), 37.72, .6); put(step(True)*1.6, 38.25, .7); put(clank(500, .4),
 d = 1.35; t_ = T(d); put((flt(ns(d), 500, 5200)*(.5+.5*np.sign(np.sin(2*np.pi*46*t_)))*.35+np.sign(np.sin(2*np.pi*92*t_))*.05)*np.minimum(1, np.minimum(t_/.06, (d-t_)/.05)), 39.15, .75, .1)
 put(creak(.55, 260), 40.60, .7, -.2); put(step(True)*1.4, 41.0, .5, -.3); put(pop(520), 41.25, .15)
 for i in range(6): put(clink(2200+230*i), 44.40+.05*i, .07, .5*(-1)**i)
+# ---- the hoarding's eyes: they slide with the traffic, sleep, wake up, wink
+def slide(d, a, b): t = T(d); f = np.linspace(a, b, len(t)); return np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t/d)**.5*.22
+for t in (3.08, 35.23, 35.40, 43.83, 48.13): put(pop(700), t, .20, -.1); put(pop(520), t+.09, .14, -.1)
+put(slide(.8, 420, 640), 1.95, .22); put(slide(1.2, 420, 660), 47.7, .20); put(slide(.25, 500, 760), 43.0, .2)
+put(snore(), 33.3, .5); put(pop(900), 34.90, .45)
+# ---- the hoarding grows
+d = .5
+for i, t in enumerate((58.55, 59.2, 59.85)): put(creak(.45, 120+25*i), t, .9); put(clank(220+40*i, .8), t+.38, .5); put(res(60, .6, 8), t+.36, .7); put(slide(.42, 330*1.26**i, 660*1.26**i), t, .55); put(flt(ns(.4), 1500, 6000)*np.sin(np.pi*T(.4)/.4)*.25, t, .6)
+put(flt(ns(1.9), 40, 220)*np.sin(np.pi*T(1.9)/1.9)*1.2, 58.3, .55)
+for i, t in enumerate((58.68, 58.95, 59.3, 59.55, 59.95, 60.08)): put(pop(420+70*i), t, .28, .2)
+put(crowd(1.5, [(0, 0), (.25, .9), (.9, .8), (1.5, 0)]), 60.65, .35); put(pop(600), 61.22, .3); put(clink(2637), 61.34, .45); put(clink(3951), 61.38, .25)
 # ---- cricket, then morning and the two stubborn men
 put(crowd(2.3, [(0, .25), (.55, .3), (.8, 1.), (1.7, .8), (2.3, 0)]), 44.75, .55, .2); put(ham()*.5, 45.35, .3, .2)
 for k, t in ((0, 50.0), (1, 56.62)): put(whoosh(.5), t-.42, 1.); put(res(52, .9, 6)*1.1+flt(ns(.9), 60, 900)*np.exp(-T(.9)*9)*.6, t, 1.1, .2); put(L['boom'], t, .9)
@@ -92,7 +103,7 @@ def groove(t0, t1, bpm, mel, g=.10, drums=True):
         if s is not None: put(pluck(nt(s+12)), t, g, .25*(-1)**i, mu)
         if drums: (i % 8 in (0, 3, 6)) and put(dha(), t, .26, -.1, mu); (i % 8 in (2, 4, 5, 7)) and put(na(), t, .15, .15, mu)
         t += b; i += 1
-groove(0, 8.3, 112, [0, None, 4, 7, 9, 7, 4, 2, 0, None, 4, 7, 12, 11, 9, 7], .09, True); groove(8.8, 11.9, 126, [0, 4, 7, 9, 7, 4, 2, 4]); drone(11.9, 15.7, .05, (0, 1)); groove(15.7, 19.6, 126, [0, 4, 7, 12, 11, 9, 7, 4]); drone(19.6, 21.8, .045, (0, 3)); groove(22.4, 26.8, 118, [7, None, 9, 7, 4, None, 2, 4, 7, None, 12, 11, 9, 7, 4, None]); groove(26.9, 29.7, 100, [0, None, 0, 3, None, 2, 0, None], .08); groove(30.9, 32.2, 126, [0, 4, 7, 12]); drone(32.2, 37.3, .045, (0, 3)); groove(37.45, 40.5, 126, [0, 4, 7, 9, 12, 9, 7, 4, 2, 5, 9, 11, 9, 7, 5, 4]); groove(41.0, 46.5, 104, [7, None, 9, 12, None, 11, 9, 7, 4, None, 7, 9, None, 7, 4, 2], .11); groove(47.0, 52., 112, [0, None, 4, 7, 9, 7, 4, 2]); drone(52, 56.3, .05, (0, 7)); groove(52.1, 55.9, 90, [0, None, None, 3, None, None, 2, None], .08, False); groove(56.62, 57.9, 132, [0, 4, 7, 12, 11, 12, 7, 12], .13)
+groove(0, 8.3, 112, [0, None, 4, 7, 9, 7, 4, 2, 0, None, 4, 7, 12, 11, 9, 7], .09, True); groove(8.8, 11.9, 126, [0, 4, 7, 9, 7, 4, 2, 4]); drone(11.9, 15.7, .05, (0, 1)); groove(15.7, 19.6, 126, [0, 4, 7, 12, 11, 9, 7, 4]); drone(19.6, 21.8, .045, (0, 3)); groove(22.4, 26.8, 118, [7, None, 9, 7, 4, None, 2, 4, 7, None, 12, 11, 9, 7, 4, None]); groove(26.9, 29.7, 100, [0, None, 0, 3, None, 2, 0, None], .08); groove(30.9, 32.2, 126, [0, 4, 7, 12]); drone(32.2, 37.3, .045, (0, 3)); groove(37.45, 40.5, 126, [0, 4, 7, 9, 12, 9, 7, 4, 2, 5, 9, 11, 9, 7, 5, 4]); groove(41.0, 46.5, 104, [7, None, 9, 12, None, 11, 9, 7, 4, None, 7, 9, None, 7, 4, 2], .11); groove(47.0, 52., 112, [0, None, 4, 7, 9, 7, 4, 2]); drone(52, 56.3, .05, (0, 7)); groove(52.1, 55.9, 90, [0, None, None, 3, None, None, 2, None], .08, False); groove(56.62, 58.3, 132, [0, 4, 7, 12, 11, 12, 7, 12], .13); groove(60.45, 61.9, 132, [0, 4, 7, 12, 16, 12, 19, 24], .14)
 ir = rg.normal(0, 1, int(.9*SR))*np.exp(-T(.9)*7); ir = flt(ir, 200, 5000); ir /= np.sqrt((ir**2).sum()); mu = mu+.16*np.stack([fftconvolve(mu[:, c], ir)[:N] for c in (0, 1)], 1)
 def w(n, x): x = np.clip(x, -1, 1); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', *(['-af', 'loudnorm=I=-15:TP=-2:LRA=9,aresample=48000,alimiter=limit=.80:level=false'] if n == 'mix' else []), '-ar', str(SR), '-c:a', 'pcm_s16le', f'{P}/out/{n}.wav'], input=x.astype(np.float32).tobytes(), check=True)
 fade = np.ones(N); fade[-int(.8*SR):] = np.linspace(1, 0, int(.8*SR)); m = (fx+mu*.9)*fade[:, None]; rms = lambda x: np.sqrt((x**2).mean()); print('fx', rms(fx), 'music', rms(mu), 'peak', abs(m).max()); g = .115/rms(m); lim = lambda x: np.tanh(x*1.05)/1.02; w('mix', lim(m*g)*.93); w('sfx', lim(fx*fade[:, None]*g)*.93); w('music', lim(mu*fade[:, None]*g)*.93)
