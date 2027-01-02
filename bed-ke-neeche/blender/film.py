@@ -62,19 +62,29 @@ def dark(y=.50):
     """nothing can be seen past this: only a hand comes out through it"""
     m = bpy.data.materials.get("dk") or M.simple("dk", (0, 0, 0), 1.); m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0; box("TMP_dark", (-.1, y, .238), (2.4, .01, .476), m, 0)
 PHU = V((-.30, .20, .0055))
+VO_HELLO = ((.15, .55), (.75, 1.15), (1.35, 1.80))      # Mummy's "hello... hello? Riya?" in o4
+def live(c, talk_=False):
+    """the call on the screen: c = seconds since the phone fell"""
+    i = bpy.data.images.load(IMG(f"lc{max(0, min(7, int(c)))}{1+int(c*9) % 3 if talk_ else 0}"), check_existing=True)
+    for m in bpy.data.materials:
+        if m.name.endswith("_call"): [setattr(n, "image", i) for n in m.node_tree.nodes if n.type == 'TEX_IMAGE']
+@sh(630., 632., "bedroom", ())
+def o4(A, t, d, T):
+    """close on the phone under the bed: Mummy is still on the line"""
+    dark(); k = any(a <= t <= b for a, b in VO_HELLO); o = floor_phone(PHU+V((0, 0, .0006*math.sin(t*150)*k)), .30); live(1+t, k); lamp("s", PHU+V((.02, -.02, .22)), PHU, .25, .2, (.6, .9, 1.)); return hand_cam(dict(cam=lp(PHU+V((-.02, -.30, .30)), PHU+V((-.01, -.24, .25)), ss(0, d, t)), at=PHU+V((0, -.012, 0)), lens=50, f=5, focus=PHU, ev=.45), T, .002)
 def thief(A, at, curl): c = A["Chor"]; lying(c, (.76, .74, .235), .10); c.hand("L", at, (1, -.42, -.16), (0, .1, 1), curl, elbow=(-1, .1, .5)); return c
 @sh(0, 1.1, "bedroom", ("RIYA",))
 def a01(A, t, d, T):
     """her hand feels about for it under the bed"""
-    dark(); floor_phone(PHU, .5); reach(A, (-.02-.06*ss(.1, .5, t)+.05*math.sin(t*6), .06+.05*math.sin(t*5), .06+.012*math.sin(t*9))); return hand_cam(dict(cam=lp((-.50, -.74, .20), (-.47, -.68, .18), t/d), at=(-.22, .22, .13), lens=34, f=5, focus=PHU, ev=.55), T, .003)
+    dark(); floor_phone(PHU, .5); live(3+t); reach(A, (-.02-.06*ss(.1, .5, t)+.05*math.sin(t*6), .06+.05*math.sin(t*5), .06+.012*math.sin(t*9))); return hand_cam(dict(cam=lp((-.50, -.74, .20), (-.47, -.68, .18), t/d), at=(-.22, .22, .13), lens=34, f=5, focus=PHU, ev=.55), T, .003)
 @sh(1.1, 2.7, "bedroom", ("CHOR",))
 def a02(A, t, d, T):
     """a hand comes out of the dark and pushes the phone towards her"""
-    dark(.41); u = ss(.75, 1.45, t); k = ss(.05, .65, t); q = V((.13*u, -.07*u, 0)); floor_phone(PHU+q, .5-.25*u); thief(A, V((-.52, .30, .06)).lerp(PHU+V((-.155, .05, .045)), k)+q, 12+10*math.sin(t*8)*(1-k)); return hand_cam(dict(cam=lp((-.40, -.50, .20), (-.36, -.42, .18), t/d), at=(-.27, .25, .075), lens=40, f=4, focus=PHU, ev=.5), T, .003)
+    dark(.41); u = ss(.75, 1.45, t); k = ss(.05, .65, t); q = V((.13*u, -.07*u, 0)); floor_phone(PHU+q, .5-.25*u); live(4.1+t); thief(A, V((-.52, .30, .06)).lerp(PHU+V((-.155, .05, .045)), k)+q, 12+10*math.sin(t*8)*(1-k)); return hand_cam(dict(cam=lp((-.40, -.50, .20), (-.36, -.42, .18), t/d), at=(-.27, .25, .075), lens=40, f=4, focus=PHU, ev=.5), T, .003)
 @sh(2.7, 3.6, "bedroom", ("CHOR", "RIYA"))
 def a03(A, t, d, T):
     """she takes it; the other hand is already slipping back into the dark"""
-    dark(.41); u = ss(.05, .38, t); v = ss(.48, .9, t); w = ss(.0, .42, t); p = PHU+V((.13+.22*v, -.07-.14*v, .12*v)); floor_phone(p, .25); g = PHU+V((.13, -.07, 0))+V((.13, .0, .035)); reach(A, tuple(V((.06, -.02, .09)).lerp(g, u)+V((.22*v, -.14*v, .12*v)))); thief(A, (PHU+V((-.03, -.02, .045))).lerp(V((-.62, .34, .06)), w), 14); return dict(cam=(-.42, -.60, .19), at=(-.20, .20, .10), lens=36, f=5, focus=PHU, ev=.55)
+    dark(.41); u = ss(.05, .38, t); v = ss(.48, .9, t); w = ss(.0, .42, t); p = PHU+V((.13+.22*v, -.07-.14*v, .12*v)); floor_phone(p, .25); live(5.7+t); g = PHU+V((.13, -.07, 0))+V((.13, .0, .035)); reach(A, tuple(V((.06, -.02, .09)).lerp(g, u)+V((.22*v, -.14*v, .12*v)))); thief(A, (PHU+V((-.03, -.02, .045))).lerp(V((-.62, .34, .06)), w), 14); return dict(cam=(-.42, -.60, .19), at=(-.20, .20, .10), lens=36, f=5, focus=PHU, ev=.55)
 # ---------- Riya on the bed
 def rb(A, t, T, ex, at, gz=None, roll=-3, hold=True, lean=3, face=0.):
     r = A["Riya"]; sit(r, (0, .32, 0), face, seat=.66, lean=lean+wob(T, 1, .7), feet=-.38); r.look(V(at)+V((wob(T, 2, .05), 0, wob(T, 3, .03))), .8, roll=roll+wob(T, 4, 1.), gaze=V(gz)+V((wob(T*1.6, 6, .05), 0, 0)) if gz else None); r.mix(ex, talk("R", T), blink(T)); r.hand("L", (.20, -.06, .80), (-.2, -1, -.2), (.2, -.2, 1), 24)
@@ -95,7 +105,7 @@ def o3(A, t, d, T):
     if t < a: p = x0+V((0, -.06*(a-t)/a, 1.25*(1-((t+.30)/(a+.30))**2))); R3 = Matrix.Rotation(6*(t-a), 4, V((.8, .5, .2)))@Matrix.Rotation(-1.1, 4, 'X')
     elif t < a+b: q = (t-a)/b; p = x0+V((-.05*q, .20*q, .0055+.34*q*(1-q)*.5)); R3 = Matrix.Rotation(.5+2.6*q, 4, 'Z')@Matrix.Rotation(-math.pi/2+1.3*math.sin(math.pi*q)*(1-q), 4, 'X')
     else: q = 1-(1-min(1, (t-a-b)/.36))**2; p = (x0+V((-.05, .20, .0055))).lerp(PHU, q); R3 = Matrix.Rotation(3.1+(.5+2*math.pi-3.1)*q, 4, 'Z')@Matrix.Rotation(-math.pi/2, 4, 'X')
-    dark(); o = tphone(); o.matrix_world = Matrix.Translation(p)@R3; lamp("g", p+V((-.10, 0, .06)), (-.66, .46, .28), 1.2); sh_ = .012*math.exp(-9*max(0, t-a))*math.sin(t*90)*(t > a); return hand_cam(dict(cam=lp((-.62, -1.20, .24), (-.56, -1.08, .20), ss(0, d, t))+V((0, 0, sh_)), at=(-.22, .0, .15), lens=33, f=5, focus=(p.x, p.y, .03), ev=.55), T, .003)
+    dark(); o = tphone(); live(t); o.matrix_world = Matrix.Translation(p)@R3; lamp("g", p+V((-.10, 0, .06)), (-.66, .46, .28), 1.2); sh_ = .012*math.exp(-9*max(0, t-a))*math.sin(t*90)*(t > a); return hand_cam(dict(cam=lp((-.62, -1.20, .24), (-.56, -1.08, .20), ss(0, d, t))+V((0, 0, sh_)), at=(-.22, .0, .15), lens=33, f=5, focus=(p.x, p.y, .03), ev=.55), T, .003)
 @sh(3.6, 5.3, "bedroom", ("RIYA",))
 def a04(A, t, d, T): r = rb(A, t, T, {"nervous": .25, "warm": .25}, (-.35, -2., 1.28)); return hand_cam(cu(r, (-.30, -1.0, 1.36), (-.27, -.94, 1.36), t/d, 40, -.10), T)
 @sh(5.3, 8.3, "bedroom", ("RIYA",))

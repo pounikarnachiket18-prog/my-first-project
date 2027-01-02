@@ -5,6 +5,9 @@ C = """600.05 601.7|*Khana kha liya* beta?
 610.05 611.0|Haan Mummy,
 611.0 611.62|bas so rahi hoon...
 611.62 612.3|*Arre!*
+630.1 630.7|*Hello?*
+630.7 631.3|*Hello?!*
+631.3 632|*Riya?*
 0 1.45|*Ek second* Mummy,
 1.5 2.35|phone *bed ke neeche*
 2.35 3.1|gir gaya.
