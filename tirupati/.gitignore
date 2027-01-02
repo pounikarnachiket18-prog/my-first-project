@@ -1,0 +1,7 @@
+data/
+render/
+__pycache__/
+audio/*.wav
+output/*
+!output/.gitkeep
+assets/tex/

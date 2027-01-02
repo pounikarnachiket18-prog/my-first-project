@@ -1,0 +1,36 @@
+"""frames -> clean 1080x1920 master: Lanczos upscale, light grade, whip joins using the 8 tail frames of each shot. Usage: assemble.py [framesdir] [out.mp4] [step]"""
+import sys,os,re,glob,subprocess,numpy as np,cv2
+from concurrent.futures import ThreadPoolExecutor
+H=os.path.dirname(os.path.abspath(__file__));A=os.path.dirname(H); FR=sys.argv[1] if len(sys.argv)>1 else A+'/render'; OUT=sys.argv[2] if len(sys.argv)>2 else H+'/../../video/public/tirupati/master.mp4'; ST=int(sys.argv[3]) if len(sys.argv)>3 else 1
+S=eval(re.search(r'SHOTS=(\[.*?\])\n',open(H+'/shots.py').read()).group(1)); W,HH=(1080,1920) if ST==1 else (540,960); J=8
+def load(s,f):
+    if ST>1: f=1+((f-1)//ST)*ST
+    p=f'{FR}/{s}/{f:04d}.png'
+    while not os.path.exists(p) and ST>1 and f>1: f-=ST; p=f'{FR}/{s}/{f:04d}.png'
+    im=cv2.imread(p); assert im is not None,p
+    return cv2.resize(im,(W,HH),interpolation=cv2.INTER_LANCZOS4).astype('f4')/255
+yy,xx=np.mgrid[0:HH,0:W].astype('f4'); V=1-.10*np.clip(((xx/W-.5)**2*1.1+(yy/HH-.5)**2*1.5)*2.2-.25,0,1)[...,None]
+WARM={'s01':(1.06,1.0,.90),'s12':(1.03,1.,.95),'s13':(1.035,1.,.94),'s11':(1.01,1.,.98)}
+def grade(x,s):
+    x=x*np.array(WARM.get(s,(1,1,1))[::-1],'f4'); x=np.clip(x,0,1); b=cv2.GaussianBlur(cv2.resize(np.clip(x-.72,0,1),(W//8,HH//8)),(0,0),9); x=x+cv2.resize(b,(W,HH))*.30        # soft bloom
+    l=x.mean(-1,keepdims=True); x=l+(x-l)*1.06; x=np.clip(x,0,1); x=x+.045*(1-x)**3*x**.5                               # open the deepest shadows a little
+    if ST==1: x=x+(x-cv2.GaussianBlur(x,(0,0),1.3))*.38
+    return np.clip(x*V,0,1)
+def zoomblur(x,amt,n=9):
+    o=0
+    for k in range(n): z=1+amt*k/(n-1); M=np.float32([[z,0,W/2*(1-z)],[0,z,HH/2*(1-z)]]); o=o+cv2.warpAffine(x,M,(W,HH),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+    return o/n
+def frame(si,f):        # f 1-based inside the shot
+    s,n=S[si]; x=grade(load(s,f),s)
+    if si and f<=J:     # crossfade from the previous shot's tail with a push that peaks at the cut
+        ps,pn=S[si-1]; y=grade(load(ps,pn+f),ps); k=(f-.5)/J; k=k*k*(3-2*k); a=.16*np.sin(np.pi*(f+3)/(J+6)); x=zoomblur(y,a+.02)*(1-k)+zoomblur(x,a+.02)*k
+    elif si<len(S)-1 and f>n-4: x=zoomblur(x,.018*(f-n+4))
+    return (np.clip(x,0,1)*255+.5).astype('u1')
+if __name__=='__main__':
+    L=[(i,f) for i,(s,n) in enumerate(S) for f in range(1,n+1)]; os.makedirs(os.path.dirname(os.path.abspath(OUT)),exist_ok=True)
+    P=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{HH}','-r','30','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','medium','-crf','13' if ST==1 else '22','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
+    cv2.setNumThreads(1)
+    with ThreadPoolExecutor(4) as ex:
+        for c in range(0,len(L),24):
+            for im in ex.map(lambda q:frame(*q),L[c:c+24]): P.stdin.write(im.tobytes())
+    P.stdin.close();sys.exit(P.wait())

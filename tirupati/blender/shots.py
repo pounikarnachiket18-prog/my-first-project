@@ -1,0 +1,324 @@
+"""All shots, in film order. Every location is the real one (see docs/GEOGRAPHY.md). t in camera keys is 0..1 over the shot."""
+from assets import *
+from people import *
+import temple
+from temple import tw,wt
+FPS=30
+SHOTS=[('s01',150),('s02',138),('s03',132),('s04',165),('s05',135),('s06',222),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('s12',135),('s13',318)]
+TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
+TRACK={}   # label anchors -> world points, projected per frame for the overlay
+V=lambda *a:np.array(a,'f8')
+_w={}
+def way_path():
+    if 'p' not in _w: _w['p']=Way(next(c for s,c in geo.lines(lambda s:s['class']=='steps') if abs(c[0][0]-6264)<5),4.6,1.,smooth=7,zsmooth=14,blend=6)
+    return _w['p']
+def way_mok():
+    if 'm' not in _w: _w['m']=Way(next(c for s,c in geo.lines(lambda s:s['class']=='steps') if abs(c[0][0]-823)<5),4.6,1.,smooth=7,zsmooth=14,blend=6)
+    return _w['m']
+def way_up():
+    if 'u' not in _w:
+        S=[c for s,c in geo.lines(lambda s:'Second Ghat' in (s['name'] or '') and s['class']=='primary')]; a=next(c for c in S if abs(c[0][0]-5067)<5);b=next(c for c in S if abs(c[0][0]-690)<5); _w['u']=Way(np.r_[a[:-1],b],8.2,2.,smooth=5,zsmooth=36,blend=9); _w['u'].cut=.45
+    return _w['u']
+def way_down():
+    if 'd' not in _w:
+        S=[c for s,c in geo.lines(lambda s:'First Ghat' in (s['name'] or ''))]; a=next(c for c in S if abs(c[0][0]-495)<5 and len(c)>100); _w['d']=Way(a,7.6,2.,smooth=5,zsmooth=36,blend=8); _w['d'].cut=.45
+    return _w['d']
+def walkers(way,n,d0,d1,seed=0,up=.85,vox=.03,climb=.5,v=.62,lib=None,zoff=.02,who=None,name='crowd',edge=.55):
+    """pilgrims climbing (most) or descending along a way"""
+    r=np.random.default_rng(seed); who=r.integers(0,NC,n) if who is None else np.asarray(who); n=len(who); d=r.uniform(d0,d1,n); lane=r.uniform(-1,1,n)*(way.w/2-edge); u=np.where(r.random(n)<up,1,-1); sp=v*r.uniform(.8,1.15,n); idle=r.random(n)<.05; o=r.uniform(0,5,n)
+    # families: pull some walkers next to the previous one
+    for k in range(1,n):
+        if r.random()<.45: d[k]=d[k-1]+r.uniform(-.7,.7);u[k]=u[k-1];sp[k]=sp[k-1];lane[k]=np.clip(lane[k-1]+r.choice([-1,1])*r.uniform(.55,.8),-way.w/2+.4,way.w/2-.4)
+    def base(f):
+        t=(f-1)/FPS; dd=d+u*sp*t*(~idle); P,H=way.at(dd,0); P2=np.array([way.at(np.array([a]),l)[0][0] for a,l in zip(dd,lane)]); P2[:,2]+=zoff; return P2,H+np.where(u<0,np.pi,0),dd*u+o,idle
+    return Crowd(lib or library(vox,climb),who,base,name)
+def standard(hdr='kloofendal_48d_partly_cloudy_puresky.hdr',**k): world(hdr,**k)
+def mask_avoid(x0,x1,y0,y1,pad=3,extra=()):
+    """raster of building footprints and roads for keeping trees out"""
+    im=Image.new('L',(int(x1-x0),int(y1-y0)));d=ImageDraw.Draw(im);f=lambda c:[(a-x0,b-y0) for a,b in c]
+    for b,c in geo.buildings():
+        if x0<c[:,0].mean()<x1 and y0<c[:,1].mean()<y1: d.polygon(f(c),fill=255);d.line(f(c),fill=255,width=pad*2)
+    for s,c in geo.lines(lambda s:s['class']!='standard_gauge'): d.line(f(c),fill=255,width=12 if s['class']=='pedestrian' else 10)
+    for c in extra:d.polygon(f(c),fill=255)
+    a=np.asarray(im)>0
+    def fn(x,y): i=np.clip((x-x0).astype(int),0,a.shape[1]-1);j=np.clip((y-y0).astype(int),0,a.shape[0]-1);return a[j,i]&(x>x0)&(x<x1)&(y>y0)&(y<y1)
+    return fn
+def city(T,x0,x1,y0,y1,name='city'):
+    return town_buildings(T.h,lambda m:x0<m[0]<x1 and y0<m[1]<y1,hfn=lambda m,A,r:int(r.integers(1,4)),detail=lambda c:False,name=name)
+SUNRISE=dict(strength=1.05,rot=0,sun=4.2,sun_col=(1,.72,.45),angle=1.)
+# ---------------------------------------------------------------- 01 seven hills, sunrise, flying west up the real gorge
+def s01(sc,nf):
+    T=Terrain(6100,350,R=12000,N=1150,sharp=4.2)
+    L1=forest_lib(1)[0];L2=forest_lib(2)[0]
+    forest(T,6100,350,1700,1.2,1,1,lib=L1,scale=1.25); forest(T,6900,350,4300,.5,2,2,lib=L2,scale=1.6,avoid=lambda x,y:np.hypot(x-6100,y-350)<1700)
+    world('qwantani_sunrise_puresky.hdr',1.5,0,(88,9),9.,(1,.64,.34),.8,horizon=((1.05,.66,.38),.36),glow=((1.,.58,.24),1.0))
+    haze((.74,.55,.42),700,7500,height=(200,1300),floor=.30,mist=(330,540,.8,.0022,900))
+    camera([(0,V(4300,330,1060),V(6900,500,640)),(.35,V(5100,330,880),V(7700,560,520)),(.72,V(6000,330,700),V(8600,650,430)),(1,V(6700,380,600),V(9300,720,400))],nf,25)
+# ---------------------------------------------------------------- 02 Alipiri street
+ST0=V(6262,-4040);STH=math.radians(112)
+def st(u,v,z=0.):
+    """street frame: u metres before(-)/after(+) the gopuram, v left"""
+    c,s=math.cos(STH),math.sin(STH);u=np.asarray(u,'f8');v=np.asarray(v,'f8');return np.stack(np.broadcast_arrays(ST0[0]+u*c-v*s,ST0[1]+u*s+v*c,205.+np.asarray(z,'f8')),-1)
+def alipiri_gate(loc,rz,scale=1.,h=7):
+    fg=temple.Figs();G,zt=temple.gopuram(5.4,3.4,h,0,figs=fg,base_h=4.4,top=(2.5,1.25),vh=1.7,th0=2.5,th1=1.55,nk=7,col=(.58,.64,.74),basecol=(.62,.58,.52),door=False); o=G.build('aligate');q=fg.build('figa','plaster')
+    for x in(o,q): x.location=loc;x.rotation_euler=(0,0,rz);x.scale=(scale,)*3
+def s02(sc,nf):
+    c,s=math.cos(STH),math.sin(STH)
+    def fd(x,y): dx,dy=x-ST0[0],y-ST0[1];u=dx*c+dy*s;v=-dx*s+dy*c;return np.maximum(np.abs(u+75)-100,np.abs(v)-85)
+    T=Terrain(*ST0,R=9000,N=900,sharp=5.2,flats=[(fd,205.-.05,40)],ways=[way_path()])
+    av=mask_avoid(5900,6700,-4500,-3700); inside=lambda x,y:(fd(x,y)<3)|av(x,y)
+    forest(T,6150,-3700,420,1.2,1,3,avoid=inside); forest(T,5900,-3300,2600,.8,2,4,avoid=lambda x,y:(np.hypot(x-6150,y+3700)<420)|(y<-4050),scale=1.35)
+    alipiri_gate(st(0,0),STH+math.pi)
+    town_buildings(T.h,lambda m:np.hypot(m[0]-ST0[0],m[1]-ST0[1])<1500 and fd(*m)>6,hfn=lambda m,A,r:int(r.integers(2,5)),detail=lambda m:False,name='tpt'); town_roads(T.h,lambda q:np.hypot(*(q-ST0))<1300 and fd(*q)>6)
+    g=Geo();r=np.random.default_rng(5)
+    for sd in(1,-1):          # second row of blocks behind the shops, with lanes and roof clutter
+        for row in range(3):
+            u=-165.
+            while u<-6+row*-8:
+                L=r.uniform(9,17);D=r.uniform(9,13);H=r.choice([3.6,6.8,9.9,13.]);cu,cv=u+L/2,sd*(23+row*17+r.uniform(-1,1));cl=np.array(PAL[r.integers(len(PAL))])*r.uniform(.8,1.); p=st(cu,cv,H/2); g.box(p,(L,D,H),'plaster',cl,rz=STH); g.box(st(cu,cv,H+.3),(L+.2,D+.2,.7),'plaster',cl*.9,rz=STH); g.box(st(cu,cv,H+.42),(L-.5,D-.5,.5),'steps',(.75,.7,.64),rz=STH); g.box(st(cu+L*.28,cv,H+1.6),(3,3.2,2.6),'plaster',cl,rz=STH); g.lathe(st(cu-L*.25,cv+1,H+.6),[(.01,0),(.65,0),(.65,1.1),(.45,1.35),(.01,1.4)],'plain',(.015,.015,.017) if r.random()<.7 else (.1,.2,.45),n=10)
+                for f in range(int(H/3.1)):
+                    for q in range(int(L/2.6)): g.box(st(u+(q+.5)*L/int(L/2.6),cv-sd*(D/2+.02),1.6+f*3.15),(1.2,.08,1.3),'glass',rz=STH)
+                u+=L+r.choice([.4,.4,3.,5.])
+    def B(u,v,z,d,m,col): g.box(st(u,v,z),d,m,col,rz=STH)
+    B(-45,0,-.05,(125,9.4,.2),'pave',(.98,.92,.84)); [B(-45,sd*5.3,.05,(125,1.4,.3),'steps',(.85,.8,.74)) for sd in(1,-1)]
+    names=[('ప్రసాదం స్టాల్','PRASADAM',(150,28,24)),('హోటల్ శ్రీనివాస','HOTEL SRINIVASA',(18,92,60)),('పూలు • కొబ్బరికాయలు','FLOWERS & COCONUTS',(170,92,10)),('వసతి గృహం','PILGRIM LODGE',(24,70,140)),('టీ స్టాల్','TEA STALL',(120,30,90)),('పుస్తకాలు • క్యాసెట్లు','BOOKS',(16,100,110)),('సామాను గది','LUGGAGE ROOM',(20,60,120)),('చెప్పుల స్టాండ్','FOOTWEAR STAND',(140,60,16))]
+    B(-150,0,-.06,(85,30,.2),'asphalt',(1,1,1)); [B(-112-q*6,0,.05,(3,.16,.02),'plain',(.75,.74,.7)) for q in range(13)]; [B(-150,sd*16,.05,(85,2,.3),'steps',(.85,.8,.74)) for sd in(1,-1)]
+    k=0
+    for sd in(1,-1):
+        u=-104.
+        while u<-16:
+            L=r.uniform(7,10.5);H=r.choice([6.6,9.8,9.8,12.9]);D=10.;v=sd*(6.1+D/2);col=np.array(PAL[r.integers(len(PAL))]);um=u+L/2; ac=[c8('a33a24'),c8('1f5f8a'),c8('2f7a4a'),c8('c98a22')][r.integers(4)]
+            B(um,v,H/2,(L-.15,D,H),'plaster',col*.95); B(um,v,H+.35,(L,D+.2,.7),'plaster',col*1.05); B(um,sd*6.05,H+.05,(L+.1,.9,.18),'plaster',ac)
+            for q in range(3): u1=um+(q-1)*L*.3; B(u1,sd*6.0,1.35,(L*.27,.15,2.5),'dark',(1,1,1)); 
+            for q in range(14): # goods: sacks, garlands, fruit, brass
+                cc=[(.8,.35,.03),(.75,.55,.05),(.55,.05,.05),(.1,.3,.08),(.7,.66,.5),(.35,.12,.3)][r.integers(6)]; B(um+r.uniform(-.44,.44)*L,sd*r.uniform(5.2,5.8),r.uniform(.3,.9),(r.uniform(.3,.8),.5,r.uniform(.2,.55)),'plain',cc)
+            # striped awning
+            m=int(L/.55)
+            for q in range(m):
+                a0=u+L*q/m;a1=u+L*(q+1)/m;P=np.array([st(a0,sd*6.05,3.05),st(a1,sd*6.05,3.05),st(a1,sd*4.35,2.45),st(a0,sd*4.35,2.45)]);P2=np.array([P[3],P[2],P[2]-[0,0,.28],P[3]-[0,0,.28]]);cc=ac if q%2 else (.80,.77,.68);g.add(P,[[0,1,2,3][::-sd]],'cloth',cc);g.add(P2,[[0,1,2,3]],'cloth',cc)
+            nm=names[k%len(names)];k+=1; quad(f'sg{k}',st(um,sd*5.95,3.72),L*.82,1.05,sign(nm[0],nm[1],nm[2],(255,240,200),1024,160),STH-sd*math.pi/2,.25)
+            fl=int((H-.3)/3.15)
+            for f in range(1,fl):
+                zz=.3+f*3.15
+                B(um,sd*5.75,zz+.12,(L-.3,.9,.14),'plaster',ac);B(um,sd*5.35,zz+1.0,(L-.3,.05,.06),'metal',(.3,.3,.3));[B(um+(q/(L/.3)-.5)*(L-.3),sd*5.35,zz+.6,(.03,.03,.85),'metal',(.3,.3,.3)) for q in range(int(L/.3)+1)]
+                for q in range(3): B(um+(q-1)*L*.3,sd*6.05,zz+1.5,(1.15,.12,1.5 if q!=1 else 2.3),'glass' if q!=1 else 'plain',(.10,.22,.25));B(um+(q-1)*L*.3,sd*6.0,zz+2.45,(1.45,.5,.08),'plaster',(.75,.72,.66))
+            g.lathe(st(um+1.5,v,H+.7),[(.01,0),(.7,0),(.7,1.2),(.5,1.45),(.01,1.5)],'plain',(.015,.015,.017),n=12); u+=L+r.choice([0,0,1.2])
+        for q in range(7): B(-13.5+q*1.9,sd*6.4,1.7,(.45,.55,3.4),'carved',(.8,.72,.6))    # stone pillared arcade by the gate (ref ali00)
+        B(-7.6,sd*7.6,3.7,(13.6,3.6,.6),'carved',(.85,.76,.64)); [temple.sala(g,tuple(st(-13+q*1.9,sd*6.3,4.0)),1.5,.8,1.3,'plaster',(.58,.64,.74),STH-sd*math.pi/2) for q in range(7)]
+    # marigold strings and mango-leaf torana across the street
+    for j,u in enumerate((-88,-70,-52,-34,-18)):
+        for q in range(90):
+            t=q/89;v=-6+12*t;z=5.6+j%2*.8-1.0*math.sin(t*math.pi); cc=[(.85,.33,.02),(.9,.6,.05)][q//6%2]; g.lathe(st(u,v,z),[(.01,-.10),(.11,0),(.01,.10)],'plain',cc,n=5)
+            if q%6==3:P=st(u,v,z-.1);g.add([P,P+[.16*c*0+.14*-s,.14*c,-.42],P-[.14*-s,.14*c,.42]],[[0,1,2]],'plain',(.12,.28,.05) if q%12==3 else (.75,.12,.03))
+    for u in(-98,-76,-54,-32): 
+        for sd in(1,-1): B(u,sd*4.9,2.6,(.09,.09,5.2),'metal',(.3,.3,.32));B(u,sd*4.5,5.2,(.3,.9,.1),'emit',(1,.85,.6))
+    g.build('street')
+    for q,(u,v) in enumerate(((-60,4.1),)):pass
+    # banner: Alipiri
+    g=Geo();[g.box(st(-24,sd*5.,3.6),(.3,.3,7.2),'metal',(.6,.12,.08),rz=STH) for sd in(1,-1)];g.box(st(-24,0,6.75),(.25,10.2,1.75),'plain',(.25,.03,.02),rz=STH);g.build('arch'); quad('ban',st(-24.14,0,6.75),9.9,1.6,sign('అలిపిరి','ALIPIRI  •  STEPS TO TIRUMALA',(150,22,20),(255,214,120),1536,250),STH+math.pi,.35)
+    r=np.random.default_rng(8);n=120;who=r.integers(0,NC,n);u0=r.uniform(-100,-4,n);v0=r.uniform(-3.6,3.6,n);d=np.where(r.random(n)<.72,1,-1);sp=r.uniform(.9,1.25,n);idle=r.random(n)<.22;v0[idle]=np.sign(v0[idle])*r.uniform(3.2,4.3,idle.sum());o=r.uniform(0,5,n)
+    for k in range(1,n):
+        if r.random()<.4 and not idle[k] and not idle[k-1]:u0[k]=u0[k-1]+r.uniform(-.5,.5);d[k]=d[k-1];sp[k]=sp[k-1];v0[k]=np.clip(v0[k-1]+.7,-3.8,3.8)
+    who[:3]=[4,0,9];u0[:3]=[-64.,-64.1,-63.6];v0[:3]=[.42,-.38,-1.1];d[:3]=1;sp[:3]=1.12;idle[:3]=False
+    clear=(np.abs(v0)<1.9)&(u0<-50)&(u0>-90);clear[:3]=False;v0[clear]=np.sign(v0[clear]+1e-3)*r.uniform(2.3,3.7,clear.sum())
+    fh=r.uniform(-.4,.4,n)
+    def base(f): t=(f-1)/FPS;u=u0+d*sp*t*~idle; return st(u,v0,.06),STH+np.where(idle,-np.sign(v0)*math.pi/2*-1+fh,np.where(d<0,math.pi,0)),d*u+o,idle
+    Crowd(library(.02),who,base)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,150,(150,38),4.6,(1,.84,.62),.8,horizon=((.95,.84,.74),.10)); haze((.80,.78,.80),120,3800)
+    camera([(0,st(-168,-14,58),st(-40,0,4)),(.28,st(-118,-3,24),st(-38,0,5)),(.5,st(-92,0,9.5),st(-40,0,5)),(.78,st(-76,.15,4.6),st(-34,0,5.6)),(1,st(-64,0,5.0),st(0,0,13))],nf,27)
+# ---------------------------------------------------------------- 03 - 05 the stairway above Alipiri
+ROOF=[(45,110),(250,300),(600,630),(705,735),(840,890),(1010,1060)]
+def path_set(cx,cy,d0,d1,N=1000,sharp=5.,R=9000,near=260,dens=1.6,wide=2300,gali=True,lod0=None,seed=10,scale=1.1,rail=True):
+    w=way_path(); T=Terrain(cx,cy,R=R,N=N,sharp=sharp,ways=[w,way_up()] if d0<250 else [w]); Stairs(w,d0,d1,roof=[(a,b) for a,b in ROOF if a>=d0-5 and b<=d1+5],rail=rail)
+    L1=forest_lib(1)[0];c=lambda x,y:np.hypot(x-cx,y-cy)
+    if lod0: forest(T,*lod0[:2],lod0[2],2.0,0,seed+3,scale=.95); q=lambda x,y:np.hypot(x-lod0[0],y-lod0[1])<lod0[2]
+    else: q=None
+    forest(T,cx,cy,near,dens,1,seed,lib=L1,avoid=q,scale=scale,clear=2.5); forest(T,cx,cy,near*3,.95,1,seed+1,rmin=near,lib=L1,scale=1.25); forest(T,cx,cy,wide,.55,2,seed+2,rmin=near*3,scale=1.5,shape=lambda x,y:y>-3950)
+    if gali: p,h=w.at(w.near((5582,-3040))); alipiri_gate(p-[0,0,.3],h+math.pi,1.,6)
+    return w,T
+def s03(sc,nf):
+    w,T=path_set(6010,-3640,0,760,N=1000,sharp=4.4,near=330); alipiri_gate(w.at(6.)[0]-[0,0,.2],w.at(6.)[1]+math.pi); walkers(w,420,15,750,3,vox=.045)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,150,(140,46),5.8,(1,.9,.74),.6); haze((.74,.80,.88),350,9000)
+    a=lambda d,z,l=0.:w.at(np.array([d]),l)[0][0]+V(0,0,z); up=lambda d,e:a(d+e,0)
+    camera([(0,a(190,620,-40),up(190,60)),(.4,a(300,390,-20),up(300,60)),(.75,a(430,170,-5),up(430,62)),(1,a(545,62,-4),up(545,46))],nf,30)
+def s04(sc,nf):
+    w=way_path();d=655.;p=w.at(d)[0]
+    w,T=path_set(p[0],p[1],430,1000,N=1000,sharp=6.2,near=150,wide=1500,dens=1.9,lod0=(p[0],p[1],62),seed=20,scale=1.)
+    r=np.random.default_rng(4);who=[0,4,9,6,7,2,13,5,8,1,16,12,3,10,11,14,15,17,18,19]
+    d0=np.array([656.4,656.9,655.9,659.6,660.3,663.,663.6,666.5,667.,669,670,653.6,672,674,677,680,683,686,689,651]);ln=np.array([.35,-.45,-1.15,1.3,.6,-.9,-.1,.9,.2,-1.2,.5,1.2,-.5,1.1,-.9,.3,1.2,-.6,.7,-.9])
+    who=np.array(who);sp=np.full(20,.62);sp[3:5]=.5;o=r.uniform(0,3,20)
+    def base(f): t=(f-1)/FPS;dd=d0+sp*t;P=np.array([w.at(np.array([a]),l)[0][0] for a,l in zip(dd,ln)]);tr=.62;k=(dd-430)/tr;P[:,2]=w.at(dd,0)[0][:,2]*.0+w.at(430+(np.floor(k)+ss(.15,.7,k-np.floor(k)))*tr+tr*.5,0)[0][:,2]+.03;return P,w.at(dd)[1],dd*2.05+o,np.zeros(20,bool)
+    Crowd(library(.018,.5,'hero'),who,base,'hero'); walkers(w,130,700,980,6,vox=.03,name='far'); walkers(w,16,645,700,9,up=0.,vox=.02,name='down',lib=library(.02,.0,'dn'),edge=.5) if 0 else None
+    P,H=w.at(np.array([676.]),-3.1);water_kiosk(P[0]-[0,0,.1],float(H[0])+math.pi/2+.0,'kiosk'); P,H=w.at(np.array([690.]),3.25);board(P[0],float(H[0])+math.pi,'తిరుమల నడక దారి','FOOTPATH TO TIRUMALA')
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.4,150,(118,44),5.,(1,.88,.68),.7); haze((.72,.80,.86),60,3200)
+    a=lambda d,l,z:w.at(np.array([d]),l)[0][0]+V(0,0,z)
+    camera([(0,a(653.6,-1.1,.62),a(657.0,-.1,.30)),(.26,a(654.0,-1.4,.85),a(658.4,-.1,.55)),(.5,a(654.0,-2.3,2.7),a(660,.0,.9)),(.75,a(651.5,-1.8,5.6),a(664,.0,.8)),(1,a(652.,.6,9.2),a(676,.0,1.2))],nf,28)
+def s05(sc,nf):
+    w=way_path();dg=w.near((5582,-3040));p=w.at(dg-190)[0]; print('gali at',dg)
+    w,T=path_set(p[0],p[1],dg-620,dg+40,N=1100,sharp=4.6,near=330,wide=2600,seed=30); walkers(w,330,dg-600,dg-5,7,vox=.04)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.3,150,(160,42),4.8,(1,.9,.74),.6,horizon=((.80,.86,.95),.10)); haze((.70,.79,.90),250,5200)
+    camera([(0,V(p[0]+300,p[1]-330,p[2]-10),V(p[0]-20,p[1]+10,p[2]-10)),(.5,V(p[0]+215,p[1]-235,p[2]+60),V(p[0]-20,p[1]+55,p[2]+12)),(1,V(p[0]+40,p[1]-260,p[2]+150),V(p[0]-50,p[1]+110,p[2]+30))],nf,27)
+# ---------------------------------------------------------------- 06 ghat road
+def s06(sc,nf):
+    u,dn=way_up(),way_down(); T=Terrain(170,-1880,R=10000,N=1250,sharp=3.9,ways=[u,dn])
+    i0=u.near((300,-2420));road_mesh(u,i0-900,u.L-4,'up');road_mesh(dn,0,2000,'down')
+    L1=forest_lib(1)[0]; forest(T,150,-1870,760,1.5,1,40,lib=L1,clear=3.2); forest(T,150,-1870,2000,.75,1,41,rmin=760,lib=L1,scale=1.25); forest(T,300,-1900,5200,.35,2,42,rmin=2000,scale=1.7)
+    db=next(d for d in np.arange(i0,u.L,2.) if u.at(d)[0][0]>90 and u.at(d)[0][1]>-1965 and u.at(d)[0][1]<-1870 and math.cos(u.at(d)[1])>.5 and d>i0+900); print('bus at',db,u.at(db))
+    r=np.random.default_rng(3);k=[0];d0=[db];v=[9.];dd=i0-700
+    while dd<u.L-950:
+        dd+=r.uniform(38,95)
+        if abs(dd-db)>26:k.append(int(r.choice([0,1,2,3,4,5,6,7,8],p=[.12,.1,.08,.17,.13,.1,.15,.08,.07])));d0.append(dd);v.append(9.)
+    Traffic(u,k,d0,v,np.full(len(k),1.95),1,name='tu')
+    dd=np.arange(60,1950,70)+r.uniform(-18,18,27); Traffic(dn,r.integers(0,9,27),dd,np.full(27,9.),np.full(27,-1.8),1,name='td')
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,170,(205,50),4.8,(1,.93,.82),.55,horizon=((.78,.86,.97),.10)); haze((.68,.78,.92),350,8500)
+    at=lambda t,l,z,ah=0.:u.at(np.array([db+9*t*nf/FPS+ah]),l)[0][0]+V(0,0,z)
+    camera([(0,V(60,-1930,1750),V(110,-1835,760)),(.17,V(40,-2010,1420),V(140,-1850,740)),(.36,at(.36,-9,16,-38),at(.36,1,2,6)),(.50,at(.5,-5,8.5,-25),at(.5,1.5,1.6,12)),(.62,at(.62,-9,13,-34),at(.62,1,2,14)),(.80,V(-130,-2160,930),V(250,-1830,800)),(1,V(-620,-2560,1120),V(300,-1700,790))],nf,27,mono=True,clear=5)
+# ---------------------------------------------------------------- 07 forest dive, northern gorge
+def s07(sc,nf):
+    T=Terrain(4700,800,R=11000,N=1150,sharp=4.2); L1=forest_lib(1)[0]
+    forest(T,4800,800,900,1.9,1,50,lib=L1,scale=1.25); forest(T,4700,800,1900,.95,1,51,rmin=900,lib=L1,scale=1.4); forest(T,4700,800,5200,.4,2,52,rmin=1900,scale=1.8)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,140,(150,40),4.4,(1,.9,.74),.6,horizon=((.80,.87,.94),.12)); haze((.70,.80,.88),300,6000,mist=(560,700,.38,.003,900))
+    z=lambda x,y,h:V(x,y,float(T.h(V(x),V(y))[0])+h)
+    camera([(0,V(6500,1000,1230),V(5400,820,600)),(.38,z(5450,830,210),z(4700,760,60)),(.62,z(5080,800,130),z(4300,760,120)),(1,V(5900,500,1120),V(4100,900,690))],nf,25)
+# ---------------------------------------------------------------- 08 misty steps at Mokalla Parvatham (the "knee" hill)
+def s08(sc,nf):
+    w=way_mok();d=150.;p=w.at(d+60)[0]; T=Terrain(p[0],p[1],R=8000,N=1050,sharp=5.6,ways=[w,way_down()]); Stairs(w,20,560,wet=True,roof=[(330,400)]); road_mesh(way_down(),900,way_down().L-4,'down')
+    L1=forest_lib(1)[0]; q=w.at(d+25)[0]; forest(T,q[0],q[1],60,2.,0,60); forest(T,p[0],p[1],300,1.8,1,61,lib=L1,avoid=lambda x,y:np.hypot(x-q[0],y-q[1])<60); forest(T,p[0],p[1],1200,.95,1,62,rmin=300,lib=L1,scale=1.3); forest(T,p[0],p[1],3000,.4,2,63,rmin=1200,scale=1.7)
+    walkers(w,64,d+2.5,d+95,12,up=1.,vox=.02,name='n'); walkers(w,120,d+120,550,13,up=.9,vox=.035,name='f')
+    r=np.random.default_rng(1);B=boulders();n=70;dd=r.uniform(d-20,d+200,n);sd=r.choice([-1,1],n);P=np.array([w.at(np.array([a]),s*r.uniform(4.,11))[0][0] for a,s in zip(dd,sd)]);P[:,2]=T.h(P[:,0],P[:,1]);scatter('bl',B,P,r.integers(0,6,n),r.uniform(0,6,n),r.uniform(.5,1.8,n))
+    world('sunflowers_puresky.hdr',1.7,60,(75,26),4.6,(1,.82,.58),2.,horizon=((.86,.84,.80),.55)); g=haze((.84,.83,.80),6,480,mist=(p[2]+30,p[2]+130,.55,.012,80))
+    def mv(sc,*a): g.nodes['mistflow'].inputs[1].default_value=(sc.frame_current*.22,sc.frame_current*.10,-sc.frame_current*.03)
+    bpy.app.handlers.frame_change_pre.append(mv)
+    a=lambda d,l,z:w.at(np.array([d]),l)[0][0]+V(0,0,z)
+    camera([(0,a(d-1.5,-.5,1.25),a(d+12,.1,1.5)),(.35,a(d+.3,-.4,1.6),a(d+18,.1,1.9)),(.64,a(d-2,-3,9),a(d+45,0,2.5)),(1,a(d-26,-16,46),a(d+115,0,4))],nf,26)
+# ---------------------------------------------------------------- 09 satellite map to 3D terrain (Sentinel-2 + DEM)
+def s09(sc,nf):
+    N=1500;u=np.linspace(-1,1,N);X,Y=np.meshgrid(2450+u*9600,-900+u*8200);EX=1.45;Z=geo.height(X,Y)*EX
+    c=s2col(X,Y);c=np.clip((c-.03)*1.75,0,1)**1.45; lum=c.mean(-1,keepdims=True);c=lum+(c-lum)*1.0; c=c*np.array([1.06,1.05,.86]);i=np.arange(N*(N-1)).reshape(N-1,N)[:,:-1].ravel()
+    m=NT('sat');m.base(m.attr('Col').outputs[0]);m.set(Roughness=.95,Specular_IOR_Level=.05)
+    mesh('sat',np.stack([X,Y,Z],-1),np.stack([i,i+1,i+N+1,i+N],1),[m.mat],None,np.clip(c,0,1).reshape(-1,3),True)
+    def line(nm,c,col,w,a,b):
+        c=densify(c,25.);z=(geo.height(c[:,0],c[:,1])+14)*EX;P=np.c_[c,z];t=np.gradient(c,axis=0);t/=np.linalg.norm(t,axis=1)[:,None]+1e-9;Nn=np.c_[-t[:,1],t[:,0],np.zeros(len(t))]*w;n=len(P);k=np.arange(n-1);pr=np.linspace(a,b,n)
+        m=NT('ln'+nm);e=m.n('ShaderNodeEmission');e.inputs[0].default_value=(*col,1);e.inputs[1].default_value=1.6;tr=m.n('ShaderNodeBsdfTransparent');mx=m.n('ShaderNodeMixShader');th=m.math('LESS_THAN',m.attr('pr').outputs[2],0.);th.node.name='th';m.l(th,mx.inputs[0]);m.l(tr.outputs[0],mx.inputs[1]);m.l(e.outputs[0],mx.inputs[2]);m.l(mx.outputs[0],m.out.inputs[0])
+        o=mesh(nm,np.r_[P+Nn,P-Nn],np.stack([k,k+n,k+n+1,k+1],1),[m.mat],attrs=dict(pr=np.r_[pr,pr]));o.visible_shadow=False;return m.mat
+    ms=[line('foot',np.r_[way_path().P[:,:2],way_down().P[::-1][:0,:2]],(1,.62,.10),20,0,.62),line('foot2',way_mok().P[:,:2],(1,.62,.10),20,.72,1.),line('road',way_up().P[:,:2],(.95,.95,.95),11,0,1.)]
+    FG=[c for s,c in geo.lines(lambda s:(s['name'] or '').startswith('First Ghat'))]; g0=min(FG,key=lambda c:min(np.hypot(*(c[0]-[823,-1858])),np.hypot(*(c[-1]-[823,-1858])))+(0 if len(c)*0+max(np.hypot(*(c[0]-[823,-1858])),np.hypot(*(c[-1]-[823,-1858])))>1500 else 1e5))
+    e=way_path().P[-1,:2]; g0=densify(g0 if np.hypot(*(g0[0]-[823,-1858]))>np.hypot(*(g0[-1]-[823,-1858])) else g0[::-1],15.); j=int(np.argmin(np.hypot(*(g0-e).T))); ms.append(line('foot3',np.r_[[e],g0[j:]],(1,.62,.10),20,.62,.72))
+    def up(sc,*a):
+        t=ss(20,105,sc.frame_current)*1.02
+        for q in ms:q.node_tree.nodes['th'].inputs[1].default_value=t
+    bpy.app.handlers.frame_change_pre.append(up)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.1,150,(128,34),5.,(1,.90,.74),.5,horizon=((.72,.80,.90),.12)); haze((.66,.76,.88),21000,30000)
+    f=lambda lon,lat,dz=60:(lambda x,y:V(x,y,float(geo.height(x,y))*EX+dz))(*[float(q) for q in geo.ll(lon,lat)])
+    TRACK.update(tirupati=f(79.4203,13.6296),alipiri=f(79.4047,13.6470),tirumala=f(79.34726,13.68323),hills=f(79.400,13.690,300))
+    camera([(0,V(4150,-3600,15000),V(4150,-2700,0)),(.34,V(4150,-5000,13600),V(4100,-2800,0)),(.70,V(5600,-10300,8600),V(3100,-2400,400)),(1,V(3300,-7000,4900),V(900,-1300,650))],nf,38,mono=True)
+# ---------------------------------------------------------------- 10 Akasa Ganga
+AG=V(*[float(q) for q in geo.ll(79.34096,13.70622)])
+def s10(sc,nf):
+    zb=float(geo.height(*AG))-14; H=19.; ang=math.radians(205) # fall faces SSW, open side toward camera
+    ca,sa=math.cos(ang),math.sin(ang); loc=lambda x,y:((x-AG[0])*ca+(y-AG[1])*sa,-(x-AG[0])*sa+(y-AG[1])*ca)   # a = out of the face, b = along it
+    W=lambda a,b,z:np.stack(np.broadcast_arrays(AG[0]+np.asarray(a)*ca-np.asarray(b)*sa,AG[1]+np.asarray(a)*sa+np.asarray(b)*ca,zb+np.asarray(z)),-1).astype('f8')
+    def ex(x,y,z):
+        a,b=loc(x,y); ab=np.abs(b); k=np.exp(-(np.hypot(a*.8,b*.8)/130)**4); curve=(ab/34)**2*16   # horseshoe alcove
+        up=zb+H+2+ss(0,70,-a)*16+fbm(x,y,30,3,2)*2.5*ss(3,15,-a)+ss(20,70,ab)*8; fl=zb-.5-np.clip(a,0,90)*.10+ss(9,40,ab-np.clip(a,0,60)*.12)*(17+.1*np.clip(a,0,99))+fbm(x,y,12,3,4)*1.1*ss(4,14,ab); f=ss(curve-2.6,curve-3.2,a) if 0 else 1-ss(-3.4,-2.2,a-curve)
+        return z+(fl+(up-fl)*f-z)*k
+    T=Terrain(*AG,R=7000,N=1100,sharp=6.3,extra=ex)
+    # rock amphitheatre wall with bedding, over-lapping the terrain step
+    b=np.linspace(-46,46,520);h=np.linspace(-2.5,H+2.6,170);B,HH=np.meshgrid(b,h);cur=(np.abs(B)/34)**2*16
+    bed=strata(B,HH*0+B*.2,HH*.8,7); lip=-1.1*ss(H-1.5,H+2.4,HH); A=cur-1.9+bed*1.15+fbm(B,HH,11,4,3)*1.9+fbm(B,HH*.35,3.2,2,13)*.5+lip-np.exp(-(B/2.6)**2)*1.1+(1-ss(0,5,HH))*1.2
+    P=W(A,B,HH); i=np.arange(520*169).reshape(169,520)[:,:-1].ravel(); wet=np.exp(-(B/4.6)**2); n=noise(HH*3+B*.2,B*.1,1.,5)[...,None]; moss=ss(.05,.5,fbm(B,HH,5,3,31)+.25*(HH/H-.5))[...,None]
+    C=np.array([1.02,.84,.80])*(1+.30*n)*(1+.35*noise(B,HH*3,7.,9))[...,None]; C=C*(1-.62*wet[...,None]); C=C*(1-moss*.8)+moss*.8*np.array([.30,.48,.14]); mesh('wall',P,np.stack([i,i+1,i+521,i+520],1)[:,::1],[MAT('rock')],None,C.reshape(-1,3),True)
+    a0=float(A[150,260]); Falls([(W(a0+.3,0,H+.2),W(1.15,0,0)-W(0,0,0),H*.52,1.05),(W(a0+1.5,.1,H*.49),W(1.0,.22,0)-W(0,0,0),H*.49,1.5)],9000,.030,0,1.15)
+    r=np.random.default_rng(2);BL=boulders(3);n=900;a=r.uniform(1.5,62,n);bb=r.normal(0,1,n)*(4.5+a*.13);P=W(a+1,bb,0);P[:,2]=T.h(P[:,0],P[:,1]);keep=~((np.abs(bb)<1.0)&(a>6))&~((bb<-4.8)&(a<20)&(bb>-22));scatter('bo',BL,P[keep],r.integers(0,6,n)[keep],r.uniform(0,6,n)[keep],(.3+1.5*r.random(n)[keep]**3))
+    g=Geo();aa=np.linspace(-1,75,60);ww=1.8+1.6*np.exp(-((aa-5)/4)**2)+.5*np.sin(aa*.6);c0=.9*np.sin(aa*.16);L=W(aa,c0-ww,0);R=W(aa,c0+ww,0);zz=T.h(L[:,0]*.5+R[:,0]*.5,L[:,1]*.5+R[:,1]*.5)+.42;L[:,2]=zz;R[:,2]=zz;k=np.arange(59);g.add(np.r_[L,R],np.stack([k,k+1,k+61,k+60],1),'water')
+    q=r.uniform(-34,34,420);hh=r.uniform(3,H+1,420);kk=(np.abs(q)>2.6);ii=np.clip(((hh+2.5)/(H+5.1)*169).astype(int),0,169);jj=((q+46)/92*519).astype(int);scatter('ferns',forest_lib(1)[0],W(A[ii,jj]+.1,q,hh)[kk],r.choice([9,10],kk.sum()),r.uniform(0,6,kk.sum()),r.uniform(.18,.5,kk.sum()))
+    # masonry viewing platform with bathers' railing at the foot of the fall, as in the reference photograph
+    g.box(W(9,-12,1.0),(14,13,3.2),'stone',(.9,.84,.76),rz=ang); g.box(W(9,-12,2.66),(14.4,13.4,.16),'steps',(.9,.85,.78),rz=ang)
+    for q in range(17):g.box(W(15.9,-5.8-q*.78,3.2),(.06,.06,1.),'metal',(.5,.52,.54),rz=ang)
+    for z in(3.7,3.3):g.box(W(15.9,-12,z),(.06,13,.06),'metal',(.5,.52,.54),rz=ang)
+    for q in range(16):
+        g.box(W(17.+q*.55,-15,2.4-q*.24),(.6,3.,.5),'steps',(.9,.85,.78),rz=ang)
+    g.build('ag'); n=46;who=r.integers(0,NC,n);a=r.uniform(3.2,15.3,n);bb=r.uniform(-18,-6.2,n);hd=ang+math.pi-.4+r.uniform(-.7,.7,n);PP=W(a,bb,2.74); Crowd(library(.025),who,lambda f:(PP,hd,a*0,np.ones(n,bool)))
+    forest(T,AG[0],AG[1],85,2.3,0,70,avoid=lambda x,y:(lambda a,b:((a>-1)&(a<75)&(np.abs(b)<5+a*.10))|((a>-3)&(a<26)&(b<-3)&(b>-22))|(np.abs(a-(np.abs(b)/34)**2*16)<2.5))(*loc(x,y)),scale=.9)
+    L1=forest_lib(1)[0];forest(T,AG[0],AG[1],420,1.7,1,71,rmin=85,lib=L1,scale=1.15);forest(T,AG[0],AG[1],1800,.8,1,72,rmin=420,lib=L1,scale=1.35);forest(T,AG[0],AG[1],4500,.35,2,73,rmin=1800,scale=1.7)
+    world('kloofendal_overcast_puresky.hdr',1.0,0,(215,48),3.6,(1,.93,.80),1.6,tint=(.86,.94,1.05),horizon=((.62,.68,.74),.25)); haze((.60,.67,.73),35,2600,mist=(zb+60,zb+190,.28,.006,260))
+    camera([(0,W(430,-60,250),W(40,0,10)),(.30,W(215,-52,120),W(10,0,10)),(.58,W(74,-27,35),W(2,0,10)),(.80,W(42,-11,15),W(0,0,10)),(1,W(31,2,9.5),W(0,-.5,9.8))],nf,27)
+# ---------------------------------------------------------------- 10b Papavinasanam: carved spouts below the reservoir
+PV=V(*[float(q) for q in geo.ll(79.34385,13.72016)])
+def s10b(sc,nf):
+    z0=float(geo.height(*PV));fl=lambda x,y:np.hypot(x-PV[0],y-PV[1])-24; T=Terrain(*PV,R=6000,N=900,sharp=6.4,flats=[(fl,z0,45)]); ang=math.radians(60);ca,sa=math.cos(ang),math.sin(ang)
+    W=lambda a,b,z:np.stack(np.broadcast_arrays(PV[0]+np.asarray(a)*ca-np.asarray(b)*sa,PV[1]+np.asarray(a)*sa+np.asarray(b)*ca,z0+np.asarray(z)),-1).astype('f8')   # a toward camera
+    g=Geo();B=lambda a,b,z,d,m,c=(1,1,1):g.box(W(a,b,z),d,m,c,rz=ang)
+    B(-1.2,0,2.6,(2.4,21,5.6),'plaster',(.58,.49,.38));B(-1.1,0,5.5,(2.9,21.6,.35),'plaster',(.86,.82,.7));B(-.2,0,5.95,(.3,21.4,.6),'plaster',(.85,.55,.15))
+    B(4,0,-.05,(9,22,.3),'wetsteps',(.9,.9,.9));B(8.6,0,.25,(.4,22,.7),'plaster',(.8,.55,.2));B(14,0,-.12,(11,26,.3),'pave',(.9,.86,.8)); [B(a,11.2,1.3,(.1,.1,2.6),'metal',(.5,.5,.5)) for a in(0,3,6,8)]
+    S=[]
+    for k in range(9):
+        b=-8.8+k*2.2; B(.05,b,3.55,(.5,.95,1.2),'carved',(.8,.66,.5))
+        for q in range(7): t=q/6;rr=.36-.13*t; B(.3+t*1.05,b,3.62+.42*math.sin(t*2.6)-.55*t*t,(.34,rr*1.5,rr*1.7),'carved',(.86*(1-.3*t),.62*(1-.3*t),.38))   # curved makara spout (ref papa01)
+        S.append((W(1.42,b,3.22),W(1.25,0,-.1)-W(0,0,0),3.1,.20)); g.box(W(.02,b,1.5),(.06,1.1,3.0),'plaster',(.35,.45,.36),rz=ang)
+    quad('pv',W(.16,0,4.95),6.5,.78,sign('పాపవినాశనం','PAPAVINASANAM',(120,24,22),(255,224,150),1400,168),ang,.2); g.build('pv'); Falls(S,5200,.017,1,.9,2)
+    r=np.random.default_rng(6);who=[];P=[];H=[]
+    for k in range(9):
+        if k in(1,5):continue
+        who.append([2,15,12,8,0,13,16,2,7][k]);P.append(W(2.55+r.uniform(-.1,.15),-8.8+k*2.2+r.uniform(-.15,.15),.1));H.append(ang+r.choice([0,math.pi])+r.uniform(-.4,.4))
+    for k in range(22):who.append(int(r.integers(0,NC)));P.append(W(r.uniform(4.6,8.),r.uniform(-10,10),.1));H.append(ang+math.pi+r.uniform(-.6,.6))
+    P=np.array(P);H=np.array(H);Crowd(library(.018),who,lambda f:(P,H,H*0,np.ones(len(H),bool)))
+    forest(T,*PV,70,2.2,0,80,rmin=13,avoid=lambda x,y:((x-PV[0])*ca+(y-PV[1])*sa>-3)&(np.hypot(x-PV[0],y-PV[1])<44)&(np.abs(-(x-PV[0])*sa+(y-PV[1])*ca)<19));L1=forest_lib(1)[0];forest(T,*PV,420,1.7,1,81,rmin=70,lib=L1,scale=1.15);forest(T,*PV,3000,.5,2,82,rmin=420,scale=1.7)
+    world('sunflowers_puresky.hdr',1.3,40,(95,42),4.4,(1,.90,.74),1.,horizon=((.72,.78,.80),.2));haze((.66,.74,.78),30,2200)
+    camera([(0,W(21,-15,9.5),W(0,-1,3.6)),(.5,W(15.5,-8.,6.2),W(0,-.5,3.1)),(1,W(11.3,-2.2,4.2),W(0,.8,2.9))],nf,26)
+# ---------------------------------------------------------------- 11-13 Tirumala
+SIL=V(*[float(q) for q in geo.ll(79.34084,13.68686)])
+def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03,seed=90,r1=700,plaza=True):
+    Z=temple.Z0
+    def fd(x,y): a,b=wt(x,y); return np.hypot(np.maximum(np.abs(a-70)-175,0),np.maximum(np.abs(b-20)-165,0))-5
+    pk=V(71.,122.)
+    def ex(x,y,z):
+        q=np.maximum(np.abs((x-pk[0])*.985-(y-pk[1])*.17)-20,np.abs((x-pk[0])*.17+(y-pk[1])*.985)-58); return np.where(q<1.5,np.minimum(z,Z-4.),z)
+    T=Terrain(cx,cy,R=9000,N=N,sharp=sharp,flats=[(fd,Z,130)]+([(lambda x,y:np.hypot(x-SIL[0],y-SIL[1])-36,931.5,60)] if sil else []),extra=ex); temple.build()
+    Zq=lambda x,y:T.h(np.asarray(x,'f8'),np.asarray(y,'f8')); pl=lambda m:(lambda a,b:(-45<a<118 and -62<b<48) or (80<a<262 and -42<b<58))(*[float(q) for q in wt(*m)])
+    pu=lambda m:abs(m[0]-71)<34 and abs(m[1]-122)<74
+    town_buildings(Zq,lambda m:np.hypot(*m)<near and not pl(m) and not pu(m) and not (sil and np.hypot(m[0]-SIL[0],m[1]-SIL[1])<190),detail=lambda m:np.hypot(m[0]-60,m[1]-20)<det); town_roads(Zq,lambda c:np.hypot(*c)<near+80 and not pl(c) and not pu(c))
+    pushkarini(Z)
+    g=Geo();                                                   # brick-paved front plaza with red bands (ref gop10), and mada-street paving
+    def R(a0,a1,b0,b1,z,mat,col): P=np.array([tw(a0,b0,z),tw(a1,b0,z),tw(a1,b1,z),tw(a0,b1,z)]);g.add(P,[[0,1,2,3]],mat,col)
+    R(-62,118,-62,64,.10,'pave',(.86,.84,.81));R(118,262,-44,60,.10,'pave',(.86,.83,.80))
+    for b in(-9,9): R(112,262,b-.9,b+.9,.13,'pave',(.74,.44,.37))
+    for a in range(125,262,22): R(a-.7,a+.7,-44,60,.125,'pave',(.74,.44,.37))
+    R(112,262,-1.6,1.6,.135,'pave',(.74,.66,.64))
+    for s in(-1,1):   # lamp masts and flag poles lining the approach
+        for a in range(122,262,18):
+            p=tw(a,s*21,0);g.box(p+[0,0,4.5],(.16,.16,9.),'metal',(.55,.5,.4));g.box(p+[0,0,9.],(.5,1.6,.16),'emit',(1,.86,.62));g.lathe(p,[(.5,0),(.5,.6),(.2,.8),(.01,.81)],'granite',(.9,.85,.75),n=10)
+            q=tw(a+9,s*21,0);g.box(q+[0,0,4.],(.07,.07,8.),'goldpaint',(1,1,1));g.add([q+[0,0,7.9],q+[0,0,6.3],q+[-.3,s*2.4,6.9]],[[0,1,2]],'cloth',(.80,.30,.02));g.add([q+[.01,0,7.9],q+[.01,0,6.3],q+[-.29,s*2.4,6.9]],[[2,1,0]],'cloth',(.80,.30,.02))
+    Q0=np.array([[42,66],[83,63],[100,180],[60,182]],'f8');cq=Q0.mean(0);A_=cq+(Q0-cq)*1.30;B_=cq+(Q0-cq)*[2.1,1.5]
+    for k in range(4): j=(k+1)%4;g.add([[*A_[k],Z+.11],[*B_[k],Z+.11],[*B_[j],Z+.11],[*A_[j],Z+.11]],[[0,1,2,3]],'pave',(.86,.84,.80))
+    g.build('plaza')
+    av=mask_avoid(-900,900,-900,900,3,[tw([-64,265,265,-64],[-64,-46,64,64])[:,:2],[(36,60),(106,60),(106,186),(36,186)]]);L1=forest_lib(1)[0]
+    near_sil=lambda x,y:np.hypot(x-SIL[0],y-SIL[1])<62
+    forest(T,0,0,r1,.75,1,seed,lib=L1,avoid=lambda x,y:av(x,y)|(near_sil(x,y)&bool(sil)),scale=.95); forest(T,-200,0,2300,.85,1,seed+1,lib=L1,avoid=lambda x,y:av(x,y)|(np.hypot(x,y)<r1)|(near_sil(x,y)&bool(sil)),scale=1.25); forest(T,-500,0,5200,.35,2,seed+2,rmin=2400,scale=1.8)
+    cl=lib_coll('palms');r=np.random.default_rng(4);[palm(r).build(f'pm{i}',coll=cl) for i in range(3)];n=70;x=r.uniform(-380,420,n);y=r.uniform(-300,330,n);k=~av(x,y);scatter('palms',cl,np.c_[x,y,Zq(x,y)][k],r.integers(0,3,n)[k],r.uniform(0,6,n)[k],r.uniform(.8,1.2,n)[k])
+    if sil: silathoranam((SIL[0],SIL[1],float(Zq(V(SIL[0]),V(SIL[1]))[0])-.2),sil)
+    if crowd:
+        n=crowd;who=r.integers(0,NC,n);a0=r.uniform(112,250,n)**1.;a0=112+(a0-112)**1.0;b0=r.normal(0,1,n)*15;b0=np.clip(b0,-38,52);hd=np.where(r.random(n)<.62,math.pi,0)+r.normal(0,.35,n);sp=r.uniform(.75,1.15,n);idle=r.random(n)<.34;hd[idle]=math.pi+r.normal(0,.5,idle.sum());o=r.uniform(0,5,n)
+        who[idle]=r.choice([2,6,0,13,15,15,13,10,3,7],idle.sum())
+        for k in range(1,n):
+            if r.random()<.5:a0[k]=a0[k-1]+r.uniform(-1,1);b0[k]=b0[k-1]+r.choice([-.75,.75]);hd[k]=hd[k-1];sp[k]=sp[k-1];idle[k]=idle[k-1]
+        a0=np.maximum(a0,np.where(np.abs(b0)<12,110.5,101))
+        def base(f): t=(f-1)/FPS;a=a0+np.cos(hd)*sp*t*~idle;b=b0+np.sin(hd)*sp*t*~idle;a=np.where((a<109)&(np.abs(b)<13),109,a);return tw(a,b,.14),hd+temple.ANG,sp*t+o,idle
+        Crowd(library(vox),who,base)
+        m=170;wh=r.integers(0,NC,m);ss_=r.uniform(-1,1,m);a1=r.uniform(95.5,97.,m);b1=np.where(ss_>0,13.5+ss_*23,-13.5+ss_*23);Crowd(library(.04,0,'q'),wh,lambda f,a1=a1,b1=b1,ss_=ss_,m=m:(tw(a1,b1,.1),temple.ANG-np.sign(ss_)*math.pi/2,a1*0+(f/FPS)*0,np.ones(m,bool)),'queue')
+        m=90;wh=r.integers(0,NC,m);u=r.uniform(0,1,m);p=V(41,70)+np.outer(u,V(17,106))+np.c_[r.uniform(-9,-4,m),r.uniform(-1,1,m)];Crowd(library(.04,0,'q2'),wh,lambda f,p=p,u=u,m=m:(np.c_[p,np.full(m,Z+.14)],u*6.28,u*0,np.ones(m,bool)),'tank')
+    return T
+GOLD=dict(hdr='belfast_sunset_puresky.hdr')
+def golden(sunaz=70,el=20,s=5.2): world('kloofendal_48d_partly_cloudy_puresky.hdr',1.3,200,(sunaz,el),s,(1,.70,.40),.9,tint=(1.10,.96,.86),horizon=((.95,.74,.56),.42)); haze((.88,.70,.55),180,5200,mist=(900,990,.0))
+def s11(sc,nf):
+    T=tirumala(-330,200,N=1250,sharp=3.9,near=800,sil=math.radians(118),crowd=300,det=520,vox=.045); z=float(T.h(V(SIL[0]),V(SIL[1]))[0])
+    L0=forest(T,SIL[0],SIL[1],60,1.5,0,97,rmin=17,avoid=lambda x,y:(lambda a,b:(a>-9)&(a<50)&(np.abs(b)<24))((x-SIL[0])*math.cos(math.radians(208))+(y-SIL[1])*math.sin(math.radians(208)),-(x-SIL[0])*math.sin(math.radians(208))+(y-SIL[1])*math.cos(math.radians(208))),scale=.8)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,200,(158,36),5.2,(1,.80,.56),.8,tint=(1.05,.97,.9),horizon=((.86,.78,.68),.30)); haze((.78,.72,.66),350,7500)
+    c,s=math.cos(math.radians(208)),math.sin(math.radians(208)); W=lambda a,b,h:V(SIL[0]+a*c-b*s,SIL[1]+a*s+b*c,z+h)
+    camera([(0,W(16,-4,2.5),W(0,.5,4.4)),(.24,W(14.5,-1,3.4),W(0,.3,4.6)),(.40,W(24,4,15),W(-30,0,8)),(.62,V(-600,345,1010),V(-60,40,870)),(1,V(-215,150,912),V(60,10,856))],nf,27,mono=True,clear=1.5)
+def s12(sc,nf):
+    T=tirumala(120,60,N=1150,sharp=4.6,near=620,crowd=800,det=480,vox=.022); golden(60,26,4.8)
+    camera([(0,V(150,300,905),V(62,110,852)),(.25,V(118,178,872),V(74,92,853)),(.48,tw(150,34,6.5),tw(128,4,2.)),(.66,tw(168,8,3.6),tw(125,-2,3.)),(1,tw(196,2,62),tw(128,0,0))],nf,27)
+def s13(sc,nf):
+    T=tirumala(90,10,N=1200,sharp=4.6,near=620,crowd=900,det=480,vox=.022); golden(46,27,4.7)
+    camera([(0,tw(330,0,88),tw(40,0,12)),(.28,tw(228,0,50),tw(45,0,11)),(.55,tw(166,0,31),tw(52,0,11.)),(.77,tw(146,0,29.0),tw(56,0,11.6)),(.88,tw(143.5,0,28.5),tw(56,0,11.7)),(1,tw(152,0,31.0),tw(56,0,12.0))],nf,33)

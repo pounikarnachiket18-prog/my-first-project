@@ -1,0 +1,33 @@
+# References per asset, and how accurate each one is
+
+Everything on screen is 3D geometry rendered in Blender. Photographs were used to look at, never as textures or backplates.
+Photos are on Wikimedia Commons under the file names given; check each file page for its author before reusing a photo.
+
+| Asset | Code | References used | Licence of reference |
+|---|---|---|---|
+| Hills and all terrain | `terrain.py` | AWS Terrain Tiles (Terrarium) elevation, about 13 m per sample at this latitude; Sentinel-2 L2A scene S2B 44PLA, 16 Feb 2025 | open data; "Contains modified Copernicus Sentinel data 2025" |
+| Red cliff bands and forest | `terrain.py` | "SV Zoo Park Rd" views of the Tirumala ridge; AkasaGanga.JPG | Commons |
+| Roads, footpath, building outlines, tank outline | `geo.py`, `assets.py` | Overture Maps 2026-12-16.0 (OpenStreetMap-derived) | ODbL, (c) OpenStreetMap contributors |
+| Main gopuram, front mandapam with Tirunamam, domed pavilions, blue panel, outer wall | `temple.py` | Tirumala 090615.jpg; Tirumala Temple 989.jpg; Tirumala Venkateswara temple entrance 09062015.JPG; Tirumala temple 231.jpg | CC BY-SA 4.0 |
+| Ananda Nilayam Vimana | `temple.py` `vimana()` | Tirumala Anand nilayam 34534 / 430 / 978.jpg; Tirumala Tirupati.jpg; Tirumala gopurams.JPG | CC BY-SA 4.0, CC BY-SA 2.0, PD |
+| Swami Pushkarini | `assets.py` `pushkarini()` | SriVari Pushkarini; Varahaswamy Temple, Tirumala series | Commons |
+| Alipiri gopuram and street | `shots.py` `s02` | Alipiri Padala mandapam-Gopuram Tirupati.jpg; Alipiri entrance way.JPG | Commons |
+| Stairway, blue covered sections, railings | `assets.py` `Stairs` | Alipiri footpath series on Commons | Commons |
+| Akasa Ganga | `shots.py` `s10` | AkasaGanga.JPG | PD |
+| Papavinasanam spouts | `shots.py` `s10b` | Papavinasanam series on Commons | Commons |
+| Silathoranam | `assets.py` `silathoranam()` | Silathoranam series on Commons | Commons |
+| Surfaces and skies | `assets/tex` (fetched by `fetch_tex.py`) | Poly Haven | CC0 |
+
+## Accurate to real data
+- Shape of the hills, course of both ghat roads and the Alipiri footpath, position of every named place, outlines of Tirumala's buildings, temple orientation and footprint, tank outline.
+
+## Modelled from photographs (representative, not surveyed)
+- **Temple exterior.** Arrangement, colours and proportions follow the photos and published sizes, but this is **not a survey-grade reconstruction**. Individual sculptures are generic figures, not copies of the real ones. The inner courtyards seen from above are simplified, because few photographs of them exist.
+- **Akasa Ganga, Papavinasanam, Silathoranam.** Right place and character; the exact rock shapes are modelled by eye. Water volume represents the wet season.
+- **Ghat road.** The line is real. No open aerial photo was found, so parapets and markings follow roadside photos.
+
+## Invented
+- **Alipiri bazaar street.** The gopuram is based on photos; the shops, their names and the blocks around them are made up in a South Indian style. Building heights in both towns are estimated.
+- Pilgrims, vehicles and their positions.
+
+The inner sanctum, the deity and darshan are deliberately not shown.
