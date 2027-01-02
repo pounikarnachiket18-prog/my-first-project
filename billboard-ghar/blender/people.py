@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.read_factory_settings(use_empty=True) if __name__ == '__main__' else None
 from lib.groom import *
 from lib.groom import _rco, _BVH
+from lib.characters import _keep
 from lib.groom import SK, TMP
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); FONT = HERE+'/../assets/fonts/Mukta-ExtraBold.ttf'
@@ -58,7 +59,7 @@ def _n(me): a = np.empty(len(me.vertices)*3); me.vertices.foreach_get("normal", 
 TEE, TN = "male_casualsuit04/", "male_casualsuit04/male_casualsuit04_normal.png"
 # ------------------------------------------------ VEER, the hero
 def veer_wardrobe(ctx):
-    N = ctx["N"]; t = tee_tex("veer.png", "#ece6d8", "#0f6d74", "#5c5b3c", front=[("बिंदास", .085, .170, "#c8331f")], back=[("बिंदास", .070, .120, "#c8331f")], stripes=[(.225, .262, "#0f6d74"), (.272, .286, "#e39a1c"), (.296, .333, "#0f6d74")])
+    N = ctx["N"]; t = tee_tex("veer.png", "#ece6d8", "#0f6d74", "#5c5b3c", front=[("बिंदास", .060, .165, "#c8331f")], back=[("बिंदास", .070, .120, "#c8331f")], stripes=[(.225, .262, "#0f6d74"), (.272, .286, "#e39a1c"), (.296, .333, "#0f6d74")])
     wear(ctx, "suit", texmat(N+"_suit", t, TN, .85, .2, nstr=1.2)); cargo(ctx, "#56553a"); shoes(ctx, "veer", "shoes05/shoes05_diffuse.png", sneaker("#f1eee6", "#b3261c"))
     w, e = ctx["J"]["joint-l-hand"], ctx["J"]["joint-l-elbow"]; d = Vector(w-e).normalized(); a = d.orthogonal().normalized(); c = d.cross(a)      # red mauli thread on the wrist
     for i, k in enumerate((-.003, .002)): tube(ctx, f"mauli{i}", [Vector(w)-d*(.016+k)+(a*math.cos(q)*.034+c*math.sin(q)*.029) for q in np.linspace(0, 2*math.pi, 28, endpoint=False)], .0024, M.simple(N+"_mauli", M.srgb("#b3121a" if i else "#e0a020"), .8), "lowerarm02.L", True)
@@ -93,7 +94,14 @@ def raju_wardrobe(ctx):
     V = [Vector((math.sin(2*math.pi*i/A)*rx*k, cen[1]-math.cos(2*math.pi*i/A)*ry*k, z0+z)) for k, z in pr for i in range(A)]; solid("helmet", V, [(j*A+i, j*A+(i+1) % A, (j+1)*A+(i+1) % A, (j+1)*A+i) for j in range(len(pr)-1) for i in range(A)]+[tuple((len(pr)-1)*A+i for i in range(A))], y, ctx, .003); _rco(ctx)
 RAJU = dict(BASE, name="Raju", macro=dict(gender=1.0, age=.62, muscle=.5, weight=.6, proportions=.55, height=.52), head=1.08, eye=1.08, skin="#7d5236", stubble=.5, face={"head/head-round": .4, "nose/nose-scale-horiz-incr": .3},
     assets={"suit": "clothes/male_casualsuit04/male_casualsuit04.mhclo", "shoes": "clothes/shoes05/shoes05.mhclo"}, hide=tee_hide, wardrobe=raju_wardrobe, groom=groom(.03, .010, "moustache", n=5000, seed=3))
-CAST = dict(Veer=VEER, Sandeep=SANDEEP, Raju=RAJU)
+# ------------------------------------------------ KAKA, who runs the tea stall
+def kaka_wardrobe(ctx):
+    N = ctx["N"]; wear(ctx, "suit", texmat(N+"_suit", shirt_checks("kaka.png", "#efe9dc", "#e6dfcf", "#e6dfcf", "#b9a98a", "#4a2e1a"), "male_casualsuit01/male_casualsuit01_normal.png", .85, .2, nstr=1.3))
+    shoes(ctx, "kaka", "shoes04/shoes04_diffuse.png", lambda a, u, v: a*np.array([1.9, 1.15, .8], np.float32)+np.array([.05, .02, .01], np.float32))
+    v, top, cen = head_frame(ctx); e, hs = ctx["eyeL"], ctx["sp"]["head"]; rx, ry, z0 = .083*hs, .106*hs, e[2]+.068*hs; A = 36; H = top-z0+.020; pr = [(1.0, 0), (1.06, .004), (1.05, H*.55), (.90, H*.92), (.5, H*1.02), (.05, H*1.03)]      # white Gandhi topi
+    V = [Vector((math.sin(2*math.pi*i/A)*rx*k*1.05, cen[1]-math.cos(2*math.pi*i/A)*ry*k*1.05, z0+z+.018*math.cos(2*math.pi*i/A)*(-1))) for k, z in pr for i in range(A)]; solid("topi", V, [(j*A+i, j*A+(i+1) % A, (j+1)*A+(i+1) % A, (j+1)*A+i) for j in range(len(pr)-1) for i in range(A)]+[tuple((len(pr)-1)*A+i for i in range(A))], M.cloth(N+"_topi", "#f4f0e6", "plain", rough=.9), ctx, .003); _rco(ctx)
+KAKA = dict(SANDEEP, name="Kaka", hair="#5a5652", hair_tip="#8a8680", grey=.6, macro=dict(gender=1.0, age=.78, muscle=.42, weight=.62, proportions=.5, height=.50), skin="#7a4f34", face={"head/head-round": .5, "nose/nose-scale-horiz-incr": .35, "cheek/l-cheek-bones-incr": .2}, wardrobe=kaka_wardrobe, groom=groom(.022, .008, "moustache", n=4000, back=1., vol=.5, recede=.5, seed=8))
+CAST = dict(Kaka=KAKA, Veer=VEER, Sandeep=SANDEEP, Raju=RAJU)
 def main(n):
     from lib.characters import build
     bpy.context.scene.render.engine = 'CYCLES'; build(CAST[n]); d = HERE+'/../assets/build'; os.makedirs(d, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(f'{d}/{n}.blend'), compress=True); print('BUILT', n, flush=True)

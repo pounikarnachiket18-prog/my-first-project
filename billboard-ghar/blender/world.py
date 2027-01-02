@@ -32,7 +32,7 @@ def tarproof(mb, x0, x1, y0, y1, z0, z1, mat):
     n = 8; V = [(x0+(x1-x0)*i/n, y0+(y1-y0)*j/5, z0+(z1-z0)*j/5-.10*math.sin(math.pi*i/n)*math.sin(math.pi*j/5)) for j in range(6) for i in range(n+1)]; mb.add(V, [(j*(n+1)+i, j*(n+1)+i+1, (j+1)*(n+1)+i+1, (j+1)*(n+1)+i) for j in range(5) for i in range(n)], mat, True)
 def stalls():
     # tea stall (tapri), kirana, tyre shop, dhaba: all face the road (-Y)
-    m = MB(); x, y = -9.5, -9.6
+    m = MB(); x, y = TAPRI
     m.box((x, y, .55), (3.4, 1.1, .9), M['sandook']); m.box((x, y-.05, 1.03), (3.6, 1.25, .06), M['bstl'])
     for dx in (-1.7, 1.7):
         for dy in (-.9, 1.5): m.cyl((x+dx, y+dy, 0), (x+dx, y+dy, 2.7+.14*dy), .035, M['bamboo'], 8)
@@ -40,7 +40,7 @@ def stalls():
     m.lathe((x-.9, y, 1.06), (x-.9, y, 2), [(0, .17), (.02, .2), (.24, .22), (.26, .23)], M['bstl'], 20); m.lathe((x-.25, y, 1.06), (x-.25, y, 2), [(0, .13), (.16, .17), (.28, .10), (.34, .03)], M['bstl'], 20); m.cyl((x-.9, y, 1.04), (x-.9, y, 1.08), .2, M['black'])
     for i in range(6): m.lathe((x+.35+.13*i, y-.2, 1.06), (x+.35+.13*i, y-.2, 2), [(0, .025), (.09, .034)], M['clay'], 8)
     for i in range(4): m.lathe((x+.5+.28*i, y+.25, 1.06), (x+.5+.28*i, y+.25, 2), [(0, .10), (.24, .10), (.27, .07), (.30, .075), (.32, .075)], M[('plasticred', 'glassy', 'cream', 'plasticgreen')[i]], 14)
-    for bx in (-11.6, -7.3): m.box((bx, -11.9, .42), (1.7, .32, .05), M['teak']); [m.box((bx+d, -11.9, .2), (.06, .28, .4), M['teak']) for d in (-.7, .7)]
+    for bx in (x-2.1, x+2.2): m.box((bx, y-2.3, .42), (1.7, .32, .05), M['teak']); [m.box((bx+d, y-2.3, .2), (.06, .28, .4), M['teak']) for d in (-.7, .7)]
     m.obj('tapri'); sign('chai', (x, y-1.95, 2.75), (1, 0, 0), 4.2, .90, .05); sign('menu', (x+2.35, y-1.2, 1.1), (1, 0, 0), .75, 1.05)
     def shop(x, y, w, d, h, wall, png, sw, shutter, inside=True):
         m = MB(); W = M[wall]; m.box((x, y+d/2, h/2), (w, .2, h), W); [m.box((x+s*w/2, y, h/2), (.2, d, h), W) for s in (-1, 1)]; m.box((x, y-.3, h+.08), (w+.7, d+1.3, .16), M['concrete']); m.box((x, y, .08), (w+.1, d+.5, .2), M['concrete']); m.box((x, y-d/2, h-.25), (w, .15, .5), W)
@@ -63,7 +63,7 @@ def stalls():
     m.obj('charpai')
 def poles():
     m = MB(); wires = MB()
-    P = [(x, 15.5) for x in np.arange(-140, 141, 28)]
+    P = [(x, 15.5) for x in np.arange(-154, 155, 28)]
     def pole(x, y, h=8.6, arm=(1, 0)):
         m.cyl((x, y, -.3), (x, y, h), .15, M['concrete'], 10, .10); b = (-arm[1], arm[0]); m.box((x, y, h-.35), (.1+abs(b[0])*1.7, .1+abs(b[1])*1.7, .1), M['steel']); [m.lathe((x+b[0]*d, y+b[1]*d, h-.3), (x+b[0]*d, y+b[1]*d, h), [(0, .03), (.05, .06), (.1, .05), (.16, .06), (.2, .02)], M['white'], 8) for d in (-.75, 0, .75)]
     for x, y in P: pole(x, y)
@@ -122,19 +122,19 @@ def hills():
     V = [(-1500, -1500, 0), (1500, -1500, 0), (1500, 1500, 0), (-1500, 1500, 0)]; raw_mesh('ground', V, np.array([(0, 1, 2, 3)]), M['ground'], False)
 def plants():
     r = random.Random(5); T = [veg.tree('neem', 1, 9, 8, M['leaf'], M['bark'], 5200, 15, .36), veg.tree('mango', 2, 7.5, 8, M['leaf2'], M['bark'], 5200, 15, .36), veg.tree('babul', 3, 6, 6, M['leaf2'], M['bark'], 3600, 11, .30)]; Pm = [veg.palm('palm0', 1, M, 9), veg.palm('palm1', 7, M, 11)]; B = [veg.tree('bush0', 11, 1.3, 1.5, M['bushleaf'], M['bark'], 1100, 6, .13, False), veg.tree('bush1', 12, 1.0, 1.7, M['leaf2'], M['bark'], 1000, 6, .12, False)]
-    [setattr(o, 'hide_render', True) for o in T+Pm+B]; near = [(-16, 9), (-24, 20), (13, 21), (24, 12), (-9, 27), (31, 24), (-34, 6), (6, 34), (-31, -6.5), (46, -7), (33, 2), (-44, -10), (19, 30), (-18, 33), (-40, 28), (43, 30)]
+    [setattr(o, 'hide_render', True) for o in T+Pm+B]; near = [(-16, 9), (-24, 20), (13, 21), (24, 12), (-9, 27), (31, 24), (-34, 6), (6, 34), (-31, 26), (46, -7), (33, 2), (-44, 24), (19, 30), (-18, 33), (-40, 28), (43, 30)]
     for i, (x, y) in enumerate(near): dup(T[i % 3], x, y, r.uniform(0, 6), r.uniform(.8, 1.15))
     for x, y in ((9, 27), (11, 29.5), (-28, 27), (36, 18), (-13, 38), (52, 6), (-52, 14), (26, 38), (-3, 41)): dup(r.choice(Pm), x, y, r.uniform(0, 6), r.uniform(.85, 1.1))
     for i in range(120): x, y = r.uniform(-130, 130), r.choice((r.uniform(36, 130), r.uniform(-120, -46))); dup(r.choice(T+Pm[:1]), x, y, r.uniform(0, 6), r.uniform(.75, 1.25))
     for i in range(46):
         x, y = r.uniform(-22, 24), r.uniform(-8, 22)
-        if math.hypot(x, y) < 2.4 or abs(x-6.8) < 1.6 and abs(y) < 1.8 or (x > 9 and x < 20 and y < 4) or y < -6.5: continue
+        if math.hypot(x, y) < 2.4 or abs(x-6.8) < 1.6 and abs(y) < 1.8 or (x > 5 and x < 15 and y < 3) or y < -6.5: continue
         dup(r.choice(B), x, y, r.uniform(0, 6), r.uniform(.55, 1.05))
     # grass blades, dense near the pole
     g = np.random.default_rng(2); V, F = [], []
     for i in range(26):
         a, d = g.uniform(0, 6.28), g.uniform(0, .11); x, y = d*math.cos(a), d*math.sin(a); h = g.uniform(.10, .26); b = g.uniform(0, 6.28); w = .010; l = g.uniform(.3, .8)*h; k = len(V); V += [(x-w*math.sin(b), y+w*math.cos(b), 0), (x+w*math.sin(b), y-w*math.cos(b), 0), (x+l*.4*math.cos(b)+w*.7*math.sin(b), y+l*.4*math.sin(b)-w*.7*math.cos(b), h*.65), (x+l*math.cos(b), y+l*math.sin(b), h)]; F += [(k, k+1, k+2), (k, k+2, k+3)]
-    t = raw_mesh('tuft', V, np.array(F), M['grassblade'], False); t.hide_render = True; n = 42000; rr = 30*np.sqrt(g.random(n)); th = g.random(n)*6.283; P = np.stack([rr*np.cos(th)*1.25, rr*np.sin(th)*.9+2, np.zeros(n)], 1); keep = (P[:,1] > -9+1.2*np.sin(P[:,0]*.5)) & (np.sin(P[:,0]*.9+1.3*np.sin(P[:,1]*.5))+np.cos(P[:,1]*.8+.9*np.sin(P[:,0]*.6))+g.normal(0, .5, n) > -.9); P = P[keep]; m = len(P); instancer('grass', t, P, np.stack([np.zeros(m), np.zeros(m), g.random(m)*6.28], 1), g.uniform(.8, 1.9, m))
+    t = raw_mesh('tuft', V, np.array(F), M['grassblade'], False); t.hide_render = True; n = 42000; rr = 30*np.sqrt(g.random(n)); th = g.random(n)*6.283; P = np.stack([rr*np.cos(th)*1.25, rr*np.sin(th)*.9+2, np.zeros(n)], 1); keep = (P[:,1] > -9+1.2*np.sin(P[:,0]*.5)) & (np.sin(P[:,0]*.9+1.3*np.sin(P[:,1]*.5))+np.cos(P[:,1]*.8+.9*np.sin(P[:,0]*.6))+g.normal(0, .5, n) > -.9) & (np.hypot((P[:,0]-9.2)/6.2, (P[:,1]+1.2)/4.4) > 1+.12*np.sin(P[:,0]*3)+g.normal(0, .07, n)); P = P[keep]; m = len(P); instancer('grass', t, P, np.stack([np.zeros(m), np.zeros(m), g.random(m)*6.28], 1), g.uniform(.8, 1.9, m))
     # sugarcane block beyond the trees on the left
     V, F = [], []
     for i in range(60):
@@ -145,12 +145,13 @@ def sky(sc):
     w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); N = t.nodes.new; L = t.links.new
     e = N('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(A+'/hdr/sky.exr'); tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(SKYROT)); L(tc.outputs['Generated'], mp.inputs[0]); L(mp.outputs[0], e.inputs[0])
     cl = N('ShaderNodeVectorMath'); cl.operation = 'MINIMUM'; cl.inputs[1].default_value = (1.6, 1.6, 1.6); L(e.outputs[0], cl.inputs[0])      # the sun itself is a lamp, so clip it out of the dome
-    hs = N('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = 1.18; L(cl.outputs[0], hs.inputs['Color'])
-    nt = N('ShaderNodeVectorMath'); nt.operation = 'MULTIPLY'; nt.inputs[1].default_value = (.018, .034, .085); L(cl.outputs[0], nt.inputs[0])
+    hs = N('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = .88; hs.inputs['Value'].default_value = 1.25; L(cl.outputs[0], hs.inputs['Color'])
+    nt = N('ShaderNodeVectorMath'); nt.operation = 'MULTIPLY'; nt.inputs[1].default_value = (.030, .056, .135); L(cl.outputs[0], nt.inputs[0])
     sp = N('ShaderNodeSeparateXYZ'); L(tc.outputs['Generated'], sp.inputs[0]); v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 170; L(tc.outputs['Generated'], v.inputs['Vector']); st = N('ShaderNodeMapRange'); L(v.outputs['Distance'], st.inputs[0]); [setattr(st.inputs[i], 'default_value', q) for i, q in ((1, .035), (2, .10), (3, .8), (4, 0))]; hz = N('ShaderNodeMapRange'); L(sp.outputs[2], hz.inputs[0]); [setattr(hz.inputs[i], 'default_value', q) for i, q in ((1, .05), (2, .35))]; mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L(st.outputs[0], mu.inputs[0]); L(hz.outputs[0], mu.inputs[1]); ad = N('ShaderNodeVectorMath'); ad.operation = 'ADD'; L(nt.outputs[0], ad.inputs[0]); L(mu.outputs[0], ad.inputs[1])
-    mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.name = 'NIGHT'; mx.inputs[0].default_value = 0.; L(hs.outputs[0], mx.inputs[6]); L(ad.outputs[0], mx.inputs[7]); bg = N('ShaderNodeBackground'); bg.inputs[1].default_value = .95; L(mx.outputs[2], bg.inputs[0]); o = N('ShaderNodeOutputWorld'); L(bg.outputs[0], o.inputs[0]); w.cycles.sampling_method = 'MANUAL'; w.cycles.sample_map_resolution = 512
+    mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.name = 'NIGHT'; mx.inputs[0].default_value = 0.; oc = N('ShaderNodeMix'); oc.data_type = 'RGBA'; oc.name = 'CLOUD'; oc.inputs[0].default_value = 0.; L(hs.outputs[0], oc.inputs[6]); bw = N('ShaderNodeRGBToBW'); L(hs.outputs[0], bw.inputs[0]); gm = N('ShaderNodeVectorMath'); gm.operation = 'MULTIPLY_ADD'; L(bw.outputs[0], gm.inputs[0]); gm.inputs[1].default_value = (.30, .33, .37); gm.inputs[2].default_value = (.20, .23, .27); L(gm.outputs[0], oc.inputs[7]); L(oc.outputs[2], mx.inputs[6]); L(ad.outputs[0], mx.inputs[7]); bg = N('ShaderNodeBackground'); bg.inputs[1].default_value = .95; L(mx.outputs[2], bg.inputs[0]); o = N('ShaderNodeOutputWorld'); L(bg.outputs[0], o.inputs[0]); w.cycles.sampling_method = 'MANUAL'; w.cycles.sample_map_resolution = 512
     l = bpy.data.lights.new('sun', 'SUN'); l.angle = .010; l.color = (1., .93, .82); so = bpy.data.objects.new('sun', l); sc.collection.objects.link(so); so.rotation_euler = Vector(SUN).to_track_quat('Z', 'Y').to_euler(); return mx.inputs[0], l, so
 SUN = (.80, -.42, .95); SKYROT = 0.
+TAPRI = (11.2, -3.2)
 class Traffic:
     """left-hand traffic. Each entry: kind, lane y, direction, speed m/s, x at reference time t0"""
     LANE = {1: (-17.9, -21.5), -1: (-27.7, -31.2)}

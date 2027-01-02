@@ -10,3 +10,4 @@ __pycache__/
 assets/hdr/
 assets/derived/
 assets/sfx/*.flac
+out/
