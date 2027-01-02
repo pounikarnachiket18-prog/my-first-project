@@ -1,7 +1,11 @@
 """captions.py frames_dir out_dir step W : burns the captions in the style and timing of the reference (* = yellow, / = italic thought)."""
 import sys, os, glob
 from PIL import Image, ImageDraw, ImageFont
-C = """0 1.45|*Ek second* Mummy,
+C = """600.05 601.7|*Khana kha liya* beta?
+610.05 611.0|Haan Mummy,
+611.0 611.62|bas so rahi hoon...
+611.62 612.3|*Arre!*
+0 1.45|*Ek second* Mummy,
 1.5 2.35|phone *bed ke neeche*
 2.35 3.1|gir gaya.
 3.7 5.2|Haan, *mil gaya.*

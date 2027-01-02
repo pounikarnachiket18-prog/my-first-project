@@ -59,5 +59,6 @@ at_(bell(.45), 420.35, .07); at_(bell(.45), 420.95, .07); at_(bell(.45), 421.5, 
 u = np.arange(int(SR*1.95))/SR; at_(np.sin(2*np.pi*4300*u)*(np.sin(2*np.pi*28*u) > 0)*(np.sin(2*np.pi*1.7*u) > -.2), 420.0, .018); m_ = np.arange(int(SR*.35))/SR; at_(band(rng.normal(size=len(m_)), 900, 3200)*np.exp(-m_*7), 430.62, .22)
 for k in range(8): at_(thud(50), 440.1+k*.43, .5); at_(thud(46), 440.1+k*.43+.15, .4)
 at_(hit(), 460.26, .34); at_(clank(1500), 460.32, .16); at_(slam(), 452.62, .22); u = np.arange(int(SR*1.05))/SR; at_(np.sin(2*np.pi*np.cumsum(620+420*np.sin(np.pi*u/1.05)**2)/SR)*np.minimum(1, u/.3)*np.minimum(1, (1.05-u)/.1), 452.66, .10)
+i = int(OUT(620.18)*SR); out[:i] *= .30; at_(hit(), 620.2, .30); at_(bang(), 620.2, .55); at_(clank(2600), 620.2, .42); at_(clank(3100), 620.6, .30); at_(slide(.4), 620.6, .16)      # an ordinary evening, until the phone falls
 fade = np.minimum(1, t/.05)*np.minimum(1, (D-t)/.25); out *= fade[:, None]; out = np.tanh(out*1.15); out *= .80/np.abs(out).max()
 w = wave.open(os.path.join(os.path.dirname(__file__), "..", "assets", "build", "music.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes()); w.close()

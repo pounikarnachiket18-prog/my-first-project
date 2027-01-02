@@ -7,7 +7,7 @@ from base import IMG
 from rooms import lathe, chai
 from thana import landline, handset, cradle, cord, KEYS, clock, set_clock
 FPS = 24; DUR = 70.2
-LINES = [("R", 0., 2.6), ("R", 4.2, 4.9), ("M", 9.6, 11.1), ("M", 13.2, 15.0), ("R", 18.9, 19.6), ("R", 20.5, 22.2), ("M", 22.7, 24.8), ("M", 29.3, 31.8), ("R", 32.3, 34.3), ("R", 43.0, 43.5), ("R", 44.0, 45.6), ("M", 46.0, 47.4), ("M", 47.7, 48.9), ("M", 51.0, 51.7), ("R", 58.1, 58.8), ("R", 59.5, 61.5), ("M", 400.1, 401.4), ("M", 401.6, 403.1), ("P", 431.15, 432.8), ("M", 440.1, 441.6), ("M", 441.8, 443.4), ("P", 450.1, 450.95), ("P", 451.1, 452.0), ("M", 300.1, 300.5), ("M", 300.75, 301.15), ("M", 301.4, 302.35)]
+LINES = [("M", 600.1, 601.45), ("R", 610.1, 611.55), ("R", 0., 2.6), ("R", 4.2, 4.9), ("M", 9.6, 11.1), ("M", 13.2, 15.0), ("R", 18.9, 19.6), ("R", 20.5, 22.2), ("M", 22.7, 24.8), ("M", 29.3, 31.8), ("R", 32.3, 34.3), ("R", 43.0, 43.5), ("R", 44.0, 45.6), ("M", 46.0, 47.4), ("M", 47.7, 48.9), ("M", 51.0, 51.7), ("R", 58.1, 58.8), ("R", 59.5, 61.5), ("M", 400.1, 401.4), ("M", 401.6, 403.1), ("P", 431.15, 432.8), ("M", 440.1, 441.6), ("M", 441.8, 443.4), ("P", 450.1, 450.95), ("P", 451.1, 452.0), ("M", 300.1, 300.5), ("M", 300.75, 301.15), ("M", 301.4, 302.35)]
 ss = lambda a, b, t: (lambda u: u*u*(3-2*u))(max(0., min(1., (t-a)/(b-a))))
 lp = lambda a, b, u: V(a).lerp(V(b), u)
 def wob(t, s=0., a=1.): return a*(math.sin(t*1.7+s*3.1)+.6*math.sin(t*2.9+s*5.3)+.3*math.sin(t*5.1+s))/1.9
@@ -23,7 +23,7 @@ def talk(who, T):
                 for o, w in ((-1, .22), (0, .56), (1, .22)):
                     i = int((T-a)*24+.5)+o
                     if 0 <= i < len(K) and K[i][1]: m[K[i][0]] = m.get(K[i][0], 0)+w*K[i][1]*.95
-        return m
+        if m or T < 600: return m      # the two opening lines are not recorded yet
     for w, a, b in LINES:
         if w == who and a <= T <= b:
             u = (T-a)*5.6; k = int(u); f = u-k; seq = "AaEAIaOaEaAIOaE"; e = math.sin(math.pi*f)**.7*min(1, (T-a)*9, (b-T)*9); return {seq[(k*7+int(a*3)) % len(seq)]: .95*e, "a": .15*min(1, (b-T)*9)}
@@ -56,21 +56,46 @@ def hand_cam(fr, T, a=.005): c = V(fr["cam"]); fr["cam"] = tuple(c+V((wob(T, 1, 
 # ---------- bed and phone
 PH0 = V((-.36, -.20, .0055))
 def floor_phone(p, rz=.5): o = tphone(); o.matrix_world = Matrix.Translation(p)@Matrix.Rotation(rz, 4, 'Z')@Matrix.Rotation(-math.pi/2, 4, 'X'); lamp("g", p+V((-.10, .0, .05)), (-.66, .46, .28), 1.9); return o
-def reach(A, hx): r = A["Riya"]; sit(r, (.26, -.16, 0), -1.0, seat=.15, lean=74, feet=-.24); r.look(V((1.6, -1.6, .8)), .5); r.mix({"nervous": .2}, {}, 0); r.hand("R", hx, (-1, .25, -.2), (0, -.3, 1), 18, elbow=(-.3, -.5, .6))
-def chor_bed(A, T, ex, gaze=(-.45, -2.6, .30), y=.46, x=1.02, bl=None): c = A["Chor"]; lying(c, (x, y, .235), .10); c.look(V(gaze), .6, roll=wob(T, 5, 1.)); c.mix(ex, {}, blink(T, 2) if bl is None else bl); return c
-@sh(0, 1.1, "bedroom", ("CHOR", "RIYA"))
-def a01(A, t, d, T): c = chor_bed(A, T, {"cold": .9}, bl=0); floor_phone(PH0); reach(A, (-.12+.05*math.sin(t*7), -.24+.05*math.sin(t*5), .07+.015*math.sin(t*9))); return dict(cam=lp((-.50, -1.30, .37), (-.49, -1.22, .35), t/d), at=(-.36, .3, .34), lens=33, f=5, focus=c.eyes(), ev=.55)
+def reach(A, hx): r = A["Riya"]; sit(r, (.40, -.10, 0), -1.25, seat=.16, lean=74, feet=-.20); r.look(V((1.6, -1.6, .8)), .5); r.mix({"nervous": .2}, {}, 0); r.hand("R", hx, (-1, .25, -.2), (0, -.3, 1), 18, elbow=(.2, -.4, .9))
+def chor_bed(A, T, ex, gaze=(-.45, -2.6, .30), y=.46, x=1.02, bl=None): c = A["Chor"]; lying(c, (x, y, .235), .10); c.hand("L", (x-1.13, y-.29, .055), (-.55, -.85, -.10), (0, .1, 1), 16, elbow=(.5, -.2, .9)); c.look(V(gaze), .6, roll=wob(T, 5, 1.)); c.mix(ex, {}, blink(T, 2) if bl is None else bl); return c
+def dark(y=.50):
+    """nothing can be seen past this: only a hand comes out through it"""
+    m = bpy.data.materials.get("dk") or M.simple("dk", (0, 0, 0), 1.); m.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0; box("TMP_dark", (-.1, y, .238), (2.4, .01, .476), m, 0)
+PHU = V((-.30, .20, .0055))
+def thief(A, at, curl): c = A["Chor"]; lying(c, (.76, .74, .235), .10); c.hand("L", at, (1, -.42, -.16), (0, .1, 1), curl, elbow=(-1, .1, .5)); return c
+@sh(0, 1.1, "bedroom", ("RIYA",))
+def a01(A, t, d, T):
+    """her hand feels about for it under the bed"""
+    dark(); floor_phone(PHU, .5); reach(A, (-.02-.06*ss(.1, .5, t)+.05*math.sin(t*6), .06+.05*math.sin(t*5), .06+.012*math.sin(t*9))); return hand_cam(dict(cam=lp((-.50, -.74, .20), (-.47, -.68, .18), t/d), at=(-.22, .22, .13), lens=34, f=5, focus=PHU, ev=.55), T, .003)
 @sh(1.1, 2.7, "bedroom", ("CHOR",))
 def a02(A, t, d, T):
-    u = ss(.65, 1.45, t); c = chor_bed(A, T, {"cold": .7, "knowing": 1.1*ss(.2, 1., t)}, gaze=(-.30+.1*u, -1.3, .22)); p = PH0+V((.07*u, -.05*u, 0)); floor_phone(p, .5-.25*u); w = p+V((-.10, .15, .055)); k = ss(0, .55, t); c.hand("L", V((-.10, .18, .06)).lerp(w, k), (.25, -1, -.25), (0, .1, 1), 22, elbow=(.4, .3, .8)); return dict(cam=lp((-.52, -.74, .22), (-.46, -.66, .21), t/d), at=(-.45, .3, .23), lens=33, f=4, focus=c.eyes(), ev=.45)
+    """a hand comes out of the dark and pushes the phone towards her"""
+    dark(.41); u = ss(.75, 1.45, t); k = ss(.05, .65, t); q = V((.13*u, -.07*u, 0)); floor_phone(PHU+q, .5-.25*u); thief(A, V((-.52, .30, .06)).lerp(PHU+V((-.155, .05, .045)), k)+q, 12+10*math.sin(t*8)*(1-k)); return hand_cam(dict(cam=lp((-.40, -.50, .20), (-.36, -.42, .18), t/d), at=(-.27, .25, .075), lens=40, f=4, focus=PHU, ev=.5), T, .003)
 @sh(2.7, 3.6, "bedroom", ("CHOR", "RIYA"))
-def a03(A, t, d, T): u = ss(.05, .35, t); v = ss(.45, .9, t); c = chor_bed(A, T, {"cold": .8, "knowing": .6}, bl=0); p = PH0+V((.07+.22*v, -.05, .16*v)); floor_phone(p, .25); reach(A, tuple(V((-.02, -.24, .09)).lerp(p+V((.14, .03, .035)), u) if v == 0 else p+V((.14, .03, .035)))); return dict(cam=(-.44, -1.24, .36), at=(-.30, .3, .34), lens=34, f=5, focus=c.eyes(), ev=.55)
+def a03(A, t, d, T):
+    """she takes it; the other hand is already slipping back into the dark"""
+    dark(.41); u = ss(.05, .38, t); v = ss(.48, .9, t); w = ss(.0, .42, t); p = PHU+V((.13+.22*v, -.07-.14*v, .12*v)); floor_phone(p, .25); g = PHU+V((.13, -.07, 0))+V((.13, .0, .035)); reach(A, tuple(V((.06, -.02, .09)).lerp(g, u)+V((.22*v, -.14*v, .12*v)))); thief(A, (PHU+V((-.03, -.02, .045))).lerp(V((-.62, .34, .06)), w), 14); return dict(cam=(-.42, -.60, .19), at=(-.20, .20, .10), lens=36, f=5, focus=PHU, ev=.55)
 # ---------- Riya on the bed
 def rb(A, t, T, ex, at, gz=None, roll=-3, hold=True, lean=3, face=0.):
     r = A["Riya"]; sit(r, (0, .32, 0), face, seat=.66, lean=lean+wob(T, 1, .7), feet=-.38); r.look(V(at)+V((wob(T, 2, .05), 0, wob(T, 3, .03))), .8, roll=roll+wob(T, 4, 1.), gaze=V(gz)+V((wob(T*1.6, 6, .05), 0, 0)) if gz else None); r.mix(ex, talk("R", T), blink(T)); r.hand("L", (.20, -.06, .80), (-.2, -1, -.2), (.2, -.2, 1), 24)
     if hold: tear(r)
     return r
 def cu(r, a, b, u, lens=42, dz=-.07, **k): e = V((-.01, .22, 1.34)); e = r.eyes() if r else e; return dict(cam=lp(a, b, u), at=(e.x*.6-.03, e.y, e.z*.6+1.335*.4+dz), lens=lens, f=2.8, focus=e, ev=.35, **k)
+@sh(610., 612.3, "bedroom", ("RIYA",))
+def o2(A, t, d, T):
+    """talking to Mummy before bed; the phone slips out of her hand"""
+    q = t-1.62; g = max(0, q); r = rb(A, t, T, {"warm": .8*(1-ss(1.5, 1.7, t)), "shock": .75*ss(1.62, 1.82, t)}, (-.30, -2., 1.28-.9*ss(1.75, 2.05, t)), (-.3, -2., 1.3) if t < .9 else ((.5, -1.6, 1.2) if t < 1.55 else (-.22, -.5, .6)), roll=-3+2*math.sin(t*2), hold=q < 0)
+    if q >= 0:
+        o = tphone(); tear(r); bpy.context.view_layer.update(); M0 = bpy.data.objects["TMP_ph"+r.rig.name[:2]].matrix_world.copy() if "TMP_ph"+r.rig.name[:2] in bpy.data.objects else o.matrix_world.copy(); bpy.data.objects.remove(o); o = bpy.data.objects["TMP_ph"+r.rig.name[:2]]; z = 4.9*g*g; o.matrix_world = Matrix.Translation(M0.to_translation()+V((.16*g, -1.0*g, -z)))@Matrix.Rotation(7*g, 4, V((.7, .4, .2)))@M0.to_3x3().to_4x4(); h = ss(.08, .34, g); r.hand("R", V((-.13, .12, 1.27)).lerp(V((-.25, -.10, 1.10)), h), (-.1, -.9, -.5), (-.5, 0, .9), 10, elbow=(-.9, .1, -.5), thumb=5)
+    return hand_cam(cu(r, (-.28, -1.02, 1.34), (-.24, -.98, 1.30), ss(0, d, t), 50, -.07), T)
+@sh(620., 621., "bedroom", ())
+def o3(A, t, d, T):
+    """the phone hits the tiles and slides in under the bed"""
+    a = .20; b = .40; x0 = V((-.16, -.34, 0))
+    if t < a: p = x0+V((0, -.06*(a-t)/a, 1.25*(1-((t+.30)/(a+.30))**2))); R3 = Matrix.Rotation(6*(t-a), 4, V((.8, .5, .2)))@Matrix.Rotation(-1.1, 4, 'X')
+    elif t < a+b: q = (t-a)/b; p = x0+V((-.05*q, .20*q, .0055+.34*q*(1-q)*.5)); R3 = Matrix.Rotation(.5+2.6*q, 4, 'Z')@Matrix.Rotation(-math.pi/2+1.3*math.sin(math.pi*q)*(1-q), 4, 'X')
+    else: q = 1-(1-min(1, (t-a-b)/.36))**2; p = (x0+V((-.05, .20, .0055))).lerp(PHU, q); R3 = Matrix.Rotation(3.1+(.5+2*math.pi-3.1)*q, 4, 'Z')@Matrix.Rotation(-math.pi/2, 4, 'X')
+    dark(); o = tphone(); o.matrix_world = Matrix.Translation(p)@R3; lamp("g", p+V((-.10, 0, .06)), (-.66, .46, .28), 1.2); sh_ = .012*math.exp(-9*max(0, t-a))*math.sin(t*90)*(t > a); return hand_cam(dict(cam=lp((-.62, -1.20, .24), (-.56, -1.08, .20), ss(0, d, t))+V((0, 0, sh_)), at=(-.22, .0, .15), lens=33, f=5, focus=(p.x, p.y, .03), ev=.55), T, .003)
 @sh(3.6, 5.3, "bedroom", ("RIYA",))
 def a04(A, t, d, T): r = rb(A, t, T, {"nervous": .25, "warm": .25}, (-.35, -2., 1.28)); return hand_cam(cu(r, (-.30, -1.0, 1.36), (-.27, -.94, 1.36), t/d, 40, -.10), T)
 @sh(5.3, 8.3, "bedroom", ("RIYA",))
@@ -79,12 +104,13 @@ def a05(A, t, d, T):
 @sh(8.3, 9.5, "bedroom", ("CHOR", "RIYA"))
 def m01(A, t, d, T):
     """the almirah mirror: Riya on the bed, and the man under it, looking at us"""
-    r = rb(A, t, T, {"nervous": .5, "fear": .5*ss(.4, .8, t)}, (1.2, -1.7, 1.1), roll=2, hold=False, lean=8); o = tphone(); o.matrix_world = Matrix.Translation(V((.16, -.16, 1.0)))@Matrix.Rotation(math.pi, 4, 'Z'); r.hand("L", (.20, -.15, .90), (-.30, -.05, 1), (.25, -1, .1), 34, elbow=(.8, -.1, -.7)); u = ss(.35, .9, t); c = chor_bed(A, T, {"cold": 1., "knowing": .8*u}, gaze=lp((-.45, -2.6, .3), (1.9, -2.4, .9), u), y=.24, x=1.16, bl=0); lamp("m", (.5, -1.3, .25), (-.3, .3, .2), 7, .3, (.7, .85, 1.)); return hand_cam(dict(cam=lp((.02, -1.34, 1.02), (.14, -1.42, 1.00), ss(0, d, t)), at=lp((1.86, -2.38, .92), (1.80, -2.42, .80), ss(0, d, t)), lens=lerp(50, 68, ss(0, d, t)), f=9, focus=(4.4, -4.4, .9), ev=.7, gl=False), T, .003)
+    r = rb(A, t, T, {"nervous": .5, "fear": .5*ss(.4, .8, t)}, (1.2, -1.7, 1.1), roll=2, hold=False, lean=8); o = tphone(); o.matrix_world = Matrix.Translation(V((.16, -.16, 1.0)))@Matrix.Rotation(math.pi, 4, 'Z'); r.hand("L", (.20, -.15, .90), (-.30, -.05, 1), (.25, -1, .1), 34, elbow=(.8, -.1, -.7)); u = ss(.35, .9, t); c = chor_bed(A, T, {"cold": 1., "knowing": .8*u}, gaze=lp((-.45, -2.6, .3), (1.9, -2.4, .9), u), y=.50, x=1.16, bl=0); lamp("m", (.5, -1.3, .25), (-.3, .3, .2), 7, .3, (.7, .85, 1.)); return hand_cam(dict(cam=lp((.02, -1.34, .66), (.14, -1.42, .58), ss(0, d, t)), at=lp((1.86, -2.38, .74), (1.80, -2.42, .64), ss(0, d, t)), lens=lerp(50, 68, ss(0, d, t)), f=9, focus=(4.4, -4.4, .9), ev=.7, gl=False), T, .003)
 @sh(11.2, 12., "bedroom", ("RIYA",))
 def a07(A, t, d, T): r = rb(A, t, T, {"fear": .9, "pleading": .3}, (-.2, -2., 1.3), lp((-.3, -1.5, 1.2), (-.9, -.7, .4), ss(.15, .4, t))); return hand_cam(cu(r, (-.10, -.78, 1.36), (-.10, -.70, 1.36), t/d, 46), T)
-@sh(12., 13.1, "bedroom", ("CHOR", "RIYA"))
+@sh(12., 13.1, "bedroom", ("CHOR",))
 def a08(A, t, d, T):
-    r = A["Riya"]; sit(r, (.28, .32, 0), 0, seat=.66, lean=3, feet=-.38); c = chor_bed(A, T, {"cold": 1.}, y=.62, x=.95); u = ss(.05, .85, t); c.hand("L", V((-.16, .16, .07)).lerp(V((-.10, -.13, .055)), u), (.35, -1, -.22), (0, .1, 1), 20+12*math.sin(t*6), elbow=(.4, .5, .8)); return dict(cam=lp((-.12, -1.02, .40), (-.08, -.95, .36), t/d), at=(.02, .0, .16), lens=36, f=4, focus=(-.08, -.1, .05), ev=.6)
+    """what Riya sees when she looks down: a hand creeping out from under the bed"""
+    u = ss(.05, .9, t); c = chor_bed(A, T, {"cold": 1.}, y=.34); c.hand("L", V((-.06, -.06, .055)).lerp(V((-.10, -.24, .050)), u), (.30, -1, -.16), (0, .1, 1), 7+9*math.sin(t*7), elbow=(.5, .5, .8)); lamp("h", (-.55, -.75, .75), (-.10, -.2, 0), 5, .18, (.75, .87, 1.)); return hand_cam(dict(cam=lp((-.16, -.62, 1.16), (-.14, -.58, .98), ss(0, d, t)), at=(-.10, -.20, .02), lens=32, f=4, focus=(-.10, -.25, .06), ev=.5), T, .005)
 @sh(15.4, 22.7, "bedroom", ("RIYA",))
 def a10(A, t, d, T):
     k = ss(0, 2.2, t); g = (-1.1, -.9, .55) if .9 < t < 1.9 or 4.5 < t < 5.0 else (-.25, -1.9, 1.28); r = rb(A, t, T, {"fear": .75-.25*ss(3, 3.6, t), "pleading": .35+.45*k}, (-.25, -2., 1.28), g, roll=-3+2*ss(3, 4, t)); return hand_cam(cu(r, (-.22, -.90, 1.36), (-.12, -.66, 1.355), ss(0, d, t), 42), T)
@@ -105,7 +131,7 @@ def a16(A, t, d, T):
 @sh(36.2, 38.4, "bedroom", ("CHOR", "RIYA"))
 def a17(A, t, d, T): ph = t/1.1*.5; y = -.55-.52*t/1.1; r = walk(A, y, ph, {"fear": .75, "pleading": .4}, T, (.1, -3.6, 1.4) if t < 1.1 else (-1.1, -1.6, .9)); c = chor_bed(A, T, {"cold": 1.}, gaze=(.1, y-.2, .8), y=.46-.16*ss(.6, 2.2, t)); return hand_cam(dict(cam=lp((-.10, -3.0, 1.22), (-.08, -3.1, 1.28), t/d), at=(-.06, -.6, 1.00), lens=29, f=6, focus=r.eyes(), ev=.45), T)
 @sh(38.4, 39.3, "bedroom", ("CHOR", "RIYA"))
-def a18(A, t, d, T): r = walk(A, -1.62-.45*t, .25+t*.55, {"fear": .7}, T, (.1, -3.6, 1.4)); u = ss(0, .9, t); c = chor_bed(A, T, {"cold": 1., "angry": .3}, gaze=(.1, -2.4, .9), y=.28-.50*u, x=.98, bl=0); c.hand("L", (-.16, -.14-.50*u, .05), (-.2, -1, -.15), (0, .1, 1), 14, elbow=(.5, .5, .7)); return dict(cam=(-.18, -2.75, .22), at=(-.08, -.5, .46), lens=30, f=5, focus=c.eyes(), ev=.6)
+def a18(A, t, d, T): r = walk(A, -1.62-.45*t, .25+t*.55, {"fear": .7}, T, (.1, -3.6, 1.4)); u = ss(0, .9, t); c = chor_bed(A, T, {"cold": 1., "angry": .3}, gaze=(.1, -2.4, .9), y=.28-.50*u, x=.98, bl=0); c.hand("L", (-.16, -.14-.50*u, .05), (-.2, -1, -.15), (0, .1, 1), 14, elbow=(.5, .5, .7)); return hand_cam(dict(cam=lp((-.52, -2.25, .17), (-.48, -2.05, .16), u), at=(-.40, -.3, .25), lens=32, f=4, focus=c.eyes(), ev=.6), T, .005)
 @sh(39.3, 40., "bedroom", ("RIYA", "CHOR"))
 def a19(A, t, d, T): r = walk(A, -1.72-.35*t, .1+t*.6, {"fear": .9, "pleading": .35}, T, (.3, -3.5, 1.35) if t < .25 else (-1.2, -1.9, 1.3)); c = A["Chor"]; stand(c, (-.34, -.95-.62*t, 0), .08, 6); step(c, .3+t*.7, .34); c.look(r.eyes(), .8, roll=-4); c.mix({"cold": 1., "angry": .5}, {}, 0); c.hand("R", (-.44, -1.15-.62*t, 1.0+.25*ss(0, .7, t)), (.3, -1, .1), (-.3, 0, 1), 24); return hand_cam(dict(cam=(-.01, -3.0-.3*t, 1.48), at=(-.03, -1.7, 1.38), lens=36, f=4, focus=r.eyes(), ev=.4), T, .012)
 # ---------- corridor
@@ -142,6 +168,7 @@ def mc(m, a, b, u, lens=44, dz=-.06): e = m.eyes(); return dict(cam=lp(a, b, u),
 def mshot(t0, t1, n, ex, a, b, lens=44, **k):
     def f(A, t, d, T): return hand_cam(mc(mm(A, T, ex(t), **{q: (v(t) if callable(v) else v) for q, v in k.items()}), a, b, ss(0, d, t), lens), T)
     f.__name__ = n; sh(t0, t1, "mother", ("MUMMY",))(f)
+mshot(600., 601.8, "o1", lambda t: {"warm": .9}, (-.10, -1.20, 1.44), (-.10, -1.12, 1.44), 42)
 mshot(9.5, 11.2, "a06", lambda t: {"nervous": .6, "shock": .25}, (-.10, -1.12, 1.44), (-.10, -1.05, 1.44))
 mshot(13.1, 15.4, "a09", lambda t: {"fear": .45, "pleading": .7}, (-.10, -.92, 1.44), (-.08, -.80, 1.44))
 mshot(22.7, 25.2, "a11", lambda t: {"fear": .5, "pleading": .4, "stern": .3}, (-.02, -1.50, 1.40), (-.02, -1.38, 1.40), 40, other=True, gz=lambda t: (.13, -.2, 1.15) if t < 1.2 else (-.1, -1.6, 1.42))
