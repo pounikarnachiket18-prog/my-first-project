@@ -78,7 +78,7 @@ def burn(im, T):
 CUT = 62*24      # the split screen goes in here and lasts 2.5 s, then 2.5 s of mummy panicking
 def split(a, b, t):
     """mummy above, riya below; the halves slam in from either side"""
-    W, H = a.size; h = H//2; u = 1-(1-min(1, (t+.04)/.20))**3; im = Image.new("RGB", (W, H)); y = round(H*.16); x = round(W*(1-u)); im.paste(a.crop((0, y, W, y+h)), (-x, 0)); y = round(H*.10); im.paste(b.crop((0, y, W, y+h)), (x, h)); g = max(2, round(H*.0035)); ImageDraw.Draw(im).rectangle((0, h-g, W, h+g), fill=(255, 214, 51)); return im
+    W, H = a.size; h = H//2; u = 1-(1-min(1, (t+.04)/.20))**3; im = Image.new("RGB", (W, H)); y = round(H*.16); x = round(W*(1-u)); im.paste(a.crop((0, y, W, y+h)), (-x, 0)); y = round(H*.135); im.paste(b.crop((0, y, W, y+h)), (x, h)); g = max(2, round(H*.0035)); ImageDraw.Draw(im).rectangle((0, h-g, W, h+g), fill=(255, 214, 51)); return im
 if __name__ == "__main__":
     src, dst, step, W = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); os.makedirs(dst, exist_ok=True)
     H = round(W*16/9/2)*2; P_ = {int(os.path.basename(p)[:5]): p for p in glob.glob(src+"/*.jpg")}; rd = lambda k: Image.open(P_[k]).convert("RGB").resize((W, H), Image.LANCZOS)
