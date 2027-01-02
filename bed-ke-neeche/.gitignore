@@ -5,3 +5,4 @@ __pycache__/
 remotion/node_modules/
 remotion/public/
 remotion/out/
+out/

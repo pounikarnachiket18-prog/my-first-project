@@ -204,7 +204,7 @@ def p3(A, t, d, T):
     beacon(T); c = A["Constable"]; stand(c, (-1.12, -1.55, .20), .15+.1*ss(.6, 1.4, t), 0); c.look(V((lerp(-2., 1.2, ss(.5, 1.5, t)), -6, 1.5)), .7); c.mix({"stern": .3}, {}, blink(T)); c.hand("R", (-1.42, -1.72, 1.22), (.1, -.4, 1), (-1, 0, .1), 60, elbow=(-.8, .2, -.6)); box("TMP_lt", (-1.40, -1.80, 1.0), (.028, .028, 1.6), M.simple("tlathi", M.srgb("#a87843"), .6), .008); u = ss(0, d, t); return dict(cam=lp((-.50, -9.4, 1.25), (-.35, -8.3, 1.35), u), at=lp((.28, 0, 2.35), (.22, 0, 2.25), u), lens=27, f=11, focus=(0, -1.5, 1.5), ev=.7)
 def insp(A, T, ex, at, roll=0, lean=4, up=0.): i = A["Inspector"]; (stand(i, (0, .62-.06*up, 0), 0, 6*up+3) if up >= 1 else sit(i, (0, .66, 0), 0, seat=.50, lean=lean, feet=-.30)); i.look(V(at), .8, roll=roll+wob(T, 4, 1.), gaze=V(at)); i.mix(ex, talk("P", T), blink(T, 3)); return i
 PH = V((.43, .10, .752))
-@sh(430., 433., "kamra", ("INSPECTOR", "CONSTABLE"))
+@sh(430., 434., "kamra", ("INSPECTOR", "CONSTABLE"))
 def p4(A, t, d, T):
     """the phone rings; he picks it up"""
     k = ss(.50, .95, t); w, hs = landline(PH, .15, "#a8231c"); shake = .0025*math.sin(t*140)*(t < .42); i = insp(A, T, {"stern": .35, "suspicious": .35*ss(1.8, 2.6, t)}, lp((.43, -.1, .9), (-.25, -2., 1.3), ss(.55, 1.05, t)), lean=6-3*k); C = cradle(w); to_ear(i, "L", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); E = hs.matrix_world.copy()
@@ -216,11 +216,11 @@ def p5(A, t, d, T):
     """handset at one ear, riya's call held against her heart"""
     m = A["Mummy"]; stand(m, (.02*math.sin(t*2.6), .25, 0), .10+.05*math.sin(t*2.1), 5+wob(T, 1, 1.2)); k = ss(1.5, 1.8, t); m.look(V((.35-.45*k, -1.5, 1.32+.08*k)), .8, roll=4*math.sin(t*2.7)+wob(T, 4, 1.5), gaze=V((.5-.6*k, -1.5, 1.2+.2*k))); m.mix({"fear": .75, "pleading": .85}, talk("M", T), blink(T, 1)); hs = handset(); to_ear(m, "R", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); cord(hs.matrix_world@V((0, .01, -.10)), (-.05, -.20, .78), sag=.04)
     p = V((.10, -.045, 1.16+.004*math.sin(T*17))); o = tphone("TMP_p2", "#1d3f6e"); o.matrix_world = Matrix.Translation(p)@Matrix.Rotation(.25, 4, 'Y')@Matrix.Rotation(-.12, 4, 'X')@Matrix.Rotation(math.pi, 4, 'Z'); m.hand("L", p+V((.085, -.035, -.055)), (-.8, -.25, .55), (.15, -1, .15), 30, elbow=(.9, -.1, -.7), thumb=14); return hand_cam(mc(m, (-.06, -1.34, 1.42), (-.06, -1.05, 1.43), ss(0, d, t), 42, -.10), T*1.5, .010)
-@sh(450., 452.25, "kamra", ("INSPECTOR", "CONSTABLE"))
+@sh(450., 453.75, "kamra", ("INSPECTOR", "CONSTABLE"))
 def p6(A, t, d, T):
     """he is on his feet: gaadi nikaalo"""
-    k = ss(.95, 1.2, t); w, hs = landline(PH, .15, "#a8231c"); i = insp(A, T, {"stern": .75, "angry": .25*k}, lp((-.15, -2., 1.55), (.7, -1.2, 1.5), k), up=1); to_ear(i, "L", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); cord(w@V((-.095, .09, .02)), hs.matrix_world@V((0, .01, -.10)), "#a8231c", .05); i.hand("R", V((-.24, .05, .80)).lerp(V((-.20, .18, 1.30)), k), lp((.1, -1, 0), (.55, -.85, .12), k), lp((0, 0, 1), (-.3, 0, 1), k), 12+45*k, elbow=(-.9, -.1, -.5), index=6)
-    c = A["Constable"]; g = ss(1.35, 2.2, t); stand(c, (1.02+.75*g, 1.20-.35*g, 0), -.5+1.9*ss(1.2, 1.5, t), 4+6*g); step(c, g*1.1, .34 if g > 0 else .0); c.look(V((0, .6, 1.5)) if t < 1.3 else V((3, 0, 1.5)), .7); c.mix({"stern": .4}, {}, 0); e = i.eyes(); u = ss(0, d, t); return hand_cam(dict(cam=lp((-.42, -1.75, 1.50), (-.34, -1.50, 1.52), u), at=(.14, .6, 1.40), lens=35, f=7, focus=e, ev=.45), T, .007)
+    k = ss(1.48, 1.72, t); w, hs = landline(PH, .15, "#a8231c"); i = insp(A, T, {"stern": .75, "angry": .25*k}, lp((-.15, -2., 1.55), (.7, -1.2, 1.5), k), up=1); to_ear(i, "L", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); cord(w@V((-.095, .09, .02)), hs.matrix_world@V((0, .01, -.10)), "#a8231c", .05); i.hand("R", V((-.24, .05, .80)).lerp(V((-.20, .18, 1.30)), k), lp((.1, -1, 0), (.55, -.85, .12), k), lp((0, 0, 1), (-.3, 0, 1), k), 12+45*k, elbow=(-.9, -.1, -.5), index=6)
+    c = A["Constable"]; g = ss(2.65, 3.7, t); stand(c, (1.02+.85*g, 1.20-.35*g, 0), -.5+1.9*ss(2.4, 2.75, t), 4+6*g); step(c, g*1.3, .34 if g > 0 else .0); c.look(V((0, .6, 1.5)) if t < 2.45 else V((3, 0, 1.5)), .5+.3*ss(1.6, 1.85, t)); c.mix({"stern": .4, "shock": .5*ss(1.7, 1.85, t)}, {}, 0); e = i.eyes(); u = ss(0, d, t); return hand_cam(dict(cam=lp((-.42, -1.75, 1.50), (-.34, -1.50, 1.52), u), at=(.14, .6, 1.40), lens=35, f=7, focus=e, ev=.45), T, .007)
 F.sort(key=lambda q: q[1])
 if __name__ == "__main__":
     ids, pc, spp, stp, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; os.makedirs(out, exist_ok=True); cur = None

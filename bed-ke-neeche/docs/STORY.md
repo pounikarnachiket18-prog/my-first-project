@@ -11,4 +11,4 @@ Build: `blender/pics.py`, `blender/build.py bedroom mother corridor gate RIYA MU
 ## Added at the user's request
 - After "दूसरी दवाई भी... यहीं रखी है": split screen, Mummy and Riya are shocked at the same moment, Mummy's diya goes out (2.5 s).
 - Then Mummy panics: "रिया! रिया! कुछ तो बोल बेटा!" (2.5 s). The film is now 75.2 s.
-- Police call (16.75 s, after "...दवाई ले ली"): Mummy "बेटा, तू घबरा मत!", landline close-up 1-0-0, police station at night, the inspector answers, Mummy explains, "गाड़ी निकालो!". It replaces the short "मैं पुलिस बुला रही हूँ" shot. Order of the film: `blender/edl.py`. The film is now 89.5 s.
+- Police call (16.75 s, after "...दवाई ले ली"): Mummy "बेटा, तू घबरा मत!", landline close-up 1-0-0, police station at night, the inspector answers, Mummy explains, "गाड़ी निकालो!". It replaces the short "मैं पुलिस बुला रही हूँ" shot. Order of the film: `blender/edl.py`. The inspector speaks a Hindi-Marathi mix: "ए पांडे! गाड़ी काढ, लवकर!". The film is now 92 s.

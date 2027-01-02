@@ -26,13 +26,14 @@ C = """0 1.45|*Ek second* Mummy,
 410.55 411.2|*1...*
 411.2 411.85|*1... 0...*
 411.85 412.75|*1... 0... 0*
-431.1 431.9|Police station, *bola...*
-431.9 433|Haan, *boliye.*
+430.95 432.95|Police station, *bola...*
+433 434|Haan, *boliye.*
 440 441.7|Meri beti ghar pe *akeli* hai!
 441.9 443.5|Andar koi *aadmi ghus aaya* hai!
-450 451|Ghabraiye mat, hum aa rahe hain.
-451 451.5|*Ae Pandey!*
-451.5 452.25|*Gaadi kaadh, lavkar!*
+450 450.8|Ghabraiye mat,
+450.8 451.6|*hum aa rahe hain.*
+451.6 452.3|*Ae Pandey!*
+452.3 453.75|*Gaadi kaadh, lavkar!*
 25.3 25.8|/Darwaza
 25.8 26.9|/*paanch kadam* par hai.
 27 27.9|/*Bhaagun?*

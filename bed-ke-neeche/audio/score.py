@@ -51,13 +51,13 @@ for x in (63.35, 63.52, 64.05, 64.22, *[64.62+k*.40+q for k in range(6) for q in
 # the call to the police: key tones, ringing, pick-up, night, wireless, siren
 def at_(x, src, g): i = int(OUT(src)*SR); x = x[:N-i]; out[i:i+len(x)] += (x*g)[:, None]
 def tone(d, *f): u = np.arange(int(SR*d))/SR; return sum(np.sin(2*np.pi*q*u) for q in f)/len(f)*np.minimum(1, u/.004)*np.minimum(1, (d-u)/.008)
-i, j = int(OUT(400.)*SR), int(OUT(452.24)*SR); out[i:j] *= .6
+i, j = int(OUT(400.)*SR), int(OUT(453.74)*SR); out[i:j] *= .6
 for x, f in ((410.55, (697, 1209)), (411.20, (941, 1336)), (411.85, (941, 1336))): at_(tone(.17, *f), x, .30); at_(clank(1900)[:3000], x, .18)
 at_(tone(.55, 400, 425), 412.15, .10); at_(hit(46, 1.2), 400.05, .25); at_(hit(40, 1.6), 420.0, .45)
 def bell(d): u = np.arange(int(SR*d))/SR; return sum(np.sin(2*np.pi*f*u)*g for f, g in ((1480, 1), (1870, .8), (2960, .4), (3740, .3)))*(.55+.45*np.sign(np.sin(2*np.pi*22*u)))*np.minimum(1, u/.01)*np.minimum(1, (d-u)/.05)*.4
 at_(bell(.45), 420.35, .07); at_(bell(.45), 420.95, .07); at_(bell(.45), 421.5, .09); at_(bell(.42), 430.0, .30); at_(clank(1300), 430.47, .40); at_(slide(.3), 430.5, .08)
-u = np.arange(int(SR*1.95))/SR; at_(np.sin(2*np.pi*4300*u)*(np.sin(2*np.pi*28*u) > 0)*(np.sin(2*np.pi*1.7*u) > -.2), 420.0, .018); m_ = np.arange(int(SR*.35))/SR; at_(band(rng.normal(size=len(m_)), 900, 3200)*np.exp(-m_*7), 432.3, .5)
+u = np.arange(int(SR*1.95))/SR; at_(np.sin(2*np.pi*4300*u)*(np.sin(2*np.pi*28*u) > 0)*(np.sin(2*np.pi*1.7*u) > -.2), 420.0, .018); m_ = np.arange(int(SR*.35))/SR; at_(band(rng.normal(size=len(m_)), 900, 3200)*np.exp(-m_*7), 430.62, .22)
 for k in range(8): at_(thud(50), 440.1+k*.43, .5); at_(thud(46), 440.1+k*.43+.15, .4)
-at_(slam(), 451.15, .30); u = np.arange(int(SR*1.05))/SR; at_(np.sin(2*np.pi*np.cumsum(620+420*np.sin(np.pi*u/1.05)**2)/SR)*np.minimum(1, u/.3)*np.minimum(1, (1.05-u)/.1), 451.18, .13)
+at_(slam(), 452.62, .22); u = np.arange(int(SR*1.05))/SR; at_(np.sin(2*np.pi*np.cumsum(620+420*np.sin(np.pi*u/1.05)**2)/SR)*np.minimum(1, u/.3)*np.minimum(1, (1.05-u)/.1), 452.66, .10)
 fade = np.minimum(1, t/.05)*np.minimum(1, (D-t)/.25); out *= fade[:, None]; out = np.tanh(out*1.15); out *= .80/np.abs(out).max()
 w = wave.open(os.path.join(os.path.dirname(__file__), "..", "assets", "build", "music.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes()); w.close()
