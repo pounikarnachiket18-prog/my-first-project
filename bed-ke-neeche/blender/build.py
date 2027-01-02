@@ -7,5 +7,5 @@ for w in sys.argv[1:]:
         ch.build(cast2.people.CAST[w])
         for o in [o for o in bpy.data.objects if o.name.endswith("_shoes")]: bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (o.matrix_world@v.co).z > .125], context='VERTS'); bm.to_mesh(o.data); bm.free()
         n = "chr_"+w
-    else: import rooms; getattr(rooms, w)(); n = w
+    else: import rooms, thana; (getattr(rooms, w, None) or getattr(thana, w))(); n = w
     bpy.ops.wm.save_as_mainfile(filepath=f"{base.B}/{n}.blend", compress=False); print("SAVED", n, flush=True)

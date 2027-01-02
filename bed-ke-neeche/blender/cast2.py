@@ -63,4 +63,4 @@ def guard_wardrobe(ctx):
 def guard_groom(ctx):
     sp = ctx["sp"]; M.cloth(ctx["N"]+"_cap", "#18223a", "plain", rough=.8); M.cloth(ctx["N"]+"_capband", "#8a1c22", "plain"); short_hair(ctx, n=20000, part=.03, length=.026, side=.012, vol=.3, recede=.3, hl=.052, wave=.05); hm = M.hairmat(ctx["N"]+"_brow", "#8a847c", "#b5afa6", .7); brows(ctx, hm, n=560, thick=.0066, length=.013, arch=.3); facial_hair(ctx, "moustache", hm, n=6000, length=.0130, rad=.00020); peaked_cap(ctx)
 GUARD = dict(INSPECTOR, name="Guard", macro=dict(gender=1.0, age=.80, muscle=.48, weight=.56, proportions=.60, height=.56), stars=0, wrinkle=.6, grey=.7, hair="#6e6962", hair_tip="#a8a29a", skin="#7d5a3e", wardrobe=guard_wardrobe, groom=guard_groom)
-people.CAST.update(RIYA=RIYA, MUMMY=MUMMY, CHOR=CHOR, SAAYA=SAAYA, GUARD=GUARD)
+people.CAST.update(RIYA=RIYA, MUMMY=MUMMY, CHOR=CHOR, SAAYA=SAAYA, GUARD=GUARD, INSPECTOR=people.INSPECTOR, CONSTABLE=people.CONSTABLE)

@@ -21,9 +21,16 @@ C = """0 1|*Ek second* Mummy,
 18.9 19.9|Haan Mummy.
 20.3 20.95|Maine...
 20.95 22.4|*dawai le li.*
-22.7 23|*Main police*
-23 23.9|bula rahi hoon!
-23.9 25|Tu phone *mat kaatna.*
+400 401.45|*Beta,* tu ghabra mat!
+401.5 403.25|Main *police* ko phone karti hoon.
+410.55 411.2|*1...*
+411.2 411.85|*1... 0...*
+411.85 412.75|*1... 0... 0*
+431.1 433|Police station, *boliye.*
+440 441.7|Meri beti ghar pe *akeli* hai!
+441.7 443.5|Andar koi *aadmi ghus aaya* hai!
+450 451|Ghabraiye mat.
+451 452.25|*Gaadi nikaalo!*
 25.3 25.8|/Darwaza
 25.8 26.9|/*paanch kadam* par hai.
 27 27.9|/*Bhaagun?*
@@ -75,12 +82,12 @@ def burn(im, T):
                 for i, q in enumerate(seg): d.text((qx, ov.height/2), q, font=f, anchor="lm", fill=((255, 214, 51) if i % 2 else (255, 255, 255)) if n else (0, 0, 0), stroke_width=0 if n else st, stroke_fill=(0, 0, 0)); qx += f.getlength(q)
             ov = ov.resize((W, ov.height//S), Image.LANCZOS); ov.putalpha(ov.getchannel("A").point(lambda v: int(v*(.5+.5*k)))); im.paste(ov, (0, round(H*.73-ov.height/2)), ov)
     return im
-CUT = 62*24      # the split screen goes in here and lasts 2.5 s, then 2.5 s of mummy panicking
+from edl import SEG, SPLIT
 def split(a, b, t):
     """mummy above, riya below; the halves slam in from either side"""
     W, H = a.size; h = H//2; u = 1-(1-min(1, (t+.04)/.20))**3; im = Image.new("RGB", (W, H)); y = round(H*.16); x = round(W*(1-u)); im.paste(a.crop((0, y, W, y+h)), (-x, 0)); y = round(H*.135); im.paste(b.crop((0, y, W, y+h)), (x, h)); g = max(2, round(H*.0035)); ImageDraw.Draw(im).rectangle((0, h-g, W, h+g), fill=(255, 214, 51)); return im
 if __name__ == "__main__":
     src, dst, step, W = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]); os.makedirs(dst, exist_ok=True)
     H = round(W*16/9/2)*2; P_ = {int(os.path.basename(p)[:5]): p for p in glob.glob(src+"/*.jpg")}; rd = lambda k: Image.open(P_[k]).convert("RGB").resize((W, H), Image.LANCZOS)
-    order = [k for k in sorted(P_) if k < CUT]+[k for k in sorted(P_) if 2400 <= k < 2460]+[k for k in sorted(P_) if 7200 <= k < 7260]+[k for k in sorted(P_) if CUT <= k < 2400]
-    for i, k in enumerate(order): (split(rd(k), rd(k+2400), (k-2400)/24) if 2400 <= k < 2460 else burn(rd(k), k/24)).save(f"{dst}/{i:05d}.jpg", quality=95)
+    order = [k for a, b in SEG for k in sorted(P_) if a <= k < b]
+    for i, k in enumerate(order): (split(rd(k), rd(k+2400), (k-2400)/24) if SPLIT[0] <= k < SPLIT[1] else burn(rd(k), k/24)).save(f"{dst}/{i:05d}.jpg", quality=95)
