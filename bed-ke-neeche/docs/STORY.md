@@ -1,7 +1,7 @@
 # बेड के नीचे — remake of the user's reference reel, 70.2 s, 9:16
 Same story, shot order, timing and captions as the reference; new cast, own sets, no marks of the reference channel.
 `script.json`: id, speaker (R Riya, M Mummy), start in the reference, line. Recordings go in `voiceover/riya.mp3`, `voiceover/mummy.mp3`.
-Code line changed at the user's request: "बिल्ली दूध पी गई" means someone is in the house; at the end "दूसरी बिल्ली भी आ गई है" means a second one.
+Code line changed at the user's request: "मैंने दवाई ले ली" means someone is in the house; at the end "दूसरी दवाई भी यहीं रखी है" means a second one.
 Added at the user's request: the guard's angle, under Mummy's line at 52 s (he sees two men walk in at the gate).
 
 Reference cuts (s): 1.1 2.7 3.6 5.3 9.5 11.2 12.0 13.1 15.4 22.7 25.2 27.0 29.3 32.0 34.4 36.2 38.4 39.3 40.0 40.5 41.3 42.8 46.0 48.8 50.2 54.7 62.0 63.8 65.3 67.3
