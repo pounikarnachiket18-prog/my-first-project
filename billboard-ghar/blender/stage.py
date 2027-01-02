@@ -134,7 +134,7 @@ def water():
     # the runnel from the tarp into the tank, and the shower itself (long columns of drops that scroll; the shader clips them)
     m = MB(); m.tube([(x+.03*math.sin(i), .02*math.cos(i*1.7), 12.95-.07*i) for i in range(10)], [.05, .04, .035, .035, .03, .035, .03, .035, .03, .04], M['water'], 8); put('runnel', m.obj('runnel'))
     r = np.random.default_rng(4); m = MB()
-    for i in range(1500): a, d = r.uniform(0, 6.28), .035+.20*r.random()**.6; z = r.uniform(0, 10.); px, py = x+.62+d*math.cos(a)*.62, d*math.sin(a); L = r.uniform(.05, .16); w = r.uniform(.0035, .007); m.cyl((px, py, z), (px, py, z+L), w, M['showerdrop'], 4, w*.5, False)
+    for i in range(1500): a, d = r.uniform(0, 6.28), .035+.27*r.random()**.6; z = r.uniform(0, 10.); px, py = x+.62+d*math.cos(a), d*math.sin(a); L = r.uniform(.05, .16); w = r.uniform(.0016, .0034); m.cyl((px, py, z), (px, py, z+L), w, M['showerdrop'], 4, w*.5, False)
     put('shower', m.obj('shower'))
 def rain():
     r = np.random.default_rng(6)
@@ -238,7 +238,7 @@ def extra_mats():
         if clip: k = s.math('MULTIPLY', a, clip(s, p))
         sh = s.n('ShaderNodeMixShader', {0: k, 1: s.n('ShaderNodeBsdfTransparent').outputs[0], 2: s.n('ShaderNodeEmission', {0: (.80, .90, 1., 1), 1: em_}).outputs[0]}); M[name] = s.out(sh.outputs[0], False); return s
     z = lambda lo, hi: (lambda s, p: s.math('MULTIPLY', s.math('GREATER_THAN', p.outputs[2], lo), s.math('LESS_THAN', p.outputs[2], hi)))
-    drop('showerdrop', .62, .95, z(FL, 10.88)); drop('rainin', .42, .85, z(FL, 20.)); ins = lambda s, p: s.math('SUBTRACT', 1, s.math('MULTIPLY', s.math('LESS_THAN', s.math('ABSOLUTE', p.outputs[1]), 1.75), s.math('LESS_THAN', s.math('ABSOLUTE', p.outputs[0]), 5.2))); drop('rainout', .30, .80, ins)
+    drop('showerdrop', .50, .62, z(FL, 10.88)); drop('rainin', .42, .85, z(FL, 20.)); ins = lambda s, p: s.math('SUBTRACT', 1, s.math('MULTIPLY', s.math('LESS_THAN', s.math('ABSOLUTE', p.outputs[1]), 1.75), s.math('LESS_THAN', s.math('ABSOLUTE', p.outputs[0]), 5.2))); drop('rainout', .30, .80, ins)
     s = Sh('dust'); lw = s.n('ShaderNodeLayerWeight', {0: .35}).outputs[1]; oi = s.n('ShaderNodeObjectInfo').outputs['Alpha']; k = s.math('MULTIPLY', s.math('MULTIPLY', s.smooth(lw, .95, .25), s.smooth(s.noise(s.objco(), 1.6, 3), .25, .6)), oi); M['dust'] = s.out(s.n('ShaderNodeMixShader', {0: k, 1: s.n('ShaderNodeBsdfTransparent').outputs[0], 2: s.n('ShaderNodeBsdfDiffuse', {0: (.66, .47, .33, 1)}).outputs[0]}).outputs[0], False)
 def lights(sc):
     """lamps that exist only at night or inside the home"""
