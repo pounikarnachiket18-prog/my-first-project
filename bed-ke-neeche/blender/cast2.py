@@ -63,4 +63,19 @@ def guard_wardrobe(ctx):
 def guard_groom(ctx):
     sp = ctx["sp"]; M.cloth(ctx["N"]+"_cap", "#18223a", "plain", rough=.8); M.cloth(ctx["N"]+"_capband", "#8a1c22", "plain"); short_hair(ctx, n=20000, part=.03, length=.026, side=.012, vol=.3, recede=.3, hl=.052, wave=.05); hm = M.hairmat(ctx["N"]+"_brow", "#8a847c", "#b5afa6", .7); brows(ctx, hm, n=560, thick=.0066, length=.013, arch=.3); facial_hair(ctx, "moustache", hm, n=6000, length=.0130, rad=.00020); peaked_cap(ctx)
 GUARD = dict(INSPECTOR, name="Guard", macro=dict(gender=1.0, age=.80, muscle=.48, weight=.56, proportions=.60, height=.56), stars=0, wrinkle=.6, grey=.7, hair="#6e6962", hair_tip="#a8a29a", skin="#7d5a3e", wardrobe=guard_wardrobe, groom=guard_groom)
-people.CAST.update(RIYA=RIYA, MUMMY=MUMMY, CHOR=CHOR, SAAYA=SAAYA, GUARD=GUARD, INSPECTOR=people.INSPECTOR, CONSTABLE=people.CONSTABLE)
+def kaidi_wardrobe(ctx):
+    """lock-up uniform: off-white with dark stripes; the stripes are stored on the cloth so they move with it"""
+    o = wear(ctx, "shirt", M.simple(ctx["N"]+"_tmp", (.5, .5, .5), .8)); me = o.data; a = me.attributes.new("sx", 'FLOAT', 'POINT'); hz = ctx["hipz"]; cs = coords(me); a.data.foreach_set("value", [abs(c[0]) if c[2] > hz+.04 or abs(c[0]) > .24 else abs(abs(c[0])-.10) for c in cs])
+    m, nt, b = M.new(ctx["N"]+"_stripe"); at = M.N(nt, 'ShaderNodeAttribute'); at.attribute_name = "sx"; w = M.N(nt, 'ShaderNodeMath'); w.operation = 'MULTIPLY'; w.inputs[1].default_value = 1/.046; f = M.N(nt, 'ShaderNodeMath'); f.operation = 'FRACT'; r = M.N(nt, 'ShaderNodeValToRGB'); r.color_ramp.interpolation = 'CONSTANT'; r.color_ramp.elements[0].color = (*M.srgb("#ddd6c2")[:3], 1); r.color_ramp.elements[1].position = .64; r.color_ramp.elements[1].color = (*M.srgb("#2a3348")[:3], 1)
+    nt.links.new(at.outputs['Fac'], w.inputs[0]); nt.links.new(w.outputs[0], f.inputs[0]); nt.links.new(f.outputs[0], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .92; me.materials.clear(); me.materials.append(m); _rco(ctx)
+def kaidi_groom(kind):
+    def g(ctx):
+        sp = ctx["sp"]; hm = M.hairmat(ctx["N"]+"_brow", sp["hair"], sp["hair"], sp["grey"])
+        if kind == "b": short_hair(ctx, n=15000, part=0, length=.012, side=.006, vol=.2, recede=.7, hl=.052, seed=5); facial_hair(ctx, "moustache", hm, n=5200, length=.0125, rad=.00019)
+        else: short_hair(ctx, n=32000, part=.02, length=.050 if kind == "a" else .040, side=.022, vol=.9, back=.9, recede=.25, hl=.052, wave=.3, seed=31 if kind == "a" else 44, stick=.4); facial_hair(ctx, "beard", hm, n=9000 if kind == "a" else 14000, length=.0035 if kind == "a" else .012, rad=.00016)
+        brows(ctx, hm, n=640, thick=.0066, length=.012, arch=.3)
+    return g
+KA = dict(people.CONSTABLE, name="Kaidia", macro=dict(gender=1.0, age=.45, muscle=.48, weight=.38, proportions=.66, height=.60), skin="#85603f", wardrobe=kaidi_wardrobe, groom=kaidi_groom("a"))
+KB = dict(people.INSPECTOR, name="Kaidib", macro=dict(gender=1.0, age=.58, muscle=.55, weight=.78, proportions=.45, height=.50), face={"head/head-round": .7, "cheek/l-cheek-volume-incr": .5, "nose/nose-scale-horiz-incr": .4, "neck/neck-scale-horiz-incr": .5}, skin="#6f4c33", wrinkle=.1, grey=0, stars=0, wardrobe=kaidi_wardrobe, groom=kaidi_groom("b"))
+KC = dict(people.INSPECTOR, name="Kaidic", macro=dict(gender=1.0, age=.82, muscle=.42, weight=.40, proportions=.60, height=.56), face={"head/head-oval": .5, "nose/nose-hump-incr": .4, "cheek/l-cheek-bones-incr": .5}, skin="#936b4b", wrinkle=.6, grey=.7, hair="#6e6962", hair_tip="#a8a29a", stars=0, wardrobe=kaidi_wardrobe, groom=kaidi_groom("c"))
+people.CAST.update(KAIDIA=KA, KAIDIB=KB, KAIDIC=KC, RIYA=RIYA, MUMMY=MUMMY, CHOR=CHOR, SAAYA=SAAYA, GUARD=GUARD, INSPECTOR=people.INSPECTOR, CONSTABLE=people.CONSTABLE)

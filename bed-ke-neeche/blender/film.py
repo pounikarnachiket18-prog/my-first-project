@@ -204,23 +204,33 @@ def p3(A, t, d, T):
     beacon(T); c = A["Constable"]; stand(c, (-1.12, -1.55, .20), .15+.1*ss(.6, 1.4, t), 0); c.look(V((lerp(-2., 1.2, ss(.5, 1.5, t)), -6, 1.5)), .7); c.mix({"stern": .3}, {}, blink(T)); c.hand("R", (-1.42, -1.72, 1.22), (.1, -.4, 1), (-1, 0, .1), 60, elbow=(-.8, .2, -.6)); box("TMP_lt", (-1.40, -1.80, 1.0), (.028, .028, 1.6), M.simple("tlathi", M.srgb("#a87843"), .6), .008); u = ss(0, d, t); return dict(cam=lp((-.50, -9.4, 1.25), (-.35, -8.3, 1.35), u), at=lp((.28, 0, 2.35), (.22, 0, 2.25), u), lens=27, f=11, focus=(0, -1.5, 1.5), ev=.7)
 def insp(A, T, ex, at, roll=0, lean=4, up=0.): i = A["Inspector"]; (stand(i, (0, .62-.06*up, 0), 0, 6*up+3) if up >= 1 else sit(i, (0, .66, 0), 0, seat=.50, lean=lean, feet=-.30)); i.look(V(at), .8, roll=roll+wob(T, 4, 1.), gaze=V(at)); i.mix(ex, talk("P", T), blink(T, 3)); return i
 PH = V((.43, .10, .752))
-@sh(430., 434., "kamra", ("INSPECTOR", "CONSTABLE"))
+K3 = ("KAIDIA", "KAIDIB", "KAIDIC")
+def kaidi(A, T, u=0., turn=0., far=False):
+    """three men at the bars; u = how shocked they are"""
+    for j, (n, x, y, lag) in enumerate((("Kaidia", -1.565, 2.20, 0.), ("Kaidib", -1.22, 2.27, .07), ("Kaidic", -.85, 2.20, .03))):
+        a = A[n]; stand(a, (x, y-.03*u, 0), (.10, 0, -.10)[j], 2+4*u+wob(T, j, .6)); w = (-1.05, .3, 1.5); o = (-1.22 if j != 1 else (-.8 if turn > 0 else -1.5)); a.look(lp(V((w[0]+.5*(j-1), w[1], w[2]-.35*(1-u))), V((o, 1.9+.25*(j == 1), 1.52)), turn*.75), .75, roll=(6, -4, 5)[j]*(1-u)+wob(T, j+9, 1.5)); a.mix({"shock": 1.1*u, "fear": .35*u, "nervous": .25*(1-u)}, {("O", "A", "a")[j]: (.85, .75, .6)[j]*u}, (1-u)*max(blink(T, j), .45 if j == 2 else .15)*(u < .5))
+        for S, sg in (("L", 1), ("R", -1)): bx = -1.85+.126*round((x+sg*.15+1.85)/.126); a.hand(S, (bx+sg*.030, 1.975, (1.27, 1.25, 1.30)[j]+.03*sg+.05*u), (-sg*.45, -.9, .25), (sg*.9, -.35, .2), 74, elbow=(sg*.7, .5, -.8), thumb=40)
+@sh(460., 461.75, "kamra", K3)
+def p7(A, t, d, T):
+    """the men in the lock-up hear it too"""
+    u = ss(.28, .48, t); kaidi(A, T, u, ss(1.05, 1.3, t)); k = ss(.22, .50, t)*.6+.4*t/d; return hand_cam(dict(cam=lp((-1.12, .42, 1.50), (-1.18, .66, 1.50), k), at=(-1.20, 2.1, 1.50), lens=38, f=6, focus=(-1.22, 2.15, 1.5), ev=.75), T, .003+.008*u*(1-ss(.5, 1., t)))
+@sh(430., 434., "kamra", ("INSPECTOR", "CONSTABLE", *K3))
 def p4(A, t, d, T):
     """the phone rings; he picks it up"""
-    k = ss(.50, .95, t); w, hs = landline(PH, .15, "#a8231c"); shake = .0025*math.sin(t*140)*(t < .42); i = insp(A, T, {"stern": .35, "suspicious": .35*ss(1.8, 2.6, t)}, lp((.43, -.1, .9), (-.25, -2., 1.3), ss(.55, 1.05, t)), lean=6-3*k); C = cradle(w); to_ear(i, "L", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); E = hs.matrix_world.copy()
+    kaidi(A, T); k = ss(.50, .95, t); w, hs = landline(PH, .15, "#a8231c"); shake = .0025*math.sin(t*140)*(t < .42); i = insp(A, T, {"stern": .35, "suspicious": .35*ss(1.8, 2.6, t)}, lp((.43, -.1, .9), (-.25, -2., 1.3), ss(.55, 1.05, t)), lean=6-3*k); C = cradle(w); to_ear(i, "L", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); E = hs.matrix_world.copy()
     if k < 1: q = C.to_quaternion().slerp(E.to_quaternion(), k); p = C.translation.lerp(E.translation, k)+V((.05, -.10, .06))*math.sin(math.pi*k); hs.matrix_world = Matrix.Translation(p+V((shake, 0, abs(shake))))@q.to_matrix().to_4x4(); g = ss(0, .42, t); wr = p+V((.02, .09, .075)); hh = V((.34, .16, .80)).lerp(wr, g); i.hand("L", hh.lerp(E.translation+V((.05, .02, -.03)), ss(.6, 1, k)), lp((-.1, -1, -.25), (-.1, -.2, .9), ss(.4, 1, k)), lp((0, .1, 1), (.9, .3, .1), ss(.4, 1, k)), 20+26*g, elbow=(.9, .2, -.6))
     cord(w@V((-.095, .09, .02)), hs.matrix_world@V((0, .01, -.10)), "#a8231c", .05); i.hand("R", (-.22, -.02, .775), (.2, -1, -.03), UP, 14, elbow=(-.9, .2, -.5)); c = A["Constable"]; stand(c, (1.02, 1.28, 0), -.5, 4); c.look(V((.9, .7, 1.1)) if t < .9 else V((0, .6, 1.3)), .7); c.mix({}, {}, blink(T, 5)); box("TMP_fl", (.90, 1.0, 1.16), (.24, .02, .32), M.simple("cfl", M.srgb("#b98a55"), .8), .003).rotation_euler = (-.9, 0, -.4); c.hand("L", (1.06, 1.02, 1.08), (-.6, -1, .2), (.6, -.2, -.6), 30); c.hand("R", (.80, 1.16, 1.06), (.6, -.9, .2), (-.6, -.2, -.6), 30)
-    e = i.eyes(); u = ss(0, d, t); return hand_cam(dict(cam=lp((-.30, -2.05, 1.50), (-.20, -1.60, 1.40), u), at=lp((.10, .5, 1.22), (.08, .6, 1.20), u), lens=lerp(31, 38, u), f=7, focus=e, ev=.45), T, .004)
+    e = i.eyes(); u = ss(0, d, t); return hand_cam(dict(cam=lp((-.30, -2.05, 1.50), (-.20, -1.60, 1.40), u), at=lp((-.14, .5, 1.24), (-.12, .6, 1.22), u), lens=lerp(28, 33, u), f=7, focus=e, ev=.45), T, .004)
 @sh(440., 443.5, "mother", ("MUMMY",))
 def p5(A, t, d, T):
     """handset at one ear, riya's call held against her heart"""
     m = A["Mummy"]; stand(m, (.02*math.sin(t*2.6), .25, 0), .10+.05*math.sin(t*2.1), 5+wob(T, 1, 1.2)); k = ss(1.5, 1.8, t); m.look(V((.35-.45*k, -1.5, 1.32+.08*k)), .8, roll=4*math.sin(t*2.7)+wob(T, 4, 1.5), gaze=V((.5-.6*k, -1.5, 1.2+.2*k))); m.mix({"fear": .75, "pleading": .85}, talk("M", T), blink(T, 1)); hs = handset(); to_ear(m, "R", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); cord(hs.matrix_world@V((0, .01, -.10)), (-.05, -.20, .78), sag=.04)
     p = V((.10, -.045, 1.16+.004*math.sin(T*17))); o = tphone("TMP_p2", "#1d3f6e"); o.matrix_world = Matrix.Translation(p)@Matrix.Rotation(.25, 4, 'Y')@Matrix.Rotation(-.12, 4, 'X')@Matrix.Rotation(math.pi, 4, 'Z'); m.hand("L", p+V((.085, -.035, -.055)), (-.8, -.25, .55), (.15, -1, .15), 30, elbow=(.9, -.1, -.7), thumb=14); return hand_cam(mc(m, (-.06, -1.34, 1.42), (-.06, -1.05, 1.43), ss(0, d, t), 42, -.10), T*1.5, .010)
-@sh(450., 453.75, "kamra", ("INSPECTOR", "CONSTABLE"))
+@sh(450., 453.75, "kamra", ("INSPECTOR", "CONSTABLE", *K3))
 def p6(A, t, d, T):
     """he is on his feet: gaadi nikaalo"""
-    k = ss(1.48, 1.72, t); w, hs = landline(PH, .15, "#a8231c"); i = insp(A, T, {"stern": .75, "angry": .25*k}, lp((-.15, -2., 1.55), (.7, -1.2, 1.5), k), up=1); to_ear(i, "L", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); cord(w@V((-.095, .09, .02)), hs.matrix_world@V((0, .01, -.10)), "#a8231c", .05); i.hand("R", V((-.24, .05, .80)).lerp(V((-.20, .18, 1.30)), k), lp((.1, -1, 0), (.55, -.85, .12), k), lp((0, 0, 1), (-.3, 0, 1), k), 12+45*k, elbow=(-.9, -.1, -.5), index=6)
-    c = A["Constable"]; g = ss(2.65, 3.7, t); stand(c, (1.02+.85*g, 1.20-.35*g, 0), -.5+1.9*ss(2.4, 2.75, t), 4+6*g); step(c, g*1.3, .34 if g > 0 else .0); c.look(V((0, .6, 1.5)) if t < 2.45 else V((3, 0, 1.5)), .5+.3*ss(1.6, 1.85, t)); c.mix({"stern": .4, "shock": .5*ss(1.7, 1.85, t)}, {}, 0); e = i.eyes(); u = ss(0, d, t); return hand_cam(dict(cam=lp((-.42, -1.75, 1.50), (-.34, -1.50, 1.52), u), at=(.14, .6, 1.40), lens=35, f=7, focus=e, ev=.45), T, .007)
+    kaidi(A, T, ss(1.72, 1.95, t)); k = ss(1.48, 1.72, t); w, hs = landline(PH, .15, "#a8231c"); i = insp(A, T, {"stern": .75, "angry": .25*k}, lp((-.15, -2., 1.55), (.7, -1.2, 1.5), k), up=1); to_ear(i, "L", hs, off=.100, d=.012, w=(.052, .022, -.030), curl=50); cord(w@V((-.095, .09, .02)), hs.matrix_world@V((0, .01, -.10)), "#a8231c", .05); i.hand("R", V((-.24, .05, .80)).lerp(V((-.20, .18, 1.30)), k), lp((.1, -1, 0), (.55, -.85, .12), k), lp((0, 0, 1), (-.3, 0, 1), k), 12+45*k, elbow=(-.9, -.1, -.5), index=6)
+    c = A["Constable"]; g = ss(2.65, 3.7, t); stand(c, (1.02+.85*g, 1.20-.35*g, 0), -.5+1.9*ss(2.4, 2.75, t), 4+6*g); step(c, g*1.3, .34 if g > 0 else .0); c.look(V((0, .6, 1.5)) if t < 2.45 else V((3, 0, 1.5)), .5+.3*ss(1.6, 1.85, t)); c.mix({"stern": .4, "shock": .5*ss(1.7, 1.85, t)}, {}, 0); e = i.eyes(); u = ss(0, d, t); return hand_cam(dict(cam=lp((-.42, -1.75, 1.50), (-.34, -1.50, 1.52), u), at=(-.06, .6, 1.40), lens=30, f=7, focus=e, ev=.45), T, .007)
 F.sort(key=lambda q: q[1])
 if __name__ == "__main__":
     ids, pc, spp, stp, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), sys.argv[5]; os.makedirs(out, exist_ok=True); cur = None
