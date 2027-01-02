@@ -1,5 +1,6 @@
 """film.py SHOT,SHOT|all scale% spp step out : every shot of the film on the reference timing (24 fps).
 Mouths follow LINES (speaker, start, end); replace those times with the recorded voices later."""
+import json
 import shots as X
 from shots import *
 from base import IMG
@@ -12,7 +13,17 @@ lp = lambda a, b, u: V(a).lerp(V(b), u)
 def wob(t, s=0., a=1.): return a*(math.sin(t*1.7+s*3.1)+.6*math.sin(t*2.9+s*5.3)+.3*math.sin(t*5.1+s))/1.9
 def blink(t, s=0.):
     c = (t+s*1.37) % 2.9; return max(0., 1-abs(c-.10)/.085) if c < .2 else 0.
+LIPS = json.load(open(os.path.join(base.B, "lips.json"))) if os.path.exists(os.path.join(base.B, "lips.json")) else {}
 def talk(who, T):
+    """mouth from the recorded voice (tools/voice.py); without a recording, from LINES"""
+    if who in LIPS:
+        m = {}
+        for a, b, K in LIPS[who]:
+            if a-.06 <= T <= b+.10:
+                for o, w in ((-1, .22), (0, .56), (1, .22)):
+                    i = int((T-a)*24+.5)+o
+                    if 0 <= i < len(K) and K[i][1]: m[K[i][0]] = m.get(K[i][0], 0)+w*K[i][1]*.95
+        return m
     for w, a, b in LINES:
         if w == who and a <= T <= b:
             u = (T-a)*5.6; k = int(u); f = u-k; seq = "AaEAIaOaEaAIOaE"; e = math.sin(math.pi*f)**.7*min(1, (T-a)*9, (b-T)*9); return {seq[(k*7+int(a*3)) % len(seq)]: .95*e, "a": .15*min(1, (b-T)*9)}

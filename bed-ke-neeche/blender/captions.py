@@ -1,72 +1,74 @@
 """captions.py frames_dir out_dir step W : burns the captions in the style and timing of the reference (* = yellow, / = italic thought)."""
 import sys, os, glob
 from PIL import Image, ImageDraw, ImageFont
-C = """0 1|*Ek second* Mummy,
-1 2|phone *bed ke neeche*
-2 2.6|gir gaya.
-3.6 5|Haan, *mil gaya.*
-5.5 6|/Par
-6 7.3|/phone...
-7.3 8.4|/*khud* mere haath mein
-8.4 9.1|/kaise aaya?
+C = """0 1.45|*Ek second* Mummy,
+1.5 2.35|phone *bed ke neeche*
+2.35 3.1|gir gaya.
+3.7 5.2|Haan, *mil gaya.*
+5.5 5.75|/Par
+5.75 6.8|/phone...
+6.85 7.72|/*khud* mere haath mein
+7.72 8.9|/kaise aaya?
 9.6 10.3|Riya?
-10.3 11.2|Chup kyun ho gayi?
-13.1 13.9|Beta...
-13.9 14.4|ghar mein
-14.4 15.2|*koi hai* kya?
-15.4 15.9|Agar koi hai,
-15.9 16.9|toh bas itna bol.
-17 17.4|"Mummy,
-17.4 18.4|*maine dawai le li."*
-18.9 19.9|Haan Mummy.
-20.3 20.95|Maine...
+10.35 11.2|Chup kyun ho gayi?
+13.1 14.2|Beta...
+14.2 14.65|ghar mein
+14.65 15.38|*koi hai* kya?
+15.4 16.25|Agar koi hai,
+16.25 17.1|toh bas itna bol.
+17.15 17.75|"Mummy,
+17.75 19.15|*maine dawai le li."*
+19.25 20.4|Haan Mummy.
+20.55 20.95|Maine...
 20.95 22.4|*dawai le li.*
 400 401.45|*Beta,* tu ghabra mat!
-401.5 403.25|Main *police* ko phone karti hoon.
+401.75 403.25|Main *police* ko phone karti hoon.
 410.55 411.2|*1...*
 411.2 411.85|*1... 0...*
 411.85 412.75|*1... 0... 0*
-431.1 433|Police station, *boliye.*
+431.1 431.9|Police station, *bola...*
+431.9 433|Haan, *boliye.*
 440 441.7|Meri beti ghar pe *akeli* hai!
-441.7 443.5|Andar koi *aadmi ghus aaya* hai!
-450 451|Ghabraiye mat.
-451 452.25|*Gaadi nikaalo!*
+441.9 443.5|Andar koi *aadmi ghus aaya* hai!
+450 451|Ghabraiye mat, hum aa rahe hain.
+451 451.5|*Ae Pandey!*
+451.5 452.25|*Gaadi kaadh, lavkar!*
 25.3 25.8|/Darwaza
 25.8 26.9|/*paanch kadam* par hai.
 27 27.9|/*Bhaagun?*
 27.9 29.2|/Ya *baithi rahun?*
 29.3 30.3|*Bhaagna mat!*
-30.3 30.8|Bol,
-30.8 31.3|*paani peene*
-31.3 31.9|ja rahi hoon.
-32.3 32.9|Mummy, main...
-32.9 33.7|*paani pee kar*
-33.7 34.4|aati hoon.
+30.15 30.65|Bol,
+30.65 31.3|*paani peene*
+31.3 32.02|ja rahi hoon.
+32.05 33.4|Mummy, main...
+33.4 34|*paani pee kar*
+34 34.9|aati hoon.
 36.3 37.3|/*Ek.*
 37.3 38.3|/*Do.*
 38.4 39.3|/*Teen.*
 39.3 40|/*Chaar.*
-40.4 41.3|*Paanch!*
+40.2 41.3|*Paanch!*
 43 43.9|*Mummy!*
 43.9 44.9|Maine use andar
 44.9 45.9|*band kar diya!*
 46 47.4|*Shabash* meri bachchi!
-47.5 48.4|*Police* pahunch
-48.4 48.9|rahi hai.
+47.4 47.95|*Police* pahunch
+47.95 48.8|rahi hai.
 50.9 51.9|Riya...
-52 52.8|*guard* ne
-52.8 53.4|*do logon* ko
-53.4 54.7|andar jaate dekha tha.
+52 52.75|*guard* ne
+52.75 53.35|*do logon* ko
+53.35 54.7|andar jaate dekha tha.
 56.5 57.1|Riya?
 57.9 58.9|Mummy...
-59.3 60.3|*doosri dawai* bhi...
+59.2 60.3|*doosri dawai* bhi...
 60.3 61.7|*yahin rakhi hai.*
 62 63.8|/Ek *darwaze ke peeche,*
 64 65.2|/ek *mere peeche.*
 65.5 66.4|/Ab main...
-66.4 67.2|/*jaaun kahan?*
-67.5 68.4|*Part 2* dekhna hai?
-68.4 70.2|Toh *follow* kar lo.
+66.25 67.3|/*jaaun kahan?*
+67.42 68.55|*Part 2* dekhna hai?
+68.6 70.2|Toh *follow* kar lo.
 300.1 300.7|*Riya!*
 300.7 301.35|*Riya!*
 301.35 302.5|Kuch toh *bol beta!*"""
