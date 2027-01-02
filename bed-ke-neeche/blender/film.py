@@ -91,10 +91,11 @@ def rb(A, t, T, ex, at, gz=None, roll=-3, hold=True, lean=3, face=0.):
     if hold: tear(r)
     return r
 def cu(r, a, b, u, lens=42, dz=-.07, **k): e = V((-.01, .22, 1.34)); e = r.eyes() if r else e; return dict(cam=lp(a, b, u), at=(e.x*.6-.03, e.y, e.z*.6+1.335*.4+dz), lens=lens, f=2.8, focus=e, ev=.35, **k)
-@sh(610., 612.3, "bedroom", ("RIYA",))
+SLIP = 1.95
+@sh(610., 612.75, "bedroom", ("RIYA",))
 def o2(A, t, d, T):
     """talking to Mummy before bed; the phone slips out of her hand"""
-    q = t-1.62; g = max(0, q); r = rb(A, t, T, {"warm": .8*(1-ss(1.5, 1.7, t)), "shock": .75*ss(1.62, 1.82, t)}, (-.30, -2., 1.28-.9*ss(1.75, 2.05, t)), (-.3, -2., 1.3) if t < .9 else ((.5, -1.6, 1.2) if t < 1.55 else (-.22, -.5, .6)), roll=-3+2*math.sin(t*2), hold=q < 0)
+    q = t-SLIP; g = max(0, q); r = rb(A, t, T, {"warm": .8*(1-ss(SLIP-.12, SLIP+.08, t)), "shock": .75*ss(SLIP, SLIP+.2, t)}, (-.30, -2., 1.28-.9*ss(SLIP+.13, SLIP+.43, t)), (-.3, -2., 1.3) if t < .9 else ((.5, -1.6, 1.2) if t < SLIP-.07 else (-.22, -.5, .6)), roll=-3+2*math.sin(t*2), hold=q < 0)
     if q >= 0:
         o = tphone(); tear(r); bpy.context.view_layer.update(); M0 = bpy.data.objects["TMP_ph"+r.rig.name[:2]].matrix_world.copy() if "TMP_ph"+r.rig.name[:2] in bpy.data.objects else o.matrix_world.copy(); bpy.data.objects.remove(o); o = bpy.data.objects["TMP_ph"+r.rig.name[:2]]; z = 4.9*g*g; o.matrix_world = Matrix.Translation(M0.to_translation()+V((.16*g, -1.0*g, -z)))@Matrix.Rotation(7*g, 4, V((.7, .4, .2)))@M0.to_3x3().to_4x4(); h = ss(.08, .34, g); r.hand("R", V((-.13, .12, 1.27)).lerp(V((-.25, -.10, 1.10)), h), (-.1, -.9, -.5), (-.5, 0, .9), 10, elbow=(-.9, .1, -.5), thumb=5)
     return hand_cam(cu(r, (-.28, -1.02, 1.34), (-.24, -.98, 1.30), ss(0, d, t), 50, -.07), T)

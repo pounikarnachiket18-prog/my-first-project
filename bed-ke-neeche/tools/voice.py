@@ -12,8 +12,10 @@ L = [("R", 0, 2.92, .05, "", "एक सेकंड मम्मी फ़ो�
      ("R", 18.28, 18.74, 36.35, "t", "एक"), ("R", 18.90, 19.42, 37.35, "t", "दो"), ("R", 19.68, 20.34, 38.40, "t", "तीन"), ("R", 20.64, 21.24, 39.28, "t", "चार"), ("R", 21.46, 22.00, 40.22, "t", "पाँच"), ("R", 22.26, 22.92, 42.95, "", "मम्मी"), ("R", 23.16, 24.90, 44.00, "", "मैंने उसे अंदर बंद कर दिया"), ("M", 18.66, 19.80, 46.05, "", "शाबाश मेरी बच्ची"), ("M", 19.92, 20.92, 47.45, "", "पुलिस पहुँच रही है"),
      ("M", 21.04, 21.76, 50.95, "", "रिया"), ("M", 22.14, 24.55, 51.98, "", "गार्ड ने दो लोगों को अंदर जाते देखा था"), ("M", 24.74, 25.42, 56.50, "p", "रिया"), ("R", 25.38, 25.96, 58.00, "", "मम्मी"), ("R", 26.18, 27.17, 59.25, "", "दूसरी दवाई भी"), ("R", 27.27, 28.36, 60.35, "", "यहीं रखी है"), ("M", 25.64, 26.16, 300.10, "", "रिया"), ("M", 26.52, 27.32, 300.66, "", "रिया"), ("M", 27.48, 28.62, 301.34, "", "कुछ तो बोल बेटा"),
      ("R", 28.38, 29.70, 62.12, "t", "एक दरवाज़े के पीछे"), ("R", 29.96, 31.00, 63.95, "t", "एक मेरे पीछे"), ("R", 31.16, 31.94, 65.45, "t", "अब मैं"), ("R", 31.94, 32.92, 66.28, "t", "जाऊँ कहाँ"), ("R", 33.36, 34.40, 67.45, "", "पार्ट टू देखना है"), ("R", 34.58, 35.62, 68.62, "", "तो फ़ॉलो कर लो")]
-NAME = {"R": "riya", "M": "mummy", "P": "inspector"}
+NAME = {"N": "open1", "R": "riya", "M": "mummy", "P": "inspector"}
 if os.path.exists(R+"/voiceover/inspector_cuts.json"): L += [tuple(q) for q in json.load(open(R+"/voiceover/inspector_cuts.json"))]
+if os.path.exists(R+"/voiceover/opening_cuts.json"): L += [tuple(q) for q in json.load(open(R+"/voiceover/opening_cuts.json"))]      # N = Riya, separate take
+MOUTH = {"N": "R"}
 def load(n): w = wave.open(B+n); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float)/32768; return a.reshape(-1, w.getnchannels())
 def band(x, lo, hi): X = rfft(x); f = rfftfreq(len(x), 1/SR); return irfft(X/(1+(f/hi)**8)*(1-1/(1+(f/max(lo, 1))**6)), len(x))
 VOW = {"ा": "A", "आ": "A", "ि": "I", "ी": "I", "इ": "I", "ई": "I", "े": "E", "ै": "E", "ए": "E", "ो": "O", "ौ": "O", "ु": "O", "ू": "O", "ऊ": "O", "ॉ": "O", "अ": "a"}
@@ -35,7 +37,7 @@ for who, a, b, at, kind, txt in L:
     x = takes[who][int(a*SR):int(b*SR)].copy(); k = int(.012*SR); x[:k] *= np.linspace(0, 1, k); x[-k*2:] *= np.linspace(1, 0, k*2); i = int(out(at)*SR)
     n = SR//24; e = np.array([np.sqrt(np.mean(x[j:j+n]**2)) for j in range(0, max(1, len(x)-n//2), n)]); g = np.clip(e/(np.percentile(e, 92)+1e-9), 0, 1)**.7; v = e > .12*e.max(); c = np.cumsum(v)/max(1, v.sum()); S = syll(txt); T = []
     for f in range(len(e)): p = min(len(S)-1e-4, max(0., (c[f]-.5/max(1, v.sum()))*len(S))); s = S[int(p)]; q = p-int(p); T.append([s[1] if s[1] != "-" else "a", 0. if not v[f] else round(float(g[f]*(.25 if s[0] and q < .35 else 1)*(.35+.65*np.sin(np.pi*min(1, .15+q*.85)))), 3)])
-    lips.setdefault(who, []).append([at, at+(b-a), T])
+    lips.setdefault(MOUTH.get(who, who), []).append([at, at+(b-a), T])
     if kind == "p": x = band(x, 320, 3300)*1.5; x = np.tanh(x*2.2)/2.0
     if kind == "t": x = x*.95
     vo[i:i+len(x)] += x
