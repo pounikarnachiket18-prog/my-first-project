@@ -156,7 +156,7 @@ def s02(sc,nf):
     fh=r.uniform(-.4,.4,n); fh[3:8]=math.pi
     def base(f): t=(f-1)/FPS;u=u0+d*sp*t*~idle; return st(u,v0,.06),STH+np.where(idle,-np.sign(v0)*math.pi/2*-1+fh,np.where(d<0,math.pi,0)),d*u+o,idle
     Crowd(library(.02),who,base)
-    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,150,(150,38),4.6,(1,.84,.62),.8,horizon=((.95,.84,.74),.10)); haze((.80,.78,.80),120,3800)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,150,(150,38),4.6,(1,.84,.62),.8,horizon=((.86,.88,.92),.10)); haze((.68,.77,.88),150,6000)
     camera([(0,st(-168,-14,58),st(-40,0,4)),(.20,st(-122,-3,24),st(-44,0,4)),(.38,st(-96,.6,5.2),st(-66,2.6,2.4)),(.50,st(-87.5,2.35,1.95),st(-83.2,5.0,1.15)),(.70,st(-79.5,2.3,1.85),st(-74.6,4.9,1.2)),(.82,st(-74,1.3,2.4),st(-58,2.4,3.4)),(1,st(-62,0,4.2),st(-6,0,12))],nf,27,mono=True)
 # ---------------------------------------------------------------- 03 - 05 the stairway above Alipiri
 ROOF=[(45,110),(250,300),(600,630),(705,735),(840,890),(1010,1060)]
@@ -170,7 +170,7 @@ def path_set(cx,cy,d0,d1,N=1000,sharp=5.,R=9000,near=260,dens=1.6,wide=2300,gali
     return w,T
 def s03(sc,nf):
     w,T=path_set(6010,-3640,0,760,N=1000,sharp=4.4,near=330); alipiri_gate(w.at(6.)[0]-[0,0,.2],w.at(6.)[1]+math.pi); walkers(w,420,15,750,3,vox=.045)
-    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,150,(140,46),5.8,(1,.9,.74),.6); haze((.74,.80,.88),350,9000)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,150,(140,46),5.8,(1,.9,.74),.6); haze((.66,.78,.90),450,13000)
     a=lambda d,z,l=0.:w.at(np.array([d]),l)[0][0]+V(0,0,z); up=lambda d,e:a(d+e,0)
     camera([(0,a(190,620,-40),up(190,60)),(.4,a(300,390,-20),up(300,60)),(.75,a(430,170,-5),up(430,62)),(1,a(545,62,-4),up(545,46))],nf,30)
 def s04(sc,nf):
@@ -182,13 +182,13 @@ def s04(sc,nf):
     def base(f): t=(f-1)/FPS;dd=d0+sp*t;P=np.array([w.at(np.array([a]),l)[0][0] for a,l in zip(dd,ln)]);tr=.62;k=(dd-430)/tr;P[:,2]=w.at(dd,0)[0][:,2]*.0+w.at(430+(np.floor(k)+ss(.15,.7,k-np.floor(k)))*tr+tr*.5,0)[0][:,2]+.03;return P,w.at(dd)[1],dd*2.05+o,np.zeros(20,bool)
     Crowd(library(.018,.5,'hero'),who,base,'hero'); walkers(w,130,700,980,6,vox=.03,name='far'); walkers(w,16,645,700,9,up=0.,vox=.02,name='down',lib=library(.02,.0,'dn'),edge=.5) if 0 else None
     P,H=w.at(np.array([676.]),-3.1);water_kiosk(P[0]-[0,0,.1],float(H[0])+math.pi/2+.0,'kiosk'); P,H=w.at(np.array([690.]),3.25);board(P[0],float(H[0])+math.pi,'తిరుమల నడక దారి','FOOTPATH TO TIRUMALA')
-    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.4,150,(118,44),5.,(1,.88,.68),.7); haze((.72,.80,.86),60,3200)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.4,150,(118,44),5.,(1,.88,.68),.7); haze((.64,.77,.86),90,5200)
     a=lambda d,l,z:w.at(np.array([d]),l)[0][0]+V(0,0,z)
     camera([(0,a(653.6,-1.1,.62),a(657.0,-.1,.30)),(.26,a(654.0,-1.4,.85),a(658.4,-.1,.55)),(.5,a(654.0,-2.3,2.7),a(660,.0,.9)),(.75,a(651.5,-1.8,5.6),a(664,.0,.8)),(1,a(652.,.6,9.2),a(676,.0,1.2))],nf,28)
 def s05(sc,nf):
     w=way_path();dg=w.near((5582,-3040));p=w.at(dg-190)[0]; print('gali at',dg)
     w,T=path_set(p[0],p[1],dg-620,dg+40,N=1100,sharp=4.6,near=330,wide=2600,seed=30); walkers(w,330,dg-600,dg-5,7,vox=.04)
-    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.3,150,(160,42),4.8,(1,.9,.74),.6,horizon=((.80,.86,.95),.10)); haze((.70,.79,.90),250,5200)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.3,150,(160,42),4.8,(1,.9,.74),.6,horizon=((.80,.86,.95),.10)); haze((.62,.76,.90),350,8500)
     camera([(0,V(p[0]+300,p[1]-330,p[2]-10),V(p[0]-20,p[1]+10,p[2]-10)),(.5,V(p[0]+215,p[1]-235,p[2]+60),V(p[0]-20,p[1]+55,p[2]+12)),(1,V(p[0]+40,p[1]-260,p[2]+150),V(p[0]-50,p[1]+110,p[2]+30))],nf,27)
 # ---------------------------------------------------------------- 06 ghat road
 def ghat(sc,shift=0.):
@@ -203,7 +203,7 @@ def ghat(sc,shift=0.):
         if abs(dd-db)>26:k.append(int(r.choice([0,1,2,3,4,5,6,7,8],p=[.12,.1,.08,.17,.13,.1,.15,.08,.07])));d0.append(dd);v.append(9.)
     tr=Traffic(u,k,d0,v,np.full(len(k),1.95),1,name='tu'); bus_boards(tr,0)
     dd=np.arange(60,1950,70)+r.uniform(-18,18,27); Traffic(dn,r.integers(0,9,27),dd,np.full(27,9.),np.full(27,-1.8),1,name='td')
-    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,170,(205,50),4.8,(1,.93,.82),.55,horizon=((.78,.86,.97),.10)); haze((.68,.78,.92),350,8500)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,170,(205,50),4.8,(1,.93,.82),.55,horizon=((.78,.86,.97),.10)); haze((.60,.75,.92),500,13000)
     print('bus at',db,u.at(db)[0]); return u,db
 def s06(sc,nf):
     u,db=ghat(sc)
@@ -354,7 +354,7 @@ def golden(sunaz=70,el=20,s=5.2): world('kloofendal_48d_partly_cloudy_puresky.hd
 def s11(sc,nf):
     T=tirumala(-330,200,N=1250,sharp=3.9,near=800,sil=math.radians(118),crowd=300,det=520,vox=.045); z=float(T.h(V(SIL[0]),V(SIL[1]))[0])
     L0=forest(T,SIL[0],SIL[1],60,1.5,0,97,rmin=17,avoid=lambda x,y:(lambda a,b:(a>-9)&(a<50)&(np.abs(b)<24))((x-SIL[0])*math.cos(math.radians(208))+(y-SIL[1])*math.sin(math.radians(208)),-(x-SIL[0])*math.sin(math.radians(208))+(y-SIL[1])*math.cos(math.radians(208))),scale=.8)
-    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,200,(158,36),5.2,(1,.80,.56),.8,tint=(1.05,.97,.9),horizon=((.86,.78,.68),.30)); haze((.78,.72,.66),350,7500)
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,200,(158,36),5.2,(1,.80,.56),.8,tint=(.90,.98,1.14),horizon=((.68,.79,.94),.13)); haze((.62,.74,.90),450,12000)
     c,s=math.cos(math.radians(208)),math.sin(math.radians(208)); W=lambda a,b,h:V(SIL[0]+a*c-b*s,SIL[1]+a*s+b*c,z+h)
     camera([(0,W(16,-4,2.5),W(0,.5,4.4)),(.24,W(14.5,-1,3.4),W(0,.3,4.6)),(.40,W(24,4,15),W(-30,0,8)),(.62,V(-600,345,1010),V(-60,40,870)),(1,V(-215,150,912),V(60,10,856))],nf,27,mono=True,clear=1.5)
 def s12a(sc,nf):          # low glide over Swami Pushkarini toward the central mandapam

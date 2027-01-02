@@ -208,7 +208,7 @@ def MAT(name):
     elif name=='emit': m.base(C); m.l(C,m.b.inputs['Emission Color']); m.set(Emission_Strength=1.5)
     elif name=='foliage':
         r=m.n('ShaderNodeObjectInfo').outputs['Random']
-        v=m.mix(r,(.78,.85,.7,1),(1.25,1.12,1.1,1)); m.base(m.mix(1.,C,v,'MULTIPLY')); m.set(Roughness=.65,Specular_IOR_Level=.2)
+        v=m.mix(r,(.62,.96,.46,1),(.84,1.18,.56,1)); m.base(m.mix(1.,C,v,'MULTIPLY')); m.set(Roughness=.65,Specular_IOR_Level=.2)
         # cheap translucency
         tr=m.n('ShaderNodeBsdfTranslucent'); m.l(m.mix(1.,C,(1.3,1.35,.55,1),'MULTIPLY'),tr.inputs[0]); mx=m.n('ShaderNodeMixShader'); mx.inputs[0].default_value=.25
         m.l(m.b.outputs[0],mx.inputs[1]); m.l(tr.outputs[0],mx.inputs[2]); m.l(mx.outputs[0],m.out.inputs[0])
