@@ -4,7 +4,7 @@ from people import *
 import temple
 from temple import tw,wt
 FPS=30
-SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
+SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('sc',156),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
 FULL={'s13':318}            # frames to render when a shot is used in two pieces
 ALIAS={'s13e':('s13',160)}  # s13e = s13 from frame 161 on
 TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
@@ -226,7 +226,7 @@ def s08(sc,nf):
     L1=forest_lib(1)[0]; q=w.at(d+25)[0]; forest(T,q[0],q[1],60,2.,0,60); forest(T,p[0],p[1],300,1.8,1,61,lib=L1,avoid=lambda x,y:np.hypot(x-q[0],y-q[1])<60); forest(T,p[0],p[1],1200,.95,1,62,rmin=300,lib=L1,scale=1.3); forest(T,p[0],p[1],3000,.4,2,63,rmin=1200,scale=1.7)
     walkers(w,64,d+2.5,d+95,12,up=1.,vox=.02,name='n'); walkers(w,120,d+120,550,13,up=.9,vox=.035,name='f')
     r=np.random.default_rng(1);B=boulders();n=70;dd=r.uniform(d-20,d+200,n);sd=r.choice([-1,1],n);P=np.array([w.at(np.array([a]),s*r.uniform(4.,11))[0][0] for a,s in zip(dd,sd)]);P[:,2]=T.h(P[:,0],P[:,1]);scatter('bl',B,P,r.integers(0,6,n),r.uniform(0,6,n),r.uniform(.5,1.8,n))
-    world('sunflowers_puresky.hdr',1.7,60,(75,26),4.6,(1,.82,.58),2.,horizon=((.86,.84,.80),.55)); g=haze((.84,.83,.80),6,480,mist=(p[2]+30,p[2]+130,.55,.012,80))
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,60,(75,30),5.2,(1,.84,.62),2.,horizon=((.80,.87,.95),.35)); g=haze((.80,.86,.92),6,900,mist=(p[2]+30,p[2]+130,.55,.0065,80))
     def mv(sc,*a): g.nodes['mistflow'].inputs[1].default_value=(sc.frame_current*.22,sc.frame_current*.10,-sc.frame_current*.03)
     bpy.app.handlers.frame_change_pre.append(mv)
     a=lambda d,l,z:w.at(np.array([d]),l)[0][0]+V(0,0,z)
@@ -493,3 +493,8 @@ def si1(sc,nf):         # from the plaza through the great doorway; picks up whe
 def si2(sc,nf):         # silver door, pillared hall, golden door, sanctum; a pause before the Lord; then back
     import sanctum,lib; sanctum.build(nf); lib._GROUND[0]=None
     camera([(0,V(41.5,0,1.85),V(30,0,1.75)),(.26,V(19,0,1.95),V(6,0,1.85)),(.44,V(6.2,0,1.95),V(0,0,1.95)),(.56,V(3.75,0,2.02),V(0,0,2.02)),(.76,V(3.10,0,2.12),V(0,0,2.14)),(1,V(21,0,2.1),V(2,0,2.0))],nf,27,mono=True)
+# ---------------------------------------------------------------- the Alipiri check post, before the ghat road (see checkpost.py)
+def sc(sc_,nf):
+    import checkpost as cp; cp.build(nf); q=cp.lp
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',1.45,120,(118,40),4.8,(1,.88,.70),.8,horizon=((.80,.87,.96),.10)); haze((.66,.78,.92),300,9000)
+    camera([(0,q(-118,30,38),q(0,-20,9)),(.24,q(-62,10,15),q(0,-2,6)),(.42,q(-27,.6,3.3),q(-3,2.0,2.3)),(.57,q(-10.5,-.7,2.3),q(-2.2,4.2,1.35)),(.70,q(-3.6,-.5,2.5),q(5,1.6,2.0)),(.82,q(11,0,3.2),q(40,-6,6)),(1,q(33,2,13),q(100,-58,40))],nf,26,mono=True,clear=1.)

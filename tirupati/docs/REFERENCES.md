@@ -33,6 +33,8 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 
 - **Inside the temple and the deity** (`sanctum.py`). Photography is not allowed inside, so this is an **artist's depiction**, labelled as such on screen. The form follows traditional iconography (gold crown, broad Tirunamam, chakra and conch, one hand in blessing and one at the thigh, flower garlands), and the order of silver door, golden door and sanctum follows published descriptions from general knowledge. Hall sizes, carving and decoration are our own. The original brief excluded this; it was added at the user's later request.
 
+- **Alipiri check post** (`checkpost.py`). Position, 75 x 52 m size and angle are the mapped "Toll Gate" footprint. The [13 lanes](https://www.deccanchronicle.com/southern-states/andhra-pradesh/ttd-planning-dedicated-bus-lanes-at-alipiri-to-ease-tirumala-traffic-rush-1955899), [luggage scanning and vehicle checks](https://gotirupati.com/?p=64959) and the nearby [Garuda statue with folded hands](https://www.wikiwand.com/en/articles/Tirumala_ghat_roads) come from published descriptions (search summaries, not site photos). The roof, towers, booths, machines, uniforms, sign wording and the exact place of the Garuda are our own design.
+
 ## Invented
 - **Alipiri bazaar street.** The gopuram is based on photos; the shops, their names and the blocks around them are made up in a South Indian style. Building heights in both towns are estimated.
 - Pilgrims, vehicles and their positions.

@@ -1,6 +1,6 @@
 # The Journey to Tirupati Balaji: production notes
 
-1080x1920, 30 fps, 123.5 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
+1080x1920, 30 fps, 128.7 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
 
 | # | Shot | Reference film moment it mirrors | Camera |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | 3 | `s03` Alipiri footpath | top-down winding path | vertical, falling along the path |
 | 4 | `s04` Climbing the steps | close pilgrim shots | low at the steps, then up and back |
 | 5 | `s05` Gali Gopuram path | wide path sweep | diagonal sweep |
+| 5b | `sc` Alipiri check post | added on request | over the queues, through the gate past the luggage scanner, out to the hills |
 | 6 | `s06` Ghat road | river and road flyover | top-down, behind the bus, wide, pull-back |
 | 6b | `s06b` Bus side run with height gauge | second reference, 0:20-0:23 | side track, then rise |
 | 7 | `s07` Forest gorge | valley plunge | dive and pull back |

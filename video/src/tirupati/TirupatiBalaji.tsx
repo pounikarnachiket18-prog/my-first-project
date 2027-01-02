@@ -122,6 +122,7 @@ const TAGS: T_[] = [
   { s: "s02", a: 14, b: 78, en: "Alipiri", te: "అలిపిరి", sub: "Where the climb begins" },
   { s: "s03", a: 12, b: 124, en: "Alipiri Footpath", sub: "About 3,550 steps to Tirumala" },
   { s: "s05", a: 14, b: 126, en: "Gali Gopuram", te: "గాలి గోపురం", sub: "The gateway on the ridge" },
+  { s: "sc", a: 10, b: 62, en: "Alipiri Check Post", te: "అలిపిరి తనిఖీ కేంద్రం", sub: "Every vehicle and bag is checked here" },
   { s: "s06", a: 22, b: 206, en: "Tirumala Ghat Road", sub: "Hairpin by hairpin to the top" },
   { s: "s07", a: 16, b: 112, en: "Seshachalam Hills", te: "శేషాచలం", sub: "Eastern Ghats, Andhra Pradesh" },
   { s: "s08", a: 14, b: 112, en: "Mokalla Parvatham", te: "మోకాళ్ళ పర్వతం", sub: "The final steep climb" },

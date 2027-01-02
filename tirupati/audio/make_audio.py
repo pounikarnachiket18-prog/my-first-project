@@ -190,6 +190,10 @@ for w_,(o,pn) in enumerate(((0.,-.5),(.27,.0),(.48,.5))):  # the three lead clim
     t=T['s04'][0]+o
     while t<T['s04'][1]: put(amb,step(),t,.30*(1 if t<at('s04',.45) else .5),pn);t+=.52
 eng=sum(np.sin(2*np.pi*(f*np.arange(N)/SR)+.9*np.sin(2*np.pi*3.1*np.arange(N)/SR+f))*a for f,a in((46,1),(92,.7),(138,.45),(184,.3),(231,.2)))[:,None]*np.ones((1,2)); amb+=(lp(eng,420)*.10+bp(no(),60,330)*.5)*env([(0,0),(at('s06',.20),0),(at('s06',.36),.7),(at('s06',.49),1.15),(at('s06',.66),.7),(at('s06',.85),.12),(at('s06b')-.05,.3),(at('s06b')+.15,1),(at('s06b',.45),1),(at('s06b',.9),.15),(at('s07'),0),(DUR+2,0)])*.75
+# check post: idling queue, scanner beeps, a horn, the boom arm
+idl=sum(np.sin(2*np.pi*f*np.arange(N)/SR+1.3*np.sin(2*np.pi*5.3*np.arange(N)/SR))*a for f,a in((38,1),(57,.6),(76,.5),(114,.3)))[:,None]*np.ones((1,2));amb+=(lp(idl,300)*.07+bp(no(),150,900)*.20)*gate([(*T['sc'],1.)])
+for f_,fr,g_ in((.50,1350,.05),(.56,1350,.05),(.62,1700,.06),(.69,1350,.05)): x=tt(.11);put(amb,np.sin(2*np.pi*fr*x)*np.sin(np.pi*x/.11)**.5,at('sc',f_),g_,-.35)
+for q,f in((0,415),(.02,523)): x=tt(.32);put(amb,lp(np.sign(np.sin(2*np.pi*f*x))*np.sin(np.pi*x/.32)**.4,1800),at('sc',.17)+q,.035,.5)
 for tt_,f in((at('s06',.47),392),(at('s06',.47)+.28,466)):  # bus horn, distant
     x=tt(.24);put(amb,lp(sum(np.sin(2*np.pi*f*h*x)/h for h in range(1,8)),2400)*np.clip(x/.02,0,1)*np.clip((.24-x)/.05,0,1),tt_,.045,.3)
 fall=bp(no(),220,7500)*.5+bp(no(),60,300)*.9;amb+=fall*env([(0,0),(at('s10'),0),(at('s10',.35),.10),(at('s10',.7),.28),(at('s10b')-.1,.34),(at('s10b')+.25,.0),(DUR+2,0)])
@@ -199,7 +203,7 @@ def whoosh(d=1.1,lo=180,hi=2600):
 wh=bus()
 for i,(n,_) in enumerate(SH[1:]):
     put(wh,whoosh(1.1 if n not in('s09','s13','s13e') else 1.7),T[n][0]-(.70 if n not in('s09','s13','s13e') else 1.1),.30 if n!='s08' else .15)
-for n,f in(('s06',.22),('s06',.8),('s11',.40),('s12',.35),('s07',.2)): put(wh,whoosh(1.3),at(n,f)-.7,.17)
+for n,f in(('sc',.40),('sc',.80),('s06',.22),('s06',.8),('s11',.40),('s12',.35),('s07',.2)): put(wh,whoosh(1.3),at(n,f)-.7,.17)
 # ---- mix
 def rev(d,pre=.02): n=int(d*SR);x=R.normal(size=(n,2))*np.exp(-np.arange(n)/SR*6.9/d)[:,None];x=lp(hp(x,180),5200);x/=np.sqrt((x**2).sum(0));return np.r_[np.zeros((int(pre*SR),2)),x]
 def conv(x,ir): return np.stack([fftconvolve(x[:,c],ir[:,c])[:N] for c in(0,1)],1)
