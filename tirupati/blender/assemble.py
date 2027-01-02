@@ -11,7 +11,7 @@ def load(s,f):
     im=cv2.imread(p); assert im is not None,p
     return cv2.resize(im,(W,HH),interpolation=cv2.INTER_LANCZOS4).astype('f4')/255
 yy,xx=np.mgrid[0:HH,0:W].astype('f4'); V=1-.10*np.clip(((xx/W-.5)**2*1.1+(yy/HH-.5)**2*1.5)*2.2-.25,0,1)[...,None]
-TEMPLE=('s12','s12a','s13','s13b','s13c','s13e','sn1','sn2')
+TEMPLE=('s12','s12a','s13','s13b','s13c','s13e','si1','sn1','sn2')
 WARM={'s01':(1.05,.985,.93),'s13':(1.01,1.,.985),'s11':(1.01,1.,.98)}
 def grade(x,s):
     x=x*np.array(WARM.get(s,(1,1,1))[::-1],'f4'); x=np.clip(x,0,1); b=cv2.GaussianBlur(cv2.resize(np.clip(x-.72,0,1),(W//8,HH//8)),(0,0),9); x=x+cv2.resize(b,(W,HH))*(.55 if s[:2]=='sn' else .30)        # soft bloom

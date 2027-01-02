@@ -31,6 +31,8 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 
 - **Festival dress** (`festive.py`). The real gopuram is white and the Vimana gold; that is unchanged underneath. Flower garlands, silks, shamiana cloth, flags, parasols and muggu are added in the spirit of the annual Brahmotsavam, when the temple, tank and mada streets are decorated and lit ([The Hans India](https://thehansindia.com/andhra-pradesh/9-day-srivari-brahmotsavams-begin-568794)). The exact patterns and light colours are **our design**, not a copy of one year's decoration.
 
+- **Inside the temple and the deity** (`sanctum.py`). Photography is not allowed inside, so this is an **artist's depiction**, labelled as such on screen. The form follows traditional iconography (gold crown, broad Tirunamam, chakra and conch, one hand in blessing and one at the thigh, flower garlands), and the order of silver door, golden door and sanctum follows published descriptions from general knowledge. Hall sizes, carving and decoration are our own. The original brief excluded this; it was added at the user's later request.
+
 ## Invented
 - **Alipiri bazaar street.** The gopuram is based on photos; the shops, their names and the blocks around them are made up in a South Indian style. Building heights in both towns are estimated.
 - Pilgrims, vehicles and their positions.

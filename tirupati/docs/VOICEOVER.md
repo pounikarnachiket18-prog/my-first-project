@@ -1,6 +1,6 @@
 # Voice-over script (Hinglish), timed to the film
 
-Total 112.3 s. Warm and conversational, like a guide talking to a fellow traveller. Leave the gaps empty so the music and bells come through.
+Total 123.5 s. Warm and conversational, like a guide talking to a fellow traveller. Leave the gaps empty so the music and bells come through.
 
 | Time | On screen | Line |
 |---|---|---|
@@ -21,12 +21,14 @@ Total 112.3 s. Warm and conversational, like a guide talking to a fellow travell
 | 1:09.2 – 1:11.4 | Swami Pushkarini | Aur ye, Swami Pushkarini. |
 | 1:12.0 – 1:15.8 | Crowd | Hazaaron log aate hain, bas ek jhalak ke liye. |
 | 1:16.5 – 1:20.0 | Clouds part, temple | *(silence, let the bells play)* |
-| 1:20.3 – 1:24.3 | Main gopuram | Sri Venkateswara Swami Mandir. |
-| 1:24.8 – 1:27.5 | Golden Vimana | Aur ye sona, Ananda Nilayam. |
-| 1:28.3 – 1:32.0 | Laddu counters | Aur haan, Tirupati ka laddu lena mat bhoolna! |
-| 1:32.8 – 1:36.9 | Annaprasadam hall | Phir Mahaprasadam. Har bhakt ke liye, bilkul muft. |
-| 1:37.8 – 1:41.4 | Town and tank at night | Aur raat mein? Tirumala deepon se jagmagaata hai. |
-| 1:42.6 – 1:46.2 | Temple at night | Ye nazaara zindagi bhar yaad rehta hai. |
-| 1:48.0 – 1:51.6 | Final frame | Govinda... Govinda! |
+| 1:20.9 – 1:24.0 | Main gopuram | Sri Venkateswara Swami Mandir. |
+| 1:25.0 – 1:29.5 | Through the gate, inner halls | Chaliye... andar chalte hain. |
+| 1:31.3 – 1:34.2 | Sri Venkateswara Swami | *(pause)* Om Namo Venkatesaya. |
+| 1:36.0 – 1:38.7 | Golden Vimana | Aur ye sona, Ananda Nilayam. |
+| 1:39.5 – 1:43.2 | Laddu counters | Aur haan, Tirupati ka laddu lena mat bhoolna! |
+| 1:44.0 – 1:48.1 | Annaprasadam hall | Phir Mahaprasadam. Har bhakt ke liye, bilkul muft. |
+| 1:49.0 – 1:52.6 | Town and tank at night | Aur raat mein? Tirumala deepon se jagmagaata hai. |
+| 1:53.8 – 1:57.4 | Temple at night | Ye nazaara zindagi bhar yaad rehta hai. |
+| 1:59.2 – 2:02.8 | Final frame | Govinda... Govinda! |
 
 The step count is the commonly published figure.

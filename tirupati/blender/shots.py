@@ -4,7 +4,7 @@ from people import *
 import temple
 from temple import tw,wt
 FPS=30
-SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
+SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
 FULL={'s13':318}            # frames to render when a shot is used in two pieces
 ALIAS={'s13e':('s13',160)}  # s13e = s13 from frame 161 on
 TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
@@ -483,3 +483,13 @@ def sn2(sc,nf):         # the illuminated gopuram, rising until the golden Viman
     from festive import nightlights
     T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=1000,det=480,vox=.022,night=True); nightlights(T)
     camera([(0,tw(176,7,2.6),tw(84,0,9.)),(.5,tw(154,2.5,9),tw(80,0,9.5)),(1,tw(139,0,24),tw(68,0,10.))],nf,29,mono=True)
+# ---------------------------------------------------------------- into the temple and back (artistic depiction, see sanctum.py)
+def si1(sc,nf):         # from the plaza through the great doorway; picks up where s13b ends
+    temple.OPEN=True;T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=900,det=480,vox=.022); golden(46,27,4.7)
+    from festive import lamp        # the lit hall behind the gate is the first frame of si2, lined up so the join is seamless
+    E=temple.EAST;temple.uvquad('hall_in',tw(E-4.9,0,1.68),4.3,3.36,ROOT+'/data/cache/hall_in.png',temple.ANG,.55)
+    for y in(1.3,-1.3): lamp(tw(E+2.6,y,2.6),110,(1,.55,.22),.2); lamp(tw(E-2,y,2.4),110,(1,.55,.22),.2)
+    camera([(0,tw(119,0,2.7),tw(60,0,9.5)),(.40,tw(106.5,0,3.10),tw(84,0,4.2)),(.72,tw(98,0,2.6),tw(84,0,2.2)),(1,tw(91.6,0,1.9),tw(82,0,1.8))],nf,26,mono=True)
+def si2(sc,nf):         # silver door, pillared hall, golden door, sanctum; a pause before the Lord; then back
+    import sanctum,lib; sanctum.build(nf); lib._GROUND[0]=None
+    camera([(0,V(41.5,0,1.85),V(30,0,1.75)),(.26,V(19,0,1.95),V(6,0,1.85)),(.44,V(6.2,0,1.95),V(0,0,1.95)),(.56,V(3.75,0,2.02),V(0,0,2.02)),(.76,V(3.10,0,2.12),V(0,0,2.14)),(1,V(21,0,2.1),V(2,0,2.0))],nf,27,mono=True)

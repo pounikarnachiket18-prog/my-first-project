@@ -120,9 +120,17 @@ for a in(s,s+2.05,s+4.1,s+6.2): put(dry,mrid('thom',1.5),a,1.1);put(dry,lp(mrid(
 k=0;t=s
 while t<e-.5:
     b=bar[k%16]
-    if b: put(dry,mrid(b,.62),t,.7,.1)
+    if b and not at('si1',.5)<t<at('s13c')-.1: put(dry,mrid(b,.62),t,.7,.1)
     k+=1;t+=2.05/8
 for k in range(14): put(dry,mrid('dhin' if k%2 else 'thom',.3+.05*k),s-14*.085+k*.085,.7)
+# inside the temple: drum stops, low voices, conch, then the aarti bell while the camera rests before the Lord
+a_=at('si2');b_=at('s13c')
+for d,o,g in((0,-1,.9),(3,-1,.6),(0,0,.55)): put(mus,choir(hz(d,o),b_-a_+1),a_-.3,g,0)
+pad(a_-.2,b_,[(0,-2),(0,-1),(3,-1)],.55,1200);put(mus,conch(),at('si2',.30),.55,.1)
+for q in range(4): put(mus,bell(220),a_+.1+q*(b_-a_)/4,.5)
+t=at('si2',.46)
+while t<at('si2',.84): put(mus,bell(1180,),t,.085*np.sin(np.pi*np.clip((t-at('si2',.46))/(at('si2',.84)-at('si2',.46)),0,1)),.25);put(mus,hand(1760,.9),t,.10,-.25);t+=.23
+phrase(at('si2',.50),[(1.3,7),(.5,8),(1.6,7),(.6,6),(1.4,5)],.45,0)
 # laddu and annaprasadam: warm, lighter groove, then the last swell on the final frame
 k=0;t=at('sl')
 while t<at('sn1')-.1:

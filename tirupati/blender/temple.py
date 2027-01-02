@@ -57,7 +57,7 @@ def gopuram(hw,hd,tiers,zbase,mat='plaster',col=W,base_h=4.6,top=(3.3,1.7),vh=2.
         g.rectsweep((ox,oy+cy,z),hd*1.02,w2,[(.28,0),(.28,.28),(.16,.36),(.2,.5),(.06,.62),(.02,.75),(0,.8),(0,base_h-.9),(.1,base_h-.8),(.3,base_h-.55),(.34,base_h-.4),(.2,base_h-.15),(.05,base_h)],'carved',basecol)
         for k in range(5):
             for sx in(1,-1): g.box((ox+sx*hd*1.05,oy+s*(dw+.25+(hw-dw-.5)*k/4),z+base_h*.49),(.2,.26,base_h*.62),'carved',basecol)
-    g.box((ox,oy,z+base_h-.45),(hd*2.04,dw*2+.1,.9),'carved',basecol); g.box((ox-hd*.2,oy,z+(base_h-.9)/2),(hd*1.2,dw*2,base_h-.9),'dark')
+    g.box((ox,oy,z+base_h-.45),(hd*2.04,dw*2+.1,.9),'carved',basecol); None if not door else g.box((ox-hd*.2,oy,z+(base_h-.9)/2),(hd*1.2,dw*2,base_h-.9),'dark')
     if door:
         g.box((ox+hd*.5,oy,z+(base_h-.9)/2),(.12,dw*1.9,base_h-1.),'goldpaint',(1,.95,.85))
         for k in range(4):
@@ -208,11 +208,12 @@ def namam_tex():
 def uvquad(name,c,w,h,path,rz=0,emit=.1):
     """vertical sign facing +x (rotated rz)"""
     V=np.array([[0,-w/2,-h/2],[0,w/2,-h/2],[0,w/2,h/2],[0,-w/2,h/2]]); o=mesh(name,V,[[0,1,2,3]],[signmat(path,emit)],uv=[[0,0],[1,0],[1,1],[0,1]]); o.location=c;o.rotation_euler=(0,0,rz);return o
+OPEN=False      # great doors standing open (shot si1)
 EAST=88.;WEST=-38.;NO=40.;SO=-40.   # outer prakaram 126 x 80 m
 def build(people=True):
     global Z00; Z00=0.
     fw,fg=Figs(),Figs(); g=Geo()
-    G,zt=gopuram(6.9,4.6,5,0,figs=fw,org=(EAST,0),top=(3.35,1.75),base_h=4.2,th0=2.65,th1=1.65,vh=2.1); g.merge(G); print('gopuram top',round(zt,1))
+    G,zt=gopuram(6.9,4.6,5,0,figs=fw,org=(EAST,0),top=(3.35,1.75),base_h=4.2,th0=2.65,th1=1.65,vh=2.1,door=not OPEN); g.merge(G); print('gopuram top',round(zt,1))
     hz=6.6
     wall_run(g,fw,(EAST,SO),(EAST,-6.8),hz,True); wall_run(g,fw,(EAST,6.8),(EAST,NO),hz,True)
     wall_run(g,fw,(EAST,NO),(WEST,NO),hz); wall_run(g,fw,(WEST,NO),(WEST,SO),hz); wall_run(g,fw,(WEST,SO),(EAST,SO),hz)

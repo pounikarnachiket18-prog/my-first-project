@@ -203,6 +203,10 @@ def MAT(name):
     elif name=='paint': m.base(C); m.set(Roughness=.3,Specular_IOR_Level=.5,Coat_Weight=.4)
     elif name=='glass': m.base((.02,.03,.04,1)); m.set(Roughness=.06,Specular_IOR_Level=.8)
     elif name=='metal': m.base(C); m.set(Metallic=.7,Roughness=.4)
+    elif name=='deity': m.base(C); m.set(Roughness=.30,Specular_IOR_Level=.6,Metallic=.0,Coat_Weight=.3,Coat_Roughness=.2); sp=m.n('ShaderNodeSeparateColor'); m.l(C,sp.inputs[0]); m.l(m.rng(sp.outputs[0],.60,.80),m.b.inputs['Metallic'])
+    elif name=='silver': m.base(C); m.set(Metallic=1.,Roughness=.28); m.bump(m.noise(14,2),.25,.02)
+    elif name=='polish':
+        d=m.tex('granite_wall',3.2); m.base(m.mix(1.,m.mix(.5,d,(.5,.42,.34)),C,'MULTIPLY')); m.set(Roughness=.16,Specular_IOR_Level=.6); m.bump(m.tex('granite_wall',3.2,'r'),.10,.02)
     elif name=='laddu': m.base(C); m.set(Roughness=.34,Specular_IOR_Level=.55,Coat_Weight=.25,Coat_Roughness=.25)
     elif name=='dark': m.base((.012,.01,.009,1)); m.set(Roughness=.9)
     elif name=='emit': m.base(C); m.l(C,m.b.inputs['Emission Color']); m.set(Emission_Strength=1.5)
