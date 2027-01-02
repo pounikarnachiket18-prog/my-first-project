@@ -18,12 +18,12 @@ def col(s): p = s.split('*'); return ''.join((Y if i % 2 else WH) + x for i, x i
 ev = []; E = lambda t0, t1, st, x: ev.append(f'Dialogue: 0,{ts(max(t0, 0))},{ts(t1)},{st},,0,0,0,,{x}'); pop = r'\fad(90,70)\t(0,140,\fscx100\fscy100)'
 for k, d in SEQ:
     n = np.array([len(x.replace('*', '')) + 7 for x in SUB[k]], float); t = T0[k] + .15 + np.concatenate([[0], np.cumsum(n) / n.sum()]) * (d - .45)
-    for i, x in enumerate(SUB[k]): E(t[i], t[i + 1] - .05, 'Sub', r'{\pos(540,1330)\fscx88\fscy88' + pop + '}' + col(x))
+    for i, x in enumerate(SUB[k]): E(t[i], t[i + 1] - .05, 'Sub', r'{\pos(540,1420)\fscx88\fscy88' + pop + '}' + col(x))
 E(0, 3.3, 'Hook', r'{\pos(540,400)\fad(0,300)}' + 'NADI KE NEECHE' + r'\N' + Y + 'METRO!')
 for k, t0, t1, x, y, py in LAB: E(T0[k] + t0, T0[k] + t1, 'Lab', r'{\pos(540,%d)\fad(450,400)}' % py + Y + x + (r'\N' + WH + y if y else ''))
 E(DUR - 3.6, DUR + 1, 'Fol', r'{\pos(540,330)\fad(400,0)}' + WH + 'Follow ' + Y + '@justknowit.co')
 st = lambda n, s, o, sh: f'Style: {n},Mukta ExtraBold,{s},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,{o},{sh},5,40,40,0,1'
-open(a.out + '.ass', 'w').write('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\nScaledBorderAndShadow: yes\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n' + '\n'.join([st('Sub', 84, 7, 4), st('Hook', 138, 10, 6), st('Lab', 150, 10, 6), st('Fol', 92, 8, 5)]) + '\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n' + '\n'.join(ev) + '\n')
+open(a.out + '.ass', 'w').write('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\nScaledBorderAndShadow: yes\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n' + '\n'.join([st('Sub', 122, 9, 5), st('Hook', 205, 13, 7), st('Lab', 225, 13, 7), st('Fol', 138, 10, 6)]) + '\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n' + '\n'.join(ev) + '\n')
 def im(k, t):
     f = int(round((t - T0[k] + X / 2) * FPS)) // a.step * a.step; f = min(max(f, 0), (nframes(k) - 1) // a.step * a.step)
     return np.asarray(Image.open(f'{a.frames}/{k}/{f:04d}.png').convert('RGB'), float)
