@@ -2,7 +2,7 @@
 python sound.py -> out/mix.wav, out/sfx.wav, out/music.wav"""
 import os, subprocess, numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
-P = os.path.dirname(os.path.abspath(__file__)); SR = 48000; DUR = 58.; N = int(SR*DUR); rg = np.random.default_rng(7); os.makedirs(P+'/out', exist_ok=True)
+P = os.path.dirname(os.path.abspath(__file__)); SR = 48000; DUR = 58.2; N = int(SR*DUR); rg = np.random.default_rng(7); os.makedirs(P+'/out', exist_ok=True)
 def load(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{P}/assets/sfx/{n}.flac', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
 L = {n: load(n) for n in 'bed1 bed2 birds boom car1 carhwy fall1 horn idle rain1 rain2 semi1 thunder whoosh wind'.split()}; L = {k: v/(np.sqrt(np.mean(v**2))+1e-9)*.1 for k, v in L.items()}
 fx, mu = np.zeros((N, 2)), np.zeros((N, 2)); T = lambda d: np.arange(int(d*SR))/SR; ns = lambda d: rg.normal(0, 1, int(d*SR))
@@ -31,48 +31,51 @@ def crick(t0, t1, g):
     for k, (f, pan, per) in enumerate(((4300, -.6, .62), (4750, .5, .81), (3900, .1, 1.13))):
         t = t0+.1*k
         while t < t1-.3: x = np.concatenate([np.sin(2*np.pi*f*T(.028))*np.hanning(int(.028*SR)) if i % 2 == 0 else np.zeros(int(.016*SR)) for i in range(8)]); put(x, t, g, pan); t += per*rg.uniform(.9, 1.1)
-# ---- ambience by scene
-loop('bed1', 0, 14.1, .34, 60, 2600, .02); crick(0, 13.3, .030); loop('bed2', 14.1, 21.8, .34); loop('birds', 13.2, 21.8, .22, 900, fi=.8); loop('wind', 7.6, 10.8, .22, hi=900); loop('wind', 16, 19.3, .20, hi=1100)
-loop('rain2', 21.8, 24.7, .58, fi=.02, fo=.9); loop('rain1', 21.8, 25.9, .42, fi=.02, fo=.8); loop('fall1', 22, 25, .18, 300, 3000, fo=.8); put(L['thunder'], 21.75, 1.5); loop('bed2', 25.6, 31.2, .30); loop('birds', 25.6, 31.2, .30, 900, fi=.6); loop('bed2', 31.2, 39.2, .24, hi=3000); loop('birds', 31.2, 39.2, .16, 900)
-loop('bed1', 39.2, 43.2, .18, hi=1500); crick(39.2, 43.2, .026); loop('bed2', 43.2, 50, .32); loop('birds', 43.2, 50, .26, 900); loop('bed1', 50, 58, .24, hi=3000, fo=1.2); crick(50.3, 57.4, .028)
-# ---- highway passes
-for n, t, g, p in (('car1', 11.4, .35, -.4), ('semi1', 13.9, .55, .3), ('horn', 15.0, .5, .3), ('carhwy', 17.4, .3, -.3), ('car1', 29.2, .25, .4), ('semi1', 32.6, .35, .2), ('semi1', 39.9, .4, -.3), ('car1', 44.6, .3, .3), ('carhwy', 52.2, .5, .3), ('semi1', 54.2, .6, -.3), ('horn', 56.1, .30, .4)): put(L[n], t, g, p)
-# ---- the motorcycle: a single-cylinder thump that follows its speed
-def bike(t0, t1, rpm, g):
-    t = T(t1-t0); f = np.interp(t+t0, *zip(*rpm)); ph = np.cumsum(f)/SR; fr = ph % 1; x = np.exp(-fr*9)*np.sin(2*np.pi*fr*3.2)+.5*flt(rg.normal(0, 1, len(t)), 200, 1800)*np.exp(-fr*12); put(flt(x, 45, 2400), t0, 1., 0) if g is None else put(flt(x, 45, 2400)*np.interp(t+t0, *zip(*g)), t0, 1.)
-bike(0, 5.6, [(0, 46), (1.6, 24), (1.95, 15), (3.5, 15), (3.7, 30), (4.4, 52), (4.6, 36), (5.6, 58)], [(0, .34), (1.5, .36), (2, .22), (3.5, .22), (3.8, .42), (4.6, .26), (5.6, 0)]); put(squeak(.25, 1900, 1500), 1.65, .05)
-def hic(): d = .17; t = T(d); f = 260+900*t/d; x = np.sign(np.sin(2*np.pi*np.cumsum(f)/SR))*.25; return (flt(x, 300, 1300)+flt(ns(d), 600, 1600)*.10)*np.sin(np.pi*t/d)**.5
-put(hic(), 2.62, .7, .1); put(hic(), 5.3, 1.1); put(hic(), 8.5, .8); put(hic(), 12.15, .5); put(clink(1500), 1.95, .12)
-# ---- feet, metal, hands
-for t, w in [(2.35, 0), (2.7, 0), (2.87, 0), (3.27, 0), (3.45, 0), (3.89, 0), (4.08, 0), (4.39, 0), (4.58, 0)]+[(16.45, 1), (16.62, 1)]: put(step(w), t, .42, rg.uniform(-.1, .1))
-for i, t in enumerate(np.arange(7.7, 9.0, .30)): put(clank(520+60*(i % 3), .35), t, .16, .1)
-put(clank(430, .8), 9.1, .40); put(whoosh(.5), 9.1, .6); put(creak(.6, 150), 9.3, .4)
-for i, t in enumerate(np.arange(9.85, 10.7, .24)): put(clank(520+60*(i % 3), .35), t, .16, .1)
-for t in (11.3, 12.9): put(snore(), t, .42, 0)
-put(clank(300, .7), 15.05, .28); put(whoosh(.35), 15.0, .7); put(L['boom'], 15.05, .8)
-for i in range(3): put(squeak(.28, 950+70*i, 1250), 17.7+.55*i, .10, .3); put(creak(.35, 210), 17.95+.55*i, .25, .2)
-for i in range(34): put(step(True)*1.2, 19.35+(4.95-.3*i+4.95)/9.9*2.05, .34, rg.uniform(-.3, .3))
-for t in np.arange(19.42, 21.4, 1/3.4): put(ham(), t, .34, rg.uniform(-.15, .15))
-for t in np.arange(21.85, 24.2, .11): put(res(rg.uniform(900, 2400), .05, 90), t+rg.uniform(0, .08), .05, rg.uniform(-.8, .8))
-put(rip(1.7), 23.92, 1.0); put(whoosh(1.5, 1.2), 23.95, .9); put(flt(ns(.3), 60, 500)*np.exp(-T(.3)*16)*.6, 25.52, .9); [put(step(True), t, .4) for t in np.arange(24.05, 25.5, .18)]
-put(clink(1900), 26.95, .28, -.2); put(clank(900, .4), 27.03, .18, -.2); [put(clank(1500, .25), t, .06) for t in (27.45, 27.62, 27.8)]
-for i in range(3): put(squeak(.26, 1000+60*i, 1300), 28.25+.5*i, .10, .25)
-put(clank(880, .5), 29.72, .18, .3); put(clink(2100), 30.1, .22)
 def sip(): d = .42; t = T(d); return flt(ns(d), 1800, 6500)*np.sin(np.pi*t/d)**2*(.6+.4*np.sin(t*190))*.28
-put(sip(), 30.66, .7)
-for i, t in enumerate((31.32, 31.45, 31.85, 32.05, 32.3, 32.55, 32.9, 33.0, 33.05, 33.2, 33.3, 33.45, 33.55, 33.65, 33.8, 33.95, 34.05, 34.15)): put(pop(330+38*(i % 7)), t, .24, rg.uniform(-.4, .4)); put(flt(ns(.12), 90, 1400)*np.exp(-T(.12)*40)*.3, t+.05, .6)
-[put(clink(2300+200*i), 31.55+.06*i, .10) for i in range(3)]; [put(step(True), t, .30) for t in np.arange(31.45, 34.2, .31)]; put(creak(.3, 130), 34.55, .4)
-t = T(1.6); x = flt(ns(1.6), 700, 5200)*np.abs(np.sin(2*np.pi*4.2*t))**.7*.30; put(x, 35.72, .75, .1); put(creak(.55, 260), 37.55, .55, -.2); put(step(True)*1.3, 37.9, .6, -.3)
-# ---- cricket night: crowd swell on the six, a cheer that is only noise and formants
 def crowd(d, up): t = T(d); e = np.interp(t, *zip(*up)); return (flt(ns(d), 350, 1300)+.5*flt(ns(d), 1500, 2800))*e*.22
-put(crowd(2.1, [(0, .25), (.9, .35), (1.2, 1.), (1.9, .9), (2.1, 0)]), 39.2, .55, -.2); put(ham()*.5, 39.95, .3, -.2); put(creak(.25, 140), 40.15, .3)
-# ---- paster, window, discovery
-for t in np.arange(44.0, 46.0, 1/1.15): put(flt(ns(.36), 500, 3800)*np.sin(np.pi*T(.36)/.36)*.16, t, .8, -.1); put(flt(ns(.36), 500, 3000)*np.sin(np.pi*T(.36)/.36)*.10, t+.43, .8, -.1)
-for t in (43.3, 43.55, 43.8, 44.7, 44.95): put(clank(360, .25), t, .09)
-put(creak(.4, 240), 46.05, .55); put(step(True)*1.3, 46.36, .5); put(clank(330, .6), 46.2, .22, .2); put(sip(), 46.42, .6); put(L['boom'], 46.62, .55); put(clink(2500), 48.78, .25, .1); put(sip(), 49.5, .6, .2)
-put(creak(.35, 260), 50.62, .5, .3); put(step(True)*1.3, 50.95, .5, .3); put(clink(2700), 51.45, .55); put(clink(3250), 51.47, .3)
-# ---- neighbours' lights, one switch each
-for i in range(5): t = 55.1+.42*i; put(flt(ns(.03), 1500)*np.exp(-T(.03)*200), t, .5, -.1*i); put(res([523, 587, 659, 784, 880][i], 1.6, 3.2)*.5+res([523, 587, 659, 784, 880][i]*2, 1.6, 5)*.2, t, .16, -.12*i, mu)
+# ---- ambience by scene
+loop('bed2', 0, 21.5, .30, fi=.02); loop('birds', 0, 19.8, .20, 900, fi=.05); loop('wind', 0, 8.6, .16, hi=1000); loop('wind', 11.9, 15.7, .85, hi=1600, fi=.5, fo=.5)
+loop('rain2', 20.0, 24.5, .55, fi=.25, fo=1.2); loop('rain1', 20.0, 26.9, .38, fi=.25, fo=.9); put(L['thunder'], 19.9, 1.3); loop('bed2', 26.4, 32.4, .30); loop('birds', 26.6, 32.0, .24, 900, fi=.6)
+loop('bed1', 32.0, 46.9, .22, hi=2600, fi=.5); crick(32.3, 46.6, .024); loop('bed2', 46.5, 58, .32, fi=.4, fo=.8); loop('birds', 46.7, 58, .24, 900)
+# ---- traffic seen on screen
+for n, t, g, p in (('semi1', .6, .75, -.2), ('horn', 2.1, .45, .3), ('car1', 1.2, .45, .2), ('car1', 12.4, .25, .4), ('carhwy', 17.0, .18, -.3), ('carhwy', 28.0, .25, .3), ('semi1', 33.0, .6, .2), ('carhwy', 46.9, .5, .2), ('semi1', 46.6, .6, -.3), ('horn', 48.1, .45, -.2), ('car1', 52.6, .2, .4), ('carhwy', 56.2, .25, .2)): put(L[n], t, g, p)
+# ---- camera flights
+for t, d, g in ((.55, .9, .7), (2.7, .8, .8), (4.0, .6, .5), (12.0, .5, .5), (14.05, .45, .6), (26.9, .7, .6), (33.1, .8, .7), (35.3, .8, .9), (40.45, .5, .7), (42.6, .5, .5), (44.9, .5, .7), (46.5, .9, .9), (48.9, .7, .6), (50.5, .6, .7), (55.7, .7, .7)): put(whoosh(d), t, g)
+# ---- bamboo ladder, steel beam
+def bam(): return res(330, .2, 24)*.5+res(720, .2, 34)*.25+flt(ns(.2), 400, 3000)*np.exp(-T(.2)*60)*.3
+for t in (.06, .26, .46, .66): put(bam(), t, .45, .1)
+for t in (1.02, 1.24, 1.5): put(clank(300, .4), t, .14)
+for t in np.arange(3.9, 8.1, .56): put(clank(260, .35), t, .11); put(creak(.3, 190), t+.2, .07)
+# ---- planks, braces, tarpaulin, tank
+for i in range(34): put(step(True)*1.2, 8.50+.021*i, .36, rg.uniform(-.4, .4))
+put(whoosh(.5), 8.3, .8); put(step(True)*1.6, 8.80, .7)
+for t in (9.4, 9.8, 10.9, 11.05, 11.25, 12.7, 13.2, 13.75, 14.3, 14.85, 15.7, 15.95): put(step(True), t, .4)
+for i, t in enumerate((12.3, 12.85, 13.4, 13.95, 14.5, 15.05)): put(creak(.6, 110+20*(i % 3)), t, .55, .3*(-1)**i)
+for i in range(4): put(clank(480-40*i, .7), 16.62+.13*i, .36, .2*(-1)**i); put(ham(), 16.63+.13*i, .4)
+for t in (17.9, 18.12, 18.34): put(clank(560, .4), t, .15)
+put(rip(.9), 21.45, .9); put(whoosh(.9, 1.2), 21.5, .9); put(flt(ns(.3), 60, 500)*np.exp(-T(.3)*16)*.6, 22.4, .9); [put(pop(600), 22.75+.06*i, .12) for i in range(4)]
+for t in np.arange(22.5, 26.6, .09): put(res(rg.uniform(300, 800), .06, 70)*.5, t+rg.uniform(0, .07), .12, rg.uniform(-.8, .8))
+put(whoosh(.4), 23.28, .8); put(res(74, .8, 7)+res(150, .8, 12)*.5, 23.70, .8); put(ham(), 23.70, .4); put(pop(380), 24.1, .25)
+[put(step(True), t, .34) for t in (23.8, 24.0, 24.2, 24.4, 24.6, 24.8, 25.2, 25.35)]; put(squeak(.22, 1300, 1700), 25.02, .12)
+d = 1.55; put(flt(ns(d), 1200, 7500)*np.minimum(1, np.minimum(T(d)/.08, (d-T(d))/.2))*.22, 25.2, .9)
+# ---- the climber, the saw, the fall
+[put(bam(), t, .22, .2) for t in np.arange(27.0, 29.5, .25)]; [put(step(True), t, .36) for t in np.arange(26.8, 28.2, .2)]
+for t in np.arange(28.5, 29.7, 1/6.2): put(flt(ns(.13), 900, 5200)*np.sin(np.pi*T(.13)/.13)*.38, t, .8)
+put(ham()*1.3, 29.72, .6); put(creak(.5, 240), 29.72, .9); t_ = T(1.0); put(np.sin(2*np.pi*np.cumsum(1500-900*t_)/SR)*.22*np.sin(np.pi*t_)**.5, 29.85, .45, .2); put(whoosh(.7), 29.95, .9)
+put(flt(ns(.5), 120, 1800)*np.exp(-T(.5)*9)*.5, 30.68, .9, .3); put(bam()*1.3, 30.62, .6, .3)
+put(whoosh(.35), 30.2, .6); [put(bam(), 30.3+.05*i, .26) for i in range(7)]; [put(creak(.18, 320), t, .35) for t in np.arange(30.95, 31.6, .21)]
+# ---- night: floodlights, plug, lamp, furniture
+put(clank(200, .9), 34.85, .5); put(res(100, 1.2, 2.5)*.5+res(200, 1.2, 3)*.25, 34.86, .30); put(pop(200), 34.88, .3)
+put(clank(900, .2), 35.90, .3); put(flt(ns(.08), 3000)*np.exp(-T(.08)*40), 35.92, .5); [put(step(True), t, .34) for t in np.arange(36.4, 37.15, .2)]
+put(pop(420), 36.75, .3); put(step(True)*1.5, 36.80, .6); put(pop(520), 36.9, .25); put(clank(1400, .15), 37.38, .25); put(clink(1800), 37.42, .2)
+put(whoosh(.45), 37.72, .6); put(step(True)*1.6, 38.25, .7); put(clank(500, .4), 37.98, .2); put(step(True)*1.5, 38.42, .6); put(flt(ns(.2), 2500)*np.exp(-T(.2)*18), 38.5, .25); [put(pop(f), t, .2) for f, t in ((450, 38.75), (560, 39.0), (640, 39.2))]; put(clank(1100, .5), 38.95, .25); put(step(True)*1.2, 38.85, .5)
+d = 1.35; t_ = T(d); put((flt(ns(d), 500, 5200)*(.5+.5*np.sign(np.sin(2*np.pi*46*t_)))*.35+np.sign(np.sin(2*np.pi*92*t_))*.05)*np.minimum(1, np.minimum(t_/.06, (d-t_)/.05)), 39.15, .75, .1)
+put(creak(.55, 260), 40.60, .7, -.2); put(step(True)*1.4, 41.0, .5, -.3); put(pop(520), 41.25, .15)
+for i in range(6): put(clink(2200+230*i), 44.40+.05*i, .07, .5*(-1)**i)
+# ---- cricket, then morning and the two stubborn men
+put(crowd(2.3, [(0, .25), (.55, .3), (.8, 1.), (1.7, .8), (2.3, 0)]), 44.75, .55, .2); put(ham()*.5, 45.35, .3, .2)
+for k, t in ((0, 50.0), (1, 56.62)): put(whoosh(.5), t-.42, 1.); put(res(52, .9, 6)*1.1+flt(ns(.9), 60, 900)*np.exp(-T(.9)*9)*.6, t, 1.1, .2); put(L['boom'], t, .9)
+loop('rain1', 52.15, 53.4, .30, fi=.1, fo=.2); loop('wind', 53.2, 55.2, .5, hi=1500, fi=.2, fo=.5); put(crowd(1.5, [(0, 0), (.25, .9), (.9, .8), (1.5, 0)]), 56.55, .35)
 # ---- original music: plucked strings, hand drum and a soft drone in D, composed for this film
 def pluck(f, d=1.4, b=.5):
     n = int(SR/f); y = np.zeros(int(d*SR)); y[:n] = flt(rg.uniform(-1, 1, n), None, 5200)
@@ -89,7 +92,7 @@ def groove(t0, t1, bpm, mel, g=.10, drums=True):
         if s is not None: put(pluck(nt(s+12)), t, g, .25*(-1)**i, mu)
         if drums: (i % 8 in (0, 3, 6)) and put(dha(), t, .26, -.1, mu); (i % 8 in (2, 4, 5, 7)) and put(na(), t, .15, .15, mu)
         t += b; i += 1
-drone(0, 7.6, .030); groove(.1, 7.4, 84, [0, None, 4, 7, None, 6, 4, None, 2, None, 4, 0, None, None, -1, None], .17, False); drone(10.8, 14.1, .030, (0, 4)); groove(16.9, 21.7, 126, [0, 4, 7, 9, 7, 4, 2, 4, 0, 4, 7, 12, 11, 9, 7, 4]); drone(21.8, 24, .035, (0, 3)); groove(25.55, 31.1, 104, [7, None, 9, 7, 4, None, 2, 4, 7, None, 12, 11, 9, 7, 4, None]); groove(31.2, 38.9, 126, [0, 4, 7, 9, 12, 9, 7, 4, 2, 5, 9, 11, 9, 7, 5, 4]); drone(39.2, 43.2, .030, (0, 4)); groove(41.3, 43.1, 84, [7, None, 4, None, 2, None, 0, None], .08, False); groove(43.2, 46.0, 100, [0, None, 0, 3, None, 2, 0, None], .07); groove(49.1, 52.4, 104, [4, None, 7, 9, 7, None, 12, 11]); drone(52.4, 58, .045, (0, 4, 7)); groove(52.4, 55., 84, [7, None, 9, 12, None, 11, 9, 7], .09, False)
+groove(0, 8.3, 112, [0, None, 4, 7, 9, 7, 4, 2, 0, None, 4, 7, 12, 11, 9, 7], .09, True); groove(8.8, 11.9, 126, [0, 4, 7, 9, 7, 4, 2, 4]); drone(11.9, 15.7, .05, (0, 1)); groove(15.7, 19.6, 126, [0, 4, 7, 12, 11, 9, 7, 4]); drone(19.6, 21.8, .045, (0, 3)); groove(22.4, 26.8, 118, [7, None, 9, 7, 4, None, 2, 4, 7, None, 12, 11, 9, 7, 4, None]); groove(26.9, 29.7, 100, [0, None, 0, 3, None, 2, 0, None], .08); groove(30.9, 32.2, 126, [0, 4, 7, 12]); drone(32.2, 37.3, .045, (0, 3)); groove(37.45, 40.5, 126, [0, 4, 7, 9, 12, 9, 7, 4, 2, 5, 9, 11, 9, 7, 5, 4]); groove(41.0, 46.5, 104, [7, None, 9, 12, None, 11, 9, 7, 4, None, 7, 9, None, 7, 4, 2], .11); groove(47.0, 52., 112, [0, None, 4, 7, 9, 7, 4, 2]); drone(52, 56.3, .05, (0, 7)); groove(52.1, 55.9, 90, [0, None, None, 3, None, None, 2, None], .08, False); groove(56.62, 57.9, 132, [0, 4, 7, 12, 11, 12, 7, 12], .13)
 ir = rg.normal(0, 1, int(.9*SR))*np.exp(-T(.9)*7); ir = flt(ir, 200, 5000); ir /= np.sqrt((ir**2).sum()); mu = mu+.16*np.stack([fftconvolve(mu[:, c], ir)[:N] for c in (0, 1)], 1)
 def w(n, x): x = np.clip(x, -1, 1); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', *(['-af', 'loudnorm=I=-15:TP=-2:LRA=9,aresample=48000,alimiter=limit=.80:level=false'] if n == 'mix' else []), '-ar', str(SR), '-c:a', 'pcm_s16le', f'{P}/out/{n}.wav'], input=x.astype(np.float32).tobytes(), check=True)
 fade = np.ones(N); fade[-int(.8*SR):] = np.linspace(1, 0, int(.8*SR)); m = (fx+mu*.9)*fade[:, None]; rms = lambda x: np.sqrt((x**2).mean()); print('fx', rms(fx), 'music', rms(mu), 'peak', abs(m).max()); g = .115/rms(m); lim = lambda x: np.tanh(x*1.05)/1.02; w('mix', lim(m*g)*.93); w('sfx', lim(fx*fade[:, None]*g)*.93); w('music', lim(mu*fade[:, None]*g)*.93)

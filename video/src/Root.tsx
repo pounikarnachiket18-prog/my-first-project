@@ -18,7 +18,7 @@ export const Root: React.FC = () => (
       fps={30}
       width={1080}
       height={1920}
-      defaultProps={{ closingLine: "अगली बार होर्डिंग\nज़रा ध्यान से देखना…", showLogo: true }}
+      defaultProps={{ closingLine: "", showLogo: true }}
     />
     <Composition id="NapoleonHook" component={NapoleonHook} durationInFrames={450} fps={30} width={1920} height={1080} />
     <Composition
