@@ -132,6 +132,7 @@ const TAGS: T_[] = [
   { s: "sm", a: 16, b: 82, en: "Kalyanakatta", te: "కళ్యాణకట్ట", sub: "Mundan, an offering of hair" },
   { s: "sl", a: 50, b: 128, en: "Srivari Laddu", te: "శ్రీవారి లడ్డు", sub: "The famous prasadam of Tirumala" },
   { s: "sd", a: 56, b: 134, en: "Mahaprasadam", te: "మహాప్రసాదం", sub: "Free Annaprasadam for every pilgrim" },
+  { s: "sn1", a: 28, b: 120, en: "Tirumala by Night", te: "రాత్రి వేళ తిరుమల", sub: "The town and Swami Pushkarini after dark" },
   { s: "s12a", a: 6, b: 78, en: "Swami Pushkarini", te: "స్వామి పుష్కరిణి", sub: "The temple tank" },
   { s: "s13c", a: 8, b: 88, en: "Ananda Nilayam", te: "ఆనంద నిలయం", sub: "The golden Vimana" },
   { s: "s13", a: 66, b: 152, en: "Sri Venkateswara Temple", te: "శ్రీ వేంకటేశ్వర స్వామి ఆలయం", sub: "Tirumala" },

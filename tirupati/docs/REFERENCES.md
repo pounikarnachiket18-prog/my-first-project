@@ -29,6 +29,8 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 
 - **Kalyanakatta, laddu counters, Annaprasadam hall** (`interior.py`). The activity is real: barbers on a raised ledge, laddu trays at counters, free meals on banana leaves in very large halls. The halls themselves are **not copies of the real rooms**, because no usable photos of the interiors could be downloaded.
 
+- **Festival dress** (`festive.py`). The real gopuram is white and the Vimana gold; that is unchanged underneath. Flower garlands, silks, shamiana cloth, flags, parasols and muggu are added in the spirit of the annual Brahmotsavam, when the temple, tank and mada streets are decorated and lit ([The Hans India](https://thehansindia.com/andhra-pradesh/9-day-srivari-brahmotsavams-begin-568794)). The exact patterns and light colours are **our design**, not a copy of one year's decoration.
+
 ## Invented
 - **Alipiri bazaar street.** The gopuram is based on photos; the shops, their names and the blocks around them are made up in a South Indian style. Building heights in both towns are estimated.
 - Pilgrims, vehicles and their positions.

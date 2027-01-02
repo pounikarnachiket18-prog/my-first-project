@@ -1,6 +1,6 @@
 # The Journey to Tirupati Balaji: production notes
 
-1080x1920, 30 fps, 102.5 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
+1080x1920, 30 fps, 112.3 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
 
 | # | Shot | Reference film moment it mirrors | Camera |
 |---|---|---|---|
@@ -21,6 +21,7 @@
 | 13 | `s13` Temple reveal through parting cloud | second reference, 0:54-0:58 | push-in on the temple axis |
 | 13b | `s13b` Main gopuram, `s13c` golden Vimana | temple close-ups | ground-level walk-up; aerial arc |
 | 13c | `sl` Srivari laddu, `sd` Mahaprasadam | added on request | laddu close-up to counters; leaf close-up to full hall |
+| 13d | `sn1` town and tank at night, `sn2` lit temple | added on request | fly over the Pushkarini; rise in front of the gopuram |
 | 14 | `s13e` Final symmetrical frame (rest of `s13`) | both references' last shot | push-in, small pull-back, petals |
 
 ## Rebuild

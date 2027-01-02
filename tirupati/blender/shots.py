@@ -4,7 +4,7 @@ from people import *
 import temple
 from temple import tw,wt
 FPS=30
-SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('s13c',96),('sl',138),('sd',144),('s13e',158)]
+SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
 FULL={'s13':318}            # frames to render when a shot is used in two pieces
 ALIAS={'s13e':('s13',160)}  # s13e = s13 from frame 161 on
 TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
@@ -308,7 +308,7 @@ def s10b(sc,nf):
     camera([(0,W(21,-15,9.5),W(0,-1,3.6)),(.5,W(15.5,-8.,6.2),W(0,-.5,3.1)),(1,W(11.3,-2.2,4.2),W(0,.8,2.9))],nf,26)
 # ---------------------------------------------------------------- 11-13 Tirumala
 SIL=V(*[float(q) for q in geo.ll(79.34084,13.68686)])
-def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03,seed=90,r1=700,plaza=True):
+def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03,seed=90,r1=700,plaza=True,night=False,fest=True):
     Z=temple.Z0
     def fd(x,y): a,b=wt(x,y); return np.hypot(np.maximum(np.abs(a-70)-175,0),np.maximum(np.abs(b-20)-165,0))-5
     pk=V(71.,122.)
@@ -319,6 +319,7 @@ def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03
     pu=lambda m:abs(m[0]-71)<34 and abs(m[1]-122)<74
     town_buildings(Zq,lambda m:np.hypot(*m)<near and not pl(m) and not pu(m) and not (sil and np.hypot(m[0]-SIL[0],m[1]-SIL[1])<190),detail=lambda m:np.hypot(m[0]-60,m[1]-20)<det); town_roads(Zq,lambda c:np.hypot(*c)<near+80 and not pl(c) and not pu(c))
     pushkarini(Z)
+    if fest: import festive;festive.dress(night);festive.plaza(night)
     g=Geo();                                                   # brick-paved front plaza with red bands (ref gop10), and mada-street paving
     def R(a0,a1,b0,b1,z,mat,col): P=np.array([tw(a0,b0,z),tw(a1,b0,z),tw(a1,b1,z),tw(a0,b1,z)]);g.add(P,[[0,1,2,3]],mat,col)
     R(-62,118,-62,64,.10,'pave',(.86,.84,.81));R(118,262,-44,60,.10,'pave',(.86,.83,.80))
@@ -349,7 +350,7 @@ def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03
         m=90;wh=r.integers(0,NC,m);u=r.uniform(0,1,m);p=V(41,70)+np.outer(u,V(17,106))+np.c_[r.uniform(-9,-4,m),r.uniform(-1,1,m)];Crowd(library(.04,0,'q2'),wh,lambda f,p=p,u=u,m=m:(np.c_[p,np.full(m,Z+.14)],u*6.28,u*0,np.ones(m,bool)),'tank')
     return T
 GOLD=dict(hdr='belfast_sunset_puresky.hdr')
-def golden(sunaz=70,el=20,s=5.2): world('kloofendal_48d_partly_cloudy_puresky.hdr',1.3,200,(sunaz,el),s,(1,.70,.40),.9,tint=(1.10,.96,.86),horizon=((.95,.74,.56),.42)); haze((.88,.70,.55),180,5200,mist=(900,990,.0))
+def golden(sunaz=70,el=20,s=5.2): world('kloofendal_48d_partly_cloudy_puresky.hdr',1.35,200,(sunaz,el),s*1.1,(1,.83,.62),.9,tint=(.90,.98,1.12),horizon=((.80,.84,.90),.20)); haze((.66,.75,.86),350,11000,mist=(900,990,.0))
 def s11(sc,nf):
     T=tirumala(-330,200,N=1250,sharp=3.9,near=800,sil=math.radians(118),crowd=300,det=520,vox=.045); z=float(T.h(V(SIL[0]),V(SIL[1]))[0])
     L0=forest(T,SIL[0],SIL[1],60,1.5,0,97,rmin=17,avoid=lambda x,y:(lambda a,b:(a>-9)&(a<50)&(np.abs(b)<24))((x-SIL[0])*math.cos(math.radians(208))+(y-SIL[1])*math.sin(math.radians(208)),-(x-SIL[0])*math.sin(math.radians(208))+(y-SIL[1])*math.cos(math.radians(208))),scale=.8)
@@ -473,3 +474,12 @@ def sd(sc,nf):          # Annaprasadam: free meals on banana leaves
     Seated('srv','serve',S_,si,np.array(sx),np.array(sr),.02,66,7)
     indoor((140,34),1.1); [area((7+k*13,0,4.7),(11,13),620) for k in range(4)]
     camera([(0,V(4.50,.10,1.50),V(5.22,-.20,.79)),(.30,V(4.10,.03,1.70),V(5.5,-.14,.82)),(.60,V(2.6,.0,2.45),V(9.5,0,.9)),(1,V(-.6,0,3.55),V(17,0,.6))],nf,27,mono=True)
+# ---------------------------------------------------------------- after dark
+def sn1(sc,nf):         # lit-up Tirumala: over the town and the tank toward the glowing temple
+    from festive import nightlights
+    T=tirumala(110,70,N=1150,sharp=4.3,near=760,crowd=900,det=560,vox=.03,night=True); nightlights(T)
+    camera([(0,V(205,375,950),V(30,40,858)),(.50,V(98,214,880),V(52,46,857)),(1,V(112,92,866.5),tw(86,3,8.5))],nf,28,mono=True)
+def sn2(sc,nf):         # the illuminated gopuram, rising until the golden Vimana shows behind it
+    from festive import nightlights
+    T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=1000,det=480,vox=.022,night=True); nightlights(T)
+    camera([(0,tw(176,7,2.6),tw(84,0,9.)),(.5,tw(154,2.5,9),tw(80,0,9.5)),(1,tw(139,0,24),tw(68,0,10.))],nf,29,mono=True)

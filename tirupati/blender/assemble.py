@@ -11,10 +11,11 @@ def load(s,f):
     im=cv2.imread(p); assert im is not None,p
     return cv2.resize(im,(W,HH),interpolation=cv2.INTER_LANCZOS4).astype('f4')/255
 yy,xx=np.mgrid[0:HH,0:W].astype('f4'); V=1-.10*np.clip(((xx/W-.5)**2*1.1+(yy/HH-.5)**2*1.5)*2.2-.25,0,1)[...,None]
-WARM={'s01':(1.06,1.0,.90),'s12':(1.03,1.,.95),'s13':(1.035,1.,.94),'s11':(1.01,1.,.98)}
+TEMPLE=('s12','s12a','s13','s13b','s13c','s13e','sn1','sn2')
+WARM={'s01':(1.06,1.0,.90),'s13':(1.01,1.,.985),'s11':(1.01,1.,.98)}
 def grade(x,s):
-    x=x*np.array(WARM.get(s,(1,1,1))[::-1],'f4'); x=np.clip(x,0,1); b=cv2.GaussianBlur(cv2.resize(np.clip(x-.72,0,1),(W//8,HH//8)),(0,0),9); x=x+cv2.resize(b,(W,HH))*.30        # soft bloom
-    l=x.mean(-1,keepdims=True); x=l+(x-l)*1.06; x=np.clip(x,0,1); x=x+.045*(1-x)**3*x**.5                               # open the deepest shadows a little
+    x=x*np.array(WARM.get(s,(1,1,1))[::-1],'f4'); x=np.clip(x,0,1); b=cv2.GaussianBlur(cv2.resize(np.clip(x-.72,0,1),(W//8,HH//8)),(0,0),9); x=x+cv2.resize(b,(W,HH))*(.55 if s[:2]=='sn' else .30)        # soft bloom
+    l=x.mean(-1,keepdims=True); x=l+(x-l)*(1.16 if s in TEMPLE else 1.06); x=np.clip(x,0,1); x=x+.045*(1-x)**3*x**.5                               # open the deepest shadows a little
     if ST==1: x=x+(x-cv2.GaussianBlur(x,(0,0),1.3))*.38
     return np.clip(x*V,0,1)
 _r=np.random.default_rng(9); NO=[cv2.resize(_r.random((a*2,a)).astype('f4'),(W*2,HH*2),interpolation=cv2.INTER_CUBIC) for a in(4,9,20,44)]

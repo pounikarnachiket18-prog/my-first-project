@@ -125,7 +125,7 @@ while t<e-.5:
 for k in range(14): put(dry,mrid('dhin' if k%2 else 'thom',.3+.05*k),s-14*.085+k*.085,.7)
 # laddu and annaprasadam: warm, lighter groove, then the last swell on the final frame
 k=0;t=at('sl')
-while t<at('s13e')-.1:
+while t<at('sn1')-.1:
     n=pat[k%32]
     if n is not None: put(mus,pluck(hz(n,0),2.4,.55),t,.52,-.35+.1*(k%3))
     if k%8==0: put(mus,pluck(hz(0,-1),3.,.7),t,.55,-.2)
@@ -133,7 +133,17 @@ while t<at('s13e')-.1:
         b=bar[(k*2+q)%16]
         if b: put(dry,mrid(b,.50*(1. if k%4==0 and q==0 else .72)),t+q*BT/4,.8,.1)
     k+=1;t+=BT/2
-pad(at('sl'),at('sd'),[(3,-2),(3,-1),(0,0),(4,0)],.46,1900);pad(at('sd'),at('s13e'),[(4,-2),(4,-1),(1,0),(2,0)],.52,2200)
+pad(at('sl'),at('sd'),[(3,-2),(3,-1),(0,0),(4,0)],.46,1900);pad(at('sd'),at('sn1'),[(4,-2),(4,-1),(1,0),(2,0)],.52,2200)
+# night: still, deep strings and single bells, then the drum returns under the lit gopuram
+pad(at('sn1')-.2,at('sn2'),[(0,-2),(0,-1),(2,0),(4,0)],.62,1500);pad(at('sn2'),at('s13e'),[(3,-2),(3,-1),(0,0),(2,0),(0,1)],.66,2200)
+phrase(at('sn1')+.6,[(1.2,4),(.5,5),(1.2,7),(.5,6),(1.6,5)],.50,0)
+for k in range(int((at('s13e')-at('sn1'))/1.15)): put(mus,bell([440,523.3,659.3,784][(k*3)%4]),at('sn1')+.2+k*1.15,.16,[-.5,.4][k%2])
+put(mus,bell(220),at('sn1')+.05,.6);put(mus,bell(220),at('sn2')+.05,.6)
+k=0;t=at('sn2')+.4
+while t<at('s13e')-.1:
+    b=bar[k%16]
+    if b: put(dry,mrid(b,.30+.45*(t-at('sn2'))/(at('s13e')-at('sn2'))),t,.8,.1)
+    k+=1;t+=BT/4
 q_=at('s13e');pad(q_,DUR,[(0,-2),(0,-1),(3,-1),(0,0),(2,0),(3,0),(0,1)],.80,3200)
 for d,o in((0,0),(3,0),(2,0),(0,1)): put(mus,choir(hz(d,o),DUR-q_+1),q_,.9,0)
 put(mus,conch(),q_-.3,.6,.1)
@@ -144,6 +154,10 @@ clk=np.zeros((N,2))
 for _ in range(46):      # steel tumblers and ladles in the dining hall
     f=R.uniform(2600,5200);x=tt(.16);put(clk,(np.sin(2*np.pi*f*x)+.5*np.sin(2*np.pi*f*1.52*x))*np.exp(-x*46),R.uniform(*T['sd']),R.uniform(.01,.035),R.uniform(-.8,.8))
 # ---- ambience and effects
+crk=np.zeros((N,2))      # night crickets
+for q in range(5):
+    t=at('sn1');f=R.uniform(3900,4900);pn=R.uniform(-.9,.9)
+    while t<at('sn2')+1.: x=tt(.10);put(crk,np.sin(2*np.pi*f*x)*np.abs(np.sin(2*np.pi*31*x))*np.sin(np.pi*x/.10),t,.016,pn);t+=R.uniform(.22,.42)
 amb=bus();no=lambda:R.normal(size=(N,2))
 fade=.8
 def gate(segs): 
@@ -158,8 +172,8 @@ for _ in range(95):   # birds
     for k in range(int(R.integers(2,6))): d=R.uniform(.05,.13);x=tt(d);ff=f*(1+R.uniform(-.12,.2)*x/d+.03*np.sin(2*np.pi*38*x));put(amb,np.sin(2*np.pi*np.cumsum(ff)/SR)*np.sin(np.pi*x/d)**1.5,t,g,pn);t+=d+R.uniform(.03,.09)
 mur=np.zeros((N,2))    # crowd murmur: many formant bursts
 for _ in range(2300):
-    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5),('sm',.8),('sl',1.2),('sd',1.5)][R.choice(10,p=[.17,.05,.05,.13,.09,.11,.05,.08,.12,.15])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
-amb+=mur*1.1+clk
+    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5),('sm',.8),('sl',1.2),('sd',1.5),('sn1',.35),('sn2',.9)][R.choice(12,p=[.15,.05,.05,.11,.08,.10,.05,.07,.11,.13,.04,.06])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
+amb+=mur*1.1+clk+crk
 def step(stone=1): d=.13;x=tt(d);return (bp(R.normal(size=len(x)),240,1900)*np.exp(-x*42)*.8+np.sin(2*np.pi*88*x)*np.exp(-x*36)*.5)
 for sh,den,g in(('s02',7,.05),('s04',0,.0),('s08',5,.10),('s12',9,.05),('s13',5,.03),('s13b',8,.05)):
     a,b=T[sh]

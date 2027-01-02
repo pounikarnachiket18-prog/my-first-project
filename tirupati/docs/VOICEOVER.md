@@ -1,6 +1,6 @@
 # Voice-over script (Hinglish), timed to the film
 
-Total 102.5 s. Warm and conversational, like a guide talking to a fellow traveller. Leave the gaps empty so the music and bells come through.
+Total 112.3 s. Warm and conversational, like a guide talking to a fellow traveller. Leave the gaps empty so the music and bells come through.
 
 | Time | On screen | Line |
 |---|---|---|
@@ -25,6 +25,8 @@ Total 102.5 s. Warm and conversational, like a guide talking to a fellow travell
 | 1:24.8 – 1:27.5 | Golden Vimana | Aur ye sona, Ananda Nilayam. |
 | 1:28.3 – 1:32.0 | Laddu counters | Aur haan, Tirupati ka laddu lena mat bhoolna! |
 | 1:32.8 – 1:36.9 | Annaprasadam hall | Phir Mahaprasadam. Har bhakt ke liye, bilkul muft. |
-| 1:38.2 – 1:42.0 | Final frame | Govinda... Govinda! |
+| 1:37.8 – 1:41.4 | Town and tank at night | Aur raat mein? Tirumala deepon se jagmagaata hai. |
+| 1:42.6 – 1:46.2 | Temple at night | Ye nazaara zindagi bhar yaad rehta hai. |
+| 1:48.0 – 1:51.6 | Final frame | Govinda... Govinda! |
 
 The step count is the commonly published figure.
