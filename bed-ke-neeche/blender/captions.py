@@ -2,9 +2,9 @@
 import sys, os, glob
 from PIL import Image, ImageDraw, ImageFont
 C = """600.05 601.7|*Khana kha liya* beta?
-610.05 610.92|Haan Mummy,
-610.92 612.02|bas so rahi hoon...
-612.02 612.75|*Arre!*
+610.05 611.18|Haan Mummy,
+611.18 612.66|bas so rahi hoon...
+612.66 613.25|*Arre!*
 630.1 630.68|*Hello?*
 630.68 631.32|*Hello?!*
 631.32 632|*Riya?*
