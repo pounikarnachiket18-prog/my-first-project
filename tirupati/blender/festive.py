@@ -5,7 +5,7 @@ import temple
 from assets import densify
 from temple import tw,EAST,WEST,NO,SO
 FL=[(.95,.27,.01),(.98,.62,.02),(.80,.02,.06),(.95,.90,.80),(.90,.10,.38),(.06,.33,.05)]      # orange, yellow, rose, jasmine, pink, leaf
-LED=[(1,.62,.18),(1,.10,.08),(.12,1,.25),(.15,.35,1),(1,.18,.75),(1,.95,.85)]                  # bulb colours
+LED=[(1,.48,.05),(1,.03,.02),(.03,.95,.10),(.04,.20,1),(1,.05,.50),(1,.88,.70)]                  # bulb colours
 SILK=[(.62,.015,.03),(.90,.42,.01),(.02,.30,.34),(.55,.02,.28),(.03,.34,.10)]
 def nmat(name,col,strength):
     m=NT(name);m.base((*col,1));m.b.inputs['Emission Color'].default_value=(*col,1);m.b.inputs['Emission Strength'].default_value=strength;return m.mat
@@ -25,7 +25,7 @@ class Beads:
         for k,c in enumerate(FL): g=Geo();g.lathe((0,0,0),[(.01,-.45),(.36,-.36),(.5,0),(.36,.36),(.01,.45)],'plain',c,n=7);g.build(f'{name}{k}',coll=cl)
         if night:
             for k,c in enumerate(LED):
-                g=Geo();g.lathe((0,0,0),[(.01,-.5),(.5,0),(.01,.5)],'plain',(1,1,1),n=5);o=g.build(f'{name}{6+k}',coll=cl);o.data.materials[0]=nmat(f'led{k}',c,4. if k!=3 else 7.)
+                g=Geo();g.lathe((0,0,0),[(.01,-.5),(.5,0),(.01,.5)],'plain',(1,1,1),n=5);o=g.build(f'{name}{6+k}',coll=cl);o.data.materials[0]=nmat(f'led{k}',c,(1.9,1.7,1.4,3.0,1.8,1.3)[k])
         P=np.concatenate(s.P);o=scatter(name,cl,P+0,np.concatenate(s.I),np.random.default_rng(1).uniform(0,6,len(P)),np.concatenate(s.S));o.location=tw(0,0);o.rotation_euler=(0,0,temple.ANG);print(name,len(P));return o
 def tiers(hw,hd,n,base,th0,th1,top,org):
     z=base
@@ -154,11 +154,11 @@ def nightlights(T,windows=.5):
     world('kloofendal_48d_partly_cloudy_puresky.hdr',.16,0,(215,38),.22,(.50,.62,1),1.,tint=(.20,.40,1.15),horizon=((.20,.11,.20),.30)); haze((.060,.055,.125),250,4200)
     warm=(1,.66,.30);am=(1,.52,.16);f=lambda x,y,z:tw(x,y,z)
     for s in(1,-1):
-        lamp(f(EAST+15,s*11.2,10.2),52000,(1,.60,.26),.5,70,f(EAST+1,-s*1,12)); lamp(f(EAST+24,s*17,11),30000,(1,.30,.55) if s>0 else (.30,.45,1),.5,40,f(EAST,s*2,13)); lamp(f(EAST+9,s*6.3,1.),16000,(1,.10,.45) if s>0 else (.12,.30,1),.4,80,f(EAST+2,s*3,8)); lamp(f(EAST-1,s*14,7.5),17000,(1,.16,.50) if s>0 else (.20,.35,1),.4,90,f(EAST,s*2,13))
+        lamp(f(EAST+15,s*11.2,10.2),40000,(1,.50,.16),.5,70,f(EAST+1,-s*1,12)); lamp(f(EAST+24,s*17,11),120000,(1,.06,.42) if s>0 else (.08,.25,1),.5,40,f(EAST,s*2,13)); lamp(f(EAST+9,s*6.3,1.),42000,(1,.05,.38) if s>0 else (.06,.22,1),.4,80,f(EAST+2,s*3,8)); lamp(f(EAST-1,s*14,7.5),50000,(1,.10,.45) if s>0 else (.10,.28,1),.4,90,f(EAST,s*2,13))
         lamp(f(62,s*9,6),11000,warm,.4,100,f(50,0,9)); 
         for x in(8,-9): lamp(f(x,s*8.5,7.2),13000,(1,.66,.24),.3,80,f(0,0,12))
-        for k,c in enumerate(((1,.25,.55),(.30,.50,1),(.3,1,.45),(1,.5,.15))): lamp(f(EAST+6,s*(13+k*7.5),.9),6000,c,.3,100,f(EAST,s*(13+k*7.5),6))
-        for k in range(12): lamp(f(EAST-6-k*10.4,s*47,1.),4200,[(1,.55,.20),(1,.22,.62),(.28,.50,1),(1,.72,.30)][k%4],.3,125,f(EAST-6-k*10.4,s*40,6))
+        for k,c in enumerate(((1,.25,.55),(.30,.50,1),(.3,1,.45),(1,.5,.15))): lamp(f(EAST+6,s*(13+k*7.5),.9),15000,c,.3,100,f(EAST,s*(13+k*7.5),6))
+        for k in range(12): lamp(f(EAST-6-k*10.4,s*47,1.),13000,[(1,.45,.08),(1,.08,.48),(.10,.32,1),(.12,1,.35)][k%4],.3,125,f(EAST-6-k*10.4,s*40,6))
         for a in range(122,262,18): lamp(f(a,s*20.2,8.6),6500,(1,.76,.48),.35)
         for k in range(4): lamp(f(5+k*13,s*12,7.5),1500,warm,.3)
     lamp(f(EAST+16.5,0,1.5),4200,(1,.85,.65),.3,70,f(EAST+13,0,7)) if 0 else None; lamp(f(70,0,8.5),3000,warm,.3)

@@ -125,12 +125,12 @@ def site(night=False,N=1000,near=900):
     z0=float(base_h(np.array([O[0]]),np.array([O[1]]))[0]);_Z[0]=z0
     T=Terrain(*O,R=16000 if night else 9000,N=N,sharp=4.6,flats=[(lambda x,y:np.hypot(x-O[0],y-O[1])-230,z0,120)],green=1.15);h=lambda x,y:T.h(np.asarray(x,'f8'),np.asarray(y,'f8'))
     st=lambda m:(-420<m[0]-O[0]<210 and abs(m[1]-O[1])<15+max(0,m[0]-O[0])*.04) or (abs(m[0]-O[0])<14 and abs(m[1]-O[1])<22)
-    import tirtham;dist=lambda m:np.hypot(m[0]-O[0],m[1]-O[1]);tirtham.town(h,lambda m:dist(m)<near and not st(m),dist,300,night)
+    import tirtham;dist=lambda m:np.hypot(m[0]-O[0],m[1]-O[1]);ED=tirtham.town(h,lambda m:dist(m)<near and not st(m),dist,300,night)
     0 and town_buildings(h,lambda m:np.hypot(m[0]-O[0],m[1]-O[1])<near and not st(m),hfn=lambda m,A,r:int(r.integers(1,4)) if np.hypot(m[0]-O[0],m[1]-O[1])<260 else int(r.integers(2,6)),detail=lambda m:np.hypot(m[0]-O[0],m[1]-O[1])<(430 if night else 260));town_roads(h,lambda c:np.hypot(c[0]-O[0],c[1]-O[1])<near)
     g=Geo();q=lambda x0,x1,y0,y1,z,mat,col:g.add(np.array([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]])+[*O,z0],[[0,1,2,3]],mat,col);q(-420,210,-11,11,.30,'pave',(.84,.78,.70));q(-16,24,-24,24,.33,'pave',(.80,.70,.60))
     for x in range(30,200,17):
         for s in(1,-1): p=np.array([*O,z0])+[x,s*10.3,0];g.box(p+[0,0,3.4],(.12,.12,6.8),'metal',(.4,.38,.34));g.box(p+[0,-s*.5,6.8],(.3,1.2,.14),'emit',(1,.85,.6));g.add([p+[0,0,6.],p+[0,0,5.],p+[0,-s*1.5,5.5]],[[0,1,2],[2,1,0]],'cloth',PAL_[(x//17)%7])
-    g.build('street');L1=forest_lib(1)[0];forest(T,*O,560,1.3,1,31,rmin=30,lib=L1,avoid=lambda x,y:(np.abs(y-O[1])<19)|mask_(x,y),scale=.8)
+    g.build('street');import mela;mela.street_fest((*O,z0+.2),night);mela.town_dress(ED,night);L1=forest_lib(1)[0];forest(T,*O,560,1.3,1,31,rmin=30,lib=L1,avoid=lambda x,y:(np.abs(y-O[1])<19)|mask_(x,y),scale=.8)
     return T
 def mask_(x,y):
     import shots;global _mk
@@ -138,14 +138,14 @@ def mask_(x,y):
     return _mk(x,y)
 def walkers_(n,sp,seed=2,x0=14.,name='street_ppl'):
     from people import library,Crowd,NC
-    r=np.random.default_rng(seed);x=r.uniform(x0,x0+126,n);y=r.uniform(-9,9,n);d=np.where(r.random(n)<.6,-1,1);v=sp*r.uniform(.7,1.3,n)
+    r=np.random.default_rng(seed);x=r.uniform(x0,x0+126,n);y=r.uniform(-6.2,6.2,n);d=np.where(r.random(n)<.6,-1,1);v=sp*r.uniform(.7,1.3,n)
     def base(f): t=(f-1)/FPS;q=x0+((x+d*v*t-x0)%126);return np.c_[O[0]+q,O[1]+y,np.full(n,BZ()+.33)],np.where(d>0,0,math.pi),v*t,np.zeros(n,bool)
     Crowd(library(.03,0,name+'l'),r.integers(0,NC,n),base,name)
 CAM=np.array([158.,0,3.4])                       # the time-lapse camera, in the street in front of the tower
 def hole_el(k): return math.degrees(math.atan2(holes()[k]-CAM[2],CAM[0]))
 def timelapse(sc,nf):
     """the sun sinks behind the tower and shows in one window after another; clouds race; then the camera flies into the last window"""
-    site();tower();walkers_(70,5.)
+    site();tower();walkers_(190,5.)
     LV,zt=levels();end=.70;n=TIERS;tk=np.r_[0,np.linspace(.10,end-.05,n)];ez=np.r_[hole_el(n-1)+2.3,[hole_el(k) for k in range(n-1,-1,-1)]]
     from scipy.interpolate import PchipInterpolator
     F=np.arange(1,nf+1);u=(F-1)/(nf-1);e0=PchipInterpolator(tk,ez)(np.clip(u,0,end-.05));st=np.zeros_like(u)     # linger a little in every window
@@ -214,6 +214,7 @@ def citynight(T):
     next(n for n in MAT('emit').node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=9.
 def nightflight(sc,nf):
     """out of the last window into the night, up over Tirupati, round to the lit tower with the hills and the ghat road behind"""
-    T=site(True,1100,850);tower();citynight(T);walkers_(70,1.2);walkers_(190,1.1,4,-150.,'west_ppl')
+    T=site(True,1100,850);tower();citynight(T);walkers_(220,1.2);walkers_(420,1.1,4,-150.,'west_ppl')
     hz0=holes()[0];W=lambda x,y,z:np.array([*O,BZ()])+[x,y,z]
+    import mela;mela.fireworks([W(x,y,z) for x,y,z in((-330,-60,95),(-300,70,120),(-60,330,105),(20,360,125),(-380,10,135),(90,330,95),(-150,340,130),(60,300,140))],size=1.25)
     camera([(0,W(5.5,0,hz0-.15),W(-20,0,hz0+.1)),(.12,W(-1.5,0,hz0),W(-30,0,hz0+.3)),(.26,W(-17,0,hz0+1.2),W(-70,2,hz0+1)),(.48,W(-64,-16,24),W(-150,60,10)),(.74,W(-96,-62,44),W(-52,90,20)),(1,W(-66,-92,50),W(2,8,27))],nf,25,mono=True,clear=-50)

@@ -123,6 +123,7 @@ const TAGS: T_[] = [
   { s: "s03", a: 12, b: 124, en: "Alipiri Footpath", sub: "About 3,550 steps to Tirumala" },
   { s: "s05", a: 14, b: 126, en: "Gali Gopuram", te: "గాలి గోపురం", sub: "The gateway on the ridge" },
   { s: "sc", a: 10, b: 62, en: "Alipiri Check Post", te: "అలిపిరి తనిఖీ కేంద్రం", sub: "Every vehicle and bag is checked here" },
+  { s: "mk", a: 10, b: 92, en: "Festival Market", te: "ఉత్సవ సంత", sub: "Artist's depiction" },
   { s: "sq", a: 8, b: 74, en: "The Darshan Queue", te: "దర్శనం క్యూ", sub: "Waiting for one glimpse" },
   { s: "sqd", a: 62, b: 150, en: "Vaikuntam Queue Complex", te: "వైకుంఠం క్యూ కాంప్లెక్స్", sub: "Artist's depiction" },
   { s: "gt", a: 8, b: 84, en: "The Sun in the Gopuram", te: "గోపురంలో సూర్యుడు", sub: "Artist's depiction" },

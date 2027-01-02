@@ -153,6 +153,26 @@ while t<at('gt',.70): put(mus,hand(2637,.25),t,.030,(-.5 if k%2 else .5));t+=.17
 put(mus,conch(),at('gt',.72),.45,.1)
 for d,o in((0,0),(3,0),(2,0)): put(mus,choir(hz(d,o),at('sn1')-at('gn')+.6),at('gn',.06),.42,0)
 pad(at('gn'),at('sn1'),[(3,-2),(3,-1),(0,0),(2,0)],.62,2300);phrase(at('gn',.18),[(1.1,2),(.5,3),(1.2,4),(.5,5),(1.4,7)],.46,0);put(mus,bell(220),at('gn')+.05,.5)
+# festival market: nadaswaram-like reed over a quick drum, then children crying for toys as the camera rests at the shop
+k=0;t=at('mk')
+while t<at('s12a')-.1:
+    b=bar[k%16]
+    if b: put(dry,mrid(b,.62 if k%4==0 else .45),t,.8,.1)
+    if k%4==2: put(mus,hand(2100,.25),t,.09,.3)
+    k+=1;t+=BT/4
+phrase(at('mk',.02),[(.6,7),(.3,8),(.6,9),(.3,8),(.6,7),(.3,6),(.9,7)],.5,0);phrase(at('mk',.80),[(.3,7),(.3,8),(.9,9)],.5,0)
+def cry(f0,d,seed):
+    q=np.random.default_rng(seed);x=tt(d);u=x/d;f=f0*(.86+.30*np.sin(np.pi*u**.7)-.10*u)*(1+.022*np.sin(2*np.pi*(6.2+q.random())*x)+.006*np.cumsum(q.normal(size=len(x)))/np.sqrt(len(x)));ph=2*np.pi*np.cumsum(f)/SR;o=sum(np.sin(h*ph+q.random()*6)/h**.75 for h in range(1,15))
+    y=bp(o[:,None],780+120*q.random(),1350)*1.2+bp(o[:,None],2400,3500)*.55+bp(q.normal(size=(len(x),1)),1500,5000)*.10
+    return (y[:,0] if y.ndim>1 else y)*np.clip(u/.10,0,1)*np.clip((1-u)/.22,0,1)*.30
+q_=np.random.default_rng(8)
+for c_,(f0,pn,g) in enumerate(((430,.35,.20),(520,.6,.14),(470,-.5,.09))):
+    t=at('mk',.30)+c_*.5
+    while t<at('mk',.84): d=q_.uniform(.55,1.15);e=np.sin(np.pi*np.clip((t-at('mk',.26))/(at('mk',.90)-at('mk',.26)),0,1));put(mus,cry(f0*q_.uniform(.94,1.07),d,int(t*100)),t,g*e,pn);t+=d+q_.uniform(.18,.55)
+# fireworks: soft distant thuds and crackle at night
+for a_,b_ in(('gn','sn1'),('sn1','sn2'),('sn2','s13e')):
+    t=at(a_)+.5
+    while t<at(b_)-.3: x=tt(.7);put(mus,lp(R.normal(size=(len(x),1))*np.exp(-x*9)[:,None],170)[:,0]*2.2,t,.16,R.uniform(-.7,.7));x=tt(.5);put(mus,(R.normal(size=len(x))*(R.random(len(x))<.012))*np.exp(-x*4),t+.25,.05,R.uniform(-.7,.7));t+=R.uniform(.45,1.1)
 # night: still, deep strings and single bells, then the drum returns under the lit gopuram
 pad(at('sn1')-.2,at('sn2'),[(0,-2),(0,-1),(2,0),(4,0)],.62,1500);pad(at('sn2'),at('s13e'),[(3,-2),(3,-1),(0,0),(2,0),(0,1)],.66,2200)
 phrase(at('sn1')+.6,[(1.2,4),(.5,5),(1.2,7),(.5,6),(1.6,5)],.50,0)
@@ -191,7 +211,7 @@ for _ in range(95):   # birds
     for k in range(int(R.integers(2,6))): d=R.uniform(.05,.13);x=tt(d);ff=f*(1+R.uniform(-.12,.2)*x/d+.03*np.sin(2*np.pi*38*x));put(amb,np.sin(2*np.pi*np.cumsum(ff)/SR)*np.sin(np.pi*x/d)**1.5,t,g,pn);t+=d+R.uniform(.03,.09)
 mur=np.zeros((N,2))    # crowd murmur: many formant bursts
 for _ in range(2300):
-    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5),('sm',.8),('sl',1.2),('sd',1.5),('sn1',.35),('sn2',.9),('sp',1.5),('sq',1.3),('sqd',1.4),('gt',.5),('gn',.5)][R.choice(17,p=[.11,.04,.04,.08,.06,.08,.04,.05,.09,.10,.03,.05,.08,.06,.05,.02,.02])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
+    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5),('sm',.8),('sl',1.2),('sd',1.5),('sn1',.35),('sn2',.9),('sp',1.5),('sq',1.3),('sqd',1.4),('gt',.5),('gn',.5),('mk',2.)][R.choice(18,p=[.03,.04,.04,.08,.06,.08,.04,.05,.09,.10,.03,.05,.08,.06,.05,.02,.02,.08])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
 amb+=mur*1.1+clk+crk
 def step(stone=1): d=.13;x=tt(d);return (bp(R.normal(size=len(x)),240,1900)*np.exp(-x*42)*.8+np.sin(2*np.pi*88*x)*np.exp(-x*36)*.5)
 for sh,den,g in(('s02',7,.05),('s04',0,.0),('s08',5,.10),('s12',9,.05),('s13',5,.03),('s13b',8,.05),('sp',11,.06),('sq',5,.04),('gt',5,.03)):

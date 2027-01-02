@@ -4,7 +4,7 @@ from people import *
 import temple
 from temple import tw,wt
 FPS=30
-SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('sc',156),('sp',162),('sb',150),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('sq',156),('sqd',162),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('gt',210),('gn',192),('sn1',144),('sn2',150),('s13e',158)]
+SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('sc',156),('sp',162),('sb',150),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('mk',285),('s12a',84),('s12',135),('s13',160),('sq',156),('sqd',162),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('gt',210),('gn',192),('sn1',144),('sn2',150),('s13e',158)]
 FULL={'s13':318}            # frames to render when a shot is used in two pieces
 ALIAS={'s13e':('s13',160)}  # s13e = s13 from frame 161 on
 TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
@@ -320,14 +320,14 @@ def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03
     if queue:
         import qline;pl0=pl;pl=lambda m:pl0(m) or qline.yard(*[float(q) for q in wt(*m)])
     import tirtham
-    tirtham.town(Zq,lambda m:np.hypot(*m)<near and not pl(m) and not pu(m) and not (sil and np.hypot(m[0]-SIL[0],m[1]-SIL[1])<190),lambda m:np.hypot(m[0]-60,m[1]-20),night=night); town_roads(Zq,lambda c:np.hypot(*c)<near+80 and not pl(c) and not pu(c))
+    ED=tirtham.town(Zq,lambda m:np.hypot(*m)<near and not pl(m) and not pu(m) and not (sil and np.hypot(m[0]-SIL[0],m[1]-SIL[1])<190),lambda m:np.hypot(m[0]-60,m[1]-20),night=night); town_roads(Zq,lambda c:np.hypot(*c)<near+80 and not pl(c) and not pu(c))
     pushkarini(Z)
     if fest: import festive;festive.dress(night);festive.plaza(night)
     g=Geo();                                                   # brick-paved front plaza with red bands (ref gop10), and mada-street paving
     def R(a0,a1,b0,b1,z,mat,col): P=np.array([tw(a0,b0,z),tw(a1,b0,z),tw(a1,b1,z),tw(a0,b1,z)]);g.add(P,[[0,1,2,3]],mat,col)
-    R(-62,118,-62,64,.10,'pave',(.86,.84,.81));R(118,262,-44,60,.10,'pave',(.86,.83,.80))
-    for b in(-9,9): R(112,262,b-.9,b+.9,.13,'pave',(.74,.44,.37))
-    for a in range(125,262,22): R(a-.7,a+.7,-44,60,.125,'pave',(.74,.44,.37))
+    R(-62,118,-62,64,.10,'pave',(.86,.84,.81));R(118,262,-44,60,.10,'pave',(1.06,.96,.82))
+    for b in(-10.9,10.9): R(112,262,b-.45,b+.45,.13,'pave',(.86,.22,.13));R(112,262,b-.75,b-.5,.128,'pave',(1.25,1.2,1.1));R(112,262,b+.5,b+.75,.128,'pave',(1.25,1.2,1.1))
+    for a in range(125,262,22): R(a-.7,a+.7,-44,60,.125,'pave',(.86,.34,.20))
     R(112,262,-1.6,1.6,.135,'pave',(.74,.66,.64))
     for s in(-1,1):   # lamp masts and flag poles lining the approach
         for a in range(122,262,18):
@@ -338,17 +338,22 @@ def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03
     g.build('plaza')
     av=mask_avoid(-900,900,-900,900,3,([tw([-112,8,8,-112],[-136,-136,-56,-56])[:,:2]] if queue else [])+[tw([-64,265,265,-64],[-64,-46,64,64])[:,:2],[(36,60),(106,60),(106,186),(36,186)]]);L1=forest_lib(1)[0]
     tirtham.grounds(Z,Zq,av)
+    if fest: import mela;mela.tirumala_fest(night,ED,queue,vox)
     near_sil=lambda x,y:np.hypot(x-SIL[0],y-SIL[1])<62
     forest(T,0,0,300,2.2,1,seed+7,rmin=60,lib=L1,avoid=lambda x,y:av(x,y)|(near_sil(x,y)&bool(sil)),scale=.75); forest(T,0,0,r1,1.5,1,seed,lib=L1,avoid=lambda x,y:av(x,y)|(near_sil(x,y)&bool(sil)),scale=.95); forest(T,-200,0,2300,.85,1,seed+1,lib=L1,avoid=lambda x,y:av(x,y)|(np.hypot(x,y)<r1)|(near_sil(x,y)&bool(sil)),scale=1.25); forest(T,-500,0,5200,.35,2,seed+2,rmin=2400,scale=1.8)
     cl=lib_coll('palms');r=np.random.default_rng(4);[palm(r).build(f'pm{i}',coll=cl) for i in range(3)];n=420;x=r.uniform(-380,420,n);y=r.uniform(-330,330,n);k=~av(x,y);scatter('palms',cl,np.c_[x,y,Zq(x,y)][k],r.integers(0,3,n)[k],r.uniform(0,6,n)[k],r.uniform(.8,1.2,n)[k])
     if sil: silathoranam((SIL[0],SIL[1],float(Zq(V(SIL[0]),V(SIL[1]))[0])-.2),sil)
     if crowd:
-        n=crowd;who=r.integers(0,NC,n);a0=r.uniform(112,250,n)**1.;a0=112+(a0-112)**1.0;b0=r.normal(0,1,n)*15;b0=np.clip(b0,-38,52);hd=np.where(r.random(n)<.62,math.pi,0)+r.normal(0,.35,n);sp=r.uniform(.75,1.15,n);idle=r.random(n)<.34;hd[idle]=math.pi+r.normal(0,.5,idle.sum());o=r.uniform(0,5,n)
+        n=crowd;who=r.integers(0,NC,n);a0=r.uniform(112,250,n)**1.;a0=112+(a0-112)**1.0;b0=r.normal(0,1,n)*15;b0=np.where(np.abs(b0)>10.6,r.uniform(-10.2,10.2,n),b0);hd=np.where(r.random(n)<.62,math.pi,0)+r.normal(0,.35,n);sp=r.uniform(.75,1.15,n);idle=r.random(n)<.34;hd[idle]=math.pi+r.normal(0,.5,idle.sum());o=r.uniform(0,5,n)
         who[idle]=r.choice([2,6,0,13,15,15,13,10,3,7],idle.sum())
         for k in range(1,n):
             if r.random()<.5:a0[k]=a0[k-1]+r.uniform(-1,1);b0[k]=b0[k-1]+r.choice([-.75,.75]);hd[k]=hd[k-1];sp[k]=sp[k-1];idle[k]=idle[k-1]
         a0=np.maximum(a0,np.where(np.abs(b0)<12,110.5,101))
-        def base(f): t=(f-1)/FPS;a=a0+np.cos(hd)*sp*t*~idle;b=b0+np.sin(hd)*sp*t*~idle;a=np.where((a<109)&(np.abs(b)<13),109,a);return tw(a,b,.14),hd+temple.ANG,sp*t+o,idle
+        if fest:
+            import mela;k=mela.free(a0,b0);a0,b0,hd,sp,idle,o,who=[q[k] for q in(a0,b0,hd,sp,idle,o,who)]
+            if mela.CLEAR: idle=idle|np.array([any(abs(y-Y)<R and abs(x-X)<9 for X,Y,R in mela.CLEAR) for x,y in zip(a0,b0)])
+        T0_=__import__('mela').T0[0] if fest else 0
+        def base(f): t=(f-1+T0_)/FPS;a=a0+np.cos(hd)*sp*t*~idle;b=b0+np.sin(hd)*sp*t*~idle;a=np.where((a<109)&(np.abs(b)<13),109,a);return tw(a,b,.14),hd+temple.ANG,sp*t+o,idle
         Crowd(library(vox),who,base)
         m=170;wh=r.integers(0,NC,m);ss_=r.uniform(-1,1,m);a1=r.uniform(95.5,97.,m);b1=np.where(ss_>0,13.5+ss_*23,-13.5+ss_*23);Crowd(library(.04,0,'q'),wh,lambda f,a1=a1,b1=b1,ss_=ss_,m=m:(tw(a1,b1,.1),temple.ANG-np.sign(ss_)*math.pi/2,a1*0+(f/FPS)*0,np.ones(m,bool)),'queue')
         m=90;wh=r.integers(0,NC,m);u=r.uniform(0,1,m);p=V(41,70)+np.outer(u,V(17,106))+np.c_[r.uniform(-9,-4,m),r.uniform(-1,1,m)];Crowd(library(.04,0,'q2'),wh,lambda f,p=p,u=u,m=m:(np.c_[p,np.full(m,Z+.14)],u*6.28,u*0,np.ones(m,bool)),'tank')
@@ -361,13 +366,21 @@ def s11(sc,nf):
     world('kloofendal_48d_partly_cloudy_puresky.hdr',1.5,200,(158,36),5.2,(1,.80,.56),.8,tint=(.90,.98,1.14),horizon=((.68,.79,.94),.13)); haze((.62,.74,.90),450,12000)
     c,s=math.cos(math.radians(208)),math.sin(math.radians(208)); W=lambda a,b,h:V(SIL[0]+a*c-b*s,SIL[1]+a*s+b*c,z+h)
     camera([(0,W(16,-4,2.5),W(0,.5,4.4)),(.24,W(14.5,-1,3.4),W(0,.3,4.6)),(.40,W(24,4,15),W(-30,0,8)),(.62,V(-600,345,1010),V(-60,40,870)),(1,V(-215,150,912),V(60,10,856))],nf,27,mono=True,clear=1.5)
+def mk(sc,nf):            # festival market: the drone sinks past the candy and balloon sellers to the toy shop, rests on the pleading children, then draws back and up
+    import mela;A,B=141.7,-27.;mela.HEROSHOP[0]=(A,B);P=lambda x,y,z=0:tw(A+x,B+y,z)
+    mela.CLEAR[:]=[(A-.2,B+1.1,2.3),(A+3.7,B+1.9,2.3),(A-3.4,B+1.4,1.6)]+[(A+1.+1.15*k,B+3.9+.75*k,1.75) for k in range(7)]
+    T=tirumala(150,0,N=1150,sharp=4.6,near=620,crowd=900,det=480,vox=.022); golden(46,30,4.9);mela.heroshop()
+    mela.lamp(P(0,-.5,2.4),60,(1,.84,.62),.5)
+    camera([(0,tw(226,16,40),tw(160,-16,2)),(.20,P(17,16,10),P(5,2,1.5)),(.34,P(8.0,8.4,2.7),P(3.7,1.8,1.55)),(.44,P(4.0,6.4,2.05),P(2.0,1.0,1.5)),(.54,P(1.25,4.9,1.80),P(-.25,0,1.52)),(.71,P(.50,3.75,1.66),P(-.42,.2,1.36)),(.81,P(4.0,7.6,4.6),P(.3,0,1.6)),(1,tw(222,14,52),tw(110,-8,0))],nf,33,mono=True,clear=-50)
 def s12a(sc,nf):          # low glide over Swami Pushkarini toward the central mandapam
     T=tirumala(75,110,N=1150,sharp=4.6,near=620,crowd=500,det=480,vox=.022); golden(60,26,4.8)
     camera([(0,V(88,172,854.4),V(70,118,855.4)),(.5,V(82,156,853.7),V(69,112,855.8)),(1,V(80,143,853.9),V(62,92,857.0))],nf,26,mono=True,clear=-50)
 def s12(sc,nf):
     T=tirumala(120,60,N=1150,sharp=4.6,near=620,crowd=800,det=480,vox=.022); golden(60,26,4.8)
-    camera([(0,V(150,300,905),V(62,110,852)),(.25,V(118,178,872),V(74,92,853)),(.48,tw(150,34,6.5),tw(128,4,2.)),(.66,tw(168,8,3.6),tw(125,-2,3.)),(1,tw(196,2,62),tw(128,0,0))],nf,27)
+    camera([(0,V(150,300,905),V(62,110,852)),(.25,V(118,178,872),V(74,92,853)),(.48,tw(150,34,13.5),tw(128,4,2.)),(.66,tw(168,8,3.6),tw(125,-2,3.)),(1,tw(196,2,62),tw(128,0,0))],nf,27)
+WALKIN=[(154-1.0*k,max(0,4.6-.13*k),1.25) for k in range(64)]     # the camera's path to the doorway, shared by s13b and si1
 def s13b(sc,nf):          # ground-level walk up to the main gopuram
+    import mela;mela.CLEAR[:]=WALKIN
     T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=900,det=480,vox=.022); golden(46,27,4.7)
     camera([(0,tw(152,4.5,2.3),tw(60,0,9.5)),(.55,tw(131,1.2,2.5),tw(60,0,9.5)),(1,tw(119,0,2.7),tw(60,0,9.5))],nf,26,mono=True)
 def s13c(sc,nf):          # arc around the golden Ananda Nilayam Vimana
@@ -481,11 +494,12 @@ def sd(sc,nf):          # Annaprasadam: free meals on banana leaves
 # ---------------------------------------------------------------- after dark
 def sn1(sc,nf):         # lit-up Tirumala: over the town and the tank toward the glowing temple
     from festive import nightlights
-    T=tirumala(110,70,N=1150,sharp=4.3,near=760,crowd=900,det=560,vox=.03,night=True); nightlights(T)
+    T=tirumala(110,70,N=1150,sharp=4.3,near=760,crowd=900,det=560,vox=.03,night=True); nightlights(T);import mela;mela.fireworks([tw(a,b,z) for a,b,z in((-40,-190,70),(60,-230,85),(140,-210,65),(-130,-150,80),(20,-260,100),(200,-240,90),(100,-180,55))],size=1.1)
     camera([(0,V(205,375,950),V(30,40,858)),(.50,V(98,214,880),V(52,46,857)),(1,V(112,92,866.5),tw(86,3,8.5))],nf,28,mono=True)
 def sn2(sc,nf):         # the illuminated gopuram, rising until the golden Vimana shows behind it
+    import mela;mela.CLEAR[:]=[(178-1.0*k,7.1-.2*k,1.3) for k in range(14)]
     from festive import nightlights
-    T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=1000,det=480,vox=.022,night=True); nightlights(T)
+    T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=1000,det=480,vox=.022,night=True); nightlights(T);import mela;mela.fireworks([tw(a,b,z) for a,b,z in((-150,-42,62),(-170,38,70),(-190,-8,88),(-140,-62,82),(-160,58,55),(-200,18,104),(-150,-20,76))])
     camera([(0,tw(176,7,2.6),tw(84,0,9.)),(.5,tw(154,2.5,9),tw(80,0,9.5)),(1,tw(139,0,24),tw(68,0,10.))],nf,29,mono=True)
 # ---------------------------------------------------------------- into the temple and back (artistic depiction, see sanctum.py)
 def sq(sc,nf):          # devotees waiting in the darshan line beside the temple; the camera settles on one of them
@@ -503,6 +517,7 @@ def gt(sc,nf):          # time-lapse: the setting sun passes from window to wind
 def gn(sc,nf):          # out of its last window over the lights of Tirupati
     import surya;surya.nightflight(sc,nf)
 def si1(sc,nf):         # from the plaza through the great doorway; picks up where s13b ends
+    import mela;mela.CLEAR[:]=WALKIN;mela.T0[0]=dict(SHOTS)['s13b']
     temple.OPEN=True;T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=900,det=480,vox=.022); golden(46,27,4.7)
     from festive import lamp        # the lit hall behind the gate is the first frame of si2, lined up so the join is seamless
     E=temple.EAST;temple.uvquad('hall_in',tw(E-4.9,0,1.68),4.3,3.36,ROOT+'/data/cache/hall_in.png',temple.ANG,.55)

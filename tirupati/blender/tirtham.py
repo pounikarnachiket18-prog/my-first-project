@@ -29,7 +29,7 @@ def hiproof(g,R,z,h):
     g.add(np.array(V),[[0,1,5,4],[2,3,4,5]],'roof',(1.05,.80,.62));g.add(np.array(V),[[1,2,5],[3,0,4]],'roof',(1.05,.80,.62));g.box((*c,z+h+.05),(2*r+.4,.34,.30),'paint',RED,rz=an)
     for s in np.linspace(-1,1,3 if r>4 else 2): kalasam(g,(*(c+u*r*s),z+h+.1),1.25)
 def town(T,test,near,far=430,night=False):
-    g=Geo();r=np.random.default_rng(17);n=0
+    g=Geo();r=np.random.default_rng(17);n=0;ED=[]
     for bb,c in geo.buildings():
         m=c.mean(0)
         if not test(m): continue
@@ -43,7 +43,7 @@ def town(T,test,near,far=430,night=False):
             for p,q in zip(P,np.roll(P,-1,0)):
                 e=q-p;L=np.hypot(*e)
                 if L<1.5: continue
-                a=math.atan2(e[1],e[0]);nr=np.array([e[1],-e[0]])/L;u=e/L;stripes(g,p+nr*.10,q+nr*.10,z-.95,z-.02)
+                a=math.atan2(e[1],e[0]);nr=np.array([e[1],-e[0]])/L;u=e/L;stripes(g,p+nr*.10,q+nr*.10,z-.95,z-.02);ED.append((p,q,z+H,d,nr))
                 k=max(1,int(L/2.9))
                 for f in range(fl):               # open pillared gallery on every floor: dark recess, carved pillars, brackets, deep eave
                     zf=z+f*fh;c0=(p+q)/2;g.box((*(c0+nr*.06),zf+1.75),(L-.3,.10,2.9),'dark',rz=a);g.box((*(c0+nr*.45),zf+.08),(L+.6,1.1,.18),'plaster',STONE,rz=a)
@@ -60,7 +60,7 @@ def town(T,test,near,far=430,night=False):
             x=np.array(R[0]) if rect else None
             if x is None or cv2.pointPolygonTest(P.astype('f4'),(float(x[0]),float(x[1])),False)<0: x=P[0]*.0+(P[0]+P[1]+P[2])/3
             if cv2.pointPolygonTest(P.astype('f4'),(float(x[0]),float(x[1])),False)>=0: minivimana(g,(*x,z+H),min(6.5,min(R[1])*.34),7.5)
-    g.build('tirtham');print('mandapams',n)
+    g.build('tirtham');print('mandapams',n);return ED
 def grounds(Z,Zq,avoid):
     """striped compound walls, lamp pillars, flower gardens and palms on the streets round the temple"""
     g=Geo();r=np.random.default_rng(23)

@@ -1,6 +1,6 @@
 # The Journey to Tirupati Balaji: production notes
 
-1080x1920, 30 fps, 163.1 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
+1080x1920, 30 fps, 172.6 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
 
 | # | Shot | Reference film moment it mirrors | Camera |
 |---|---|---|---|
@@ -52,3 +52,4 @@ Before rendering `si1`, run `blender/hall_plate.sh` once: it makes the view thro
 | `gt`, `gn` | sun passing from window to window of a painted gopuram, flight through the last window, Tirupati at night |
 | `tirtham.py` | temple-town surroundings for every Tirumala scene |
 | `trans.py` | joins: push, pull, swing, cloud, glow and matched camera, all with optical-flow timing |
+| `mela.py`, `actors.py`, `fair.py`, shot `mk` | festival layer (stalls, flags, lights, chariot, crowds, fireworks) and the toy-shop scene with jointed people |

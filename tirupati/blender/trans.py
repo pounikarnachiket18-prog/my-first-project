@@ -4,7 +4,7 @@ import numpy as np,cv2
 PRE,POST=7,11;D=PRE+POST
 # push/pull: fly in or out | left,right,up,down: the way the camera swings | cloud: through a cloud bank | match: same camera on both sides, near: the same with a small size difference | glow: through golden light
 JOIN=dict(s02='cloud',s03='push',s04='push',s05='right',sc='cloud',sp='right',sb='left',s06='pull',s06b='push',s07='cloud',s08='cloud',s09='pull',s10='push',s10b='down',s11='up',sm='push',s12a='right',
-  s12='up',s13='cloud',s13b='push',sq='right',sqd='pull',gt='up',gn='push',si1='near',si2='match',s13c='glow',sl='glow',sd='left',sn1='up',sn2='push',s13e='glow')
+  s12='up',s13='cloud',s13b='push',mk='glow',sq='right',sqd='pull',gt='up',gn='push',si1='near',si2='match',s13c='glow',sl='glow',sd='left',sn1='up',sn2='push',s13e='glow')
 out_t=lambda u:u*D-.00926*(u*D)**2            # frames advanced in the outgoing shot, easing into its tail
 in_t=lambda u:.111*(u*D)+.0247*(u*D)**2       # frames advanced in the incoming shot, gathering speed from rest
 E=lambda u:(lambda u:u*u*u*(6*u*u-15*u+10))(np.clip(u,0,1))

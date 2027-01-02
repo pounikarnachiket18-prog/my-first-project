@@ -38,6 +38,7 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 ## Invented
 
 - Temple town (`tirtham.py`): the buildings around the temple keep their real positions and footprints, but their look (pillared mandapams, tiled roofs, striped walls, shrine tops, lamp pillars, gardens) is our design. Many real blocks there are plain lodges. The small shrine tops on the temple's cloister roofs are also decoration.
+- Festival (`mela.py`, `fair.py`): the market lanes, toy shop, cotton-candy and balloon sellers, light panels, chariot, arches, crowds and fireworks are staging and design, not a record of the real plaza. The arch names a real festival (Srivari Brahmotsavam); the layout is ours. Every person is invented. The crying is synthesised.
 - Darshan queue (`qline.py`): the horseshoe Vaikuntam Queue Complex has its real footprint and position. The lane plan, railings, sheds, signs and every person are staging; no reference photo could be checked for them.
 - Painted gopuram (`surya.py`): an artist's tower in Tirupati town, in the style of a photo the client sent. That photo appears to show the Meenakshi Amman temple in Madurai, so the tower is not named as any real temple. The sun passing through the windows is staged.
 
