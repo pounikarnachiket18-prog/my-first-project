@@ -3,16 +3,46 @@ import base, people
 from people import *
 from people import _rco, _BVH
 def plain_shirt(key, sh, tr): return lambda ctx: (wear(ctx, "shirt", texmat(ctx["N"]+"_shirt", shirt_tex(f"bed_{key}.png", sh, tr, "#15100d"), SHIRT+"male_casualsuit01_normal.png", .85, .25, nstr=1.2)), _rco(ctx))
-def riya_wardrobe(ctx): kurta(ctx, "#7c3f8f", "#54286a", "#e6c07a", "#c89bd0", leg_="#e4dac8", vneck=.05); _rco(ctx)
-def riya_groom(ctx): keep = people.tears; people.tears = lambda c: None; people.ladki_groom(ctx); people.tears = keep
+def drape(ctx, name, path, width, col, border, pleats=5, off=.007):
+    """a length of cloth laid over the kurta. path: ('f', x, z) front, ('t', x, y) over the shoulder, ('b', x, z) back"""
+    from mathutils.bvhtree import BVHTree
+    o = next(p for p in ctx["parts"] if p.name.endswith("_kurta")); T = [BVHTree.FromPolygons([q.matrix_world@Vector(v) for v in coords(q.data)], [f.vertices[:] for f in q.data.polygons]) for q in (o, ctx["body"])]
+    def cast(m, a, b):
+        O, d = {"f": (Vector((a, -1, b)), Vector((0, 1, 0))), "b": (Vector((a, 1, b)), Vector((0, -1, 0))), "t": (Vector((a, b, ctx["neck"][2]+.035)), Vector((0, 0, -1)))}[m]; hs = [h for h in (t.ray_cast(O, d) for t in T) if h[0] is not None]
+        return (lambda h: h[0]-d*.0)(min(hs, key=lambda h: h[3])) if hs else None, -d
+    K = 16; rows = []
+    fine = []
+    for i in range(len(path)-1):
+        (m, a, b), (n, c, e) = path[i][:3], path[i+1][:3]; wa, wb = [(q[3] if len(q) > 3 else width) for q in path[i:i+2]]; N_ = 9
+        fine += [(m, a+(c-a)*k/N_, b+(e-b)*k/N_, wa+(wb-wa)*k/N_) for k in range(N_)] if m == n else [(m, a, b, wa)]
+    fine.append((*path[-1][:3], path[-1][3] if len(path[-1]) > 3 else width)); last = None
+    for i, (m, a, b, wd) in enumerate(fine):
+        j0, j1 = max(0, i-1), min(len(fine)-1, i+1); q0, q1 = fine[j0], fine[j1]; dx, dz = (q1[1]-q0[1], q1[2]-q0[2]) if q0[0] == q1[0] else (0, 1); L = math.hypot(dx, dz) or 1; px, pz = (-dz/L, dx/L) if m != "t" else (-1, 0)
+        if m == "b": px, pz = -1, 0
+        if m != "f" and a < 0: px = 1
+        row = []
+        for k in range(K+1):
+            w = (k/K-.5)*wd; h, n = cast(m, a+px*w, b+pz*w); h = h if h is not None else (last[k][0] if last else Vector((a, 0, b))); row.append((h, n))
+        last = row; rows.append([h+n*(off+.0045*(1+math.cos(k/K*pleats*2*math.pi))) for k, (h, n) in enumerate(row)])
+    if path[-1][1] == 0: rows += [[Vector((-q.x, q.y, q.z)) for q in row] for row in rows[-2::-1]]
+    for _ in range(9): rows = [[(rows[max(0, i-1)][k]+rows[i][k]*2+rows[min(len(rows)-1, i+1)][k])/4 for k in range(K+1)] for i in range(len(rows))]
+    for nm, r0, r1, c in (("a", 1, K-1, col), ("b", 0, 1, border), ("c", K-1, K, border)):
+        w = r1-r0+1; V = [r[k] for r in rows for k in range(r0, r1+1)]; solid(f"{name}_{nm}", V, [(i*w+k, i*w+k+1, (i+1)*w+k+1, (i+1)*w+k) for i in range(len(rows)-1) for k in range(w-1)], M.cloth(f"{ctx['N']}_{name}{nm[0]}", c, "cotton", rough=.8), ctx, .0025, "spine02")
+def nath(ctx):
+    nt, hs = ctx["nt"], ctx["sp"]["head"]; h = _BVH[ctx["body"].name].ray_cast(Vector((.0125*hs, -1, nt[2]-.001)), Vector((0, 1, 0)))[0]; bpy.ops.mesh.primitive_uv_sphere_add(radius=.0019, location=h+Vector((0, -.0006, 0)), segments=16, ring_count=10); o = bpy.context.object; o.data.materials.append(metal(ctx["N"]+"_gold", "#d9a441")); o.name = ctx["N"]+"_nath"; bone(ctx, o)
+def mangalsutra(ctx):
+    pts = neck_curve(ctx, .075); tube(ctx, "mangal", pts, .0017, M.simple(ctx["N"]+"_bead", (.012, .010, .010), .25), "spine01"); mid = Vector(pts[len(pts)//2])
+    for sg in (1, -1): bpy.ops.mesh.primitive_uv_sphere_add(radius=.0062, location=mid+Vector((sg*.007, -.003, -.005)), segments=20, ring_count=10); b = bpy.context.object; b.scale = (1, .5, 1); b.data.materials.append(metal(ctx["N"]+"_gold", "#d9a441")); b.name = ctx["N"]+"_vati"; bpy.ops.object.shade_smooth(); bone(ctx, b, "spine01")
+def riya_wardrobe(ctx): kurta(ctx, "#7c3f8f", "#54286a", "#e6c07a", "#c89bd0", leg_="#d9a441", vneck=.05); n = ctx["neck"]; drape(ctx, "dup", [("b", -.085, n[2]-.44), ("b", -.082, n[2]-.10), ("b", -.078, n[2]-.055, .07), ("t", -.073, n[1]+.060, .06), ("t", -.070, n[1]+.035, .05), ("t", -.070, n[1]+.008, .05), ("f", -.068, n[2]-.040, .05), ("f", -.050, n[2]-.120, .075), ("f", 0, n[2]-.165)], .085, "#e0a33a", "#a5322d", 4, .032); bangles(ctx, "#c8324a", 4); _rco(ctx)
+def riya_groom(ctx): keep = people.tears; people.tears = lambda c: None; people.ladki_groom(ctx); people.tears = keep; bindi(ctx, "#8e1220", .0024); nath(ctx)
 RIYA = dict(LADKI, name="Riya", skin="#b98a66", lip="#a8554c", iris="#3d2112", wardrobe=riya_wardrobe, groom=riya_groom, face={**LADKI["face"], "head/head-round": .45, "head/head-oval": .1, "cheek/l-cheek-volume-incr": .35, "nose/nose-width2-decr": .1, "chin/chin-width-decr": .15})
-def bangles(ctx):
-    J = ctx["J"]; cols = [metal(ctx["N"]+"_gold", "#d9a441"), M.simple(ctx["N"]+"_bg", M.srgb("#1f7a4a"), .2)]
+def bangles(ctx, glass="#1f7a4a", n=6):
+    J = ctx["J"]; cols = [metal(ctx["N"]+"_gold", "#d9a441"), M.simple(ctx["N"]+"_bg", M.srgb(glass), .2)]
     for s, B_ in (("l", "L"), ("r", "R")):
         e, h = Vector(J[f"joint-{s}-elbow"]), Vector(J[f"joint-{s}-hand"]); d = (h-e).normalized()
-        for i in range(6): bpy.ops.mesh.primitive_torus_add(major_radius=.0345, minor_radius=.0022, location=h-d*(.030+i*.0065), rotation=d.to_track_quat('Z', 'Y').to_euler(), major_segments=48, minor_segments=8); o = bpy.context.object; o.data.materials.append(cols[0 if i in (0, 5) else 1]); o.name = f"{ctx['N']}_bangle"; bpy.ops.object.shade_smooth(); bone(ctx, o, "lowerarm02."+B_)
-def mummy_wardrobe(ctx): kurta(ctx, "#8a2b2f", "#5f1a22", "#e0b45a", "#c9805f", leg_="#d8c7a4", vneck=.045, cuffback=-.125); bangles(ctx); _rco(ctx)
-def mummy_groom(ctx): bun_hair(ctx, part=.0001, bun=.040); hm = M.hairmat(ctx["N"]+"_brow", ctx["sp"]["hair"], ctx["sp"]["hair"], .1); brows(ctx, hm, n=520, thick=.0042, length=.0095, arch=.5, rad=.00017); bindi(ctx, "#a3121e", .0042); studs(ctx, metal(ctx["N"]+"_gold", "#d9a441"))
+        for i in range(n): bpy.ops.mesh.primitive_torus_add(major_radius=.0345, minor_radius=.0022, location=h-d*(.030+i*.0065), rotation=d.to_track_quat('Z', 'Y').to_euler(), major_segments=48, minor_segments=8); o = bpy.context.object; o.data.materials.append(cols[0 if i in (0, n-1) else 1]); o.name = f"{ctx['N']}_bangle"; bpy.ops.object.shade_smooth(); bone(ctx, o, "lowerarm02."+B_)
+def mummy_wardrobe(ctx): kurta(ctx, "#1f5a4c", "#8a2b2f", "#e0b45a", "#5f9a80", leg_="#d8c7a4", vneck=.045, cuffback=-.125); n, hz = ctx["neck"], ctx["hipz"]; drape(ctx, "pallu", [("f", -.13, hz+.08, .22), ("f", -.06, hz+.19, .21), ("f", .03, n[2]-.20, .16), ("f", .078, n[2]-.07, .085), ("f", .082, n[2]-.045, .075), ("t", .084, n[1]+.010, .075), ("b", .084, n[2]-.05, .085), ("b", .09, n[2]-.40, .17)], .17, "#a8242e", "#e0a93f", 6, .017); mangalsutra(ctx); bangles(ctx); _rco(ctx)
+def mummy_groom(ctx): bun_hair(ctx, part=.0001, bun=.040); hm = M.hairmat(ctx["N"]+"_brow", ctx["sp"]["hair"], ctx["sp"]["hair"], .1); brows(ctx, hm, n=520, thick=.0042, length=.0095, arch=.5, rad=.00017); bindi(ctx, "#a3121e", .0048); nath(ctx); studs(ctx, metal(ctx["N"]+"_gold", "#d9a441"))
 MUMMY = dict(CLERK, name="Mummy", macro=dict(gender=0.0, age=.66, muscle=.40, weight=.52, proportions=.60, height=.46, cupsize=.45, firmness=.5), skin="#a87a58", grey=.28, wardrobe=mummy_wardrobe, groom=mummy_groom)
 def chor_groom(ctx): sp = ctx["sp"]; short_hair(ctx, n=34000, part=0, length=.034, side=.009, vol=.7, back=.8, recede=.5, hl=.052, wave=.15, seed=21, stick=.3); hm = M.hairmat(ctx["N"]+"_brow", sp["hair"], sp["hair"], 0); brows(ctx, hm, n=720, thick=.0070, length=.0115, arch=.15, tilt=.0014); facial_hair(ctx, "beard", hm, n=11000, length=.0045, rad=.00016)
 CHOR = dict(AADMI, name="Chor", macro=dict(gender=1.0, age=.46, muscle=.62, weight=.48, proportions=.70, height=.62), wrinkle=0, skin="#8f6747", wardrobe=plain_shirt("chor", "#23262b", "#1a1b1f"), groom=chor_groom)

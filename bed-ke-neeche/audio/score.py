@@ -17,14 +17,14 @@ def heart(a, b, r0, r1, g):
     while x < b: k = (x-a)/(b-a); put(thud(50), x, g*(.7+.5*k)); put(thud(46), x+.17, g*.6*(.7+.5*k)); x += r0+(r1-r0)*k
 heart(11.2, 22.6, 1.05, .85, .30); heart(27, 39.9, .9, .48, .36); heart(55.5, 69.6, .95, .42, .38)
 def hit(f=38, d=2.2): u = np.arange(int(SR*d))/SR; n = band(rng.normal(size=len(u)), 60, 1800); n /= np.abs(n).max(); return np.sin(2*np.pi*(f*u+1.6*(1-np.exp(-u*14))))*np.exp(-u*2.2)+.5*n*np.exp(-u*9)
-for x, g in ((1.1, .55), (12.0, .5), (39.3, .8), (52.0, .55), (57.0, .75), (63.8, .7), (69.9, .5)): put(hit(), x, g)
+for x, g in ((1.1, .55), (8.78, .5), (12.0, .5), (39.3, .8), (52.3, .45), (53.05, .6), (57.25, .9), (61.45, .8), (63.8, .7), (69.9, .5)): put(hit(), x, g)
 def rise(d): u = np.arange(int(SR*d))/SR; n = band(rng.normal(size=len(u)), 500, 5000); return n/np.abs(n).max()*(u/d)**3
 put(rise(2.4), 36.9, .22); put(rise(1.6), 55.4, .16); put(rise(1.9), 68.0, .20)
 def foot(): u = np.arange(int(SR*.16))/SR; n = band(rng.normal(size=len(u)), 120, 2600); return .8*n/np.abs(n).max()*np.exp(-u*38)+.5*np.sin(2*np.pi*82*u)*np.exp(-u*32)
 for x in (36.45, 37.45, 38.5, 39.4, 40.0): put(foot(), x, .42)
 for x in (41.6, 42.0, 42.35): put(foot(), x, .25)
-for x in (52.3, 52.75, 53.2, 53.65, 54.1, 54.5): put(foot(), x, .15, .4)
-for x in (56.0, 56.6, 57.2, 59.5, 60.2, 60.9, 67.8, 68.6, 69.3): put(foot(), x, .20, .25)
+for x in (53.3, 53.75, 54.2): put(foot(), x, .07, .4)
+for x in (56.6, 56.85, 57.1, 60.95, 61.2, 67.8, 68.6, 69.3): put(foot(), x, .20, .25)
 def slide(d): u = np.arange(int(SR*d))/SR; n = band(rng.normal(size=len(u)), 900, 5200); return n/np.abs(n).max()*np.sin(np.pi*u/d)**1.5
 put(slide(.75), 1.78, .14); put(slide(.8), 12.05, .09); put(slide(.9), 38.4, .11)
 def slam(): u = np.arange(int(SR*.9))/SR; n = band(rng.normal(size=len(u)), 60, 2400); return n/np.abs(n).max()*np.exp(-u*13)+.9*np.sin(2*np.pi*64*u)*np.exp(-u*9)
@@ -34,5 +34,10 @@ put(clank(), 40.64, .30); put(clank(1700), 40.78, .38)
 def bang(): u = np.arange(int(SR*.4))/SR; n = band(rng.normal(size=len(u)), 70, 1300); return n/np.abs(n).max()*np.exp(-u*20)+.8*np.sin(2*np.pi*75*u)*np.exp(-u*16)
 for x, g in ((41.75, .30), (42.3, .26), (62.25, .62), (62.55, .55), (63.15, .7), (63.4, .5)): put(bang(), x, g); put(clank(1500), x+.02, g*.22)
 for k in range(8): put(clank(5200)[:900]*np.exp(-np.arange(900)/180), 9.55+k*.5*1. if k < 3 else 13.2+(k-3)*.5, .035)     # clock in mummy's room
+def buzz(d): u = np.arange(int(SR*d))/SR; return (np.sign(np.sin(2*np.pi*100*u))*.5+rng.normal(size=len(u))*.25)*(np.sin(2*np.pi*11*u) > .1)
+def down(d=.7): u = np.arange(int(SR*d))/SR; return np.sin(2*np.pi*(150*u-85*u*u/d))*np.exp(-u*4)
+for a, b in ((56.45, 57.25), (60.85, 61.45)): i, j = int((a-.02)*SR), int(b*SR); out[i:j] *= .22; put(buzz(.25), a-.25, .10); put(clank(900), a, .35); put(down(), a, .28); put(clank(1200), b, .30); put(buzz(.22), b, .10); put(thud(48), a+.28, .5); put(thud(44), a+.45, .4)
+put(clank(2600), 52.72, .16); u = np.arange(int(SR*1.65))/SR; put(.5*np.sin(2*np.pi*50*u)+.3*np.sin(2*np.pi*150*u)+.25*rng.normal(size=len(u)), 53.05, .035); put(np.sin(2*np.pi*1180*u[:4000]), 53.08, .07)
+fan = band(rng.normal(size=N), 90, 420); out += (fan/np.abs(fan).max()*.035*(.6+.4*np.sin(2*np.pi*2.3*t))*(t < 40))[:, None]
 fade = np.minimum(1, t/.05)*np.minimum(1, (D-t)/.25); out *= fade[:, None]; out = np.tanh(out*1.15); out *= .80/np.abs(out).max()
 w = wave.open(os.path.join(os.path.dirname(__file__), "..", "assets", "build", "music.wav"), "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes()); w.close()

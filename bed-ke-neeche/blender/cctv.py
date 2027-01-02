@@ -1,0 +1,11 @@
+"""cctv.py I N : the gate camera's recording (two men walk in), treated as night CCTV -> assets/build/img_cctvNN.png"""
+import sys
+from film import *
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+def treat(src, k):
+    im = Image.open(src).convert("L").filter(ImageFilter.GaussianBlur(.8)); a = np.asarray(im).astype(float)/255; a = np.clip(a*1.25+.03, 0, 1)**.85; rng = np.random.default_rng(k); a += rng.normal(0, .035, a.shape); H, W = a.shape; a[::3] *= .86; y = (k*23) % (H+60)-30; a[max(0, y):max(0, y+14)] += .07; yy, xx = np.mgrid[0:H, 0:W]; a *= 1-.45*(((xx/W-.5)**2+(yy/H-.5)**2)*2); a = np.clip(a, 0, 1); im = Image.fromarray((np.stack([a*.80, a, a*.88], 2)*255).astype(np.uint8)); d = ImageDraw.Draw(im); f = lambda s: ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Bold.otf", s); d.text((16, 12), "CAM 01  MAIN GATE", font=f(20), fill="#eef5ef"); d.text((16, H-34), f"23:47:{12+k//12:02d}", font=f(20), fill="#eef5ef"); d.ellipse((W-82, 17, W-68, 31), fill="#ff3b30" if k//6 % 2 == 0 else "#55201c"); d.text((W-60, 12), "REC", font=f(20), fill="#eef5ef"); im.save(IMG(f"cctv{k:02d}"))
+if __name__ == "__main__":
+    i, n = int(sys.argv[1]), int(sys.argv[2]); A = R.open_set("gate", ("CHOR", "SAAYA")); sc = bpy.context.scene; lamp("cc", (.6, 5., 3.2), (.7, 2., .8), 90, .5, (1, 1, 1)); tmp = os.path.join(base.ROOT, "tmp", "cc"); os.makedirs(tmp, exist_ok=True)
+    for k in (range(CCN) if n else [i])[(i if n else 0)::(n or 1)]:
+        t = k/12; u = min(t, 1.75); a = A["Chor"]; stand(a, (.42, .75+.72*t, 0), math.pi, 3); step(a, t*1.0, .40); a.look(V((.4, 9, 1.3)), .6); a.mix({"cold": 1}, {}, 0); s = A["Saaya"]; stand(s, (1.02, .15+.72*u, 0), math.pi, 4); step(s, u*1.0+.4, .40 if t < 1.75 else .05); s.look(lp((1., 9, 1.3), (1.0, 4.6, 2.75), ss(1.75, 2.05, t)), .8); [q.apply(1) for q in A.values()]; sc.frame_set(1); R.camera(dict(cam=(1.45, 4.35, 2.75), at=(.72, 1.35, 1.10), lens=23, f=16, focus=(.7, 1.5, 1), ev=.9)); sc.render.resolution_x, sc.render.resolution_y = 640, 360; sc.cycles.samples = 10; sc.render.image_settings.file_format = 'PNG'; sc.render.filepath = f"{tmp}/{k:02d}.png"; bpy.ops.render.render(write_still=True); treat(sc.render.filepath, k)
