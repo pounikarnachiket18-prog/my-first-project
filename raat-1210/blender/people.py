@@ -10,7 +10,10 @@ def uniform_wardrobe(ctx):
     def plate(nm, x, z_, w, h, mat, d=.0025):
         hit = T.ray_cast(Vector((x, -1, z_)), Vector((0, 1, 0))); p, n = hit[0], hit[1]+Vector((0, -1.2, 0)); n.z = 0; n.normalize(); t = Vector((-n.y, n.x, 0)); u = Vector((0, 0, 1)); q = p+n*.004
         solid(nm, [q+t*a*w+u*b*h+n*e for e in (0, d) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat, ctx, None, "spine02", .0006, False)
-    plate("badge_w", .082, zc, .031, .015, M.simple(N+"_bw", M.srgb(WHITE), .4)); plate("badge_r", .082, zc, .028, .012, M.simple(N+"_br", M.srgb(RED), .4), .0032); plate("badge_l", .082, zc, .018, .0028, M.simple(N+"_bw", M.srgb(WHITE), .4), .0038)
+    if ctx["sp"].get("badge"):      # only the stolen uniform carries Rohan's name badge
+        from lib.sets import plane_img, imgmat
+        plate("badge_w", .085, zc, .037, .0182, M.simple(N+"_bw", M.srgb(WHITE), .4), .0125); hit = T.ray_cast(Vector((.085, -1, zc)), Vector((0, 1, 0))); n = hit[1]+Vector((0, -1.2, 0)); n.z = 0; n.normalize()
+        o = plane_img(N+"_badge", hit[0]+n*.0172, .072, .0348, imgmat(N+"_badge", base.IMG("badge"), .12, .4)); o.rotation_euler[2] = math.atan2(n.x, -n.y); [q.objects.unlink(o) for q in list(o.users_collection)]; ctx["body"].users_collection[0].objects.link(o); bone(ctx, o, "spine02")
     _rco(ctx)
 def baseball_cap(ctx):
     v, top, cen = head_frame(ctx); hs, N, e = ctx["sp"]["head"], ctx["N"], ctx["eyeL"]; red = M.cloth(N+"_cap", RED, "plain", rough=.8); blue = M.cloth(N+"_brim", NAVY, "plain", rough=.75); wh = M.simple(N+"_capw", M.srgb(WHITE), .6)
@@ -43,6 +46,9 @@ def aadmi_groom(ctx):
     sp = ctx["sp"]; short_hair(ctx, n=36000, part=0, length=.040, side=.010, vol=.9, back=1.0, recede=.75, hl=.054, wave=.10, seed=12, stick=.3); hm = M.hairmat(ctx["N"]+"_brow", sp["hair"], sp["hair"], .05); brows(ctx, hm, n=720, thick=.0078, length=.0125, arch=.18, tilt=.0018); facial_hair(ctx, "moustache", hm, n=6500, length=.0120, rad=.00020)
 AADMI = dict(HUSBAND, name="Aadmi", macro=dict(gender=1.0, age=.62, muscle=.70, weight=.60, proportions=.62, height=.66), head=1.08, eye=1.04, skin="#87603f", stubble=.75, wrinkle=.25, lip="#6e3c33", iris="#2a180d",
     face={"head/head-square": .55, "chin/chin-width-incr": .40, "chin/chin-bones-incr": .35, "cheek/l-cheek-bones-incr": .40, "nose/nose-scale-horiz-incr": .30, "nose/nose-width3-incr": .30, "nose/nose-hump-incr": .30, "eyebrows/eyebrows-trans-down": .55, "eyebrows/eyebrows-angle-down": .35, "eyes/l-eye-height2-decr": .25, "neck/neck-scale-horiz-incr": .5}, wardrobe=aadmi_wardrobe, groom=aadmi_groom)
+def nakli_groom(ctx):
+    sp = ctx["sp"]; rider_groom(ctx); facial_hair(ctx, "moustache", M.hairmat(ctx["N"]+"_brow", sp["hair"], sp["hair"], 0), n=5200, length=.0100, rad=.00019)
+NAKLI = dict(AADMI, name="Nakli", badge=1, wardrobe=uniform_wardrobe, groom=nakli_groom)
 def ladki_wardrobe(ctx): kurta(ctx, "#b8687a", "#8d3f55", "#ecd2c4", "#e2b3b8", leg_="#5d5470", vneck=.055); _rco(ctx)
 def strands(ctx, name, P, r, mat):
     """free hair: P (k, steps, 3)"""
@@ -68,4 +74,4 @@ def ladki_groom(ctx):
     strands(ctx, N+"_pony", c[None]+np.stack([np.cos(th)*rr, np.sin(th)*rr*.8, 0*th], -1)[:, None]*w[None, :, None]+.003*np.sin(t*9+th[:, None])[..., None]*np.array([1, .4, 0]), .00022, mat)
 LADKI = dict(WOMAN, name="Ladki", macro=dict(gender=0.0, age=.40, muscle=.42, weight=.43, proportions=.80, height=.50, cupsize=.36, firmness=.6), head=1.11, eye=1.20, skin="#c69a78", blush="#bd5f4c", blush_amt=.40, lip="#b05c52", lip_amt=.55, iris="#5a3118", hair="#120a08", hair_tip="#2c1a12",
     face={**FEM, "head/head-oval": .35, "head/head-round": .2, "cheek/l-cheek-bones-incr": .25, "cheek/l-cheek-volume-incr": .15, "nose/nose-scale-vert-incr": 0, "nose/nose-point-up": .15, "eyes/l-eye-height2-incr": .45, "chin/chin-width-decr": .35}, wardrobe=ladki_wardrobe, groom=ladki_groom)
-CAST = dict(RIDER=RIDER, OFFICER=OFFICER, AADMI=AADMI, LADKI=LADKI)
+CAST = dict(RIDER=RIDER, OFFICER=OFFICER, AADMI=AADMI, NAKLI=NAKLI, LADKI=LADKI)

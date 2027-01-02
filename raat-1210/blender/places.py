@@ -54,9 +54,29 @@ def shop():
     # on the counter
     telephone((-.42, -.04, CT), .25); blk = M.simple("mon", (.014, .014, .016), .4); scr = [box("pos_b", (0, .012, .20), (.36, .022, .25), blk, .008), plane_img("pos_s", (0, -.0005, .20), .335, .2235, imgmat("pos", IMG("screen"), 1.4, .25)), box("pos_n", (0, .035, .06), (.05, .03, .12), blk), box("pos_f", (0, .03, .006), (.18, .13, .012), blk, .004)]; grp("Pos", scr, (.62, -.03, CT), math.radians(205))
     pizza_box("cb", (1.18, -.06, CT), .12); pizza_box("cb2", (1.175, -.055, CT+.0432), .07); box("tray", (-1.15, -.05, CT+.01), (.36, .26, .02), dark, .006); [lathe("shaker", (-1.02-i*.09, -.02, CT+.02), [(0, 0), (.024, 0), (.026, .07), (.018, .09), (.018, .105), (0, .108)], M.simple(f"shk{i}", srgb(["#b3261e", "#d8cdb5", "#5d7a34"][i]), .35)) for i in range(3)]; paper("pad", (.13, -.10, CT+.002), .10, .14, IMG("slip"), .1); cyl("pen", (.21, -.09, CT+.006), .004, .14, M.simple("penb", srgb("#1b3f9c"), .3), rot=(math.pi/2, 0, .35))
+    # staff hooks: Rohan's hanger is empty
+    hx, hz, wr = -2.22, 1.86, M.simple("hwire", (.55, .55, .57), .3, 1.); box("hk_b", (hx, yb-.012, hz+.10), (.42, .02, .09), wood, .004); plane_img("hk_tag", (hx, yb-.0235, hz+.10), .17, .06, imgmat("tag", IMG("tag"), .2, .5)); cyl("hk", (hx, yb-.05, hz+.035), .005, .08, wr, rot=(math.pi/2, 0, 0)); tubew("hanger", [(hx, yb-.07, hz+.04), (hx, yb-.07, hz-.02), (hx-.20, yb-.07, hz-.13), (hx+.20, yb-.07, hz-.13), (hx, yb-.07, hz-.02)], .004, wr)
     # pendant lamps over the counter
     for x in (-1.15, 0., 1.15): cyl("cord", (x, -.05, 2.80), .004, .80, dark); lathe("pend", (x, -.05, 2.22), [(.15, 0), (.13, .06), (.06, .14), (.025, .18), (0, .185)], red); lathe("bulb", (x, -.05, 2.235), [(0, 0), (.035, .02), (.03, .06), (0, .07)], glow("bulb", (1., .74, .42), 14)); l = bpy.data.lights.new("pl", 'SPOT'); l.energy = 70; l.color = (1., .78, .50); l.spot_size = 2.3; l.spot_blend = .7; l.shadow_soft_size = .06; o = link(bpy.data.objects.new("pl", l)); o.location = (x, -.05, 2.23)
     area("nightL", (-2.4, -2.6, 2.0), (0, .4, 1.2), 1.4, 42, (.42, .58, 1.)); area("rim", (1.7, 1.9, 2.5), (0, .5, 1.4), .6, 46, (1., .62, .34)); area("menuL", (.6, 2.0, 2.1), (0, .4, 1.3), 1.6, 14, (.7, .8, 1.), .5); area("face", (-.7, -1.5, 1.25), (0, .45, 1.5), .7, 8, (1., .82, .62), spec=False); world((.16, .22, .36), .20)
+def tubew(n, pts, r, mat):
+    cu = bpy.data.curves.new(n, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; s = cu.splines.new('POLY'); s.points.add(len(pts)-1)
+    for p, q in zip(s.points, pts): p.co = (*q, 1)
+    cu.materials.append(mat); return link(bpy.data.objects.new(n, cu))
+def hall():
+    """her front door (y=0). Inside is +y, the building corridor is -y; DoorH is the turning handle inside"""
+    wall = pbr("hwall", "painted_plaster_wall", .5, "#8a90a4", .9); cw = pbr("hcor", "white_plaster_02", .5, "#c9bd9c", .9); teak = pbr("hteak", "walnut_veneer", 1.1, "#a87c5c", .42, coat=.25); brass = M.simple("hbrass", srgb("#c99a45"), .25, 1.); iron = M.simple("hiron", (.03, .03, .035), .45, .6)
+    box("floor_i", (0, 2.5, -.02), (5, 5, .04), pbr("hfl", "marble_01", .5, "#a99c8a", .25), 0); box("floor_c", (0, -2.5, -.02), (5, 5, .04), pbr("hfc", "terrazzo_tiles", .6, "#9d978c", .35), 0); box("ceil", (0, 0, 2.92), (5, 10, .04), M.simple("hceil", srgb("#a9a7a4"), .95), 0)
+    for a, b, z0, z1 in ((-2.5, -.48, 0, 2.9), (.48, 2.5, 0, 2.9), (-.48, .48, 2.12, 2.9)): box("w_i", ((a+b)/2, .05, (z0+z1)/2), (b-a, .08, z1-z0), wall, 0); box("w_c", ((a+b)/2, -.03, (z0+z1)/2), (b-a, .08, z1-z0), cw, 0)
+    [box("side_i", (s*1.9, 2.5, 1.45), (.1, 5, 2.9), wall, 0) for s in (-1, 1)]; [box("side_c", (s*1.35, -2.5, 1.45), (.1, 5, 2.9), cw, 0) for s in (-1, 1)]; box("end_c", (0, -4.2, 1.45), (5, .1, 2.9), cw, 0)
+    [box("jamb", (s*.50, .01, 1.06), (.08, .24, 2.14), teak, .006) for s in (-1, 1)]; box("lint", (0, .01, 2.15), (1.08, .24, .08), teak, .006); d = [box("leaf", (0, .01, 1.06), (.92, .045, 2.10), teak, .004)]
+    for z, h in ((.52, .70), (1.50, .88)):
+        for sx in (-1, 1): d += [box("pan", (sx*.21, .01+sy*.026, z), (.31, .012, h), teak, .010) for sy in (-1, 1)]
+    d += [cyl("peep", (0, .01, 1.56), .014, .075, brass, rot=(math.pi/2, 0, 0)), box("rose", (-.39, .040, 1.02), (.045, .012, .17), brass, .004), box("rose_o", (-.39, -.020, 1.02), (.045, .012, .17), brass, .004)]; d.append(plane_img("plate", (0, -.0245, 1.72), .17, .085, imgmat("plate", IMG("plate"), .1, .35))); grp("Door", d, (0, 0, 0))
+    grp("DoorH", [cyl("hs", (0, .02, 0), .010, .05, brass, rot=(math.pi/2, 0, 0)), box("hl", (.055, .045, 0), (.13, .016, .020), brass, .006)], (-.39, .045, 1.05)); [cyl("chain", (.30+i*.018, .055, 1.30-.0009*(i-5)**2*-1), .006, .016, brass, rot=(0, math.pi/2, 0)) for i in range(11)]
+    box("bell", (.66, -.075, 1.25), (.07, .02, .10), M.simple("hbell", srgb("#e9e4d8"), .4), .004); model("potted_plant_04", (-.95, -1.5, 0), .4, 1.2); model("hanging_picture_frame_01", (-1.05, .10, 1.62), math.pi, .8) if False else None
+    tube = box("tl", (0, -1.1, 2.86), (.9, .07, .04), glow("tube", (1., .90, .66), 9), .01); area("cor", (0, -1.1, 2.80), (0, -.9, 0), .8, 46, (1., .86, .60), 1.); area("cor2", (.9, -2.9, 2.2), (0, -.8, 1.4), .6, 20, (1., .55, .30)); area("undr", (0, -.10, .02), (0, .8, .25), .8, 5, (1., .8, .5), .03)
+    area("moon", (1.5, 2.6, 2.3), (0, .3, 1.3), .9, 30, (.46, .60, 1.)); area("key", (-1.1, 2.0, 1.75), (0, .3, 1.5), .5, 17, (1., .76, .54)); world((.12, .17, .32), .20)
 def room():
     """her flat at night: sofa by a cold window, a lit doorway behind"""
     wall = pbr("rwall", "painted_plaster_wall", .5, "#8d93a6", .9); teak = pbr("rteak", "walnut_veneer", 1.2, "#b08a70", .5, coat=.15); yb = 2.7

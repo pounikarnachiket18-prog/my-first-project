@@ -27,4 +27,7 @@ def dial():
     for i in range(60): a = i*math.pi/30; r0 = 560 if i % 5 == 0 else 592; w = 16 if i % 5 == 0 else 6; d.line((c+r0*math.sin(a), c-r0*math.cos(a), c+622*math.sin(a), c-622*math.cos(a)), fill="#1a1a1c", width=w)
     for h in range(1, 13): a = h*math.pi/6; d.text((c+462*math.sin(a), c-462*math.cos(a)), str(h), font=f("Inter-Bold", 132), fill="#1a1a1c", anchor="mm")
     im.save(base.IMG("dial"))
-[g() for g in (sign, menu, box, screen, slip, dial)]
+def badge(): im = Image.new("RGB", (620, 300), "#f2efe8"); d = ImageDraw.Draw(im); d.rectangle((0, 0, 620, 84), fill=RED); logo(d, 165, 66, 56); d.text((310, 190), "रोहन", font=f("d", 150), fill="#12203c", anchor="mm"); im.save(base.IMG("badge"))
+def plate(): im = Image.new("RGB", (400, 200), "#c9a04e"); d = ImageDraw.Draw(im); d.rectangle((10, 10, 390, 190), outline="#3a2a10", width=5); d.text((200, 104), "302", font=f("Inter-Black", 120), fill="#2a1d0a", anchor="mm"); im.save(base.IMG("plate"))
+def tag(): im = Image.new("RGB", (400, 140), "#f2efe8"); d = ImageDraw.Draw(im); d.text((200, 74), "रोहन", font=f("d", 92), fill="#12203c", anchor="mm"); im.save(base.IMG("tag"))
+[g() for g in (badge, plate, tag, sign, menu, box, screen, slip, dial)]
