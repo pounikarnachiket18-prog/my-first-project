@@ -220,7 +220,7 @@ def build(people=True):
     for a in(1,-1): fw.add(3,(EAST+.3,a*7.9,hz+1.5),0,1.45)
     for x,y in((EAST,NO),(EAST,SO),(WEST,NO),(WEST,SO)): fw.add(3,(x,y,hz+1.5),math.atan2(y,x-20),1.5)
     # cloister roofs inside (pradakshina halls), flat-topped with cream parapet
-    def slab(x0,x1,y0,y1,h,c=CREAM,top=(.50,.46,.40)):
+    def slab(x0,x1,y0,y1,h,c=CREAM,top=(.95,.58,.38)):
         g.box(((x0+x1)/2,(y0+y1)/2,h/2),(x1-x0,y1-y0,h),'carved',(.8,.7,.55)); g.rectsweep(((x0+x1)/2,(y0+y1)/2,h),(x1-x0)/2,(y1-y0)/2,[(.3,-.3),(.35,0),(.1,.1),(.1,.55),(-.25,.55),(-.25,.06)],'plaster',c); g.box(((x0+x1)/2,(y0+y1)/2,h+.06),(x1-x0-.4,y1-y0-.4,.06),'steps',top)
     slab(EAST-16,EAST-5.5,-38,38,5.0); slab(WEST+1,EAST-16,32,38.5,4.8); slab(WEST+1,EAST-16,-38.5,-32,4.8); slab(WEST+1,WEST+8,-32,32,4.8)
     slab(54,EAST-16,-7.5,7.5,5.6)                                  # Mukha/Ranga mandapa range on the axis

@@ -37,6 +37,10 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 
 ## Invented
 
+- Temple town (`tirtham.py`): the buildings around the temple keep their real positions and footprints, but their look (pillared mandapams, tiled roofs, striped walls, shrine tops, lamp pillars, gardens) is our design. Many real blocks there are plain lodges. The small shrine tops on the temple's cloister roofs are also decoration.
+- Darshan queue (`qline.py`): the horseshoe Vaikuntam Queue Complex has its real footprint and position. The lane plan, railings, sheds, signs and every person are staging; no reference photo could be checked for them.
+- Painted gopuram (`surya.py`): an artist's tower in Tirupati town, in the style of a photo the client sent. That photo appears to show the Meenakshi Amman temple in Madurai, so the tower is not named as any real temple. The sun passing through the windows is staged.
+
 - Every pilgrim, including the elder in the close-up (`pilgrims.py`), is invented and not based on a real person. Large crowds walking across the toll plaza, and the "Welcome to Tirumala" sign on its far side, are staging for the film.
 - **Alipiri bazaar street.** The gopuram is based on photos; the shops, their names and the blocks around them are made up in a South Indian style. Building heights in both towns are estimated.
 - Pilgrims, vehicles and their positions.

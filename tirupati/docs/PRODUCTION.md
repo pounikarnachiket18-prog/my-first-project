@@ -1,6 +1,6 @@
 # The Journey to Tirupati Balaji: production notes
 
-1080x1920, 30 fps, 139.1 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
+1080x1920, 30 fps, 163.1 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
 
 | # | Shot | Reference film moment it mirrors | Camera |
 |---|---|---|---|
@@ -42,3 +42,13 @@ The soundtrack is synthesised from scratch in `audio/make_audio.py` (raga Mohana
 Two reference films were studied: Kedarnath (69.6 s) and Badrinath (64 s, no hard cuts). From the second came the close bus pass, the height gauge, the flower-stall pass and the cloud reveal. Clouds and petals are added in `assemble.py`; everything else is in the 3D scene.
 
 Before rendering `si1`, run `blender/hall_plate.sh` once: it makes the view through the open gate from the first frame of `si2`.
+
+
+## Added on request (later)
+
+| Shot | What |
+|---|---|
+| `sq`, `sqd` | darshan queue, one devotee, then the drone over about 7,200 people |
+| `gt`, `gn` | sun passing from window to window of a painted gopuram, flight through the last window, Tirupati at night |
+| `tirtham.py` | temple-town surroundings for every Tirumala scene |
+| `trans.py` | joins: push, pull, swing, cloud, glow and matched camera, all with optical-flow timing |

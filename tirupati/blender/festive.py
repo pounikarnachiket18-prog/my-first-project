@@ -189,7 +189,7 @@ def nightlights(T,windows=.5):
     # windows: each pane is its own mesh island, so each gets its own switch and colour
     m=MAT('glass');t=m.node_tree;N=t.nodes.new;b=next(n for n in t.nodes if n.type=='BSDF_PRINCIPLED');ge=N('ShaderNodeNewGeometry');cr=N('ShaderNodeValToRGB');cr.color_ramp.interpolation='CONSTANT';e=cr.color_ramp.elements;e[0].position=0;e[0].color=(0,0,0,1);e[1].position=1-windows;e[1].color=(1,.55,.20,1)
     for p,c in((1-windows*.55,(1,.72,.38,1)),(1-windows*.2,(.70,.85,1,1)),(1-windows*.07,(1,.42,.12,1))): x=e.new(p);x.color=c
-    t.links.new(ge.outputs['Random Per Island'],cr.inputs[0]);t.links.new(cr.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=2.2
+    t.links.new(ge.outputs['Random Per Island'],cr.inputs[0]);t.links.new(cr.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.85
     MAT('emit').node_tree.nodes; next(n for n in MAT('emit').node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=9.
     for m in bpy.data.materials:
         if 'namam' in m.name.lower() and m.node_tree:

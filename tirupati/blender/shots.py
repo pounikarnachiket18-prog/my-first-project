@@ -4,7 +4,7 @@ from people import *
 import temple
 from temple import tw,wt
 FPS=30
-SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('sc',156),('sp',162),('sb',150),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('sn1',144),('sn2',150),('s13e',158)]
+SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('sc',156),('sp',162),('sb',150),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('sq',156),('sqd',162),('s13b',96),('si1',66),('si2',270),('s13c',96),('sl',138),('sd',144),('gt',210),('gn',192),('sn1',144),('sn2',150),('s13e',158)]
 FULL={'s13':318}            # frames to render when a shot is used in two pieces
 ALIAS={'s13e':('s13',160)}  # s13e = s13 from frame 161 on
 TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
@@ -308,16 +308,19 @@ def s10b(sc,nf):
     camera([(0,W(21,-15,9.5),W(0,-1,3.6)),(.5,W(15.5,-8.,6.2),W(0,-.5,3.1)),(1,W(11.3,-2.2,4.2),W(0,.8,2.9))],nf,26)
 # ---------------------------------------------------------------- 11-13 Tirumala
 SIL=V(*[float(q) for q in geo.ll(79.34084,13.68686)])
-def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03,seed=90,r1=700,plaza=True,night=False,fest=True):
+def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03,seed=90,r1=700,plaza=True,night=False,fest=True,queue=False):
     Z=temple.Z0
     def fd(x,y): a,b=wt(x,y); return np.hypot(np.maximum(np.abs(a-70)-175,0),np.maximum(np.abs(b-20)-165,0))-5
     pk=V(71.,122.)
     def ex(x,y,z):
         q=np.maximum(np.abs((x-pk[0])*.985-(y-pk[1])*.17)-20,np.abs((x-pk[0])*.17+(y-pk[1])*.985)-58); return np.where(q<1.5,np.minimum(z,Z-4.),z)
-    T=Terrain(cx,cy,R=9000,N=N,sharp=sharp,flats=[(fd,Z,130)]+([(lambda x,y:np.hypot(x-SIL[0],y-SIL[1])-36,931.5,60)] if sil else []),extra=ex); temple.build()
+    T=Terrain(cx,cy,R=9000,N=N,sharp=sharp,green=1.3,flats=[(fd,Z,130)]+([(lambda x,y:np.hypot(x-SIL[0],y-SIL[1])-36,931.5,60)] if sil else []),extra=ex); temple.build()
     Zq=lambda x,y:T.h(np.asarray(x,'f8'),np.asarray(y,'f8')); pl=lambda m:(lambda a,b:(-45<a<118 and -62<b<48) or (80<a<262 and -42<b<58))(*[float(q) for q in wt(*m)])
     pu=lambda m:abs(m[0]-71)<34 and abs(m[1]-122)<74
-    town_buildings(Zq,lambda m:np.hypot(*m)<near and not pl(m) and not pu(m) and not (sil and np.hypot(m[0]-SIL[0],m[1]-SIL[1])<190),detail=lambda m:np.hypot(m[0]-60,m[1]-20)<det); town_roads(Zq,lambda c:np.hypot(*c)<near+80 and not pl(c) and not pu(c))
+    if queue:
+        import qline;pl0=pl;pl=lambda m:pl0(m) or qline.yard(*[float(q) for q in wt(*m)])
+    import tirtham
+    tirtham.town(Zq,lambda m:np.hypot(*m)<near and not pl(m) and not pu(m) and not (sil and np.hypot(m[0]-SIL[0],m[1]-SIL[1])<190),lambda m:np.hypot(m[0]-60,m[1]-20),night=night); town_roads(Zq,lambda c:np.hypot(*c)<near+80 and not pl(c) and not pu(c))
     pushkarini(Z)
     if fest: import festive;festive.dress(night);festive.plaza(night)
     g=Geo();                                                   # brick-paved front plaza with red bands (ref gop10), and mada-street paving
@@ -333,10 +336,11 @@ def tirumala(cx,cy,N=1150,sharp=4.3,near=650,sil=False,crowd=420,det=420,vox=.03
     Q0=np.array([[42,66],[83,63],[100,180],[60,182]],'f8');cq=Q0.mean(0);A_=cq+(Q0-cq)*1.30;B_=cq+(Q0-cq)*[2.1,1.5]
     for k in range(4): j=(k+1)%4;g.add([[*A_[k],Z+.11],[*B_[k],Z+.11],[*B_[j],Z+.11],[*A_[j],Z+.11]],[[0,1,2,3]],'pave',(.86,.84,.80))
     g.build('plaza')
-    av=mask_avoid(-900,900,-900,900,3,[tw([-64,265,265,-64],[-64,-46,64,64])[:,:2],[(36,60),(106,60),(106,186),(36,186)]]);L1=forest_lib(1)[0]
+    av=mask_avoid(-900,900,-900,900,3,([tw([-112,8,8,-112],[-136,-136,-56,-56])[:,:2]] if queue else [])+[tw([-64,265,265,-64],[-64,-46,64,64])[:,:2],[(36,60),(106,60),(106,186),(36,186)]]);L1=forest_lib(1)[0]
+    tirtham.grounds(Z,Zq,av)
     near_sil=lambda x,y:np.hypot(x-SIL[0],y-SIL[1])<62
-    forest(T,0,0,r1,.75,1,seed,lib=L1,avoid=lambda x,y:av(x,y)|(near_sil(x,y)&bool(sil)),scale=.95); forest(T,-200,0,2300,.85,1,seed+1,lib=L1,avoid=lambda x,y:av(x,y)|(np.hypot(x,y)<r1)|(near_sil(x,y)&bool(sil)),scale=1.25); forest(T,-500,0,5200,.35,2,seed+2,rmin=2400,scale=1.8)
-    cl=lib_coll('palms');r=np.random.default_rng(4);[palm(r).build(f'pm{i}',coll=cl) for i in range(3)];n=70;x=r.uniform(-380,420,n);y=r.uniform(-300,330,n);k=~av(x,y);scatter('palms',cl,np.c_[x,y,Zq(x,y)][k],r.integers(0,3,n)[k],r.uniform(0,6,n)[k],r.uniform(.8,1.2,n)[k])
+    forest(T,0,0,300,2.2,1,seed+7,rmin=60,lib=L1,avoid=lambda x,y:av(x,y)|(near_sil(x,y)&bool(sil)),scale=.75); forest(T,0,0,r1,1.5,1,seed,lib=L1,avoid=lambda x,y:av(x,y)|(near_sil(x,y)&bool(sil)),scale=.95); forest(T,-200,0,2300,.85,1,seed+1,lib=L1,avoid=lambda x,y:av(x,y)|(np.hypot(x,y)<r1)|(near_sil(x,y)&bool(sil)),scale=1.25); forest(T,-500,0,5200,.35,2,seed+2,rmin=2400,scale=1.8)
+    cl=lib_coll('palms');r=np.random.default_rng(4);[palm(r).build(f'pm{i}',coll=cl) for i in range(3)];n=420;x=r.uniform(-380,420,n);y=r.uniform(-330,330,n);k=~av(x,y);scatter('palms',cl,np.c_[x,y,Zq(x,y)][k],r.integers(0,3,n)[k],r.uniform(0,6,n)[k],r.uniform(.8,1.2,n)[k])
     if sil: silathoranam((SIL[0],SIL[1],float(Zq(V(SIL[0]),V(SIL[1]))[0])-.2),sil)
     if crowd:
         n=crowd;who=r.integers(0,NC,n);a0=r.uniform(112,250,n)**1.;a0=112+(a0-112)**1.0;b0=r.normal(0,1,n)*15;b0=np.clip(b0,-38,52);hd=np.where(r.random(n)<.62,math.pi,0)+r.normal(0,.35,n);sp=r.uniform(.75,1.15,n);idle=r.random(n)<.34;hd[idle]=math.pi+r.normal(0,.5,idle.sum());o=r.uniform(0,5,n)
@@ -484,6 +488,20 @@ def sn2(sc,nf):         # the illuminated gopuram, rising until the golden Viman
     T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=1000,det=480,vox=.022,night=True); nightlights(T)
     camera([(0,tw(176,7,2.6),tw(84,0,9.)),(.5,tw(154,2.5,9),tw(80,0,9.5)),(1,tw(139,0,24),tw(68,0,10.))],nf,29,mono=True)
 # ---------------------------------------------------------------- into the temple and back (artistic depiction, see sanctum.py)
+def sq(sc,nf):          # devotees waiting in the darshan line beside the temple; the camera settles on one of them
+    import qline as ql;T=tirumala(-60,-60,N=1150,sharp=4.6,near=620,crowd=0,det=480,vox=.022,queue=True);golden(200,38,4.8);ql.stands()
+    b=ql.lane(ql.HK);hw=ql.way(ql.HK);ql.people(near=True,clear=[lambda a,bb,k:(k==ql.HK)&(np.abs(a-ql.HA-hw*2.2)<2.9)]);ql.devotee(nf,-.20)
+    q=lambda a,l,z:tw(ql.HA+hw*a,b+l,z+.12)
+    camera([(0,q(34,-13,9.5),q(0,2,1.)),(.26,q(19,-7.5,5.2),q(-3,1,1.2)),(.50,q(6.0,-.9,2.5),q(0,0,1.45)),(.68,q(1.9,-.45,1.72),q(0,0,1.47)),(.85,q(1.02,-.34,1.60),q(0,0,1.50)),(1,q(.84,-.31,1.58),q(0,0,1.52))],nf,28,mono=True,clear=-50)
+    d=bpy.context.scene.camera.data.dof;d.use_dof=True;d.aperture_fstop=1.3
+    for t,v in((0,36),(.26,20),(.50,6.0),(.68,1.95),(.85,1.02),(1,.84)): d.focus_distance=v;d.keyframe_insert('focus_distance',frame=1+t*(nf-1))
+def sqd(sc,nf):         # drone: up and back over thousands in the line, the horseshoe queue complex around them, the temple beyond
+    import qline as ql;T=tirumala(-40,-60,N=1150,sharp=4.6,near=620,crowd=350,det=480,vox=.03,queue=True);golden(200,38,4.8);ql.stands();ql.people()
+    camera([(0,tw(-80,-86,4.6),tw(-52,-62,3.)),(.25,tw(-74,-104,10),tw(-46,-62,3)),(.60,tw(-58,-140,40),tw(-42,-72,0)),(1,tw(-50,-176,88),tw(-36,-62,0))],nf,25,mono=True,clear=-50)
+def gt(sc,nf):          # time-lapse: the setting sun passes from window to window of a painted gopuram in Tirupati town
+    import surya;surya.timelapse(sc,nf)
+def gn(sc,nf):          # out of its last window over the lights of Tirupati
+    import surya;surya.nightflight(sc,nf)
 def si1(sc,nf):         # from the plaza through the great doorway; picks up where s13b ends
     temple.OPEN=True;T=tirumala(110,0,N=1150,sharp=4.6,near=620,crowd=900,det=480,vox=.022); golden(46,27,4.7)
     from festive import lamp        # the lit hall behind the gate is the first frame of si2, lined up so the join is seamless

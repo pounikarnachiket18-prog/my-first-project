@@ -136,7 +136,7 @@ for q in range(9): put(mus,hand(1560 if q%2 else 1760,.8),at('sp',.06)+q*.52,.08
 put(mus,bell(330),at('sp',.62),.35)
 # laddu and annaprasadam: warm, lighter groove, then the last swell on the final frame
 k=0;t=at('sl')
-while t<at('sn1')-.1:
+while t<at('gt')-.1:
     n=pat[k%32]
     if n is not None: put(mus,pluck(hz(n,0),2.4,.55),t,.52,-.35+.1*(k%3))
     if k%8==0: put(mus,pluck(hz(0,-1),3.,.7),t,.55,-.2)
@@ -144,7 +144,15 @@ while t<at('sn1')-.1:
         b=bar[(k*2+q)%16]
         if b: put(dry,mrid(b,.50*(1. if k%4==0 and q==0 else .72)),t+q*BT/4,.8,.1)
     k+=1;t+=BT/2
-pad(at('sl'),at('sd'),[(3,-2),(3,-1),(0,0),(4,0)],.46,1900);pad(at('sd'),at('sn1'),[(4,-2),(4,-1),(1,0),(2,0)],.52,2200)
+pad(at('sl'),at('sd'),[(3,-2),(3,-1),(0,0),(4,0)],.46,1900);pad(at('sd'),at('gt'),[(4,-2),(4,-1),(1,0),(2,0)],.52,2200)
+# the sun in the gopuram: one rising bell as it enters each window, a held breath, then the night opens out
+pad(at('gt')-.2,at('gn'),[(0,-2),(0,-1),(3,-1),(0,0)],.50,1300)
+for q,u in enumerate(np.linspace(.10,.65,8)): f_=hz(q%5,q//5);put(mus,bell(f_*2),at('gt',u),.34,(-.3 if q%2 else .3));put(mus,pluck(f_,2.6,.6),at('gt',u),.5)
+t=at('gt');k=0
+while t<at('gt',.70): put(mus,hand(2637,.25),t,.030,(-.5 if k%2 else .5));t+=.17;k+=1
+put(mus,conch(),at('gt',.72),.45,.1)
+for d,o in((0,0),(3,0),(2,0)): put(mus,choir(hz(d,o),at('sn1')-at('gn')+.6),at('gn',.06),.42,0)
+pad(at('gn'),at('sn1'),[(3,-2),(3,-1),(0,0),(2,0)],.62,2300);phrase(at('gn',.18),[(1.1,2),(.5,3),(1.2,4),(.5,5),(1.4,7)],.46,0);put(mus,bell(220),at('gn')+.05,.5)
 # night: still, deep strings and single bells, then the drum returns under the lit gopuram
 pad(at('sn1')-.2,at('sn2'),[(0,-2),(0,-1),(2,0),(4,0)],.62,1500);pad(at('sn2'),at('s13e'),[(3,-2),(3,-1),(0,0),(2,0),(0,1)],.66,2200)
 phrase(at('sn1')+.6,[(1.2,4),(.5,5),(1.2,7),(.5,6),(1.6,5)],.50,0)
@@ -167,7 +175,7 @@ for _ in range(46):      # steel tumblers and ladles in the dining hall
 # ---- ambience and effects
 crk=np.zeros((N,2))      # night crickets
 for q in range(5):
-    t=at('sn1');f=R.uniform(3900,4900);pn=R.uniform(-.9,.9)
+    t=at('gn');f=R.uniform(3900,4900);pn=R.uniform(-.9,.9)
     while t<at('sn2')+1.: x=tt(.10);put(crk,np.sin(2*np.pi*f*x)*np.abs(np.sin(2*np.pi*31*x))*np.sin(np.pi*x/.10),t,.016,pn);t+=R.uniform(.22,.42)
 amb=bus();no=lambda:R.normal(size=(N,2))
 fade=.8
@@ -183,10 +191,10 @@ for _ in range(95):   # birds
     for k in range(int(R.integers(2,6))): d=R.uniform(.05,.13);x=tt(d);ff=f*(1+R.uniform(-.12,.2)*x/d+.03*np.sin(2*np.pi*38*x));put(amb,np.sin(2*np.pi*np.cumsum(ff)/SR)*np.sin(np.pi*x/d)**1.5,t,g,pn);t+=d+R.uniform(.03,.09)
 mur=np.zeros((N,2))    # crowd murmur: many formant bursts
 for _ in range(2300):
-    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5),('sm',.8),('sl',1.2),('sd',1.5),('sn1',.35),('sn2',.9),('sp',1.5)][R.choice(13,p=[.13,.05,.05,.10,.07,.09,.05,.06,.10,.11,.04,.05,.10])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
+    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5),('sm',.8),('sl',1.2),('sd',1.5),('sn1',.35),('sn2',.9),('sp',1.5),('sq',1.3),('sqd',1.4),('gt',.5),('gn',.5)][R.choice(17,p=[.11,.04,.04,.08,.06,.08,.04,.05,.09,.10,.03,.05,.08,.06,.05,.02,.02])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
 amb+=mur*1.1+clk+crk
 def step(stone=1): d=.13;x=tt(d);return (bp(R.normal(size=len(x)),240,1900)*np.exp(-x*42)*.8+np.sin(2*np.pi*88*x)*np.exp(-x*36)*.5)
-for sh,den,g in(('s02',7,.05),('s04',0,.0),('s08',5,.10),('s12',9,.05),('s13',5,.03),('s13b',8,.05),('sp',11,.06)):
+for sh,den,g in(('s02',7,.05),('s04',0,.0),('s08',5,.10),('s12',9,.05),('s13',5,.03),('s13b',8,.05),('sp',11,.06),('sq',5,.04),('gt',5,.03)):
     a,b=T[sh]
     for _ in range(int((b-a)*den)): put(amb,step(),R.uniform(a,b),g*R.uniform(.5,1.2),R.uniform(-.7,.7))
 for w_,(o,pn) in enumerate(((0.,-.5),(.27,.0),(.48,.5))):  # the three lead climbers, locked to stride 1.32 m / 0.62 m/s with the 2.05 phase gain
