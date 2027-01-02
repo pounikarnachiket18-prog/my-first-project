@@ -1,0 +1,12 @@
+assets/tex/
+assets/mod/
+assets/derived/
+assets/build/
+env.sh
+frames/
+__pycache__/
+*.blend
+*.blend1
+assets/hdr/
+assets/derived/
+assets/sfx/*.flac
