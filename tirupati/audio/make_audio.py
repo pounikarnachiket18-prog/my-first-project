@@ -109,7 +109,7 @@ def pad(s,e,degs,g,br=1500):
 pad(at('s05'),at('s06',.5),[(0,-1),(3,-1),(2,0)],.42);pad(at('s06',.5),at('s07'),[(4,-2),(2,-1),(0,0)],.45)
 pad(at('s09'),at('s10'),[(0,-1),(3,-1),(0,0),(2,0)],.50);pad(at('s10'),at('s10b'),[(4,-2),(0,0),(2,0)],.32,1100);pad(at('s10b'),at('s11',.35),[(3,-2),(1,0),(3,0)],.34)
 pad(at('s11',.35),at('s12'),[(0,-1),(3,-1),(2,0),(3,0)],.55,2000);pad(at('s12'),at('s13'),[(3,-2),(3,-1),(1,0),(4,0),(1,1)],.66,2600)
-s=at('s13');e=DUR
+s=at('s13');e=at('sl')+.3
 pad(s,s+4.1,[(0,-2),(0,-1),(3,-1),(0,0),(2,0),(3,0)],.70,2800);pad(s+4.1,s+6.2,[(4,-2),(2,-1),(0,0),(4,0)],.64,2600);pad(s+6.2,e,[(0,-2),(0,-1),(3,-1),(0,0),(2,0),(0,1)],.78,3200)
 for d,o,a,b in((0,0,s,s+4),(3,0,s,s+4),(2,0,s+4.1,s+6.2),(0,1,s+6.2,e),(3,0,s+6.2,e),(2,0,s+6.2,e)): put(mus,choir(hz(d,o),b-a+1),a,.9,0)
 phrase(s+.8,[(1.4,5),(.5,6),(1.3,7),(.45,6),(.45,5),(1.3,6),(.4,7),(.4,8),(3.2,7)],.60,0)
@@ -118,11 +118,31 @@ for a,f,g in((at('s02')+.1,392,.30),(at('s08')+.3,330,.22),(s,220,.95),(s+.02,29
 for k in range(26): put(mus,hand(R.choice([2093,2489,2794]),.9),s+.1+k*.17+R.uniform(0,.03),.16*np.exp(-k*.05),R.uniform(-.6,.6))
 for a in(s,s+2.05,s+4.1,s+6.2): put(dry,mrid('thom',1.5),a,1.1);put(dry,lp(mrid('thom',1.8),90),a+.01,1.2)
 k=0;t=s
-while t<s+8.3:
+while t<e-.5:
     b=bar[k%16]
     if b: put(dry,mrid(b,.62),t,.7,.1)
     k+=1;t+=2.05/8
 for k in range(14): put(dry,mrid('dhin' if k%2 else 'thom',.3+.05*k),s-14*.085+k*.085,.7)
+# laddu and annaprasadam: warm, lighter groove, then the last swell on the final frame
+k=0;t=at('sl')
+while t<at('s13e')-.1:
+    n=pat[k%32]
+    if n is not None: put(mus,pluck(hz(n,0),2.4,.55),t,.52,-.35+.1*(k%3))
+    if k%8==0: put(mus,pluck(hz(0,-1),3.,.7),t,.55,-.2)
+    for q in(0,1):
+        b=bar[(k*2+q)%16]
+        if b: put(dry,mrid(b,.50*(1. if k%4==0 and q==0 else .72)),t+q*BT/4,.8,.1)
+    k+=1;t+=BT/2
+pad(at('sl'),at('sd'),[(3,-2),(3,-1),(0,0),(4,0)],.46,1900);pad(at('sd'),at('s13e'),[(4,-2),(4,-1),(1,0),(2,0)],.52,2200)
+q_=at('s13e');pad(q_,DUR,[(0,-2),(0,-1),(3,-1),(0,0),(2,0),(3,0),(0,1)],.80,3200)
+for d,o in((0,0),(3,0),(2,0),(0,1)): put(mus,choir(hz(d,o),DUR-q_+1),q_,.9,0)
+put(mus,conch(),q_-.3,.6,.1)
+for a,f,g in((q_,220,1.),(q_+.02,329.6,.6),(q_+2.05,220,.5),(q_+4.1,261.6*.99,.4)): put(mus,bell(f),a,g,R.uniform(-.3,.3))
+for k in range(20): put(mus,hand(R.choice([2093,2489,2794]),.9),q_+.1+k*.17,.14*np.exp(-k*.05),R.uniform(-.6,.6))
+for a in(q_,q_+2.05): put(dry,mrid('thom',1.5),a,1.1);put(dry,lp(mrid('thom',1.8),90),a+.01,1.2)
+clk=np.zeros((N,2))
+for _ in range(46):      # steel tumblers and ladles in the dining hall
+    f=R.uniform(2600,5200);x=tt(.16);put(clk,(np.sin(2*np.pi*f*x)+.5*np.sin(2*np.pi*f*1.52*x))*np.exp(-x*46),R.uniform(*T['sd']),R.uniform(.01,.035),R.uniform(-.8,.8))
 # ---- ambience and effects
 amb=bus();no=lambda:R.normal(size=(N,2))
 fade=.8
@@ -137,9 +157,9 @@ for _ in range(95):   # birds
     a=R.choice(['s01','s03','s04','s05','s07','s07','s08','s08','s10','s11']);t=R.uniform(*T[a]);f=R.uniform(2300,4600);pn=R.uniform(-.9,.9);g=R.uniform(.012,.04)
     for k in range(int(R.integers(2,6))): d=R.uniform(.05,.13);x=tt(d);ff=f*(1+R.uniform(-.12,.2)*x/d+.03*np.sin(2*np.pi*38*x));put(amb,np.sin(2*np.pi*np.cumsum(ff)/SR)*np.sin(np.pi*x/d)**1.5,t,g,pn);t+=d+R.uniform(.03,.09)
 mur=np.zeros((N,2))    # crowd murmur: many formant bursts
-for _ in range(1500):
-    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5)][R.choice(7,p=[.26,.08,.08,.2,.14,.17,.07])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
-amb+=mur*1.1
+for _ in range(2300):
+    seg=[('s02',1.),('s04',.35),('s10b',.5),('s12',1.3),('s13',.8),('s13b',1.3),('s12a',.5),('sm',.8),('sl',1.2),('sd',1.5)][R.choice(10,p=[.17,.05,.05,.13,.09,.11,.05,.08,.12,.15])];t=R.uniform(*T[seg[0]]);d=R.uniform(.12,.35);x=tt(d);f=R.uniform(105,250)*(1+R.uniform(-.1,.1)*x/d);src=sum(np.sin(2*np.pi*np.cumsum(f)/SR*h)/h for h in range(1,14));fo=R.uniform(350,900);put(mur,bp(src,fo*.8,fo*1.25,1)*np.sin(np.pi*x/d),t,.030*seg[1],R.uniform(-.9,.9))
+amb+=mur*1.1+clk
 def step(stone=1): d=.13;x=tt(d);return (bp(R.normal(size=len(x)),240,1900)*np.exp(-x*42)*.8+np.sin(2*np.pi*88*x)*np.exp(-x*36)*.5)
 for sh,den,g in(('s02',7,.05),('s04',0,.0),('s08',5,.10),('s12',9,.05),('s13',5,.03),('s13b',8,.05)):
     a,b=T[sh]
@@ -156,14 +176,14 @@ def whoosh(d=1.1,lo=180,hi=2600):
     n=int(d*SR);x=R.normal(size=(n,2));k=np.linspace(0,1,n)[:,None];m=np.sin(np.pi*np.clip(k**1.5,0,1))**2.2; return (bp(x,lo,hi*.45)*(1-k)+bp(x,lo*2.5,hi)*k)*m
 wh=bus()
 for i,(n,_) in enumerate(SH[1:]):
-    put(wh,whoosh(1.1 if n not in('s09','s13') else 1.7),T[n][0]-(.70 if n not in('s09','s13') else 1.1),.30 if n!='s08' else .15)
+    put(wh,whoosh(1.1 if n not in('s09','s13','s13e') else 1.7),T[n][0]-(.70 if n not in('s09','s13','s13e') else 1.1),.30 if n!='s08' else .15)
 for n,f in(('s06',.22),('s06',.8),('s11',.40),('s12',.35),('s07',.2)): put(wh,whoosh(1.3),at(n,f)-.7,.17)
 # ---- mix
 def rev(d,pre=.02): n=int(d*SR);x=R.normal(size=(n,2))*np.exp(-np.arange(n)/SR*6.9/d)[:,None];x=lp(hp(x,180),5200);x/=np.sqrt((x**2).sum(0));return np.r_[np.zeros((int(pre*SR),2)),x]
 def conv(x,ir): return np.stack([fftconvolve(x[:,c],ir[:,c])[:N] for c in(0,1)],1)
 hall=rev(3.4,.03);room=rev(1.1,.01)
 music=mus*.80+conv(mus,hall)*.42+dry*.85+conv(dry,room)*.25+conv(dry,hall)*.10
-music*=env([(0,0),(.6,.75),(at('s05'),.8),(at('s12'),.92),(at('s13'),1.05),(DUR,1.0),(DUR+2,1)])
+music*=env([(0,0),(.6,.75),(at('s05'),.8),(at('s12'),.92),(at('s13'),1.05),(at('sl')-.2,1.0),(at('sl')+.5,.85),(at('s13e')-.3,.9),(at('s13e'),1.06),(DUR,1.0),(DUR+2,1)])
 mix=music*.62+amb*.85+conv(amb,room)*.15+wh*.55
 x=np.arange(N)/SR;mix*=(np.clip(x/.25,0,1)*np.clip((DUR-x)/1.9,0,1)**1.3)[:,None]; mix=hp(mix,32)
 mix=mix[:int(DUR*SR)];rms=np.sqrt((mix**2).mean());mix=mix/rms*10**(-17.5/20);mix=np.tanh(mix*1.05)/1.05

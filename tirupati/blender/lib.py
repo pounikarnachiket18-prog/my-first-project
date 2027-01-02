@@ -203,6 +203,7 @@ def MAT(name):
     elif name=='paint': m.base(C); m.set(Roughness=.3,Specular_IOR_Level=.5,Coat_Weight=.4)
     elif name=='glass': m.base((.02,.03,.04,1)); m.set(Roughness=.06,Specular_IOR_Level=.8)
     elif name=='metal': m.base(C); m.set(Metallic=.7,Roughness=.4)
+    elif name=='laddu': m.base(C); m.set(Roughness=.34,Specular_IOR_Level=.55,Coat_Weight=.25,Coat_Roughness=.25)
     elif name=='dark': m.base((.012,.01,.009,1)); m.set(Roughness=.9)
     elif name=='emit': m.base(C); m.l(C,m.b.inputs['Emission Color']); m.set(Emission_Strength=1.5)
     elif name=='foliage':

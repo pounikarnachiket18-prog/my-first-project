@@ -1,6 +1,6 @@
 # The Journey to Tirupati Balaji: production notes
 
-1080x1920, 30 fps, 88.6 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
+1080x1920, 30 fps, 102.5 s. Blender (Cycles) for the 3D, OpenCV for joins and grade, Remotion for text, logo and final output.
 
 | # | Shot | Reference film moment it mirrors | Camera |
 |---|---|---|---|
@@ -16,9 +16,11 @@
 | 9 | `s09` Map | satellite map with route | overhead to 3D relief |
 | 10 | `s10`, `s10b` Akasa Ganga, Papavinasanam | river and water | aerial to close; oblique to spouts |
 | 11 | `s11` Silathoranam, Tirumala | town approach | ground to aerial |
+| 11b | `sm` Kalyanakatta, mundan | added on request | close on barbers, then down the hall |
 | 12 | `s12a` Swami Pushkarini, `s12` plaza | water close-ups, crowd rise | low glide on water; ground level to overhead |
 | 13 | `s13` Temple reveal through parting cloud | second reference, 0:54-0:58 | push-in on the temple axis |
 | 13b | `s13b` Main gopuram, `s13c` golden Vimana | temple close-ups | ground-level walk-up; aerial arc |
+| 13c | `sl` Srivari laddu, `sd` Mahaprasadam | added on request | laddu close-up to counters; leaf close-up to full hall |
 | 14 | `s13e` Final symmetrical frame (rest of `s13`) | both references' last shot | push-in, small pull-back, petals |
 
 ## Rebuild

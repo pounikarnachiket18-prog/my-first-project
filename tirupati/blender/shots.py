@@ -4,7 +4,7 @@ from people import *
 import temple
 from temple import tw,wt
 FPS=30
-SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('s12a',84),('s12',135),('s13',160),('s13b',96),('s13c',96),('s13e',158)]
+SHOTS=[('s01',150),('s02',165),('s03',132),('s04',165),('s05',135),('s06',222),('s06b',108),('s07',120),('s08',123),('s09',156),('s10',192),('s10b',78),('s11',183),('sm',135),('s12a',84),('s12',135),('s13',160),('s13b',96),('s13c',96),('sl',138),('sd',144),('s13e',158)]
 FULL={'s13':318}            # frames to render when a shot is used in two pieces
 ALIAS={'s13e':('s13',160)}  # s13e = s13 from frame 161 on
 TAIL=8     # extra frames rendered past the cut, used by the whip/dissolve joins
@@ -371,3 +371,105 @@ def s13c(sc,nf):          # arc around the golden Ananda Nilayam Vimana
 def s13(sc,nf):
     T=tirumala(90,10,N=1200,sharp=4.6,near=620,crowd=900,det=480,vox=.022); golden(46,27,4.7)
     camera([(0,tw(330,0,88),tw(40,0,12)),(.28,tw(228,0,50),tw(45,0,11)),(.55,tw(166,0,31),tw(52,0,11.)),(.77,tw(146,0,29.0),tw(56,0,11.6)),(.88,tw(143.5,0,28.5),tw(56,0,11.7)),(1,tw(152,0,31.0),tw(56,0,12.0))],nf,33)
+# ---------------------------------------------------------------- pilgrim life indoors (see interior.py)
+def indoor(sun=(118,30),strength=1.0,e=4.2):
+    world('kloofendal_48d_partly_cloudy_puresky.hdr',strength,0,sun,e,(1,.86,.66),1.2,horizon=((.95,.90,.80),.2)); bpy.context.scene.cycles.max_bounces=6; bpy.context.scene.cycles.diffuse_bounces=3
+def walk_row(n,x0,x1,ys,seed,who=None,vox=.022,idle=.15):
+    r=np.random.default_rng(seed);w=r.integers(0,NC,n) if who is None else r.choice(who,n);u0=r.uniform(x0,x1,n);v0=r.choice(ys,n)+r.uniform(-.25,.25,n);d=r.choice([-1,1],n);sp=r.uniform(.7,1.05,n);idl=r.random(n)<idle;o=r.uniform(0,5,n)
+    for _ in range(60):      # keep people apart
+        D=np.hypot(u0[:,None]-u0,(v0[:,None]-v0)*1.6)+np.eye(n)*9;q=D.min(1).argmin()
+        if D.min()>.8:break
+        u0[q]=r.uniform(x0,x1)
+    def base(f): t=(f-1)/FPS;u=u0+d*sp*t*~idl;P=np.c_[u,v0,np.zeros(n)];return P,np.where(d<0,math.pi,0.),d*u+o,idl
+    return Crowd(library(vox),w,base,name=f'walk{seed}')
+def sm(sc,nf):          # Kalyanakatta: pilgrims offer their hair
+    from interior import hall,Seated,area,garland,figs
+    L=46;g=hall(L,6.6,4.6); r=np.random.default_rng(21)
+    for y in(1,-1):
+        g.box((L/2,y*5.55,.25),(L,1.25,.5),'granite',(.95,.92,.88)); g.box((L/2,y*5.55,.515),(L+.02,1.32,.05),'pave',(.62,.60,.58)); g.box((L/2,y*3.55,.012),(L,.34,.03),'metal',(.35,.36,.38))
+    n=int((L-4)/1.45);xs=3+np.arange(n)*1.45
+    for y in(1,-1):
+        for x in xs:          # steel bucket, mug, hair offered on the floor
+            b=(x+.50,y*4.22,0);g.lathe(b,[(.01,.01),(.10,.01),(.14,.25),(.15,.255),(.135,.25),(.125,.20),(.01,.20)],'metal',(.72,.73,.75),n=18);g.lathe((b[0]+.24,b[1]+.06,0),[(.01,.005),(.05,.005),(.055,.11),(.05,.11),(.045,.02),(.01,.02)],'goldpaint',(.8,.6,.35),n=12)
+            for q in range(90 if x<13 else 16):      # cut locks: thin curved strands
+                h0=np.array([x+r.normal(0,.17),y*(3.97+r.normal(0,.085)),.006+abs(r.normal(0,.008))]);an=r.uniform(0,6.28);cv=r.uniform(-9,9);ln=r.uniform(.03,.075);wd=r.uniform(.0025,.006)*(1 if x<13 else 2.2);pt=[]
+                for w_ in range(5): an+=cv*ln/4;h0=h0+[math.cos(an)*ln/4,math.sin(an)*ln/4,.002*math.sin(w_*1.5)];nn=np.array([-math.sin(an),math.cos(an),.3])*wd;pt+=[h0-nn,h0+nn]
+                g.add(np.array(pt),[[w_*2,w_*2+1,w_*2+3,w_*2+2] for w_ in range(4)],'plain',(.022,.017,.014))
+    for k in range(6): garland(g,(3+k*8,-6.2,4.1),(3+k*8,6.2,4.1),.5,70)
+    g.build('hall'); quad('kk',(13,0,3.72),5.6,.95,sign('కళ్యాణకట్ట','KALYANAKATTA',(150,22,20),(255,214,120),1400,240),math.pi,.45)
+    W1=c('f0ede2');B=[dict(kind='pants',a=W1,b=c('3b4250'),skin=0),dict(kind='pants',a=c('e6e2d2'),b=c('5a4a38'),skin=1,haircol=GREY),dict(kind='pants',a=c('dfe6ea'),b=c('2c3038'),skin=3)]
+    Q=[dict(kind='dhoti',a=WHITE,b=c('efe9da'),skin=0,ton='half'),dict(kind='dhoti',a=WHITE,b=c('e39a1f'),skin=3,ton='half'),dict(kind='pants',a=c('3f6fa8'),b=c('8a7a5c'),skin=1,ton='short'),dict(kind='pants',a=c('c4482a'),b=c('2c3038'),skin=2,ton='half',h=.74),dict(kind='dhoti',a=WHITE,b=c('f3efe2'),skin=1,ton='bald'),dict(kind='salwar',a=c('1c8a80'),b=c('e6c34a'),skin=2,ton='half',h=.9)]
+    P=np.array([(x,y*4.98,0) for y in(1,-1) for x in xs]);R=np.array([-y*math.pi/2 for y in(1,-1) for x in xs]);m=len(P);ib=r.integers(0,3,m);iq=r.integers(0,6,m);iq[:4]=[0,2,1,3];h=np.array([q.get('h',1.) for q in Q])[iq]
+    Seated('barb','barber',B,ib,P,R,.018,60,1); P2=P.copy();P2[:,1]-=np.sign(P[:,1])*.83;P2[:,2]=(1-h)*.55; Seated('tons','tonsure',Q,iq,P2,R+math.pi,.018,110,2)
+    walk_row(26,14,44,(-1.5,-.5,.5,1.5),31,who=[2,8,12,15,2,15,1,4,13,0,3],idle=.2)
+    indoor((140,32),1.1); [area((8+k*13,0,4.3),(11,5),620) for k in range(4)]; area((3.5,.4,3.3),(4,2),150,(1,.93,.82),(-.75,0,0))
+    camera([(0,V(1.6,2.1,1.35),V(3.35,4.5,.86)),(.38,V(3.6,2.0,1.30),V(5.1,4.5,.88)),(.70,V(5.6,1.0,1.75),V(12.5,2.8,1.05)),(1,V(7.4,0,2.45),V(22,0,1.3))],nf,27,mono=True)
+def sl(sc,nf):          # Srivari laddu prasadam: macro to the counters
+    from interior import hall,Seated,area,garland,laddu_lib,tray
+    L=34;g=hall(L,7,4.6,wall=(.84,.76,.60)); r=np.random.default_rng(33)
+    yc=1.9; g.box((L/2,yc,.50),(L-2,.9,1.0),'steps',(.90,.84,.74)); g.box((L/2,yc,1.02),(L-1.9,1.05,.05),'metal',(.72,.73,.75)); g.box((L/2,yc-.53,.93),(L-2,.03,.14),'goldpaint',(1,1,1)); g.box((L/2,4.9,1.0),(L-2,1.2,.06),'metal',(.72,.73,.75)); [g.box((2+k*2.,4.9,.5),(.08,1.0,1.),'metal',(.6,.6,.6)) for k in range(16)]
+    Pf,If,Sf=[],[],[];Pc,Ic,Sc=[],[],[]
+    def heap(x,y,z,rx,ry,R,lays,P,I,Sz):
+        for l in range(lays):
+            a=rx-l*R*1.0;b=ry-l*R*1.0
+            if a<R*.5:break
+            nx=max(1,int(round(2*a/(2.02*R))));ny=max(1,int(round(2*b/(2.02*R))))
+            for i in range(nx):
+                for j in range(ny): P.append((x+(i-(nx-1)/2)*2.02*R+r.normal(0,.0015),y+(j-(ny-1)/2)*2.02*R+r.normal(0,.0015),z+R+l*1.45*R));I.append(r.integers(3));Sz.append(R*r.uniform(.95,1.03))
+    R0=.047
+    tray(g,(3.0,yc-.14,1.045),.36); heap(3.0,yc-.14,1.065,.19,.19,R0,4,Pf,If,Sf)
+    for k in range(1,22):
+        x=3.0+k*1.3; (Pp,Ip,Sp)=(Pf,If,Sf) if k<3 else (Pc,Ic,Sc); tray(g,(x,yc-.05,1.045),.34,.26,'metal'); heap(x,yc-.05,1.075,.30,.22,R0,3 if k%3 else 2,Pp,Ip,Sp)
+    for k in range(18): tray(g,(2.5+k*1.7,4.9,1.03),.62,.42,'metal'); heap(2.5+k*1.7,4.9,1.06,.56,.37,R0,4,Pc,Ic,Sc)
+    for k in range(5): garland(g,(2+k*7,-6.6,4.1),(2+k*7,6.6,4.1),.5,70)
+    for k in range(40): garland(g,(1.2+k*.8,yc-.56,.90),(2.0+k*.8,yc-.56,.90),.12,12)
+    for k in range(9): # people-side queue rails
+        x=5+k*3.2;[g.box((x,yc-2.0,z),(2.6,.04,.04),'metal',(.7,.71,.73)) for z in(.5,.95)];[g.box((x+q,yc-2.0,.5),(.04,.04,1.),'metal',(.7,.71,.73)) for q in(-1.3,0,1.3)]
+    g.build('hall'); quad('ld',(15.5,yc-.2,3.35),7.4,1.0,sign('శ్రీవారి లడ్డు ప్రసాదం','SRIVARI LADDU PRASADAM',(150,22,20),(255,214,120),1600,220),-math.pi/2,.45); quad('ld2',(12,-.6,3.6),3.6,.72,sign('లడ్డు కౌంటర్','LADDU COUNTER',(20,84,56),(255,255,255),1000,210),math.pi,.45)
+    scatter('lf',laddu_lib('lad',3),np.array(Pf),np.array(If),r.uniform(0,6.28,(len(Pf),3)),np.array(Sf)*.97); scatter('lc',laddu_lib('ladc',3,fine=False),np.array(Pc),np.array(Ic),r.uniform(0,6.28,(len(Pc),3)),np.array(Sc)*.97)
+    OR=c('e07a1e');G=[dict(kind='dhoti',a=c('f4f1e8'),b=c('f3efe2'),skin=0,namam=1,towel=OR),dict(kind='kurta',a=c('f0ece0'),b=c('ece7da'),skin=2,towel=OR,namam=1),dict(kind='saree',a=c('e07a1e'),b=c('8a1f2b'),hair='bun',flowers=1,skin=1,h=.94)]
+    T_=[CAST[q] for q in(0,1,3,5,10,13,16,17)]; n=20;x=4.3+np.arange(n)*1.3; P=np.c_[x+.05,np.full(n,yc+.95),np.zeros(n)]; Seated('gv','give',G,r.integers(0,3,n),P,np.full(n,-math.pi/2),.02,84,3)
+    k=r.random(n)<.85;k[:3]=True;P=np.c_[x,np.full(n,yc-.98),np.zeros(n)][k]; Seated('tk','take',T_,np.r_[[0,4,3],r.integers(0,8,len(P)-3)],P,np.full(len(P),math.pi/2),.02,90,4)
+    walk_row(46,6,31,(-.9,-1.9,-3.,-4.2),41,idle=.35)
+    indoor((150,30),1.1); [area((5+k*11,0,4.3),(9,6),360) for k in range(3)]
+    camera([(0,V(2.62,yc-.66,1.30),V(3.0,yc-.14,1.155)),(.34,V(2.50,yc-.86,1.42),V(3.05,yc-.12,1.17)),(.62,V(2.0,yc-1.5,1.80),V(5.2,yc+.1,1.25)),(1,V(1.0,yc-2.5,2.75),V(12,yc-.9,1.2))],nf,30,mono=True)
+def dleaf(g,x,y,z,rz,r,served=True):
+    """banana leaf meal: rice, sambar, curry, chutney, sweet pongal"""
+    ca,sa=math.cos(rz),math.sin(rz);tr=lambda u,v,w=0.:np.array([x+u*ca-v*sa,y+u*sa+v*ca,z+w]); n=40 if x<9 else 14;t=np.linspace(-1,1,n);hw=.145*np.sqrt(np.clip(1-np.clip(t,-.55,1)**6*.85-(np.clip(-t-.55,0,1)*1.9)**2*.55,.02,1));V=[]
+    for q in range(n): V+=[tr(-hw[q],t[q]*.25,.006+.004*math.sin(q)),tr(0,t[q]*.25,.002),tr(hw[q],t[q]*.25,.006+.004*math.cos(q*1.3))]
+    F=[[q*3+k,q*3+k+1,q*3+k+4,q*3+k+3] for q in range(n-1) for k in(0,1)];C=np.tile([(.09,.27,.035),(.30,.42,.10),(.075,.24,.03)],(n,1))*r.uniform(.85,1.15)*np.repeat(1+.13*np.cos(np.arange(n)*math.pi*(n>20)),3)[:,None];g.add(np.array(V),F,'paint',C,True)
+    if not served:return
+    near=x<7.2
+    def blob(u,v,rr,h,col,m=10,mat='plain',bits=None):
+        m=22 if near else m; pr=[(rr,0),(rr*.95,h*.35),(rr*.72,h*.75),(rr*.38,h*.96),(.0002,h)];V0=tr(u,v,.004);a=np.arange(m)/m*6.283;X=[]
+        for q,(R_,Z) in enumerate(pr):
+            w=1+(.10*np.sin(a*3+x*9+q)+.06*np.sin(a*5+y*7)); X.append(np.c_[V0[0]+R_*w*np.cos(a),V0[1]+R_*w*np.sin(a),V0[2]+Z*(1+.10*np.sin(a*2+q))*np.ones(m)])
+        X=np.concatenate(X);i,j=np.meshgrid(np.arange(4),np.arange(m),indexing='ij');j2=(j+1)%m;g.add(X,np.stack([i*m+j,i*m+j2,(i+1)*m+j2,(i+1)*m+j],-1).reshape(-1,4),mat,np.array(col)*r.uniform(.92,1.08),True)
+        if near and bits:
+            nb,sz,cs=bits; th=r.uniform(0,6.283,nb);rd=np.sqrt(r.random(nb));zz=h*np.clip(1-rd**2.6,0,1)*.98+.004+sz*.3
+            U=np.array([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],'f8');T_=np.array([[0,2,4],[2,1,4],[1,3,4],[3,0,4],[2,0,5],[1,2,5],[3,1,5],[0,3,5]])
+            for q in range(nb):
+                e=r.uniform(0,6.283);tl=r.uniform(-.5,.5);W_=U*[sz*(2.6 if sz<.0035 else 1.2),sz,sz];W_=np.c_[W_[:,0]*math.cos(e)-W_[:,1]*math.sin(e),W_[:,0]*math.sin(e)+W_[:,1]*math.cos(e),W_[:,2]+W_[:,0]*tl];g.add(W_+tr(u+rd[q]*rr*.97*math.cos(th[q]),v+rd[q]*rr*.97*math.sin(th[q]),zz[q]),T_,mat,cs[q%len(cs)],True)
+    RC=[(.88,.86,.79),(.84,.82,.74),(.90,.88,.82)]
+    blob(-.02,.0,.072,.040,(.84,.82,.75),14,'plain',(620,.0026,RC));blob(-.055,.012,.040,.036,(.52,.20,.04),12,'paint',(40,.0045,[(.62,.28,.06),(.45,.12,.03),(.25,.30,.08)]));blob(.07,.13,.034,.016,(.50,.26,.05),10,'plain',(60,.0055,[(.58,.33,.07),(.42,.18,.04),(.30,.34,.09)]));blob(.07,.045,.028,.010,(.70,.72,.58),10,'paint',(14,.002,[(.10,.07,.03),(.16,.30,.07)]));blob(.07,-.05,.031,.016,(.20,.30,.07),10,'plain',(70,.005,[(.24,.38,.08),(.15,.27,.05),(.75,.72,.60)]));blob(.055,-.15,.038,.022,(.62,.34,.06),12,'paint',(50,.0045,[(.70,.42,.09),(.55,.28,.05),(.80,.66,.42)]))
+def sd(sc,nf):          # Annaprasadam: free meals on banana leaves
+    from interior import hall,Seated,area,garland
+    L=50;Wd=9.5;g=hall(L,Wd,5.0,wall=(.86,.82,.70),floor=(.78,.74,.68)); r=np.random.default_rng(51); ty=(-6.6,-3.3,0,3.3,6.6);D=Geo();P=[];R=[]
+    for y in ty:
+        g.box((L/2+.5,y,.745),(L-5,.92,.05),'steps',(.80,.78,.74));[g.box((3.6+k*2.5,y,.36),(.10,.5,.72),'metal',(.6,.6,.62)) for k in range(18)]
+        for sd_ in(1,-1):
+            g.box((L/2+.5,y+sd_*.86,.43),(L-5,.32,.05),'plain',(.38,.20,.09));[g.box((3.6+k*2.5,y+sd_*.86,.2),(.06,.24,.42),'metal',(.5,.5,.52)) for k in range(18)]
+            for k in range(66):
+                x=3.5+k*.68;f=r.random()<.965 or x<8
+                dleaf(D if x<14 else g,x,y+sd_*.28,.772,-sd_*math.pi/2,r,f); g.lathe((x+.24,y+sd_*.16,.77),[(.01,.004),(.030,.004),(.036,.10),(.032,.10),(.028,.02),(.01,.02)],'metal',(.74,.75,.77),n=10)
+                if f:P.append((x,y+sd_*.80,0));R.append(-sd_*math.pi/2)
+    for k in range(6): garland(g,(4+k*8,-Wd+.4,4.4),(4+k*8,Wd-.4,4.4),.5,90)
+    g.build('hall');D.build('leaves'); quad('an',(22,0,4.05),9.5,1.0,sign('శ్రీవారి అన్నప్రసాదం','SRIVARI ANNAPRASADAM',(150,22,20),(255,214,120),1800,210),math.pi,.45)
+    who=[CAST[q] for q in(0,1,3,4,5,6,7,10,13,16,17,18)]; who=[{**w,'pack':None} for w in who]; P=np.array(P);Seated('eat','eat',who,r.integers(0,12,len(P)),P,np.array(R),.018,96,6)
+    OR=c('e07a1e');S_=[dict(kind='dhoti',a=c('f4f1e8'),b=c('f3efe2'),skin=0,towel=OR,namam=1),dict(kind='kurta',a=c('f0ece0'),b=c('ece7da'),skin=2,towel=OR),dict(kind='saree',a=c('e07a1e'),b=c('8a1f2b'),hair='bun',flowers=1,skin=1,h=.96)]
+    sx=[];sr=[];si=[]
+    for j,y in enumerate((-4.95,-1.65,1.65,4.95)):
+        for k in range(8): sd_=1 if (j+k)%2 else -1;sx.append((6.2+k*5.3+r.uniform(-1,1),y+sd_*.10,0));sr.append(sd_*math.pi/2);si.append((j+k)%3)
+    Seated('srv','serve',S_,si,np.array(sx),np.array(sr),.02,66,7)
+    indoor((140,34),1.1); [area((7+k*13,0,4.7),(11,13),620) for k in range(4)]
+    camera([(0,V(4.50,.10,1.50),V(5.22,-.20,.79)),(.30,V(4.10,.03,1.70),V(5.5,-.14,.82)),(.60,V(2.6,.0,2.45),V(9.5,0,.9)),(1,V(-.6,0,3.55),V(17,0,.6))],nf,27,mono=True)

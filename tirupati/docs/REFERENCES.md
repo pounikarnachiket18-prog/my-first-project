@@ -16,6 +16,7 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 | Akasa Ganga | `shots.py` `s10` | AkasaGanga.JPG | PD |
 | Papavinasanam spouts | `shots.py` `s10b` | Papavinasanam series on Commons | Commons |
 | Silathoranam | `assets.py` `silathoranam()` | Silathoranam series on Commons | Commons |
+| Srivari laddu | `interior.py` `laddu_lib()` | Tirupati laddu, tirupati , andhra pradesh- DSC 0004.jpg | CC BY-SA 4.0 |
 | Surfaces and skies | `assets/tex` (fetched by `fetch_tex.py`) | Poly Haven | CC0 |
 
 ## Accurate to real data
@@ -25,6 +26,8 @@ Photos are on Wikimedia Commons under the file names given; check each file page
 - **Temple exterior.** Arrangement, colours and proportions follow the photos and published sizes, but this is **not a survey-grade reconstruction**. Individual sculptures are generic figures, not copies of the real ones. The inner courtyards seen from above are simplified, because few photographs of them exist.
 - **Akasa Ganga, Papavinasanam, Silathoranam.** Right place and character; the exact rock shapes are modelled by eye. Water volume represents the wet season.
 - **Ghat road.** The line is real. No open aerial photo was found, so parapets and markings follow roadside photos.
+
+- **Kalyanakatta, laddu counters, Annaprasadam hall** (`interior.py`). The activity is real: barbers on a raised ledge, laddu trays at counters, free meals on banana leaves in very large halls. The halls themselves are **not copies of the real rooms**, because no usable photos of the interiors could be downloaded.
 
 ## Invented
 - **Alipiri bazaar street.** The gopuram is based on photos; the shops, their names and the blocks around them are made up in a South Indian style. Building heights in both towns are estimated.

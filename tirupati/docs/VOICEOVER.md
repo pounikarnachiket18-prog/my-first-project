@@ -1,6 +1,6 @@
 # Voice-over script (Hinglish), timed to the film
 
-Total 88.6 s. Warm and conversational, like a guide talking to a fellow traveller. Leave the gaps empty so the music and bells come through.
+Total 102.5 s. Warm and conversational, like a guide talking to a fellow traveller. Leave the gaps empty so the music and bells come through.
 
 | Time | On screen | Line |
 |---|---|---|
@@ -17,11 +17,14 @@ Total 88.6 s. Warm and conversational, like a guide talking to a fellow travelle
 | 0:49.8 – 0:55.0 | Akasa Ganga | Upar behti hai Akasa Ganga, ek pavitra jaldhaara. |
 | 0:55.8 – 0:58.0 | Papavinasanam | Aur ye hai Papavinasanam. |
 | 0:58.6 – 1:04.0 | Silathoranam, Tirumala | Silathoranam, kudrat ka banaya toran. Aur lo, aa gaya Tirumala. |
-| 1:04.6 – 1:07.0 | Swami Pushkarini | Ye hai Swami Pushkarini. |
-| 1:07.5 – 1:11.3 | Crowd | Hazaaron log aate hain, bas ek jhalak ke liye. |
-| 1:12.0 – 1:15.5 | Clouds part, temple | *(silence, let the bells play)* |
-| 1:15.8 – 1:19.8 | Main gopuram | Sri Venkateswara Swami Mandir. |
-| 1:20.3 – 1:23.0 | Golden Vimana | Aur ye sona, Ananda Nilayam. |
-| 1:24.5 – 1:28.0 | Final frame | Govinda... Govinda! |
+| 1:04.8 – 1:08.5 | Kalyanakatta, mundan | Ye hai Kalyanakatta. Yahan bhakt apne baal Bhagwan ko arpan karte hain. |
+| 1:09.2 – 1:11.4 | Swami Pushkarini | Aur ye, Swami Pushkarini. |
+| 1:12.0 – 1:15.8 | Crowd | Hazaaron log aate hain, bas ek jhalak ke liye. |
+| 1:16.5 – 1:20.0 | Clouds part, temple | *(silence, let the bells play)* |
+| 1:20.3 – 1:24.3 | Main gopuram | Sri Venkateswara Swami Mandir. |
+| 1:24.8 – 1:27.5 | Golden Vimana | Aur ye sona, Ananda Nilayam. |
+| 1:28.3 – 1:32.0 | Laddu counters | Aur haan, Tirupati ka laddu lena mat bhoolna! |
+| 1:32.8 – 1:36.9 | Annaprasadam hall | Phir Mahaprasadam. Har bhakt ke liye, bilkul muft. |
+| 1:38.2 – 1:42.0 | Final frame | Govinda... Govinda! |
 
 The step count is the commonly published figure.
