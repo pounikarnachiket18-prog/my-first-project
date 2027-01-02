@@ -137,12 +137,14 @@ class Train:
         b = sign([sign_], (-.72, 0, 3.02), (0, 1, 0), 1.25, .22, (4, 4, 4), (255, 150, 20), 4., up=(-.35, 0, .94)); b.parent = s.e
 # ------------------------------------------------------------------ tunnel (axis along x, centre at z 0 of the object)
 RI, RO = 2.80, 3.08
-def tunnel(x0, x1, half=False, at=(0, 0, 0), s=1., led='tun_led', shell=True):
-    mb = MB(); n = 40; A = np.linspace(-math.pi / 2, math.pi / 2, n) if half else np.linspace(-math.pi, math.pi, 2 * n); c, z = np.cos(A), np.sin(A)
+def tunnel(x0, x1, half=False, at=(0, 0, 0), s=1., led='tun_led', shell=True, arc=None, mat='lining'):
+    mb = MB(); n = 40; A = np.linspace(-math.pi / 2, math.pi / 2, n) if half else np.linspace(-math.pi, math.pi, 2 * n)
+    if arc is not None: A = np.linspace(-math.pi - arc, arc, 60)      # open at the top
+    c, z = np.cos(A), np.sin(A)
     X = np.arange(x0, x1 + 1, 30.); X = np.append(X[X < x1], x1); k = len(A)
     for r, fl in ((RI, 1), (RO, 0)):
         if r == RO and not shell: continue
-        V = np.concatenate([np.stack([np.full(k, x), r * c, r * z], 1) for x in X]); F = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(len(X) - 1) for j in range(k - 1)]; mb.add(V, [f if fl else f[::-1] for f in F], M['lining'], True)
+        V = np.concatenate([np.stack([np.full(k, x), r * c, r * z], 1) for x in X]); F = [(i * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j) for i in range(len(X) - 1) for j in range(k - 1)]; mb.add(V, [f if fl else f[::-1] for f in F], M[mat], True)
     if half:
         for g in (1, -1): mb.box(((x0 + x1) / 2, .02, g * (RI + RO) / 2), (x1 - x0, .06, RO - RI), M['lincut'])
     for x in (x0, x1): mb.add(np.concatenate([np.stack([np.full(k, x), r * c, r * z], 1) for r in (RI, RO)]), [(j, j + 1, k + j + 1, k + j) for j in range(k - 1)], M['lincut'])

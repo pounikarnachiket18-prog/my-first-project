@@ -1,6 +1,7 @@
 """The nine shots. Each builder returns fn(t) -> dict(cam=(pos, target, vertical fov), ...) plus things to move; t runs -X/2 .. length + X/2."""
 from parts import *
 from timeline import LEN
+LEN = {**dict(hook=6., city=8., section=8., tbm=8., rings=8., track=8., inside=7., station=8., end=9.), **LEN}
 sc = bpy.context.scene
 def ease(t, d): u = min(max((t + .4) / (d + .8), 0), 1); return u * .55 + .45 * u * u * (3 - 2 * u)      # never quite stops, so dissolves stay alive
 def mix(a, b, u): return tuple(np.array(a, float) * (1 - u) + np.array(b, float) * u)

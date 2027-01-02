@@ -2,7 +2,7 @@
 import argparse, time, os, json, math
 ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('--w', type=int, default=720); ap.add_argument('--spp', type=int, default=6); ap.add_argument('--frames'); ap.add_argument('--at'); ap.add_argument('--threads', type=int, default=0); a = ap.parse_args()
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
-import scenes; from scenes import *; from timeline import *; from bpy_extras.object_utils import world_to_camera_view as w2c
+import scenes; from scenes import *; import wow; from wow import *; ALL = {**scenes.ALL, **wow.ALL}; from timeline import *; from bpy_extras.object_utils import world_to_camera_view as w2c
 t0 = time.time(); mats(); pl('trou', (.10, .10, .12), .8); pl('m_fish', (.50, .52, .50), .3, .4)
 s = Sh('cavem'); p = s.pos(); raw = s.mix(.5, s.img('brown_mud_rocks_01', s.scale(p, .17), box=True), s.img('worn_rock_natural_01', s.scale(p, .09), box=True)); M['cavem'] = s.out(s.bsdf(s.tint(raw, (1.25, .84, .56), .85), .85, nrm=s.bump(s.math('ADD', s.n('ShaderNodeRGBToBW', {0: raw}).outputs[0], s.noise(p, 1.4, 5)), .9, .25), spec=.3), haze=False)
 fn, hz, ev = ALL[a.shot]()
